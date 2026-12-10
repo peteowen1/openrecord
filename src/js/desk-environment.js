@@ -1,0 +1,171 @@
+import {
+  esc,
+  fetchJson,
+  fmtInt,
+  fmtDec,
+  fmtPct,
+  fmtDate,
+  setText,
+  initTabs,
+  sortBy,
+  bindSortHeaders,
+} from './core.js';
+
+let data = null;
+const state = {
+  pcSearch: '',
+  pcState: '',
+  pcSort: { sortKey: 'pm25_tonnes', sortDir: 'desc' },
+  facSearch: '',
+  facFocus: 'all',
+  facSort: { sortKey: 'pm25_kg', sortDir: 'desc' },
+};
+
+function renderNationalTrends() {
+  const rows = data?.pollutants_national || [];
+  const tbody = document.getElementById('env-national-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = rows
+    .map((p) => {
+      const cls = p.yoy_pct > 2 ? 'cell-bad' : p.yoy_pct < -2 ? 'cell-good' : '';
+      return `<tr>
+        <td class="cell-primary">${esc(p.substance)}</td>
+        <td class="num">${fmtInt(p.latest_tonnes)} t</td>
+        <td class="num">${fmtInt(p.prev_tonnes)} t</td>
+        <td class="num ${cls}">${p.yoy_pct > 0 ? '+' : ''}${fmtPct(p.yoy_pct)}</td>
+      </tr>`;
+    })
+    .join('');
+}
+
+function renderPostcodes() {
+  if (!data?.postcodes_top300) return;
+  const q = state.pcSearch.trim().toLowerCase();
+  let rows = data.postcodes_top300;
+  if (state.pcState) rows = rows.filter((p) => p.state === state.pcState);
+  if (q) {
+    rows = rows.filter((p) =>
+      `${p.postcode} ${p.suburbs} ${p.state} ${p.top_facility}`.toLowerCase().includes(q)
+    );
+  }
+  const sorted = sortBy(rows, state.pcSort.sortKey, state.pcSort.sortDir);
+  setText('env-pc-count', `${fmtInt(sorted.length)} postcodes`);
+  const tbody = document.getElementById('env-pc-tbody');
+  tbody.innerHTML = sorted
+    .slice(0, 150)
+    .map(
+      (p) => `<tr>
+        <td>
+          <span class="cell-primary cell-mono">${esc(p.postcode)}</span> <span class="cell-mono" style="color:var(--ink-muted)">${esc(p.state)}</span>
+          <span class="cell-sub">${esc((p.suburbs || '').slice(0, 90))}</span>
+        </td>
+        <td>${esc(p.top_facility)}<span class="cell-sub">${fmtInt(p.facilities)} reporting facilities</span></td>
+        <td class="num cell-primary">${fmtDec(p.pm25_tonnes, 1)} t</td>
+        <td class="num">${fmtDec(p.so2_tonnes, 1)} t</td>
+        <td class="num">${fmtDec(p.nox_tonnes, 1)} t</td>
+        <td class="num">${fmtInt(p.lead_kg)} kg</td>
+        <td class="num">${fmtDec(p.mercury_kg, 1)} kg</td>
+      </tr>`
+    )
+    .join('');
+}
+
+function renderFacilities() {
+  if (!data) return;
+  let rows =
+    state.facFocus === 'pm25'
+      ? data.top_pm25_facilities || []
+      : state.facFocus === 'so2'
+      ? data.top_so2_facilities || []
+      : state.facFocus === 'metals'
+      ? data.top_heavy_metal_facilities || []
+      : data.facilities_top300 || [];
+
+  const q = state.facSearch.trim().toLowerCase();
+  if (q) {
+    rows = rows.filter((f) =>
+      `${f.facility} ${f.company} ${f.industry} ${f.suburb} ${f.state} ${f.postcode}`.toLowerCase().includes(q)
+    );
+  }
+  const sorted = sortBy(rows, state.facSort.sortKey, state.facSort.sortDir);
+  setText('env-fac-count', `${fmtInt(sorted.length)} industrial facilities`);
+  const tbody = document.getElementById('env-fac-tbody');
+  tbody.innerHTML = sorted
+    .slice(0, 150)
+    .map(
+      (f) => `<tr>
+        <td>
+          <span class="cell-primary">${esc(f.facility)}</span>
+          <span class="cell-sub">${esc(f.company)} · ${esc(f.suburb)}, ${esc(f.state)} ${esc(f.postcode)}</span>
+          <span class="cell-sub">${esc(f.industry)}</span>
+        </td>
+        <td class="num">${fmtDec((f.pm25_kg || 0) / 1000, 1)} t</td>
+        <td class="num">${fmtInt((f.so2_kg || 0) / 1000)} t</td>
+        <td class="num">${fmtInt((f.nox_kg || 0) / 1000)} t</td>
+        <td class="num">${fmtInt(f.lead_kg || 0)} kg</td>
+        <td class="num">${fmtDec(f.mercury_kg || 0, 1)} kg</td>
+      </tr>`
+    )
+    .join('');
+}
+
+async function boot() {
+  initTabs(document);
+  bindSortHeaders(document.getElementById('env-pc-table'), state.pcSort, renderPostcodes);
+  bindSortHeaders(document.getElementById('env-fac-table'), state.facSort, renderFacilities);
+
+  document.getElementById('env-pc-search')?.addEventListener('input', (e) => {
+    state.pcSearch = e.target.value;
+    renderPostcodes();
+  });
+  document.getElementById('env-pc-state')?.addEventListener('change', (e) => {
+    state.pcState = e.target.value;
+    renderPostcodes();
+  });
+  document.getElementById('env-fac-search')?.addEventListener('input', (e) => {
+    state.facSearch = e.target.value;
+    renderFacilities();
+  });
+  document.querySelectorAll('[data-fac-focus]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.facFocus = btn.dataset.facFocus;
+      document.querySelectorAll('[data-fac-focus]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      if (state.facFocus === 'pm25') state.facSort = { sortKey: 'pm25_kg', sortDir: 'desc' };
+      else if (state.facFocus === 'so2') state.facSort = { sortKey: 'so2_kg', sortDir: 'desc' };
+      else if (state.facFocus === 'metals') state.facSort = { sortKey: 'lead_kg', sortDir: 'desc' };
+      renderFacilities();
+    });
+  });
+
+  try {
+    data = await fetchJson('ausenv/ausenv_index.json');
+    const t = data.totals || {};
+    const pm = (data.pollutants_national || []).find((p) => p.substance.includes('PM2.5'));
+    const so2 = (data.pollutants_national || []).find((p) => p.substance.includes('Sulfur'));
+    setText('env-updated', `${data.latest_year} · ${fmtDate(data.built_at)}`);
+    setText('kpi-e-fac', fmtInt(t.facilities_latest_year));
+    setText('kpi-e-fac-sub', `Reporting industrial sites across ${fmtInt(t.postcodes_with_emitters)} postcodes`);
+    setText('kpi-e-pm25', pm ? `${fmtInt(pm.latest_tonnes)} t` : '—');
+    setText('kpi-e-pm25-sub', pm ? `National industrial PM2.5 (${pm.yoy_pct > 0 ? '+' : ''}${fmtPct(pm.yoy_pct)} vs ${data.prev_year})` : '');
+    setText('kpi-e-so2', so2 ? `${fmtInt(so2.latest_tonnes)} t` : '—');
+    setText('kpi-e-so2-sub', so2 ? `National SO₂ (${so2.yoy_pct > 0 ? '+' : ''}${fmtPct(so2.yoy_pct)} YoY)` : '');
+    setText('kpi-e-rows', fmtInt(t.emission_rows_latest_year));
+    setText('kpi-e-rows-sub', `Verified NPI substance-facility emission records (${data.latest_year})`);
+
+    const states = [...new Set((data.postcodes_top300 || []).map((p) => p.state).filter(Boolean))].sort();
+    const stSel = document.getElementById('env-pc-state');
+    if (stSel) stSel.innerHTML = `<option value="">All states</option>` + states.map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+
+    renderNationalTrends();
+    renderPostcodes();
+    renderFacilities();
+  } catch (err) {
+    const s = document.getElementById('env-status');
+    if (s) {
+      s.classList.add('is-error');
+      s.textContent = `Error loading NPI Environment feed: ${err.message}`;
+    }
+  }
+}
+
+boot();

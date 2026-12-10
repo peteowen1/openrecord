@@ -1,0 +1,16 @@
+{
+  "name": "openrecord",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Open Record — Australian public data & records (openrecord.au)",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:drafts": "node scripts/build.mjs --drafts",
+    "dev": "node scripts/serve.mjs",
+    "test": "node scripts/verify-build.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

@@ -1,0 +1,40 @@
+name: Build & Deploy Open Record
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  deployments: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Verify build, links & draft isolation
+        run: npm test
+
+      - name: Build production (main)
+        if: github.ref == 'refs/heads/main'
+        run: npm run build
+
+      - name: Build preview with drafts (dev / PR)
+        if: github.ref != 'refs/heads/main'
+        run: npm run build:drafts
+
+      - name: Deploy to Cloudflare Pages
+        if: github.event_name == 'push'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=openrecord --branch=${{ github.ref_name }}
