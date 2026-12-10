@@ -966,7 +966,7 @@ table.almanac-table tbody tr.is-clickable { cursor: pointer; }
   .colophon-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
-@media (max-width: 1280px) {
+@media (max-width: 1380px) {
   .mast-deck { display: none; }
 }
 
@@ -1001,4 +1001,227 @@ table.almanac-table tbody tr.is-clickable { cursor: pointer; }
   }
   .cover-lead-ledger > div:last-child { border-bottom: 0; }
   .ctl-count { margin-inline-start: 0; width: 100%; }
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   DESK 07 — QLAR GLOBAL & AUSTRALIAN IMPACT LEDGER CONTROLS
+   ═══════════════════════════════════════════════════════════════════════════ */
+.ql-control-panel {
+  border-bottom: 1px solid var(--rule-strong);
+  padding: 1.1rem 0 1.05rem;
+  margin-bottom: 0.4rem;
+}
+.ql-ctl-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1.25fr);
+  gap: 0.9rem 1.4rem;
+  padding-top: 0.85rem;
+  margin-top: 0.85rem;
+  border-top: 1px solid var(--rule);
+}
+.ql-control-panel .ctl-btn {
+  font-size: 0.78rem;
+  padding: 0.36rem 0.62rem;
+}
+@media (max-width: 860px) { .ql-ctl-row { grid-template-columns: 1fr; } }
+.ql-ctl-lbl {
+  font-family: var(--font-meta);
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  margin-bottom: 0.4rem;
+}
+.ql-btn-row { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.ql-ctl-desc {
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  margin: 0.38rem 0 0;
+  line-height: 1.4;
+}
+.ql-sliders {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem 1.35rem;
+  padding-top: 0.85rem;
+  margin-top: 0.85rem;
+  border-top: 1px solid var(--rule);
+}
+@media (max-width: 860px) { .ql-sliders { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .ql-sliders { grid-template-columns: 1fr; } }
+.ql-sl-head {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 0.12rem;
+}
+.ql-sl-val {
+  font-family: var(--font-meta);
+  color: var(--accent);
+  font-weight: 600;
+}
+input.ql-range[type="range"] {
+  --slider-track-size: 0.34rem;
+  --slider-thumb-size: 1rem;
+  --slider-track-color: var(--rule);
+  --slider-fill-color: var(--accent);
+  --slider-thumb-color: var(--ink);
+  --attr-min: 0;
+  --attr-max: 3;
+  --control-value: 1;
+  --slider-progress: calc((var(--control-value) - var(--attr-min)) / (var(--attr-max) - var(--attr-min)) * 100%);
+  appearance: none;
+  inline-size: 100%;
+  block-size: 1.75rem;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+input.ql-range[type="range"]::-webkit-slider-runnable-track {
+  block-size: var(--slider-track-size);
+  background: linear-gradient(to right, var(--slider-fill-color) var(--slider-progress), var(--slider-track-color) var(--slider-progress));
+}
+input.ql-range[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  inline-size: var(--slider-thumb-size);
+  block-size: var(--slider-thumb-size);
+  margin-block-start: calc((var(--slider-track-size) - var(--slider-thumb-size)) / 2);
+  border-radius: 50%;
+  border: 2px solid var(--bg);
+  background: var(--slider-thumb-color);
+}
+input.ql-range[type="range"]::-moz-range-track {
+  block-size: var(--slider-track-size);
+  background: var(--slider-track-color);
+}
+input.ql-range[type="range"]::-moz-range-progress {
+  block-size: var(--slider-track-size);
+  background: var(--slider-fill-color);
+}
+input.ql-range[type="range"]::-moz-range-thumb {
+  inline-size: var(--slider-thumb-size);
+  block-size: var(--slider-thumb-size);
+  border: 2px solid var(--bg);
+  border-radius: 50%;
+  background: var(--slider-thumb-color);
+}
+input.ql-range[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ql-stack-bar {
+  display: flex;
+  height: 8px;
+  width: 100%;
+  background: var(--surface);
+  overflow: hidden;
+  margin-bottom: 0.22rem;
+}
+.ql-iv-tag {
+  display: inline-block;
+  font-family: var(--font-meta);
+  font-size: 0.67rem;
+  font-weight: 600;
+  padding: 0.06rem 0.34rem;
+  margin-left: 0.4rem;
+  border: 1px solid var(--good);
+  color: var(--good);
+  vertical-align: middle;
+}
+.ql-badge {
+  display: inline-block;
+  font-family: var(--font-meta);
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 0.06rem 0.34rem;
+  margin-top: 0.14rem;
+}
+.ql-b-high { background: rgba(26, 92, 68, 0.14); color: var(--good); }
+.ql-b-med  { background: rgba(166, 94, 20, 0.16); color: var(--brass); }
+.ql-b-spec { background: rgba(150, 40, 27, 0.14); color: var(--bad); }
+.ql-drawer-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem 1.4rem;
+  font-family: var(--font-ui);
+  font-size: 0.83rem;
+  line-height: 1.48;
+  color: var(--ink-soft);
+}
+@media (max-width: 860px) { .ql-drawer-grid { grid-template-columns: 1fr; } }
+.ql-d-head {
+  font-family: var(--font-meta);
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+  margin-bottom: 0.32rem;
+}
+.ql-mini-bar {
+  display: grid;
+  grid-template-columns: 95px 1fr 36px;
+  gap: 0.45rem;
+  align-items: center;
+  margin-bottom: 0.28rem;
+  font-size: 0.78rem;
+}
+.ql-mini-track { height: 7px; background: var(--surface); overflow: hidden; }
+.ql-mini-track > div { height: 100%; }
+.ql-legend-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 1.05rem;
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  margin-top: 0.6rem;
+}
+.ql-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 0.32rem;
+  vertical-align: middle;
+}
+.ql-tooltip {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  max-width: 310px;
+  background: var(--ink);
+  color: var(--bg);
+  border: 1px solid var(--brass);
+  padding: 0.65rem 0.8rem;
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  line-height: 1.42;
+  opacity: 0;
+  transition: opacity 100ms ease;
+}
+.ql-tooltip.is-on { opacity: 1; }
+.ql-method-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem 1.8rem;
+}
+@media (max-width: 820px) { .ql-method-grid { grid-template-columns: 1fr; } }
+.ql-method-item {
+  border-top: 1.5px solid var(--rule-strong);
+  padding-top: 0.85rem;
+}
+.ql-method-item h3 {
+  font-size: 1.12rem;
+  margin: 0 0 0.4rem;
+}
+.ql-method-item p, .ql-method-item li {
+  font-family: var(--font-ui);
+  font-size: 0.87rem;
+  line-height: 1.54;
+  color: var(--ink-soft);
 }

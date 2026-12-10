@@ -20,6 +20,7 @@ const NAV = [
   { key: 'health', label: 'Hospitals', href: '/health/' },
   { key: 'cost', label: 'Cost of Living', href: '/cost/' },
   { key: 'environment', label: 'Environment', href: '/environment/' },
+  { key: 'impact', label: 'Impact', href: '/impact/' },
   { key: 'about', label: 'About', href: '/about/' },
 ];
 
@@ -136,6 +137,7 @@ ${body}
             <li><a href="/health/">Public Hospital Waits (AIHW)</a></li>
             <li><a href="/cost/">Cost of Living (CDR, AEMO, Fuel)</a></li>
             <li><a href="/environment/">Industrial Pollution (NPI)</a></li>
+            <li><a href="/impact/">Global &amp; Australian Impact Ledger (QLAR)</a></li>
           </ul>
         </div>
         <div>
@@ -1158,6 +1160,175 @@ const t0 = performance.now();
 fs.rmSync(DIST, { recursive: true, force: true });
 fs.mkdirSync(DIST, { recursive: true });
 
+const IMPACT_BODY = `
+    <div class="wrap desk-main">
+      <header class="desk-head">
+        <div>
+          <span class="kicker">Desk 07 · Global &amp; Australian Welfare Ledger</span>
+          <h1>QLAR — Issues Ranked Against Replacement</h1>
+          <p class="standfirst">Like WAR in sports analytics, Quality-of-Life-Years Against Replacement (QLAR) sizes preventable shortfall below a healthy, non-poor baseline across deaths, illness/agony, and deprivation — then ranks 43 global and Australian issues quantitatively on Important × Neglected × Tractable.</p>
+        </div>
+        <div class="desk-provenance">
+          <div>Sources: GBD 2021 · WHO · World Bank PIP · AIHW · GiveWell · impactverse</div>
+          <div><a href="/assets/qlar_causes_v1.json" download>Download qlar_causes_v1.json (43 causes)</a></div>
+        </div>
+      </header>
+
+      <section class="stat-ledger" aria-label="QLAR headline metrics">
+        <div class="stat-cell">
+          <div class="stat-k">Total Burden (Active Lens)</div>
+          <div class="stat-v" id="kpi-q-total">—</div>
+          <div class="stat-sub" id="kpi-q-total-sub">Annual replacement life-years lost</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-k">#1 Problem by Scale (I)</div>
+          <div class="stat-v" id="kpi-q-scale">—</div>
+          <div class="stat-sub" id="kpi-q-scale-sub">—</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-k">#1 Overall INT Priority</div>
+          <div class="stat-v is-accent" id="kpi-q-int">—</div>
+          <div class="stat-sub" id="kpi-q-int-sub">—</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-k">Top Marginal Dollar (T)</div>
+          <div class="stat-v is-good" id="kpi-q-marg">—</div>
+          <div class="stat-sub" id="kpi-q-marg-sub">—</div>
+        </div>
+      </section>
+
+      <section class="ql-control-panel" aria-label="Lens, Replacement Baseline and Moral Weight Controls">
+        <div>
+          <div class="ql-ctl-lbl">0. Cause Universe / Lens</div>
+          <div class="ql-btn-row" id="lens-group" role="group" aria-label="Cause Universe">
+            <button type="button" class="ctl-btn" data-lens="global_human" aria-pressed="true">Global Human (30)</button>
+            <button type="button" class="ctl-btn" data-lens="global_plus_au" aria-pressed="false">+ Australia Domestic (38)</button>
+            <button type="button" class="ctl-btn" data-lens="global_plus_ea" aria-pressed="false">+ Animal &amp; X-Risk (35)</button>
+            <button type="button" class="ctl-btn" data-lens="all" aria-pressed="false">All 43 Issues</button>
+            <button type="button" class="ctl-btn" data-lens="australia_only" aria-pressed="false">Australia Only (8)</button>
+          </div>
+          <p class="ql-ctl-desc" id="lens-desc">Core 30 global human welfare &amp; health causes (cleanest WHO/GBD/World Bank data).</p>
+        </div>
+
+        <div class="ql-ctl-row">
+          <div>
+            <div class="ql-ctl-lbl">1. Replacement Baseline</div>
+            <div class="ql-btn-row" id="baseline-group" role="group" aria-label="Replacement Baseline">
+              <button type="button" class="ctl-btn" data-baseline="oecd_frontier" aria-pressed="true">OECD Frontier (86.5 yr)</button>
+              <button type="button" class="ctl-btn" data-baseline="decent_floor" aria-pressed="false">Decent Floor (75 yr)</button>
+              <button type="button" class="ctl-btn" data-baseline="global_median" aria-pressed="false">Global Median (73 yr)</button>
+            </div>
+            <p class="ql-ctl-desc" id="baseline-desc">Preventable shortfall vs healthy high-income living standard (~86.5 yr LE, 7.2/10 Cantril Ladder).</p>
+          </div>
+          <div>
+            <div class="ql-ctl-lbl">2. Moral-Weight Presets</div>
+            <div class="ql-btn-row" id="preset-group" role="group" aria-label="Moral Weight Presets">
+              <button type="button" class="ctl-btn" data-preset="balanced" aria-pressed="true">Balanced QLAR</button>
+              <button type="button" class="ctl-btn" data-preset="daly" aria-pressed="false">Standard DALY</button>
+              <button type="button" class="ctl-btn" data-preset="suffering" aria-pressed="false">Suffering-Focused</button>
+              <button type="button" class="ctl-btn" data-preset="wellby" aria-pressed="false">Flourishing / WELLBY</button>
+            </div>
+            <p class="ql-ctl-desc" id="preset-desc">Weights death, illness, and material deprivation 1:1 on the Replacement scale, with a 1.5× lift for excruciating agony.</p>
+          </div>
+        </div>
+
+        <div class="ql-sliders">
+          <div>
+            <div class="ql-sl-head"><label for="sl-mort">Premature Death (YLL)</label><span class="ql-sl-val" id="val-mort">1.0×</span></div>
+            <input type="range" class="ql-range" id="sl-mort" min="0" max="2.5" step="0.1" value="1.0">
+          </div>
+          <div>
+            <div class="ql-sl-head"><label for="sl-health">Illness &amp; Disability (YLD)</label><span class="ql-sl-val" id="val-health">1.0×</span></div>
+            <input type="range" class="ql-range" id="sl-health" min="0" max="3.0" step="0.1" value="1.0">
+          </div>
+          <div>
+            <div class="ql-sl-head"><label for="sl-agony">Severe Agony Multiplier</label><span class="ql-sl-val" id="val-agony">1.5×</span></div>
+            <input type="range" class="ql-range" id="sl-agony" min="1.0" max="5.0" step="0.25" value="1.5">
+          </div>
+          <div>
+            <div class="ql-sl-head"><label for="sl-dep">Poverty &amp; Deprivation (QOL)</label><span class="ql-sl-val" id="val-dep">1.0×</span></div>
+            <input type="range" class="ql-range" id="sl-dep" min="0" max="2.5" step="0.1" value="1.0">
+          </div>
+        </div>
+      </section>
+
+      <div class="figure-block" style="margin-top:1.1rem;margin-bottom:0.5rem;">
+        <div class="figure-svg-wrap" id="qlar-shortfall-svg"></div>
+      </div>
+
+      <div class="desk-tabs" role="tablist">
+        <button class="desk-tab" role="tab" aria-selected="true" aria-controls="panel-leaderboard" data-tab="leaderboard">1. Cause Leaderboard</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-matrix" data-tab="matrix">2. INT Priority Matrix</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-method" data-tab="method">3. Methodology &amp; Caveats</button>
+      </div>
+
+      <section id="panel-leaderboard" class="tab-panel" role="tabpanel">
+        <div class="controls-bar">
+          <input class="ctl-input" id="qlar-search" type="search" placeholder="Search cause, intervention, or category…">
+          <select class="ctl-select" id="qlar-cat" aria-label="Filter by category"><option value="ALL">All categories</option></select>
+          <select class="ctl-select" id="qlar-ev" aria-label="Filter by evidence">
+            <option value="ALL">All evidence tiers</option>
+            <option value="High">High (RCT / GiveWell)</option>
+            <option value="Medium">Medium (Pilots / Policy)</option>
+            <option value="Speculative">Speculative</option>
+          </select>
+          <label style="display:inline-flex;align-items:center;gap:0.35rem;cursor:pointer;">
+            <input type="checkbox" id="qlar-iv-only"> impactverse models only
+          </label>
+          <span class="ctl-count" id="qlar-count">Loading…</span>
+        </div>
+
+        <div class="table-wrap">
+          <table class="almanac-table" id="qlar-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th data-key="name">Cause &amp; Best Marginal Intervention</th>
+                <th>3-Pillar Mix</th>
+                <th class="num" data-key="qlar_total_m">Size (QLAR/yr)</th>
+                <th class="num" data-key="usd_per_qlar">$/QLAR</th>
+                <th class="num" data-key="marg_qlar_per_1k">QLAR/$1k</th>
+                <th class="num" data-key="int_score" aria-sort="descending">INT</th>
+              </tr>
+            </thead>
+            <tbody id="qlar-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-matrix" class="tab-panel" role="tabpanel" hidden>
+        <div class="figure-block">
+          <h2 class="figure-title">Quantitative INT Priority Matrix — Neglectedness vs Empirical Tractability</h2>
+          <p class="figure-sub">Bubble area = annual QLAR lost under active weights. Reversed log X-axis puts ultra-neglected causes on the right; top-right quadrant is the donor sweet spot. Click any bubble to inspect its full breakdown.</p>
+          <div class="figure-svg-wrap" id="qlar-matrix-svg"></div>
+          <div class="ql-legend-row" id="qlar-cat-legend"></div>
+        </div>
+      </section>
+
+      <section id="panel-method" class="tab-panel" role="tabpanel" hidden>
+        <div class="ql-method-grid">
+          <div class="ql-method-item">
+            <h3>1. Why Replacement Level (WAR for Welfare)?</h3>
+            <p>In sports analytics, Wins Above Replacement measures performance against a freely available baseline. For global welfare, QLAR flips the sign to measure preventable shortfall below a healthy, non-poor baseline — defaulting to the <strong>OECD Frontier (86.5 yr LE, 7.2/10 Cantril Ladder)</strong> with live toggles for <strong>Decent Floor (75 yr)</strong> and <strong>Global Median (73 yr)</strong>.</p>
+          </div>
+          <div class="ql-method-item">
+            <h3>2. Three Non-Double-Counted Pillars</h3>
+            <p><strong>Premature Death (YLL)</strong> multiplies annual deaths by remaining replacement life expectancy at age of death. <strong>Illness &amp; Severe Agony (YLD)</strong> splits GBD clinical disability to apply an explicit agony multiplier. <strong>Material Deprivation (QOL)</strong> captures chronic poverty, displacement, and illiteracy via Gallup WELLBYs — with zero mortality assigned to poverty rows so deaths are never double-counted.</p>
+          </div>
+          <div class="ql-method-item">
+            <h3>3. Quantitative INT Scoring (0–100)</h3>
+            <p><strong>Importance (25%)</strong> log-scales annual QLAR lost. <strong>Neglectedness (30%)</strong> log-inverts real annual global aid &amp; public spend per QLAR lost (<code>$/QLAR</code>). <strong>Tractability (45%)</strong> measures marginal QLAR gained per $1,000 via the best proven intervention — linked directly to GiveWell Oct 2026 CEAs and 12 verified <code>impactverse</code> models.</p>
+          </div>
+          <div class="ql-method-item">
+            <h3>4. Honest Caveats</h3>
+            <p>High-leverage policy advocacy (tobacco taxes, lead paint regulation, morphine reform) carries real political failure risk compared to RCT-backed bednets; check the Evidence Confidence badge on every row. Frontier Animal &amp; Catastrophic Risk lenses depend heavily on subjective moral weights and tail probabilities and are strictly opt-in.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+    <div class="ql-tooltip" id="qlar-tooltip" role="tooltip"></div>
+`;
+
 copyDir(path.join(SRC, 'fonts'), path.join(DIST, 'fonts'));
 copyDir(path.join(SRC, 'assets'), path.join(DIST, 'assets'));
 copyDir(path.join(SRC, 'styles'), path.join(DIST, 'styles'));
@@ -1226,6 +1397,15 @@ const PAGES = [
     navKey: 'environment',
     body: ENV_BODY,
     script: 'desk-environment.js',
+  },
+  {
+    out: 'impact/index.html',
+    canonicalPath: '/impact/',
+    title: 'Impact Ledger (QLAR)',
+    description: 'Interactive global and Australian cause-prioritization ledger measuring 43 welfare and health issues by Quality-of-Life-Years Against Replacement (QLAR) and quantitative INT scoring.',
+    navKey: 'impact',
+    body: IMPACT_BODY,
+    script: 'desk-impact.js',
   },
   {
     out: 'about/index.html',

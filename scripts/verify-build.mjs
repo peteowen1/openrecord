@@ -29,6 +29,7 @@ const expectedPages = [
   'health/index.html',
   'cost/index.html',
   'environment/index.html',
+  'impact/index.html',
   'about/index.html',
   'sitemap.xml',
   'robots.txt',
