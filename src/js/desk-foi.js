@@ -1,0 +1,396 @@
+import {
+  DATA_BASE,
+  esc,
+  fetchJson,
+  fmtInt,
+  fmtAud,
+  fmtPct,
+  fmtDate,
+  setText,
+  initTabs,
+  sortBy,
+  bindSortHeaders,
+} from './core.js';
+
+const state = {
+  period: '2024-25',
+  oaicSearch: '',
+  oaicSort: { sortKey: 'received_total', sortDir: 'desc' },
+  dsSearch: '',
+  dsAgency: '',
+  dsLimit: 80,
+  openDatasetId: null,
+  anaoSearch: '',
+  anaoFy: '',
+};
+
+let oaicData = null;
+let catalogData = null;
+let anaoData = null;
+const datasetCache = new Map();
+
+function renderHistorySvg(history) {
+  const el = document.getElementById('foi-history-svg');
+  if (!el || !history?.length) return;
+  const rows = history.filter((h) => h.total_requests > 0);
+  const W = 760, H = 210, L = 58, R = 18, T = 18, B = 32;
+  const maxV = Math.max(...rows.map((r) => r.total_requests), 1);
+  const x = (i) => L + (i / Math.max(1, rows.length - 1)) * (W - L - R);
+  const y = (v) => T + (1 - v / maxV) * (H - T - B);
+  const totalPts = rows.map((r, i) => `${x(i).toFixed(1)},${y(r.total_requests).toFixed(1)}`).join(' ');
+  const otherRows = rows.map((r, i) => ({ i, v: r.other })).filter((p) => p.v !== null && p.v !== undefined);
+  const otherPts = otherRows.map((p) => `${x(p.i).toFixed(1)},${y(p.v).toFixed(1)}`).join(' ');
+
+  const ticks = [0, 0.25, 0.5, 0.75, 1].map((t) => Math.round(maxV * t));
+  const grid = ticks
+    .map(
+      (tv) => `<line x1="${L}" x2="${W - R}" y1="${y(tv).toFixed(1)}" y2="${y(tv).toFixed(1)}" stroke="var(--rule)" stroke-dasharray="2,3" />
+      <text x="${L - 8}" y="${(y(tv) + 4).toFixed(1)}" text-anchor="end" fill="var(--ink-muted)" font-family="var(--font-meta)" font-size="10">${fmtInt(tv)}</text>`
+    )
+    .join('');
+
+  const xLabels = rows
+    .filter((_, i) => i === 0 || i === rows.length - 1 || i % 7 === 0)
+    .map((r) => {
+      const idx = rows.indexOf(r);
+      return `<text x="${x(idx).toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="var(--ink-muted)" font-family="var(--font-meta)" font-size="10">${esc(r.fy.slice(0, 4))}</text>`;
+    })
+    .join('');
+
+  const last = rows[rows.length - 1];
+  const lastOther = otherRows[otherRows.length - 1];
+
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="43-year Commonwealth FOI request volume">
+    ${grid}
+    ${xLabels}
+    <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="${totalPts}" />
+    ${otherPts ? `<polyline fill="none" stroke="var(--brass)" stroke-width="1.9" points="${otherPts}" />` : ''}
+    <circle cx="${x(rows.length - 1).toFixed(1)}" cy="${y(last.total_requests).toFixed(1)}" r="3.5" fill="var(--accent)" />
+    <text x="${(x(rows.length - 1) - 6).toFixed(1)}" y="${(y(last.total_requests) - 7).toFixed(1)}" text-anchor="end" fill="var(--accent)" font-family="var(--font-meta)" font-size="10.5" font-weight="600">Total: ${fmtInt(last.total_requests)}</text>
+    ${
+      lastOther
+        ? `<circle cx="${x(lastOther.i).toFixed(1)}" cy="${y(lastOther.v).toFixed(1)}" r="3.2" fill="var(--brass)" />
+           <text x="${(x(lastOther.i) - 6).toFixed(1)}" y="${(y(lastOther.v) - 7).toFixed(1)}" text-anchor="end" fill="var(--brass)" font-family="var(--font-meta)" font-size="10.5" font-weight="600">Non-personal: ${fmtInt(lastOther.v)}</text>`
+        : ''
+    }
+  </svg>`;
+}
+
+function renderOaicTable() {
+  if (!oaicData) return;
+  const q = state.oaicSearch.trim().toLowerCase();
+  let rows = oaicData.agencies || [];
+  if (q) {
+    rows = rows.filter(
+      (a) =>
+        (a.agency || '').toLowerCase().includes(q) ||
+        (a.portfolio || '').toLowerCase().includes(q)
+    );
+  }
+  const sortKey =
+    state.period === 'ytd' && state.oaicSort.sortKey === 'received_total'
+      ? 'ytd_2526_requests'
+      : state.period === 'ytd' && state.oaicSort.sortKey === 'other_refused_pct'
+      ? 'ytd_2526_other_refused_pct'
+      : state.period === 'ytd' && state.oaicSort.sortKey === 'late_pct'
+      ? 'ytd_2526_late_pct'
+      : state.oaicSort.sortKey;
+
+  const sorted = sortBy(rows, sortKey, state.oaicSort.sortDir);
+  setText('oaic-count', `${fmtInt(sorted.length)} of ${fmtInt(oaicData.agencies.length)} agencies`);
+
+  const tbody = document.getElementById('oaic-tbody');
+  tbody.innerHTML = sorted
+    .slice(0, 150)
+    .map((a) => {
+      const reqs = state.period === 'ytd' ? a.ytd_2526_requests : a.received_total;
+      const refPct = state.period === 'ytd' ? a.ytd_2526_other_refused_pct : a.other_refused_pct;
+      const latePct = state.period === 'ytd' ? a.ytd_2526_late_pct : a.late_pct;
+      const refCls = refPct >= 40 ? 'cell-bad' : refPct <= 15 && refPct !== null ? 'cell-good' : '';
+      const lateCls = latePct >= 30 ? 'cell-bad' : '';
+      return `<tr>
+        <td><span class="cell-primary">${esc(a.agency)}</span><span class="cell-sub">${esc(a.portfolio || 'Independent / Statutory')}</span></td>
+        <td class="num">${fmtInt(reqs)}</td>
+        <td class="num">${fmtInt(a.received_other)}</td>
+        <td class="num ${refCls}">${fmtPct(refPct)}</td>
+        <td class="num ${lateCls}">${fmtPct(latePct)}</td>
+        <td class="num">${a.charges_collected_aud > 0 ? fmtAud(a.charges_collected_aud) : '—'}</td>
+        <td class="num">${a.admin_cost_aud > 0 ? fmtAud(a.admin_cost_aud) : '—'}</td>
+      </tr>`;
+    })
+    .join('');
+}
+
+function renderFeatured() {
+  const wrap = document.getElementById('foi-featured-list');
+  if (!wrap || !catalogData?.featured) return;
+  wrap.innerHTML = catalogData.featured
+    .slice(0, 6)
+    .map(
+      (f) => `<article class="featured-item" data-inspect="${esc(f.id)}">
+        <span class="kicker">${esc(f.tag || f.agency)}</span>
+        <h3>${esc(f.headline)}</h3>
+        <p>${esc(f.blurb)}</p>
+        <div class="cell-sub" style="margin-top:0.45rem;font-family:var(--font-meta)">${esc(f.agency)} · ${fmtInt(f.rows)} rows × ${fmtInt(f.cols)} cols · click to inspect</div>
+      </article>`
+    )
+    .join('');
+  wrap.querySelectorAll('[data-inspect]').forEach((card) => {
+    card.addEventListener('click', () => {
+      const id = card.dataset.inspect;
+      const dsTab = document.querySelector('[data-tab="datasets"]');
+      if (dsTab) dsTab.click();
+      state.dsSearch = '';
+      state.dsAgency = '';
+      const inp = document.getElementById('ds-search');
+      const sel = document.getElementById('ds-agency');
+      if (inp) inp.value = '';
+      if (sel) sel.value = '';
+      openDatasetInspector(id, true);
+    });
+  });
+}
+
+async function openDatasetInspector(id, scrollIntoView = false) {
+  if (state.openDatasetId === id && !scrollIntoView) {
+    state.openDatasetId = null;
+    renderDatasets();
+    return;
+  }
+  state.openDatasetId = id;
+  renderDatasets();
+  const slot = document.getElementById(`drawer-${id}`);
+  if (!slot) return;
+  if (scrollIntoView) slot.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  slot.innerHTML = '<div class="desk-status">Loading verified dataset rows from R2…</div>';
+  try {
+    let ds = datasetCache.get(id);
+    if (!ds) {
+      ds = await fetchJson(`foicommons/datasets/${id}.json`);
+      datasetCache.set(id, ds);
+    }
+    const cols = ds.cols || [];
+    const rows = ds.rows || [];
+    const csvUrl = ds.csv ? `${DATA_BASE}/foicommons/${ds.csv}` : `${DATA_BASE}/foicommons/verified_csv/${id}.csv`;
+    const pdfUrl = ds.pdf_page_url || ds.doc_url || '';
+    slot.innerHTML = `
+      <div class="drawer-head">
+        <div>
+          <span class="kicker">${esc(ds.agency)} · ${esc(ds.ref || '')}</span>
+          <div class="cell-primary" style="margin-top:0.2rem">${esc(ds.title)}</div>
+          ${ds.takeaway ? `<div class="cell-sub" style="margin-top:0.2rem">${esc(ds.takeaway)}</div>` : ''}
+          ${ds.units ? `<div class="cell-sub">Units: ${esc(ds.units)}</div>` : ''}
+        </div>
+        <div class="drawer-actions">
+          <a href="${esc(csvUrl)}" download>Download CSV</a>
+          ${pdfUrl ? `<a href="${esc(pdfUrl)}" target="_blank" rel="noopener">Source PDF (p.${esc(ds.pages || '1')}) ↗</a>` : ''}
+        </div>
+      </div>
+      <div class="mini-table-wrap">
+        <table class="mini-table">
+          <thead><tr>${cols.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead>
+          <tbody>
+            ${rows
+              .slice(0, 60)
+              .map(
+                (r) =>
+                  `<tr>${(Array.isArray(r) ? r : cols.map((c) => r[c]))
+                    .map((cell) => `<td>${esc(cell)}</td>`)
+                    .join('')}</tr>`
+              )
+              .join('')}
+          </tbody>
+        </table>
+      </div>
+      ${rows.length > 60 ? `<div class="cell-sub" style="margin-top:0.45rem">Showing first 60 of ${fmtInt(rows.length)} verified rows — download CSV for the full table.</div>` : ''}
+    `;
+  } catch (err) {
+    slot.innerHTML = `<div class="desk-status is-error">Could not load dataset preview: ${esc(err.message)}</div>`;
+  }
+}
+
+function renderDatasets() {
+  if (!catalogData) return;
+  const q = state.dsSearch.trim().toLowerCase();
+  const ag = state.dsAgency;
+  let rows = catalogData.tables || [];
+  if (ag) rows = rows.filter((t) => t.agency === ag);
+  if (q) {
+    rows = rows.filter((t) => {
+      const hay = `${t.title || ''} ${t.takeaway || ''} ${t.agency || ''} ${t.ref || ''} ${(t.topics || []).join(' ')}`.toLowerCase();
+      return hay.includes(q);
+    });
+  }
+  if (state.openDatasetId && !rows.slice(0, state.dsLimit).some((r) => r.id === state.openDatasetId)) {
+    const pinned = (catalogData.tables || []).find((t) => t.id === state.openDatasetId);
+    if (pinned) rows = [pinned, ...rows.filter((r) => r.id !== state.openDatasetId)];
+  }
+  setText('ds-count', `${fmtInt(rows.length)} verified datasets`);
+
+  const tbody = document.getElementById('ds-tbody');
+  const slice = rows.slice(0, state.dsLimit);
+  tbody.innerHTML = slice
+    .map((t) => {
+      const isOpen = state.openDatasetId === t.id;
+      const csvUrl = t.csv ? `${DATA_BASE}/foicommons/${t.csv}` : `${DATA_BASE}/foicommons/verified_csv/${t.id}.csv`;
+      return `<tr class="is-clickable" data-ds-id="${esc(t.id)}">
+        <td>
+          <span class="cell-primary">${esc(t.title)}</span>
+          ${t.takeaway ? `<span class="cell-sub">${esc(t.takeaway)}</span>` : ''}
+          <span class="cell-sub cell-mono">${esc(t.agency)} · ${esc(t.ref || '')} · ${esc(t.date || '')}</span>
+        </td>
+        <td class="num cell-mono">${fmtInt(t.rows)}×${fmtInt(t.cols)}</td>
+        <td class="num">${fmtInt(t.facts)}</td>
+        <td class="num cell-mono">
+          <a href="${esc(csvUrl)}" download onclick="event.stopPropagation()">CSV</a>
+        </td>
+      </tr>
+      ${isOpen ? `<tr class="drawer-row"><td colspan="4"><div class="drawer-inner" id="drawer-${esc(t.id)}"></div></td></tr>` : ''}`;
+    })
+    .join('');
+
+  tbody.querySelectorAll('tr[data-ds-id]').forEach((tr) => {
+    tr.addEventListener('click', () => openDatasetInspector(tr.dataset.dsId));
+  });
+
+  const moreBtn = document.getElementById('ds-more');
+  if (moreBtn) {
+    moreBtn.hidden = rows.length <= state.dsLimit;
+    moreBtn.textContent = `Show more (${fmtInt(rows.length - state.dsLimit)} remaining)`;
+  }
+}
+
+function renderAnao() {
+  if (!anaoData) return;
+  const q = state.anaoSearch.trim().toLowerCase();
+  let rows = anaoData.audits || [];
+  if (state.anaoFy) rows = rows.filter((a) => a.fy === state.anaoFy);
+  if (q) {
+    rows = rows.filter(
+      (a) =>
+        (a.title || '').toLowerCase().includes(q) ||
+        (a.summary || '').toLowerCase().includes(q)
+    );
+  }
+  setText('anao-count', `${fmtInt(rows.length)} performance audits`);
+  const tbody = document.getElementById('anao-tbody');
+  tbody.innerHTML = rows
+    .map(
+      (a) => `<tr>
+        <td class="cell-mono" style="white-space:nowrap">No. ${esc(a.report_no)}<span class="cell-sub">${esc(a.fy)}</span></td>
+        <td>
+          <a class="cell-primary" href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)} ↗</a>
+          ${a.summary ? `<span class="cell-sub">${esc(a.summary)}</span>` : ''}
+        </td>
+        <td class="num cell-mono" style="white-space:nowrap">${esc(fmtDate(a.published_date))}</td>
+      </tr>`
+    )
+    .join('');
+}
+
+async function loadCatalogOnce() {
+  if (catalogData) return;
+  const status = document.getElementById('ds-status');
+  if (status) status.textContent = 'Loading 5,723 verified FOI datasets from R2…';
+  try {
+    catalogData = await fetchJson('foicommons/catalog_slim.json');
+    if (status) status.textContent = '';
+    const sel = document.getElementById('ds-agency');
+    if (sel) {
+      const agencies = [...new Set((catalogData.tables || []).map((t) => t.agency).filter(Boolean))].sort();
+      sel.innerHTML = `<option value="">All ${agencies.length} agencies</option>` + agencies.map((a) => `<option value="${esc(a)}">${esc(a)}</option>`).join('');
+    }
+    renderFeatured();
+    renderDatasets();
+  } catch (err) {
+    if (status) {
+      status.classList.add('is-error');
+      status.textContent = `Could not load verified dataset catalog: ${err.message}`;
+    }
+  }
+}
+
+async function boot() {
+  initTabs(document, (panelId) => {
+    if (panelId === 'panel-datasets') loadCatalogOnce();
+  });
+
+  bindSortHeaders(document.getElementById('oaic-table'), state.oaicSort, renderOaicTable);
+
+  document.getElementById('oaic-search')?.addEventListener('input', (e) => {
+    state.oaicSearch = e.target.value;
+    renderOaicTable();
+  });
+  document.querySelectorAll('[data-period]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.period = btn.dataset.period;
+      document.querySelectorAll('[data-period]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderOaicTable();
+    });
+  });
+
+  document.getElementById('ds-search')?.addEventListener('input', (e) => {
+    state.dsSearch = e.target.value;
+    state.dsLimit = 80;
+    renderDatasets();
+  });
+  document.getElementById('ds-agency')?.addEventListener('change', (e) => {
+    state.dsAgency = e.target.value;
+    state.dsLimit = 80;
+    renderDatasets();
+  });
+  document.getElementById('ds-more')?.addEventListener('click', () => {
+    state.dsLimit += 100;
+    renderDatasets();
+  });
+
+  document.getElementById('anao-search')?.addEventListener('input', (e) => {
+    state.anaoSearch = e.target.value;
+    renderAnao();
+  });
+  document.getElementById('anao-fy')?.addEventListener('change', (e) => {
+    state.anaoFy = e.target.value;
+    renderAnao();
+  });
+
+  try {
+    const [manifest, oaic, anao] = await Promise.all([
+      fetchJson('foicommons/manifest.json'),
+      fetchJson('foicommons/oaic_scorecard.json'),
+      fetchJson('foicommons/anao_audits.json'),
+    ]);
+    oaicData = oaic;
+    anaoData = anao;
+
+    setText('foi-updated', fmtDate(manifest.built_at));
+    setText('kpi-foi-datasets', fmtInt(manifest.totals?.verified_datasets));
+    setText('kpi-foi-datasets-sub', `Across ${fmtInt(manifest.totals?.agencies_with_verified)} agencies · ${fmtInt(manifest.totals?.verified_facts)} verified facts`);
+    setText('kpi-foi-refusal', fmtPct(oaic.ytd_totals?.other_refused_pct));
+    setText('kpi-foi-refusal-sub', `${oaic.ytd_fy} public-interest refusal (up from ${fmtPct(oaic.totals?.other_refused_pct)} in ${oaic.fy})`);
+    setText('kpi-foi-late', fmtPct(oaic.ytd_totals?.late_pct));
+    setText('kpi-foi-late-sub', `${fmtInt(oaic.totals?.requests_total)} total requests in ${oaic.fy}`);
+    setText('kpi-foi-cost', fmtAud(oaic.totals?.admin_cost_aud));
+    setText('kpi-foi-cost-sub', `${fmtAud(oaic.totals?.cost_per_request_aud)} avg cost / request · ${fmtAud(oaic.totals?.charges_collected_aud)} collected`);
+
+    renderHistorySvg(oaic.history);
+    renderOaicTable();
+
+    const fySel = document.getElementById('anao-fy');
+    if (fySel && anao.by_fy) {
+      const fys = Object.keys(anao.by_fy).sort().reverse();
+      fySel.innerHTML = `<option value="">All years (${anao.total_harvested})</option>` + fys.map((f) => `<option value="${esc(f)}">${esc(f)} (${anao.by_fy[f]})</option>`).join('');
+    }
+    renderAnao();
+
+    /* Warm verified catalog in background so Datasets tab opens instantaneously */
+    loadCatalogOnce();
+  } catch (err) {
+    const s = document.getElementById('oaic-status');
+    if (s) {
+      s.classList.add('is-error');
+      s.textContent = `Error loading FOI data from R2: ${err.message}`;
+    }
+  }
+}
+
+boot();

@@ -1,0 +1,65 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const DIST = path.join(ROOT, 'dist');
+
+/* 1. Syntax-check every JS file */
+for (const dir of ['src/js', 'scripts']) {
+  const full = path.join(ROOT, dir);
+  for (const f of fs.readdirSync(full).filter((n) => n.endsWith('.js') || n.endsWith('.mjs'))) {
+    execFileSync(process.execPath, ['--check', path.join(full, f)], { stdio: 'inherit' });
+  }
+}
+
+/* 2. Build production (INCLUDE_DRAFTS=0) and verify strict draft exclusion */
+execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'build.mjs')], {
+  env: { ...process.env, INCLUDE_DRAFTS: '0' },
+  stdio: 'inherit',
+});
+
+const expectedPages = [
+  'index.html',
+  'foi/index.html',
+  'housing/index.html',
+  'spend/index.html',
+  'health/index.html',
+  'cost/index.html',
+  'environment/index.html',
+  'about/index.html',
+  'sitemap.xml',
+  'robots.txt',
+  'feed.xml',
+  '_headers',
+];
+
+for (const rel of expectedPages) {
+  const p = path.join(DIST, rel);
+  assert.ok(fs.existsSync(p), `Missing production output: ${rel}`);
+}
+assert.ok(!fs.existsSync(path.join(DIST, 'drafts')), 'Production build MUST NOT include dist/drafts/');
+
+/* 3. Verify every local asset/script/style reference resolves inside dist/ */
+for (const rel of expectedPages.filter((x) => x.endsWith('.html'))) {
+  const html = fs.readFileSync(path.join(DIST, rel), 'utf8');
+  assert.ok(!html.includes('/drafts/'), `Production page ${rel} must not link to /drafts/`);
+  const refs = [...html.matchAll(/(?:src|href)="(\/[^"#?]+)"/g)].map((m) => m[1]);
+  for (const ref of refs) {
+    const clean = ref.replace(/^\//, '');
+    const target = clean.endsWith('/') || clean === '' ? path.join(DIST, clean, 'index.html') : path.join(DIST, clean);
+    assert.ok(fs.existsSync(target), `Broken internal link ${ref} in ${rel}`);
+  }
+}
+
+/* 4. Build with drafts (INCLUDE_DRAFTS=1) and verify noindex + drafts hub */
+execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'build.mjs'), '--drafts'], {
+  stdio: 'inherit',
+});
+assert.ok(fs.existsSync(path.join(DIST, 'drafts/index.html')), 'Draft build missing drafts/index.html');
+const draftsHtml = fs.readFileSync(path.join(DIST, 'drafts/index.html'), 'utf8');
+assert.ok(draftsHtml.includes('noindex, nofollow'), 'Drafts hub must carry noindex, nofollow');
+
+console.log('OK: JS syntax, production build (0 drafts), all internal asset/page links, and dev drafts build verified.');
