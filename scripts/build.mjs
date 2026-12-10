@@ -198,7 +198,7 @@ const HOME_BODY = `
         </div>
 
         <aside class="almanac-col" aria-label="Live national indicators">
-          <h2 class="col-label">Live National Index <span>6 open feeds</span></h2>
+          <h2 class="col-label">Live National Index <span>7 open feeds</span></h2>
 
           <a class="index-entry" href="/foi/">
             <div class="index-meta"><span>01 · FOI Secrecy</span><span class="index-stat" id="fp-idx-foi">42.3% refused</span></div>
@@ -234,6 +234,12 @@ const HOME_BODY = `
             <div class="index-meta"><span>06 · Environment</span><span class="index-stat" id="fp-idx-env">27,151 t PM2.5</span></div>
             <span class="index-title">Industrial air &amp; heavy-metal emissions by postcode</span>
             <p class="index-dek">National Pollutant Inventory across 2,514 facilities and 923 Australian postcodes.</p>
+          </a>
+
+          <a class="index-entry" href="/impact/">
+            <div class="index-meta"><span>07 · Global &amp; AU Impact</span><span class="index-stat" id="fp-idx-impact">3.14B QLAR/yr</span></div>
+            <span class="index-title">43 global &amp; Australian issues ranked against replacement</span>
+            <p class="index-dek">Interactive QLAR welfare ledger scoring deaths, illness/agony, and poverty on Important × Neglected × Tractable.</p>
           </a>
         </aside>
       </section>
@@ -316,6 +322,29 @@ const HOME_BODY = `
           <p>Look up fine particulate matter (PM2.5), sulfur dioxide, nitrogen oxides, lead, and mercury reported by 2,514 industrial sites across 923 Australian postcodes.</p>
           <div class="desk-foot"><span>DCCEEW · NPI</span><strong id="fp-env-foot">Live</strong></div>
         </article>
+      </section>
+
+      <div class="section-rule-head">
+        <h2>Global &amp; Australian Cause Prioritization</h2>
+        <span>QLAR · Replacement-level welfare ledger · 43 issues</span>
+      </div>
+
+      <section class="impact-feature" aria-label="Desk 07 Impact Ledger feature">
+        <a href="/impact/" class="impact-feature-art" aria-label="Open Desk 07 Impact Ledger">
+          <img src="/assets/desk-impact.jpg" alt="Woodcut editorial illustration of four figures ascending from hardship to a sunlit replacement-level horizon" loading="lazy">
+        </a>
+        <div class="impact-feature-plate">
+          <span class="impact-feature-kicker">Desk 07 · Global &amp; Australian Welfare Ledger</span>
+          <h3><a href="/impact/">QLAR — Sizing &amp; Ranking Issues Against Replacement</a></h3>
+          <hr class="ql-wip-rule">
+          <p class="impact-feature-dek">Like WAR in sports analytics, Quality-of-Life-Years Against Replacement measures preventable shortfall below a healthy, non-poor baseline across deaths, illness/agony, and deprivation — then ranks 43 global and Australian issues quantitatively on Important × Neglected × Tractable.</p>
+          <hr class="ql-wip-rule">
+          <div class="impact-feature-meta">
+            <span>GBD 2021 · WHO · World Bank PIP · AIHW · GiveWell · impactverse</span>
+            <strong>3.14B global QLAR/yr · 43 issues</strong>
+          </div>
+          <a class="ql-wip-btn" href="/impact/">Open the Impact Ledger &rarr;</a>
+        </div>
       </section>
     </div>
 `;
@@ -1027,6 +1056,7 @@ const ABOUT_BODY = `
           <li><strong>Public Hospitals (<code>/health/</code>):</strong> Weekly sync from the AIHW MyHospitals public API covering 351 public hospitals and 11 elective surgery categories.</li>
           <li><strong>Cost of Living (<code>/cost/</code>):</strong> Daily Consumer Data Right (CDR) banking and energy product reference data, AEMO NEMWEB 5-minute wholesale dispatch prices, and WA Government FuelWatch RSS.</li>
           <li><strong>Environment (<code>/environment/</code>):</strong> Annual National Pollutant Inventory (NPI) facility-level air and heavy-metal emissions from DCCEEW via data.gov.au.</li>
+          <li><strong>Impact Ledger (<code>/impact/</code>):</strong> Interactive Quality-of-Life-Years Against Replacement (QLAR) cause-prioritization ledger covering 30 global human welfare issues, 8 Australian domestic issues, and 5 optional frontier causes — calibrated against GBD 2021, WHO, World Bank PIP, AIHW, GiveWell, and 12 <code>impactverse</code> models.</li>
         </ul>
 
         <h2>Corrections &amp; contact</h2>
@@ -1161,16 +1191,26 @@ fs.rmSync(DIST, { recursive: true, force: true });
 fs.mkdirSync(DIST, { recursive: true });
 
 const IMPACT_BODY = `
-    <div class="wrap desk-main">
-      <header class="desk-head">
-        <div>
-          <span class="kicker">Desk 07 · Global &amp; Australian Welfare Ledger</span>
-          <h1>QLAR — Issues Ranked Against Replacement</h1>
-          <p class="standfirst">Like WAR in sports analytics, Quality-of-Life-Years Against Replacement (QLAR) sizes preventable shortfall below a healthy, non-poor baseline across deaths, illness/agony, and deprivation — then ranks 43 global and Australian issues quantitatively on Important × Neglected × Tractable.</p>
+    <div class="wrap desk-main ql-desk-main">
+      <header class="ql-wip-cover">
+        <div class="ql-wip-art">
+          <img src="/assets/desk-impact-banner.jpg" alt="Woodcut editorial illustration of four figures ascending from a stormy pit up stone steps through a classical arch to a sunlit plateau aligned with a dotted replacement horizon" fetchpriority="high">
         </div>
-        <div class="desk-provenance">
-          <div>Sources: GBD 2021 · WHO · World Bank PIP · AIHW · GiveWell · impactverse</div>
-          <div><a href="/assets/qlar_causes_v1.json" download>Download qlar_causes_v1.json (43 causes)</a></div>
+        <div class="ql-wip-plate">
+          <div class="ql-wip-title-row">
+            <h1>QLAR — Sizing &amp; Ranking Issues Against Replacement</h1>
+            <p class="ql-wip-byline"><strong>Desk 07 · Global &amp; Australian Welfare Ledger</strong> &nbsp;·&nbsp; 43 Issues &nbsp;·&nbsp; 12 impactverse Models</p>
+          </div>
+          <hr class="ql-wip-rule">
+          <p class="ql-wip-dek">Like WAR in sports analytics, Quality-of-Life-Years Against Replacement (QLAR) measures preventable life-years lost below a healthy, non-poor baseline across premature death, illness/agony, and deprivation — then ranks issues quantitatively on Important &times; Neglected &times; Tractable.</p>
+          <hr class="ql-wip-rule">
+          <div class="ql-wip-foot">
+            <span class="ql-wip-sources">Sources: GBD 2021 · WHO · World Bank PIP · AIHW · GiveWell · impactverse</span>
+            <div class="ql-wip-actions">
+              <a class="ql-wip-btn" href="#ql-controls">Adjust Weights &amp; Baselines &darr;</a>
+              <a class="ql-wip-btn ql-wip-btn-ghost" href="/assets/qlar_causes_v1.json" download>Download JSON (43 causes)</a>
+            </div>
+          </div>
         </div>
       </header>
 
@@ -1197,7 +1237,7 @@ const IMPACT_BODY = `
         </div>
       </section>
 
-      <section class="ql-control-panel" aria-label="Lens, Replacement Baseline and Moral Weight Controls">
+      <section class="ql-control-panel" id="ql-controls" aria-label="Lens, Replacement Baseline and Moral Weight Controls">
         <div>
           <div class="ql-ctl-lbl">0. Cause Universe / Lens</div>
           <div class="ql-btn-row" id="lens-group" role="group" aria-label="Cause Universe">

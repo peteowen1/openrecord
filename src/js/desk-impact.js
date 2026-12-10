@@ -152,12 +152,12 @@ function renderShortfallRibbon(rows) {
       <line x1="12" y1="18" x2="972" y2="18" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="5,3" />
       <text x="12" y="12" font-family="var(--font-meta)" font-size="11" font-weight="600" fill="var(--accent)">REPLACEMENT HORIZON · ${esc(bl.label.toUpperCase())} (${bl.le0} YR LE · ${bl.cantril}/10 WELLBEING)</text>
       <text x="972" y="12" text-anchor="end" font-family="var(--font-meta)" font-size="11" font-weight="600" fill="var(--ink)">-${fmtB(tot)} QLAR / YR (${rows.length} ISSUES)</text>
-      <rect x="12" y="25" width="${wM.toFixed(1)}" height="28" fill="#163066" />
-      <rect x="${(12 + wM).toFixed(1)}" y="25" width="${wH.toFixed(1)}" height="28" fill="#96281B" />
-      <rect x="${(12 + wM + wH).toFixed(1)}" y="25" width="${wD.toFixed(1)}" height="28" fill="#A65E14" />
+      <rect x="12" y="25" width="${wM.toFixed(1)}" height="28" fill="#1B3B7B" />
+      <rect x="${(12 + wM).toFixed(1)}" y="25" width="${wH.toFixed(1)}" height="28" fill="#DF5B34" />
+      <rect x="${(12 + wM + wH).toFixed(1)}" y="25" width="${wD.toFixed(1)}" height="28" fill="#D49B2A" />
       ${pM >= 9 ? `<text x="${(12 + wM / 2).toFixed(1)}" y="43" text-anchor="middle" font-family="var(--font-meta)" font-size="11.5" font-weight="600" fill="#F5F2EA">DEATH ${pM.toFixed(0)}%</text>` : ''}
       ${pH >= 9 ? `<text x="${(12 + wM + wH / 2).toFixed(1)}" y="43" text-anchor="middle" font-family="var(--font-meta)" font-size="11.5" font-weight="600" fill="#F5F2EA">ILLNESS &amp; AGONY ${pH.toFixed(0)}%</text>` : ''}
-      ${pD >= 9 ? `<text x="${(12 + wM + wH + wD / 2).toFixed(1)}" y="43" text-anchor="middle" font-family="var(--font-meta)" font-size="11.5" font-weight="600" fill="#F5F2EA">DEPRIVATION ${pD.toFixed(0)}%</text>` : ''}
+      ${pD >= 9 ? `<text x="${(12 + wM + wH + wD / 2).toFixed(1)}" y="43" text-anchor="middle" font-family="var(--font-meta)" font-size="11.5" font-weight="600" fill="#141414">DEPRIVATION ${pD.toFixed(0)}%</text>` : ''}
       <text x="12" y="71" font-family="var(--font-meta)" font-size="10.8" fill="var(--ink-soft)">Premature Death: ${fmtB(totM)} (${pM.toFixed(0)}%)  ·  Illness &amp; Agony: ${fmtB(totH)} (${pH.toFixed(0)}%)  ·  Poverty &amp; Deprivation: ${fmtB(totD)} (${pD.toFixed(0)}%)</text>
       <text x="12" y="88" font-family="var(--font-meta)" font-size="10.4" fill="var(--ink-muted)">Active Weights: Death ${state.w_mort.toFixed(1)}× · Illness ${state.w_health.toFixed(1)}× (Agony ${state.w_agony.toFixed(1)}×) · Deprivation ${state.w_dep.toFixed(1)}×</text>
     </svg>
@@ -365,9 +365,9 @@ function renderAll() {
       </td>
       <td style="min-width:136px">
         <div class="ql-stack-bar" title="Death ${pM.toFixed(0)}% · Illness/Agony ${pH.toFixed(0)}% · Deprivation ${pD.toFixed(0)}%">
-          <span style="width:${pM.toFixed(1)}%;background:#163066"></span>
-          <span style="width:${pH.toFixed(1)}%;background:#96281B"></span>
-          <span style="width:${pD.toFixed(1)}%;background:#A65E14"></span>
+          <span style="width:${pM.toFixed(1)}%;background:#1B3B7B"></span>
+          <span style="width:${pH.toFixed(1)}%;background:#DF5B34"></span>
+          <span style="width:${pD.toFixed(1)}%;background:#D49B2A"></span>
         </div>
         <div class="cell-mono" style="font-size:0.71rem;color:var(--ink-muted)">D:${pM.toFixed(0)}% · H:${pH.toFixed(0)}% · P:${pD.toFixed(0)}%</div>
       </td>
