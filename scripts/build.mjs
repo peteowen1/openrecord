@@ -20,6 +20,7 @@ const NAV = [
   { key: 'health', label: 'Hospitals', href: '/health/' },
   { key: 'cost', label: 'Cost of Living', href: '/cost/' },
   { key: 'environment', label: 'Environment', href: '/environment/' },
+  { key: 'crosslinks', label: 'Cross-Links', href: '/crosslinks/' },
   { key: 'impact', label: 'Impact', href: '/impact/' },
   { key: 'about', label: 'About', href: '/about/' },
 ];
@@ -80,7 +81,7 @@ function renderPage({ title, description, canonicalPath, navKey, body, script = 
   <link rel="preload" href="/fonts/source-serif-4-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/libre-franklin-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles/fonts.css">
-  <link rel="stylesheet" href="/styles/almanac.css?v=5">
+  <link rel="stylesheet" href="/styles/almanac.css?v=6">
   <script>
     (function () {
       try {
@@ -149,6 +150,7 @@ ${body}
             <li><a href="/health/">Public Hospital Waits (AIHW)</a></li>
             <li><a href="/cost/">Cost of Living (CDR, AEMO, Fuel)</a></li>
             <li><a href="/environment/">Industrial Pollution (NPI)</a></li>
+            <li><a href="/crosslinks/">Cross-Dataset Investigations</a></li>
             <li><a href="/impact/">Global &amp; Australian Impact Ledger (QLAR)</a></li>
           </ul>
         </div>
@@ -170,8 +172,8 @@ ${body}
     </div>
   </footer>
 
-  <script type="module" src="/js/core.js?v=5"></script>
-  ${script ? `<script type="module" src="/js/${script}?v=5"></script>` : ''}
+  <script type="module" src="/js/core.js?v=7"></script>
+  ${script ? `<script type="module" src="/js/${script}?v=7"></script>` : ''}
 </body>
 </html>
 `;
@@ -409,9 +411,27 @@ const HOME_BODY = `
       </section>
 
       <div class="section-rule-head">
-        <h2>Global &amp; Australian Cause Prioritization</h2>
-        <span>QLAR · Replacement-level welfare ledger · 43 issues</span>
+        <h2>Cross-Dataset Investigations &amp; Cause Prioritization</h2>
+        <span>Original live joins across Australian &amp; global public records</span>
       </div>
+
+      <section class="impact-feature" style="background:#806686;margin-bottom:1.5rem;" aria-label="Desk 08 Cross-Dataset Investigations feature">
+        <a href="/crosslinks/" class="impact-feature-art" style="background:#806686;" aria-label="Open Desk 08 Cross-Dataset Investigations">
+          <img src="/assets/desk-crosslinks.jpg" alt="Woodcut editorial illustration linking an archival ledger, terraced house, hospital clocktower, and industrial smokestacks with dashed survey lines" loading="lazy">
+        </a>
+        <div class="impact-feature-plate" style="background:#F2E2B8;">
+          <span class="impact-feature-kicker">Desk 08 · Original Live Cross-Joins</span>
+          <h3><a href="/crosslinks/">Connecting Housing, Hospitals, Pollution &amp; Secrecy</a></h3>
+          <hr class="ql-wip-rule">
+          <p class="impact-feature-dek">Four live cross-dataset joins nobody else in Australia maintains: NSW housing pipelines vs overcrowded EDs (ρ = −0.52), 68 hospitals near top industrial polluters, agency FOI secrecy vs AusTender blowouts, and 2024–25 ATO Corporate Tax × Contractors &amp; Polluters.</p>
+          <hr class="ql-wip-rule">
+          <div class="impact-feature-meta">
+            <span>AIHW × NSW DA × NPI × OAIC × AusTender × ATO</span>
+            <strong>4 live cross-joins</strong>
+          </div>
+          <a class="ql-wip-btn" href="/crosslinks/">Explore Cross-Links &rarr;</a>
+        </div>
+      </section>
 
       <section class="impact-feature" aria-label="Desk 07 Impact Ledger feature">
         <a href="/impact/" class="impact-feature-art" aria-label="Open Desk 07 Impact Ledger">
@@ -529,6 +549,13 @@ const FOI_BODY = `
           </div>
         </div>
 
+        <div class="view-toggle-bar" role="group" aria-label="OAIC table view">
+          <span class="view-toggle-lbl">Table View:</span>
+          <button type="button" class="ctl-btn" data-fview="overview" aria-pressed="true">Overview &amp; Refusals</button>
+          <button type="button" class="ctl-btn" data-fview="exemptions" aria-pressed="false">Secrecy Exemptions (s34 / s47C) &amp; Cost</button>
+          <span class="view-toggle-hint">Hover any column header for definition</span>
+        </div>
+
         <div class="controls-bar">
           <input class="ctl-input" id="oaic-search" type="search" placeholder="Filter agency or portfolio…">
           <button type="button" class="ctl-btn" data-period="2024-25" aria-pressed="true">FY 2024–25</button>
@@ -538,17 +565,7 @@ const FOI_BODY = `
 
         <div class="table-wrap">
           <table class="almanac-table" id="oaic-table">
-            <thead>
-              <tr>
-                <th data-sort="agency" data-default-dir="asc" data-tip="Commonwealth government agency or statutory authority and its parent ministerial portfolio.">Agency &amp; Portfolio</th>
-                <th class="num" data-sort="received_total" data-tip="Total Freedom of Information requests received (personal + non-personal).">Requests</th>
-                <th class="num" data-sort="received_other" data-tip="Non-personal / public-interest FOI requests (policy, contracts, statistics, and agency records).">Public-Interest</th>
-                <th class="num" data-sort="other_refused_pct" data-tip="Share of decided public-interest FOI requests refused in full (higher means more secretive).">PI Refused %</th>
-                <th class="num" data-sort="late_pct" data-tip="Share of FOI decisions finalised past the statutory 30-day deadline (including approved extensions).">Late %</th>
-                <th class="num" data-sort="charges_collected_aud" data-tip="Total FOI processing fees collected from applicants in the reporting year.">Charges Collected</th>
-                <th class="num" data-sort="admin_cost_aud" data-tip="Reported internal agency staff and processing cost of administering the FOI Act.">Admin Cost</th>
-              </tr>
-            </thead>
+            <thead id="oaic-thead"></thead>
             <tbody id="oaic-tbody"></tbody>
           </table>
         </div>
@@ -705,24 +722,19 @@ const HOUSING_BODY = `
       </section>
 
       <section id="panel-councils" class="tab-panel" role="tabpanel" hidden>
+        <div class="view-toggle-bar" role="group" aria-label="Council table view">
+          <span class="view-toggle-lbl">Table View:</span>
+          <button type="button" class="ctl-btn" data-hview-c="speed" aria-pressed="true">Approvals &amp; Speed</button>
+          <button type="button" class="ctl-btn" data-hview-c="backlog" aria-pressed="false">Backlog Queue Age &amp; Refusals</button>
+          <span class="view-toggle-hint">Hover any column header for definition</span>
+        </div>
         <div class="controls-bar">
           <input class="ctl-input" id="councils-search" type="search" placeholder="Search NSW council…">
           <span class="ctl-count" id="councils-count">Loading…</span>
         </div>
         <div class="table-wrap">
           <table class="almanac-table" id="councils-table">
-            <thead>
-              <tr>
-                <th data-sort="council" data-default-dir="asc" data-tip="NSW Local Government Area (council) planning authority.">Council</th>
-                <th class="num" data-sort="da_count" data-tip="Development Applications determined over the past 60 days.">DAs (60d)</th>
-                <th class="num" data-sort="median_days" data-tip="Typical (median) calendar days from DA lodgement to determination — lower is faster.">Median Wait</th>
-                <th class="num" data-sort="p90_days" data-tip="90th-percentile DA wait: 1 in 10 applicants waited at least this many days.">P90 Wait</th>
-                <th class="num" data-sort="dwellings_approved" data-tip="New residential dwellings approved in the tracked period.">Dwellings Approved</th>
-                <th class="num" data-sort="backlog_das" data-tip="Open Development Applications currently lodged and awaiting a decision.">Backlog DAs</th>
-                <th class="num" data-sort="backlog_dwellings" data-tip="Proposed new homes currently sitting in the council’s undecided DA queue.">Backlog Dwellings</th>
-                <th class="num" data-sort="approved_cost_aud" data-tip="Estimated total construction value of recently approved DAs.">Approved Value</th>
-              </tr>
-            </thead>
+            <thead id="councils-thead"></thead>
             <tbody id="councils-tbody"></tbody>
           </table>
         </div>
@@ -1208,6 +1220,12 @@ const ENV_BODY = `
       </section>
 
       <section id="panel-fac" class="tab-panel" role="tabpanel" hidden>
+        <div class="view-toggle-bar" role="group" aria-label="Facility pollutant view">
+          <span class="view-toggle-lbl">Table View:</span>
+          <button type="button" class="ctl-btn" data-eview="air" aria-pressed="true">Air &amp; Particulates (PM2.5, PM10, SO&#8322;, NOx)</button>
+          <button type="button" class="ctl-btn" data-eview="toxins" aria-pressed="false">Heavy Metals &amp; Carcinogens (Lead, Mercury, Arsenic, Benzene)</button>
+          <span class="view-toggle-hint">Hover any column header for definition</span>
+        </div>
         <div class="controls-bar">
           <input class="ctl-input" id="env-fac-search" type="search" placeholder="Search facility, company, industry, or town…">
           <button type="button" class="ctl-btn" data-fac-focus="all" aria-pressed="true">All Top 300</button>
@@ -1218,16 +1236,7 @@ const ENV_BODY = `
         </div>
         <div class="table-wrap">
           <table class="almanac-table" id="env-fac-table">
-            <thead>
-              <tr>
-                <th data-sort="facility" data-default-dir="asc">Facility, Company &amp; Industry</th>
-                <th class="num" data-sort="pm25_kg">PM2.5</th>
-                <th class="num" data-sort="so2_kg">SO&#8322;</th>
-                <th class="num" data-sort="nox_kg">NOx</th>
-                <th class="num" data-sort="lead_kg">Lead</th>
-                <th class="num" data-sort="mercury_kg">Mercury</th>
-              </tr>
-            </thead>
+            <thead id="env-fac-thead"></thead>
             <tbody id="env-fac-tbody"></tbody>
           </table>
         </div>
@@ -1406,6 +1415,190 @@ function buildDrafts() {
 const t0 = performance.now();
 fs.rmSync(DIST, { recursive: true, force: true });
 fs.mkdirSync(DIST, { recursive: true });
+
+const CROSSLINKS_BODY = `
+    <div class="wrap desk-main">
+      <header class="ql-wip-cover theme-crosslinks">
+        <div class="ql-wip-art">
+          <img src="/assets/desk-crosslinks-banner.jpg" alt="Woodcut editorial illustration linking an archival ledger, terraced house, hospital clocktower, and industrial smokestacks with dashed survey lines" fetchpriority="high">
+        </div>
+        <div class="ql-wip-plate">
+          <h1>Cross-Dataset Australian Investigations</h1>
+          <p class="ql-wip-byline"><strong>Desk 08 · Original Live Cross-Joins</strong> &nbsp;·&nbsp; Housing × Hospitals &nbsp;·&nbsp; Pollution × Hospitals &nbsp;·&nbsp; FOI × Blowouts &nbsp;·&nbsp; ATO Tax × Contractors</p>
+          <hr class="ql-wip-rule">
+          <p class="ql-wip-dek">Live, auto-updating joins across official government datasets that agencies publish in separate silos — computed directly from Open Record’s primary AIHW, NSW OnlineDA, NPI, OAIC, AusTender, AEC, and 2024–25 ATO Corporate Tax feeds.</p>
+          <hr class="ql-wip-rule">
+          <div class="ql-wip-foot">
+            <span class="ql-wip-sources">Sources: AIHW · NSW OnlineDA · NPI · OAIC · AusTender · AEC · ATO 2024–25</span>
+            <div class="ql-wip-actions">
+              <a class="ql-wip-btn" href="#cl-tabs">Explore 4 Live Cross-Joins &darr;</a>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <section class="stat-ledger" aria-label="Cross-dataset headline metrics">
+        <div class="stat-cell">
+          <div class="stat-k">Housing × ED Correlation</div>
+          <div class="stat-v is-bad" id="kpi-cl-rho">—</div>
+          <div class="stat-sub" id="kpi-cl-rho-sub">Loading NSW LHD join…</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-k">Hospitals Near Polluters</div>
+          <div class="stat-v is-accent" id="kpi-cl-poll">—</div>
+          <div class="stat-sub" id="kpi-cl-poll-sub">Loading 15 km spatial join…</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-k">Defence Overruns</div>
+          <div class="stat-v is-bad" id="kpi-cl-def">—</div>
+          <div class="stat-sub" id="kpi-cl-def-sub">Loading FOI × AusTender…</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-k">Agencies Cross-Matched</div>
+          <div class="stat-v" id="kpi-cl-matched">—</div>
+          <div class="stat-sub" id="kpi-cl-matched-sub">OAIC FOI × AusTender OCDS</div>
+        </div>
+      </section>
+
+      <section class="desk-findings" style="--desk-pillar:var(--pillar-crosslinks)" aria-label="Key cross-dataset findings">
+        <div class="desk-findings-head">
+          <h2>What the Cross-Joins Reveal</h2>
+          <span>Computed live across 5 government APIs</span>
+        </div>
+        <div class="findings-grid">
+          <div class="finding-item"><div class="finding-k">01 · Growth Corridor Crunch</div><p class="finding-v" id="cl-find-1">Joining NSW councils to Local Health Districts…</p></div>
+          <div class="finding-item"><div class="finding-k">02 · Toxic Hospital Corridors</div><p class="finding-v" id="cl-find-2">Running Haversine spatial join (663 hospitals × 300 emitters)…</p></div>
+          <div class="finding-item"><div class="finding-k">03 · Secrecy × Blowouts Hotspot</div><p class="finding-v" id="cl-find-3">Joining OAIC FOI refusals to AusTender overruns…</p></div>
+        </div>
+      </section>
+
+      <div class="desk-tabs" id="cl-tabs" role="tablist">
+        <button class="desk-tab" role="tab" aria-selected="true" aria-controls="panel-crunch" data-tab="crunch">1. NSW Housing × Hospitals</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-poll" data-tab="pollution">2. Hospitals × Pollution</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-sec" data-tab="secrecy">3. FOI Secrecy × Blowouts</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-ato" data-tab="tax">4. ATO Corporate Tax (2024–25)</button>
+      </div>
+
+      <div id="cl-status" class="desk-status"></div>
+
+      <section id="panel-crunch" class="tab-panel" role="tabpanel">
+        <div class="note-strip">
+          <strong>Honest caveat:</strong> Metro hospitals also treat higher-acuity patients than regional towns, so housing approvals did not cause today’s ED waits. The policy insight is forward-looking: NSW is queuing tens of thousands of new households directly into hospital catchments already operating at 31–43% ED ≤4h.
+        </div>
+        <div class="figure-block">
+          <h2 class="figure-title">NSW Housing Pipeline vs Local Health District Emergency Throughput</h2>
+          <p class="figure-sub">Bubble area = annual LHD emergency presentations. Top-left quadrant flags high-growth catchments whose hospitals are already most overcrowded.</p>
+          <div class="figure-svg-wrap" id="cl-crunch-svg"></div>
+        </div>
+        <div class="table-wrap">
+          <table class="almanac-table" id="cl-crunch-table">
+            <thead>
+              <tr>
+                <th data-sort="lhd" data-default-dir="asc" data-tip="Official NSW Health Local Health District mapped to its constituent councils.">NSW Local Health District</th>
+                <th class="num" data-sort="approved" data-tip="New dwellings approved by constituent councils in the recent 60-day NSW OnlineDA window.">Approved (60d)</th>
+                <th class="num" data-sort="backlog" data-tip="Proposed dwellings currently sitting in undecided council DA backlogs.">Backlog Homes</th>
+                <th class="num" data-sort="pipeline" data-tip="Combined recent approvals + undecided backlog dwellings entering this hospital catchment.">Total Pipeline</th>
+                <th class="num" data-sort="w_ed4" data-default-dir="asc" data-tip="Presentation-weighted share of emergency patients departing within 4 hours across all LHD public hospitals.">Weighted ED &le;4h</th>
+                <th data-tip="Most overcrowded anchor hospital inside this Local Health District.">Most Stretched Hospital</th>
+              </tr>
+            </thead>
+            <tbody id="cl-crunch-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-poll" class="tab-panel" role="tabpanel" hidden>
+        <div class="view-toggle-bar" role="group" aria-label="Spatial join radius">
+          <span class="view-toggle-lbl">Search Radius:</span>
+          <button type="button" class="ctl-btn" data-radius="5" aria-pressed="false">Within 5 km</button>
+          <button type="button" class="ctl-btn" data-radius="15" aria-pressed="true">Within 15 km</button>
+          <button type="button" class="ctl-btn" data-radius="25" aria-pressed="false">Within 25 km</button>
+          <span class="view-toggle-hint">Exact Haversine distance (663 public hospitals × Top 300 NPI facilities)</span>
+        </div>
+        <div class="controls-bar">
+          <input class="ctl-input" id="cl-poll-search" type="search" placeholder="Search hospital, state, or nearby emitter…">
+          <select class="ctl-select" id="cl-poll-state" aria-label="Filter by state"><option value="">All states</option></select>
+          <span class="ctl-count" id="cl-poll-count">Loading…</span>
+        </div>
+        <div class="table-wrap">
+          <table class="almanac-table" id="cl-poll-table">
+            <thead>
+              <tr>
+                <th data-sort="hospital_name" data-default-dir="asc" data-tip="Public hospital and closest Top-300 NPI industrial facility within the selected radius.">Hospital &amp; Nearest Major Emitter</th>
+                <th class="num" data-sort="ed_presentations" data-tip="Annual emergency department presentations at this public hospital.">ED Visits/yr</th>
+                <th class="num" data-sort="pm25_t" data-tip="Combined annual PM2.5 fine particulate emissions (tonnes) from Top-300 industrial sites within radius.">PM2.5</th>
+                <th class="num" data-sort="so2_t" data-tip="Combined annual sulfur dioxide emissions (tonnes) within radius.">SO&#8322;</th>
+                <th class="num" data-sort="lead_kg" data-tip="Combined annual lead emissions (kg) within radius.">Lead</th>
+                <th class="num" data-sort="benzene_kg" data-tip="Combined annual carcinogenic benzene emissions (kg) within radius.">Benzene</th>
+                <th class="num" data-sort="arsenic_kg" data-tip="Combined annual carcinogenic arsenic emissions (kg) within radius.">Arsenic</th>
+              </tr>
+            </thead>
+            <tbody id="cl-poll-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-sec" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>Honest statistical finding:</strong> Across all 43 matched agencies, FOI refusal rate does <em>not</em> correlate linearly with overrun size (ρ = 0.00) because small regulators like ASIC refuse heavily despite tiny procurement budgets. Instead, risk concentrates sharply in top-right outliers led by <strong>Defence</strong> (72% of all federal blowouts, 69.5% YTD PI refusal) and <strong>Home Affairs</strong> (63.5% late decisions, #1 in Cabinet &amp; Deliberative secrecy).
+        </div>
+        <div class="view-toggle-bar" role="group" aria-label="FOI reporting period">
+          <span class="view-toggle-lbl">FOI Period:</span>
+          <button type="button" class="ctl-btn" data-sec-period="ytd" aria-pressed="true">FY 2025–26 Q1–Q3 YTD</button>
+          <button type="button" class="ctl-btn" data-sec-period="full" aria-pressed="false">FY 2024–25 Full Year</button>
+          <span class="view-toggle-hint">Bubble size = matched AEC political donor-contractors</span>
+        </div>
+        <div class="figure-block">
+          <h2 class="figure-title">Accountability Quadrant — Public-Interest FOI Refusals vs AusTender Overruns</h2>
+          <p class="figure-sub">Each dot is a Commonwealth agency matched across OAIC FOI statistics and AusTender OCDS contract amendments.</p>
+          <div class="figure-svg-wrap" id="cl-secrecy-svg"></div>
+        </div>
+        <div class="controls-bar">
+          <input class="ctl-input" id="cl-sec-search" type="search" placeholder="Search Commonwealth agency or top supplier…">
+          <span class="ctl-count" id="cl-sec-count">Loading…</span>
+        </div>
+        <div class="table-wrap">
+          <table class="almanac-table" id="cl-sec-table">
+            <thead>
+              <tr>
+                <th data-sort="agency" data-default-dir="asc" data-tip="Commonwealth agency matched across OAIC FOI scorecard and AusTender OCDS.">Commonwealth Agency &amp; Top Supplier</th>
+                <th class="num" data-sort="overrun_aud" data-tip="Combined upward contract amendments in AusTender OCDS window.">Overruns</th>
+                <th class="num" data-sort="ref_pct" data-tip="Share of decided public-interest FOI requests refused in full.">PI Refused %</th>
+                <th class="num" data-sort="late_pct" data-tip="Share of FOI decisions finalised past statutory deadlines.">Late %</th>
+                <th class="num" data-sort="s34_cab" data-tip="Section 34 Cabinet secrecy / Section 47C Deliberative exemptions cited (FY 2024–25).">Cab s34 / s47C</th>
+                <th class="num" data-sort="donors" data-tip="Amended AusTender contractors for this agency matched to AEC political party donor returns.">AEC Donors</th>
+              </tr>
+            </thead>
+            <tbody id="cl-sec-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-ato" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>Important accounting context:</strong> Corporate income tax is levied on net taxable profit (30%), not gross revenue — companies with major capital write-offs, prior-year losses, or low margins can legally record A$0 tax payable in a given year. Below are exact ABN matches to AusTender federal contractors and canonical matches to Top-300 NPI industrial polluters from the official <strong>ATO 2024–25 Report of Entity Tax Information</strong> (4,298 corporations ≥ A$100M income; 1,149 / 26.7% recorded A$0 tax payable).
+        </div>
+        <div class="view-toggle-bar" role="group" aria-label="ATO corporate tax cross-link view">
+          <span class="view-toggle-lbl">Dataset View:</span>
+          <button type="button" class="ctl-btn" data-atoview="polluters" aria-pressed="true">ATO × Top Polluters (42)</button>
+          <button type="button" class="ctl-btn" data-atoview="contractors" aria-pressed="false">ATO × AusTender Contractors (28)</button>
+          <button type="button" class="ctl-btn" data-atoview="zero" aria-pressed="false">Largest A$0-Tax Entities (250)</button>
+          <button type="button" class="ctl-btn" data-atoview="top" aria-pressed="false">Top Corporate Taxpayers (150)</button>
+          <span class="view-toggle-hint">Source: ATO 2024–25 Entity Tax &amp; PRRT (data.gov.au)</span>
+        </div>
+        <div class="controls-bar">
+          <input class="ctl-input" id="cl-ato-search" type="search" placeholder="Search company, ABN, agency, or state…">
+          <span class="ctl-count" id="cl-ato-count">Loading…</span>
+        </div>
+        <div class="table-wrap">
+          <table class="almanac-table" id="cl-ato-table">
+            <thead id="cl-ato-thead"></thead>
+            <tbody id="cl-ato-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+`;
 
 const IMPACT_BODY = `
     <div class="wrap desk-main ql-desk-main">
@@ -1666,6 +1859,15 @@ const PAGES = [
     navKey: 'environment',
     body: ENV_BODY,
     script: 'desk-environment.js',
+  },
+  {
+    out: 'crosslinks/index.html',
+    canonicalPath: '/crosslinks/',
+    title: 'Cross-Dataset Investigations',
+    description: 'Live cross-dataset Australian public data joins: NSW housing pipelines vs hospital ED crowding, 68 public hospitals near top industrial polluters, and agency FOI secrecy vs AusTender blowouts.',
+    navKey: 'crosslinks',
+    body: CROSSLINKS_BODY,
+    script: 'desk-crosslinks.js',
   },
   {
     out: 'impact/index.html',

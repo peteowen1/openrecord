@@ -18,7 +18,95 @@ const state = {
   pcSort: { sortKey: 'pm25_tonnes', sortDir: 'desc' },
   facSearch: '',
   facFocus: 'all',
+  facView: 'air',
   facSort: { sortKey: 'pm25_kg', sortDir: 'desc' },
+};
+
+const FAC_VIEWS = {
+  air: {
+    defaultSort: { sortKey: 'pm25_kg', sortDir: 'desc' },
+    cols: [
+      {
+        key: 'facility',
+        label: 'Facility, Company & Industry',
+        defaultDir: 'asc',
+        tip: 'NPI-reporting industrial facility, operator, location, and ANZSIC industry sector.',
+        render: (f) => `<span class="cell-primary">${esc(f.facility)}</span><span class="cell-sub">${esc(f.company)} · ${esc(f.suburb)}, ${esc(f.state)} ${esc(f.postcode)}</span><span class="cell-sub">${esc(f.industry)}</span>`,
+      },
+      {
+        key: 'pm25_kg',
+        label: 'PM2.5',
+        num: true,
+        tip: 'Fine particulate matter ≤2.5 microns (tonnes/yr) — penetrates deep into lungs and bloodstream.',
+        render: (f) => `${fmtDec((f.pm25_kg || 0) / 1000, 1)} t`,
+      },
+      {
+        key: 'pm10_kg',
+        label: 'PM10',
+        num: true,
+        tip: 'Coarse inhalable particulate matter ≤10 microns (tonnes/yr) — dust, mining, and combustion aerosols.',
+        render: (f) => `${fmtInt((f.pm10_kg || 0) / 1000)} t`,
+      },
+      {
+        key: 'so2_kg',
+        label: 'SO₂',
+        num: true,
+        tip: 'Sulfur dioxide emissions (tonnes/yr) — primarily from coal power stations and metal smelters.',
+        render: (f) => `${fmtInt((f.so2_kg || 0) / 1000)} t`,
+      },
+      {
+        key: 'nox_kg',
+        label: 'NOx',
+        num: true,
+        tip: 'Oxides of nitrogen (tonnes/yr) — industrial combustion byproduct driving smog and asthma.',
+        render: (f) => `${fmtInt((f.nox_kg || 0) / 1000)} t`,
+      },
+    ],
+  },
+  toxins: {
+    defaultSort: { sortKey: 'benzene_kg', sortDir: 'desc' },
+    cols: [
+      {
+        key: 'facility',
+        label: 'Facility, Company & Industry',
+        defaultDir: 'asc',
+        tip: 'NPI-reporting industrial facility, operator, location, and industry.',
+        render: (f) => `<span class="cell-primary">${esc(f.facility)}</span><span class="cell-sub">${esc(f.company)} · ${esc(f.suburb)}, ${esc(f.state)} ${esc(f.postcode)}</span><span class="cell-sub">${esc(f.industry)}</span>`,
+      },
+      {
+        key: 'lead_kg',
+        label: 'Lead',
+        num: true,
+        tip: 'Lead & lead compounds emitted (kg/yr) — neurotoxic heavy metal.',
+        cellClass: (f) => ((f.lead_kg || 0) >= 1000 ? 'cell-bad' : ''),
+        render: (f) => `${fmtInt(f.lead_kg || 0)} kg`,
+      },
+      {
+        key: 'mercury_kg',
+        label: 'Mercury',
+        num: true,
+        tip: 'Mercury & compounds emitted (kg/yr) — persistent bioaccumulative neurotoxin.',
+        cellClass: (f) => ((f.mercury_kg || 0) >= 50 ? 'cell-bad' : ''),
+        render: (f) => `${fmtDec(f.mercury_kg || 0, 1)} kg`,
+      },
+      {
+        key: 'arsenic_kg',
+        label: 'Arsenic',
+        num: true,
+        tip: 'Arsenic & compounds emitted (kg/yr) — Group 1 human carcinogen from smelting and gold mining.',
+        cellClass: (f) => ((f.arsenic_kg || 0) >= 1000 ? 'cell-bad' : ''),
+        render: (f) => `${fmtInt(f.arsenic_kg || 0)} kg`,
+      },
+      {
+        key: 'benzene_kg',
+        label: 'Benzene',
+        num: true,
+        tip: 'Benzene emitted (kg/yr) — Group 1 carcinogen linked to leukaemia, concentrated in LNG, refining, and steelworks.',
+        cellClass: (f) => ((f.benzene_kg || 0) >= 10000 ? 'cell-bad' : ''),
+        render: (f) => `${fmtInt(f.benzene_kg || 0)} kg`,
+      },
+    ],
+  },
 };
 
 function renderNationalTrends() {
@@ -70,8 +158,35 @@ function renderPostcodes() {
     .join('');
 }
 
+function renderFacHeader() {
+  const thead = document.getElementById('env-fac-thead');
+  if (!thead) return;
+  const spec = FAC_VIEWS[state.facView];
+  thead.innerHTML = `<tr>${spec.cols
+    .map((c) => {
+      const active = state.facSort.sortKey === c.key;
+      const arrow = active ? (state.facSort.sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+      return `<th class="${c.num ? 'num ' : ''}is-sortable" data-sort="${esc(c.key)}" data-default-dir="${c.defaultDir || 'desc'}" data-tip="${esc(c.tip)}" tabindex="0">${esc(c.label)}${arrow}</th>`;
+    })
+    .join('')}</tr>`;
+  thead.querySelectorAll('th[data-sort]').forEach((th) => {
+    th.addEventListener('click', () => {
+      const k = th.dataset.sort;
+      if (state.facSort.sortKey === k) {
+        state.facSort.sortDir = state.facSort.sortDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        state.facSort.sortKey = k;
+        state.facSort.sortDir = th.dataset.defaultDir || 'desc';
+      }
+      renderFacHeader();
+      renderFacilities();
+    });
+  });
+}
+
 function renderFacilities() {
   if (!data) return;
+  const spec = FAC_VIEWS[state.facView];
   let rows =
     state.facFocus === 'pm25'
       ? data.top_pm25_facilities || []
@@ -93,18 +208,13 @@ function renderFacilities() {
   tbody.innerHTML = sorted
     .slice(0, 150)
     .map(
-      (f) => `<tr>
-        <td>
-          <span class="cell-primary">${esc(f.facility)}</span>
-          <span class="cell-sub">${esc(f.company)} · ${esc(f.suburb)}, ${esc(f.state)} ${esc(f.postcode)}</span>
-          <span class="cell-sub">${esc(f.industry)}</span>
-        </td>
-        <td class="num">${fmtDec((f.pm25_kg || 0) / 1000, 1)} t</td>
-        <td class="num">${fmtInt((f.so2_kg || 0) / 1000)} t</td>
-        <td class="num">${fmtInt((f.nox_kg || 0) / 1000)} t</td>
-        <td class="num">${fmtInt(f.lead_kg || 0)} kg</td>
-        <td class="num">${fmtDec(f.mercury_kg || 0, 1)} kg</td>
-      </tr>`
+      (f) => `<tr>${spec.cols
+        .map((c) => {
+          const dyn = c.cellClass ? c.cellClass(f) : '';
+          const cls = [c.num ? 'num' : '', dyn].filter(Boolean).join(' ');
+          return `<td${cls ? ` class="${cls}"` : ''}>${c.render(f)}</td>`;
+        })
+        .join('')}</tr>`
     )
     .join('');
 }
@@ -112,7 +222,19 @@ function renderFacilities() {
 async function boot() {
   initTabs(document);
   bindSortHeaders(document.getElementById('env-pc-table'), state.pcSort, renderPostcodes);
-  bindSortHeaders(document.getElementById('env-fac-table'), state.facSort, renderFacilities);
+  renderFacHeader();
+
+  document.querySelectorAll('[data-eview]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const next = btn.dataset.eview;
+      if (!FAC_VIEWS[next]) return;
+      state.facView = next;
+      state.facSort = { ...FAC_VIEWS[next].defaultSort };
+      document.querySelectorAll('[data-eview]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderFacHeader();
+      renderFacilities();
+    });
+  });
 
   document.getElementById('env-pc-search')?.addEventListener('input', (e) => {
     state.pcSearch = e.target.value;
@@ -130,9 +252,11 @@ async function boot() {
     btn.addEventListener('click', () => {
       state.facFocus = btn.dataset.facFocus;
       document.querySelectorAll('[data-fac-focus]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-      if (state.facFocus === 'pm25') state.facSort = { sortKey: 'pm25_kg', sortDir: 'desc' };
-      else if (state.facFocus === 'so2') state.facSort = { sortKey: 'so2_kg', sortDir: 'desc' };
-      else if (state.facFocus === 'metals') state.facSort = { sortKey: 'lead_kg', sortDir: 'desc' };
+      if (state.facFocus === 'pm25') { state.facView = 'air'; state.facSort = { sortKey: 'pm25_kg', sortDir: 'desc' }; }
+      else if (state.facFocus === 'so2') { state.facView = 'air'; state.facSort = { sortKey: 'so2_kg', sortDir: 'desc' }; }
+      else if (state.facFocus === 'metals') { state.facView = 'toxins'; state.facSort = { sortKey: 'lead_kg', sortDir: 'desc' }; }
+      document.querySelectorAll('[data-eview]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.eview === state.facView)));
+      renderFacHeader();
       renderFacilities();
     });
   });
@@ -158,10 +282,10 @@ async function boot() {
     if (f1 && topPc) {
       f1.innerHTML = `Postcode <strong>${esc(topPc.postcode)} (${esc(topPc.state)})</strong> leads Australia at <strong>${fmtDec(topPc.pm25_tonnes, 1)} t PM2.5</strong> across ${fmtInt(topPc.facilities)} facilities (led by ${esc(topPc.top_facility)}).`;
     }
-    const topFac = (data.top_pm25_facilities || data.facilities_top300 || [])[0];
+    const topBenz = [...(data.facilities_top300 || [])].sort((a, b) => (b.benzene_kg || 0) - (a.benzene_kg || 0))[0];
     const f2 = document.getElementById('env-find-2');
-    if (f2 && topFac) {
-      f2.innerHTML = `<strong>${esc(topFac.facility)}</strong> (${esc(topFac.company)}, ${esc(topFac.state)}) reported <strong>${fmtDec((topFac.pm25_kg || 0) / 1000, 1)} t PM2.5</strong> in ${esc(data.latest_year)}.`;
+    if (f2 && topBenz) {
+      f2.innerHTML = `<strong>${esc(topBenz.facility)}</strong> (${esc(topBenz.company)}, ${esc(topBenz.state)}) emitted <strong>${fmtDec((topBenz.benzene_kg || 0) / 1000, 1)} t of carcinogenic benzene</strong> in ${esc(data.latest_year)}.`;
     }
     const f3 = document.getElementById('env-find-3');
     if (f3 && pm) {

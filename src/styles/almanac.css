@@ -28,6 +28,7 @@
   --pillar-cost: #39754D;
   --pillar-environment: #A85332;
   --pillar-impact: #D9572B;
+  --pillar-crosslinks: #6E4F75;
   --font-display: 'Source Serif 4', Georgia, serif;
   --font-prose: 'Source Serif 4', Georgia, serif;
   --font-ui: 'Libre Franklin', system-ui, -apple-system, sans-serif;
@@ -1319,6 +1320,7 @@ input.ql-range[type="range"]:focus-visible { outline: 2px solid var(--accent); o
 .mast-nav a[data-desk="cost"][aria-current="page"] { border-bottom-color: var(--pillar-cost); }
 .mast-nav a[data-desk="environment"][aria-current="page"] { border-bottom-color: var(--pillar-environment); }
 .mast-nav a[data-desk="impact"][aria-current="page"] { border-bottom-color: var(--pillar-impact); }
+.mast-nav a[data-desk="crosslinks"][aria-current="page"] { border-bottom-color: var(--pillar-crosslinks); }
 
 /* Front-page FT-style Lead Chart Inset (white/ivory insert on rag paper) */
 .cover-chart-card {
@@ -1543,6 +1545,7 @@ input.ql-range[type="range"]:focus-visible { outline: 2px solid var(--accent); o
 .ql-wip-cover.theme-cost        { --wip-art: #6C9573; --wip-plate: #EED982; --wip-art-dark: #5A8060; --wip-plate-dark: #DAC46E; }
 .ql-wip-cover.theme-environment { --wip-art: #C3704A; --wip-plate: #D8E3C9; --wip-art-dark: #AE603D; --wip-plate-dark: #C5D3B4; }
 .ql-wip-cover.theme-impact      { --wip-art: #EB7240; --wip-plate: #EBC864; --wip-art-dark: #D96535; --wip-plate-dark: #D9B654; }
+.ql-wip-cover.theme-crosslinks  { --wip-art: #806686; --wip-plate: #F2E2B8; --wip-art-dark: #6D5573; --wip-plate-dark: #DECBA0; }
 [data-theme="dark"] .ql-wip-cover {
   border-color: var(--rule);
   background: var(--wip-art-dark);
