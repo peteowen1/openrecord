@@ -320,6 +320,20 @@ function renderAll() {
   setText('kpi-q-int-sub', `${byInt[0].name} (${fmtUsdQlar(byInt[0].usd_per_qlar)}/QLAR)`);
   setText('kpi-q-marg', `+${byMarg[0].marg_qlar_per_1k.toFixed(1)} / $1k`);
   setText('kpi-q-marg-sub', byMarg[0].name);
+  setText('tick-impact', totQ >= 1000 ? `${(totQ / 1000).toFixed(2)}B/yr` : `${totQ.toFixed(2)}M/yr`);
+
+  const qf1 = document.getElementById('qlar-find-1');
+  if (qf1) {
+    qf1.innerHTML = `<strong>${esc(byScale[0].name)}</strong> accounts for <strong>${fmtQlar(byScale[0].qlar_total_m)} QLAR/yr</strong> (${((byScale[0].qlar_total_m / Math.max(0.01, totQ)) * 100).toFixed(1)}% of the active lens total).`;
+  }
+  const qf2 = document.getElementById('qlar-find-2');
+  if (qf2) {
+    qf2.innerHTML = `<strong>${esc(byInt[0].name)}</strong> ranks #1 overall (<strong>INT ${byInt[0].int_score.toFixed(1)}</strong>) at just <strong>${fmtUsdQlar(byInt[0].usd_per_qlar)}/QLAR</strong> in global spend.`;
+  }
+  const qf3 = document.getElementById('qlar-find-3');
+  if (qf3) {
+    qf3.innerHTML = `<strong>${esc(byMarg[0].name)}</strong> delivers <strong>+${byMarg[0].marg_qlar_per_1k.toFixed(1)} QLAR per $1,000</strong> via <em>${esc(byMarg[0].best_intervention)}</em> (${esc(byMarg[0].evidence_tier)} evidence).`;
+  }
 
   renderShortfallRibbon(computed);
 

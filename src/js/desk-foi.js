@@ -371,6 +371,23 @@ async function boot() {
     setText('kpi-foi-late-sub', `${fmtInt(oaic.totals?.requests_total)} total requests in ${oaic.fy}`);
     setText('kpi-foi-cost', fmtAud(oaic.totals?.admin_cost_aud));
     setText('kpi-foi-cost-sub', `${fmtAud(oaic.totals?.cost_per_request_aud)} avg cost / request · ${fmtAud(oaic.totals?.charges_collected_aud)} collected`);
+    setText('tick-foi', fmtPct(oaic.ytd_totals?.other_refused_pct));
+
+    const majorAgencies = (oaic.agencies || []).filter((a) => (a.received_other || 0) >= 25 && a.other_refused_pct !== null);
+    const worstRef = [...majorAgencies].sort((a, b) => (b.other_refused_pct || 0) - (a.other_refused_pct || 0))[0];
+    const f1 = document.getElementById('foi-find-1');
+    if (f1 && worstRef) {
+      f1.innerHTML = `<strong>${esc(worstRef.agency)}</strong> refused <strong>${fmtPct(worstRef.other_refused_pct)}</strong> of non-personal FOI requests (${fmtInt(worstRef.received_other)} public-interest filings in ${esc(oaic.fy)}).`;
+    }
+    const f2 = document.getElementById('foi-find-2');
+    if (f2) {
+      f2.innerHTML = `<strong>${fmtPct(oaic.ytd_totals?.late_pct)}</strong> of statutory decisions missed deadlines in ${esc(oaic.ytd_fy)}, while agencies spent <strong>${fmtAud(oaic.totals?.admin_cost_aud)}</strong> administering FOI.`;
+    }
+    const latestAudit = (anao.audits || [])[0];
+    const f3 = document.getElementById('foi-find-3');
+    if (f3 && latestAudit) {
+      f3.innerHTML = `<strong>${esc(latestAudit.title)}</strong> (${esc(latestAudit.published || latestAudit.fy || '')}) — one of ${fmtInt(anao.total_harvested)} Auditor-General reports indexed.`;
+    }
 
     renderHistorySvg(oaic.history);
     renderOaicTable();

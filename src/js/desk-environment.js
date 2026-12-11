@@ -151,6 +151,23 @@ async function boot() {
     setText('kpi-e-so2-sub', so2 ? `National SO₂ (${so2.yoy_pct > 0 ? '+' : ''}${fmtPct(so2.yoy_pct)} YoY)` : '');
     setText('kpi-e-rows', fmtInt(t.emission_rows_latest_year));
     setText('kpi-e-rows-sub', `Verified NPI substance-facility emission records (${data.latest_year})`);
+    if (pm) setText('tick-env', `${fmtInt(pm.latest_tonnes)} t`);
+
+    const topPc = [...(data.postcodes_top300 || [])].sort((a, b) => (b.pm25_tonnes || 0) - (a.pm25_tonnes || 0))[0];
+    const f1 = document.getElementById('env-find-1');
+    if (f1 && topPc) {
+      f1.innerHTML = `Postcode <strong>${esc(topPc.postcode)} (${esc(topPc.state)})</strong> leads Australia at <strong>${fmtDec(topPc.pm25_tonnes, 1)} t PM2.5</strong> across ${fmtInt(topPc.facilities)} facilities (led by ${esc(topPc.top_facility)}).`;
+    }
+    const topFac = (data.top_pm25_facilities || data.facilities_top300 || [])[0];
+    const f2 = document.getElementById('env-find-2');
+    if (f2 && topFac) {
+      f2.innerHTML = `<strong>${esc(topFac.facility)}</strong> (${esc(topFac.company)}, ${esc(topFac.state)}) reported <strong>${fmtDec((topFac.pm25_kg || 0) / 1000, 1)} t PM2.5</strong> in ${esc(data.latest_year)}.`;
+    }
+    const f3 = document.getElementById('env-find-3');
+    if (f3 && pm) {
+      const dir = pm.yoy_pct > 0 ? 'rose' : 'fell';
+      f3.innerHTML = `National industrial PM2.5 ${dir} <strong>${pm.yoy_pct > 0 ? '+' : ''}${fmtPct(pm.yoy_pct)} YoY</strong> to <strong>${fmtInt(pm.latest_tonnes)} t</strong> across ${fmtInt(t.facilities_latest_year)} sites.`;
+    }
 
     const states = [...new Set((data.postcodes_top300 || []).map((p) => p.state).filter(Boolean))].sort();
     const stSel = document.getElementById('env-pc-state');

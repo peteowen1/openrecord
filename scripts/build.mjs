@@ -57,7 +57,7 @@ function renderPage({ title, description, canonicalPath, navKey, body, script = 
   ]
     .map(
       (item) =>
-        `<a href="${item.href}"${navKey === item.key ? ' aria-current="page"' : ''}>${escHtml(item.label)}</a>`
+        `<a href="${item.href}" data-desk="${escHtml(item.key)}"${navKey === item.key ? ' aria-current="page"' : ''}>${escHtml(item.label)}</a>`
     )
     .join('\n          ');
 
@@ -80,7 +80,7 @@ function renderPage({ title, description, canonicalPath, navKey, body, script = 
   <link rel="preload" href="/fonts/source-serif-4-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/libre-franklin-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles/fonts.css">
-  <link rel="stylesheet" href="/styles/almanac.css">
+  <link rel="stylesheet" href="/styles/almanac.css?v=2">
   <script>
     (function () {
       try {
@@ -101,6 +101,18 @@ function renderPage({ title, description, canonicalPath, navKey, body, script = 
   </div>`
       : ''
   }
+  <div class="pulse-bar" role="region" aria-label="Live national indicators ticker">
+    <div class="pulse-inner">
+      <span class="pulse-lead"><span class="pulse-live-dot" aria-hidden="true"></span>Pulse</span>
+      <a class="pulse-item" href="/foi/"><span class="pillar-dot" style="background:var(--pillar-foi)"></span>FOI <strong id="tick-foi">42.3%</strong></a>
+      <a class="pulse-item" href="/housing/"><span class="pillar-dot" style="background:var(--pillar-housing)"></span>Housing <strong id="tick-housing">86.8%</strong></a>
+      <a class="pulse-item" href="/spend/"><span class="pillar-dot" style="background:var(--pillar-spend)"></span>Spend <strong id="tick-spend">A$5.97B</strong></a>
+      <a class="pulse-item" href="/health/"><span class="pillar-dot" style="background:var(--pillar-health)"></span>ED &le;4h <strong id="tick-health">72.0%</strong></a>
+      <a class="pulse-item" href="/cost/"><span class="pillar-dot" style="background:var(--pillar-cost)"></span>Energy <strong id="tick-cost">A$16/yr</strong></a>
+      <a class="pulse-item" href="/environment/"><span class="pillar-dot" style="background:var(--pillar-environment)"></span>PM2.5 <strong id="tick-env">27,151 t</strong></a>
+      <a class="pulse-item" href="/impact/"><span class="pillar-dot" style="background:var(--pillar-impact)"></span>QLAR <strong id="tick-impact">3.14B/yr</strong></a>
+    </div>
+  </div>
   <header class="masthead">
     <div class="mast-inner">
       <div class="mast-id">
@@ -190,6 +202,31 @@ const HOME_BODY = `
             </div>
           </div>
 
+          <div class="cover-chart-card">
+            <div class="cover-chart-head">
+              <p class="cover-chart-title" id="fp-chart-title">Commonwealth FOI requests &amp; public-interest filings (1982–2025)</p>
+              <span class="cover-chart-tag" id="fp-chart-tag">42.3% public-interest refused</span>
+            </div>
+            <div class="cover-chart-svg" id="fp-foi-chart">
+              <svg viewBox="0 0 640 132" role="img" aria-label="43-year Commonwealth FOI trend">
+                <line x1="12" y1="22" x2="628" y2="22" stroke="var(--rule)" stroke-dasharray="2,3" />
+                <line x1="12" y1="64" x2="628" y2="64" stroke="var(--rule)" stroke-dasharray="2,3" />
+                <line x1="12" y1="106" x2="628" y2="106" stroke="var(--rule)" />
+                <polyline fill="none" stroke="var(--pillar-foi)" stroke-width="2.2" points="12,92 85,84 165,78 245,74 325,68 405,60 485,48 565,36 628,28" />
+                <polyline fill="none" stroke="var(--pillar-spend)" stroke-width="1.8" points="12,102 85,100 165,98 245,95 325,90 405,86 485,80 565,74 628,68" />
+                <circle cx="628" cy="28" r="3.4" fill="var(--pillar-foi)" />
+                <circle cx="628" cy="68" r="3" fill="var(--pillar-spend)" />
+                <text x="12" y="122" font-family="var(--font-meta)" font-size="9.5" fill="var(--ink-muted)">1982–83</text>
+                <text x="320" y="122" text-anchor="middle" font-family="var(--font-meta)" font-size="9.5" fill="var(--ink-muted)">2003–04</text>
+                <text x="628" y="122" text-anchor="end" font-family="var(--font-meta)" font-size="9.5" fill="var(--ink-muted)">2024–25</text>
+              </svg>
+            </div>
+            <div class="cover-chart-foot">
+              <span>Source: OAIC Annual &amp; Quarterly FOI Returns (data.gov.au)</span>
+              <span>Blue: total requests · Vermilion: non-personal</span>
+            </div>
+          </div>
+
           <div class="cover-actions">
             <a class="btn-ink" href="/foi/">Open the FOI &amp; Audit Desk &rarr;</a>
             <a href="/foi/#datasets">Search 5,723 verified CSVs</a>
@@ -201,48 +238,91 @@ const HOME_BODY = `
           <h2 class="col-label">Live National Index <span>7 open feeds</span></h2>
 
           <a class="index-entry" href="/foi/">
-            <div class="index-meta"><span>01 · FOI Secrecy</span><span class="index-stat" id="fp-idx-foi">42.3% refused</span></div>
+            <div class="index-meta"><span><span class="pillar-dot" style="background:var(--pillar-foi);margin-right:0.35rem"></span>01 · FOI Secrecy</span><span class="index-stat" id="fp-idx-foi">42.3% refused</span></div>
             <span class="index-title">Public-interest FOI refusals hit multi-year high</span>
             <p class="index-dek">OAIC 2024–25 full-year &amp; 2025–26 Q1–Q3 agency scorecard across 228 Commonwealth bodies.</p>
           </a>
 
           <a class="index-entry" href="/housing/">
-            <div class="index-meta"><span>02 · Housing Supply</span><span class="index-stat" id="fp-idx-housing">86.8% of 1.2M pace</span></div>
+            <div class="index-meta"><span><span class="pillar-dot" style="background:var(--pillar-housing);margin-right:0.35rem"></span>02 · Housing Supply</span><span class="index-stat" id="fp-idx-housing">86.8% of 1.2M pace</span></div>
             <span class="index-title">National dwelling approvals vs 1.2M Accord target</span>
             <p class="index-dek">Official ABS monthly approvals by state plus 128 NSW councils' DA speeds and backlog.</p>
           </a>
 
           <a class="index-entry" href="/spend/">
-            <div class="index-meta"><span>03 · Public Spending</span><span class="index-stat" id="fp-idx-spend">A$6.27B overruns</span></div>
+            <div class="index-meta"><span><span class="pillar-dot" style="background:var(--pillar-spend);margin-right:0.35rem"></span>03 · Public Spending</span><span class="index-stat" id="fp-idx-spend">A$5.97B overruns</span></div>
             <span class="index-title">AusTender contract blowouts &amp; AEC donor links</span>
             <p class="index-dek">Tracking federal contract cost increases and cross-matching suppliers against political party returns.</p>
           </a>
 
           <a class="index-entry" href="/health/">
-            <div class="index-meta"><span>04 · Public Hospitals</span><span class="index-stat" id="fp-idx-health">72.0% ED within 4h</span></div>
+            <div class="index-meta"><span><span class="pillar-dot" style="background:var(--pillar-health);margin-right:0.35rem"></span>04 · Public Hospitals</span><span class="index-stat" id="fp-idx-health">72.0% ED within 4h</span></div>
             <span class="index-title">Emergency crowding &amp; elective surgery waits</span>
             <p class="index-dek">AIHW MyHospitals benchmark across 351 public hospitals and 11 surgical procedures.</p>
           </a>
 
           <a class="index-entry" href="/cost/">
-            <div class="index-meta"><span>05 · Cost of Living</span><span class="index-stat" id="fp-idx-cost">Standing-offer tax</span></div>
+            <div class="index-meta"><span><span class="pillar-dot" style="background:var(--pillar-cost);margin-right:0.35rem"></span>05 · Cost of Living</span><span class="index-stat" id="fp-idx-cost">Standing-offer tax</span></div>
             <span class="index-title">Ad-free CDR mortgages, savings cliffs &amp; NEM power</span>
             <p class="index-dek">Direct Consumer Data Right banking &amp; energy rates plus 5-minute AEMO wholesale prices.</p>
           </a>
 
           <a class="index-entry" href="/environment/">
-            <div class="index-meta"><span>06 · Environment</span><span class="index-stat" id="fp-idx-env">27,151 t PM2.5</span></div>
+            <div class="index-meta"><span><span class="pillar-dot" style="background:var(--pillar-environment);margin-right:0.35rem"></span>06 · Environment</span><span class="index-stat" id="fp-idx-env">27,151 t PM2.5</span></div>
             <span class="index-title">Industrial air &amp; heavy-metal emissions by postcode</span>
             <p class="index-dek">National Pollutant Inventory across 2,514 facilities and 923 Australian postcodes.</p>
           </a>
 
           <a class="index-entry" href="/impact/">
-            <div class="index-meta"><span>07 · Global &amp; AU Impact</span><span class="index-stat" id="fp-idx-impact">3.14B QLAR/yr</span></div>
+            <div class="index-meta"><span><span class="pillar-dot" style="background:var(--pillar-impact);margin-right:0.35rem"></span>07 · Global &amp; AU Impact</span><span class="index-stat" id="fp-idx-impact">3.14B QLAR/yr</span></div>
             <span class="index-title">43 global &amp; Australian issues ranked against replacement</span>
             <p class="index-dek">Interactive QLAR welfare ledger scoring deaths, illness/agony, and poverty on Important × Neglected × Tractable.</p>
           </a>
         </aside>
       </section>
+    </div>
+
+    <section class="insights-band" aria-label="What the latest public records show">
+      <div class="wrap">
+        <div class="insights-head">
+          <h2>What the Latest Records Show — Key Signals</h2>
+          <span>Auto-updated from official government APIs &amp; disclosure logs</span>
+        </div>
+        <div class="insights-grid">
+          <a class="insight-card" href="/health/" style="--card-pillar:var(--pillar-health)">
+            <div class="insight-top"><span class="insight-num">01 · PUBLIC HOSPITALS</span><span class="insight-stat" id="ins-health-stat">32% ED &le;4h</span></div>
+            <h3 id="ins-health-title">Major emergency departments remain well below the 4-hour benchmark</h3>
+            <p id="ins-health-dek">Comparing all 351 Australian public hospitals on ED throughput, admitted patient bed-block, and Category 3 elective surgery queues.</p>
+            <div class="insight-bar-wrap">
+              <div class="insight-bar-track"><div class="insight-bar-fill" id="ins-health-bar" style="width:72%"></div></div>
+              <div class="insight-foot"><span>AIHW MyHospitals</span><strong>Inspect 351 hospitals &rarr;</strong></div>
+            </div>
+          </a>
+
+          <a class="insight-card" href="/housing/" style="--card-pillar:var(--pillar-housing)">
+            <div class="insight-top"><span class="insight-num">02 · HOUSING ACCORD</span><span class="insight-stat" id="ins-housing-stat">86.8% of pace</span></div>
+            <h3 id="ins-housing-title">National dwelling approvals trail the 240,000/yr Housing Accord run-rate</h3>
+            <p id="ins-housing-dek">Monthly ABS building approvals tracked directly against the 1.2-million 5-year target alongside live NSW council DA determination times.</p>
+            <div class="insight-bar-wrap">
+              <div class="insight-bar-track"><div class="insight-bar-fill" id="ins-housing-bar" style="width:87%"></div></div>
+              <div class="insight-foot"><span>ABS BA_GCCSA · NSW DA</span><strong>Explore 128 councils &rarr;</strong></div>
+            </div>
+          </a>
+
+          <a class="insight-card" href="/spend/" style="--card-pillar:var(--pillar-spend)">
+            <div class="insight-top"><span class="insight-num">03 · PUBLIC SPENDING</span><span class="insight-stat" id="ins-spend-stat">A$5.97B overruns</span></div>
+            <h3 id="ins-spend-title">Amended federal contracts add billions above original signed values</h3>
+            <p id="ins-spend-dek">AusTender OCDS amendment chains ranked by dollar and percentage blowout and cross-matched by legal entity against six years of AEC donor returns.</p>
+            <div class="insight-bar-wrap">
+              <div class="insight-bar-track"><div class="insight-bar-fill" id="ins-spend-bar" style="width:68%"></div></div>
+              <div class="insight-foot"><span>AusTender OCDS · AEC</span><strong>Inspect top blowouts &rarr;</strong></div>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap front-main" style="padding-top:0.5rem">
 
       <div class="section-rule-head">
         <h2>Accountability &amp; Public Institutions</h2>
@@ -252,15 +332,9 @@ const HOME_BODY = `
       <section class="desk-trio">
         <article class="desk-col">
           <a href="/foi/" class="plate-wrap" aria-label="FOI & Audits Desk">
-            <div class="plate-typo">
-              <span class="kicker">FOI COMMONS · OAIC · ANAO</span>
-              <div>
-                <div class="plate-typo-num" id="fp-foi-plate-num">5,723</div>
-                <div class="plate-typo-sub">verified disclosure-log tables · 228 agencies scored</div>
-              </div>
-            </div>
+            <img class="plate-img" src="/assets/desk-foi.jpg?v=2" alt="Woodcut editorial illustration of locked archival cabinets unlocked to reveal public statistical tables and an alert owl" loading="lazy">
           </a>
-          <span class="kicker">Freedom of Information</span>
+          <span class="kicker" style="color:var(--pillar-foi)">Freedom of Information</span>
           <h3><a href="/foi/">FOI Commons &amp; Agency Secrecy</a></h3>
           <p>Compare public-interest refusal rates, late decisions, and FOI charges across 228 agencies, inspect 5,723 verified tables extracted from FOI PDFs, and browse ANAO performance audits.</p>
           <div class="desk-foot"><span>OAIC · ANAO · 40 logs</span><strong id="fp-foi-foot">Live</strong></div>
@@ -268,9 +342,9 @@ const HOME_BODY = `
 
         <article class="desk-col">
           <a href="/spend/" class="plate-wrap">
-            <img class="plate-img" src="/assets/desk-spend.jpg" alt="Editorial illustration for Australian federal contract spending" loading="lazy">
+            <img class="plate-img" src="/assets/desk-spend.jpg?v=2" alt="Woodcut editorial illustration of a signed contract chained to escalating stacks of ledgers and coin towers" loading="lazy">
           </a>
-          <span class="kicker">Public Spending</span>
+          <span class="kicker" style="color:var(--pillar-spend)">Public Spending</span>
           <h3><a href="/spend/">AusTender Blowouts &amp; Political Donors</a></h3>
           <p>Amended Commonwealth contracts ranked by dollar and percentage cost overrun, alongside exact legal-name cross-links to six years of AEC political party return receipts.</p>
           <div class="desk-foot"><span>AusTender OCDS · AEC</span><strong id="fp-spend-foot">Live</strong></div>
@@ -278,9 +352,9 @@ const HOME_BODY = `
 
         <article class="desk-col">
           <a href="/housing/" class="plate-wrap">
-            <img class="plate-img" src="/assets/desk-housing.jpg" alt="Editorial illustration for Australian housing approvals and planning" loading="lazy">
+            <img class="plate-img" src="/assets/desk-housing.jpg?v=2" alt="Woodcut editorial illustration of a crane hoisting terraced houses past a tower of planning blueprints" loading="lazy">
           </a>
-          <span class="kicker">Housing Supply</span>
+          <span class="kicker" style="color:var(--pillar-housing)">Housing Supply</span>
           <h3><a href="/housing/">National 1.2M Target &amp; Council Backlogs</a></h3>
           <p>Official ABS monthly dwelling approvals tracked against the National Housing Accord's 240,000/year run-rate, paired with live NSW council DA determination times and backlogs.</p>
           <div class="desk-foot"><span>ABS BA_GCCSA · NSW DA</span><strong id="fp-housing-foot">Live</strong></div>
@@ -295,9 +369,9 @@ const HOME_BODY = `
       <section class="desk-trio">
         <article class="desk-col">
           <a href="/health/" class="plate-wrap">
-            <img class="plate-img" src="/assets/desk-health.jpg" alt="Editorial illustration for Australian public hospital waits" loading="lazy">
+            <img class="plate-img" src="/assets/desk-health.jpg?v=2" alt="Woodcut editorial illustration of a public hospital clock tower, waiting queue, and sunlit ward doorway" loading="lazy">
           </a>
-          <span class="kicker">Hospitals</span>
+          <span class="kicker" style="color:var(--pillar-health)">Hospitals</span>
           <h3><a href="/health/">Public Hospital Wait Finder</a></h3>
           <p>Compare emergency department 4-hour performance, admitted patient bed-block, and Category 3 elective surgery waits across 351 Australian public hospitals.</p>
           <div class="desk-foot"><span>AIHW MyHospitals</span><strong id="fp-health-foot">Live</strong></div>
@@ -305,9 +379,9 @@ const HOME_BODY = `
 
         <article class="desk-col">
           <a href="/cost/" class="plate-wrap">
-            <img class="plate-img" src="/assets/desk-cost.jpg" alt="Editorial illustration for Australian banking and energy loyalty taxes" loading="lazy">
+            <img class="plate-img" src="/assets/desk-cost.jpg?v=2" alt="Woodcut editorial illustration of a bank vault cliff, high-voltage power pylons, pressure dial, and scales" loading="lazy">
           </a>
-          <span class="kicker">Cost of Living</span>
+          <span class="kicker" style="color:var(--pillar-cost)">Cost of Living</span>
           <h3><a href="/cost/">Banking, Energy &amp; Wholesale Power</a></h3>
           <p>Ad-free tables straight from the Consumer Data Right API: variable mortgage rates across 101 banks, savings-account bonus cliffs, retail energy plans, and 5-minute AEMO NEM prices.</p>
           <div class="desk-foot"><span>CDR · AEMO · FuelWatch</span><strong id="fp-cost-foot">Live</strong></div>
@@ -315,9 +389,9 @@ const HOME_BODY = `
 
         <article class="desk-col">
           <a href="/environment/" class="plate-wrap">
-            <img class="plate-img" src="/assets/desk-environment.jpg" alt="Editorial illustration for Australian industrial air emissions" loading="lazy">
+            <img class="plate-img" src="/assets/desk-environment.jpg?v=2" alt="Woodcut editorial illustration of industrial smokestacks and mine strata transitioning to native Australian eucalyptus trees" loading="lazy">
           </a>
-          <span class="kicker">Environment</span>
+          <span class="kicker" style="color:var(--pillar-environment)">Environment</span>
           <h3><a href="/environment/">Industrial Pollution by Postcode</a></h3>
           <p>Look up fine particulate matter (PM2.5), sulfur dioxide, nitrogen oxides, lead, and mercury reported by 2,514 industrial sites across 923 Australian postcodes.</p>
           <div class="desk-foot"><span>DCCEEW · NPI</span><strong id="fp-env-foot">Live</strong></div>
@@ -331,7 +405,7 @@ const HOME_BODY = `
 
       <section class="impact-feature" aria-label="Desk 07 Impact Ledger feature">
         <a href="/impact/" class="impact-feature-art" aria-label="Open Desk 07 Impact Ledger">
-          <img src="/assets/desk-impact.jpg" alt="Woodcut editorial illustration of four figures ascending from hardship to a sunlit replacement-level horizon" loading="lazy">
+          <img src="/assets/desk-impact.jpg?v=2" alt="Woodcut editorial illustration of four figures ascending from hardship to a sunlit replacement-level horizon" loading="lazy">
         </a>
         <div class="impact-feature-plate">
           <span class="impact-feature-kicker">Desk 07 · Global &amp; Australian Welfare Ledger</span>
@@ -346,20 +420,48 @@ const HOME_BODY = `
           <a class="ql-wip-btn" href="/impact/">Open the Impact Ledger &rarr;</a>
         </div>
       </section>
+
+      <section class="wip-utility" aria-label="Editorial independence and open data provenance">
+        <svg class="wip-utility-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <rect x="8" y="10" width="48" height="44" />
+          <line x1="8" y1="20" x2="56" y2="20" />
+          <line x1="22" y1="20" x2="22" y2="54" />
+          <line x1="28" y1="30" x2="48" y2="30" />
+          <line x1="28" y1="38" x2="44" y2="38" />
+          <line x1="28" y1="46" x2="48" y2="46" />
+          <circle cx="15" cy="15" r="1.5" fill="currentColor" />
+          <circle cx="21" cy="15" r="1.5" fill="currentColor" />
+        </svg>
+        <div>
+          <h2>Primary public records — zero ads, zero paywalls, zero affiliate bias.</h2>
+          <p>Every desk on Open Record rebuilds automatically from official Australian government APIs, disclosure logs, and peer-reviewed global datasets, with direct links back to every source document and downloadable CSV/JSON.</p>
+        </div>
+        <div class="wip-utility-actions">
+          <a class="btn-wip-outline" href="/about/">Methodology &amp; Sources &rarr;</a>
+          <a class="btn-wip-outline" href="https://x.com/openrecordau" target="_blank" rel="noopener">Follow @openrecordau</a>
+        </div>
+      </section>
     </div>
 `;
 
 const FOI_BODY = `
     <div class="wrap desk-main">
-      <header class="desk-head">
-        <div>
-          <span class="kicker">Desk 01 · Commonwealth Transparency</span>
-          <h1>Freedom of Information &amp; Audit Desk</h1>
-          <p class="standfirst">Official OAIC agency secrecy metrics, 5,723 verified statistical tables extracted from Commonwealth FOI disclosure logs, and recent ANAO performance audits.</p>
+      <header class="ql-wip-cover theme-foi">
+        <div class="ql-wip-art">
+          <img src="/assets/desk-foi-banner.jpg" alt="Woodcut editorial illustration of chained archival cabinets unlocked to reveal statistical tables and a perched owl" fetchpriority="high">
         </div>
-        <div class="desk-provenance">
-          <div>Sources: OAIC · ANAO · 40 Agency Logs</div>
-          <div>Snapshot: <span id="foi-updated">Loading…</span></div>
+        <div class="ql-wip-plate">
+          <h1>Freedom of Information &amp; Audit Desk</h1>
+          <p class="ql-wip-byline"><strong>Desk 01 · Commonwealth Transparency</strong> &nbsp;·&nbsp; 228 Agencies &nbsp;·&nbsp; 5,723 Verified FOI Tables</p>
+          <hr class="ql-wip-rule">
+          <p class="ql-wip-dek">Official OAIC agency secrecy metrics, 5,723 verified statistical tables extracted from Commonwealth FOI disclosure logs, and recent ANAO performance audits.</p>
+          <hr class="ql-wip-rule">
+          <div class="ql-wip-foot">
+            <span class="ql-wip-sources">Sources: OAIC · ANAO · 40 Agency Logs &nbsp;·&nbsp; Snapshot: <span id="foi-updated">Loading…</span></span>
+            <div class="ql-wip-actions">
+              <a class="ql-wip-btn" href="#foi-tabs">Explore Scorecard &amp; CSVs &darr;</a>
+            </div>
+          </div>
         </div>
       </header>
 
@@ -386,7 +488,19 @@ const FOI_BODY = `
         </div>
       </section>
 
-      <div class="desk-tabs" role="tablist" aria-label="FOI Desk views">
+      <section class="desk-findings" style="--desk-pillar:var(--pillar-foi)" aria-label="Key FOI findings">
+        <div class="desk-findings-head">
+          <h2>What the Latest Records Show</h2>
+          <span>Auto-computed from OAIC &amp; FOI Commons</span>
+        </div>
+        <div class="findings-grid">
+          <div class="finding-item"><div class="finding-k">01 · Highest Secrecy Rate</div><p class="finding-v" id="foi-find-1">Loading agency refusal rankings…</p></div>
+          <div class="finding-item"><div class="finding-k">02 · Late Decisions &amp; Volume</div><p class="finding-v" id="foi-find-2">Loading statutory turnaround data…</p></div>
+          <div class="finding-item"><div class="finding-k">03 · Latest ANAO Audit</div><p class="finding-v" id="foi-find-3">Loading Auditor-General releases…</p></div>
+        </div>
+      </section>
+
+      <div class="desk-tabs" id="foi-tabs" role="tablist" aria-label="FOI Desk views">
         <button class="desk-tab" role="tab" aria-selected="true" aria-controls="panel-scorecard" data-tab="scorecard">1. OAIC Secrecy Scorecard</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-datasets" data-tab="datasets">2. Verified FOI Datasets (5,723)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-anao" data-tab="anao">3. ANAO Performance Audits</button>
@@ -489,15 +603,22 @@ const FOI_BODY = `
 
 const HOUSING_BODY = `
     <div class="wrap desk-main">
-      <header class="desk-head">
-        <div>
-          <span class="kicker">Desk 02 · Housing &amp; Planning</span>
-          <h1>Housing Supply &amp; Council Backlogs</h1>
-          <p class="standfirst">Official ABS national dwelling approvals measured against the 1.2-million Housing Accord target, paired with live NSW council DA turnaround speeds and pending backlogs.</p>
+      <header class="ql-wip-cover theme-housing">
+        <div class="ql-wip-art">
+          <img src="/assets/desk-housing-banner.jpg" alt="Woodcut editorial illustration of a tower of blueprints beside a crane hoisting terraced houses toward a dotted target line" fetchpriority="high">
         </div>
-        <div class="desk-provenance">
-          <div>Sources: ABS BA_GCCSA · NSW OnlineDA API</div>
-          <div>Snapshot: <span id="housing-updated">Loading…</span></div>
+        <div class="ql-wip-plate">
+          <h1>Housing Supply &amp; Council Backlogs</h1>
+          <p class="ql-wip-byline"><strong>Desk 02 · Housing &amp; Planning</strong> &nbsp;·&nbsp; National 1.2M Accord Tracker &nbsp;·&nbsp; 128 NSW Councils</p>
+          <hr class="ql-wip-rule">
+          <p class="ql-wip-dek">Official ABS national dwelling approvals measured against the 1.2-million Housing Accord target, paired with live NSW council DA turnaround speeds and pending backlogs.</p>
+          <hr class="ql-wip-rule">
+          <div class="ql-wip-foot">
+            <span class="ql-wip-sources">Sources: ABS BA_GCCSA · NSW OnlineDA API &nbsp;·&nbsp; Snapshot: <span id="housing-updated">Loading…</span></span>
+            <div class="ql-wip-actions">
+              <a class="ql-wip-btn" href="#housing-tabs">Inspect Accord &amp; Councils &darr;</a>
+            </div>
+          </div>
         </div>
       </header>
 
@@ -524,7 +645,19 @@ const HOUSING_BODY = `
         </div>
       </section>
 
-      <div class="desk-tabs" role="tablist">
+      <section class="desk-findings" style="--desk-pillar:var(--pillar-housing)" aria-label="Key housing findings">
+        <div class="desk-findings-head">
+          <h2>What the Latest Records Show</h2>
+          <span>Auto-computed from ABS &amp; NSW OnlineDA</span>
+        </div>
+        <div class="findings-grid">
+          <div class="finding-item"><div class="finding-k">01 · National Accord Pace</div><p class="finding-v" id="housing-find-1">Loading ABS national pace…</p></div>
+          <div class="finding-item"><div class="finding-k">02 · Slowest Council DA Wait</div><p class="finding-v" id="housing-find-2">Loading NSW council turnaround times…</p></div>
+          <div class="finding-item"><div class="finding-k">03 · Biggest Pending Backlog</div><p class="finding-v" id="housing-find-3">Loading pending dwelling queues…</p></div>
+        </div>
+      </section>
+
+      <div class="desk-tabs" id="housing-tabs" role="tablist">
         <button class="desk-tab" role="tab" aria-selected="true" aria-controls="panel-abs" data-tab="national">1. National 1.2M Target (ABS)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-councils" data-tab="councils">2. NSW Council DA League Table (128)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-major" data-tab="major">3. Major NSW Projects</button>
@@ -611,15 +744,22 @@ const HOUSING_BODY = `
 
 const SPEND_BODY = `
     <div class="wrap desk-main">
-      <header class="desk-head">
-        <div>
-          <span class="kicker">Desk 03 · Federal Procurement &amp; Political Finance</span>
-          <h1>Public Spending &amp; Political Donors</h1>
-          <p class="standfirst">Commonwealth AusTender contract amendments ranked by cost increase, cross-linked against six financial years of AEC political party return receipts.</p>
+      <header class="ql-wip-cover theme-spend">
+        <div class="ql-wip-art">
+          <img src="/assets/desk-spend-banner.jpg" alt="Woodcut editorial illustration of a signed contract chained to escalating stacks of ledgers, coin towers, and parliament columns" fetchpriority="high">
         </div>
-        <div class="desk-provenance">
-          <div>Sources: AusTender OCDS API · AEC Transparency Register</div>
-          <div>Snapshot: <span id="spend-updated">Loading…</span></div>
+        <div class="ql-wip-plate">
+          <h1>Public Spending &amp; Political Donors</h1>
+          <p class="ql-wip-byline"><strong>Desk 03 · Federal Procurement &amp; Political Finance</strong> &nbsp;·&nbsp; AusTender OCDS × AEC Cross-Link</p>
+          <hr class="ql-wip-rule">
+          <p class="ql-wip-dek">Commonwealth AusTender contract amendments ranked by cost increase, cross-linked against six financial years of AEC political party return receipts.</p>
+          <hr class="ql-wip-rule">
+          <div class="ql-wip-foot">
+            <span class="ql-wip-sources">Sources: AusTender OCDS API · AEC Transparency Register &nbsp;·&nbsp; Snapshot: <span id="spend-updated">Loading…</span></span>
+            <div class="ql-wip-actions">
+              <a class="ql-wip-btn" href="#spend-tabs">Inspect Blowouts &amp; Donors &darr;</a>
+            </div>
+          </div>
         </div>
       </header>
 
@@ -646,7 +786,19 @@ const SPEND_BODY = `
         </div>
       </section>
 
-      <div class="desk-tabs" role="tablist">
+      <section class="desk-findings" style="--desk-pillar:var(--pillar-spend)" aria-label="Key spending findings">
+        <div class="desk-findings-head">
+          <h2>What the Latest Records Show</h2>
+          <span>Auto-computed from AusTender OCDS &amp; AEC</span>
+        </div>
+        <div class="findings-grid">
+          <div class="finding-item"><div class="finding-k">01 · Single Largest Blowout</div><p class="finding-v" id="spend-find-1">Loading top contract overrun…</p></div>
+          <div class="finding-item"><div class="finding-k">02 · Top Donor-Contractor Match</div><p class="finding-v" id="spend-find-2">Loading AEC corporate cross-links…</p></div>
+          <div class="finding-item"><div class="finding-k">03 · Consultancy Amendments</div><p class="finding-v" id="spend-find-3">Loading consultancy share…</p></div>
+        </div>
+      </section>
+
+      <div class="desk-tabs" id="spend-tabs" role="tablist">
         <button class="desk-tab" role="tab" aria-selected="true" aria-controls="panel-blowouts" data-tab="blowouts">1. Contract Cost Overruns (400)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-aec" data-tab="donors">2. AEC Donors × AusTender</button>
       </div>
@@ -705,15 +857,22 @@ const SPEND_BODY = `
 
 const HEALTH_BODY = `
     <div class="wrap desk-main">
-      <header class="desk-head">
-        <div>
-          <span class="kicker">Desk 04 · Public Health Systems</span>
-          <h1>Australian Public Hospital Wait Finder</h1>
-          <p class="standfirst">Emergency department 4-hour throughput, admitted patient bed-block, and Category 3 elective surgery wait times across 351 Australian public hospitals.</p>
+      <header class="ql-wip-cover theme-health">
+        <div class="ql-wip-art">
+          <img src="/assets/desk-health-banner.jpg" alt="Woodcut editorial illustration of an Australian public hospital clock tower, waiting queue along a colonnade, and sunlit ward door" fetchpriority="high">
         </div>
-        <div class="desk-provenance">
-          <div>Source: AIHW MyHospitals Public API</div>
-          <div>Snapshot: <span id="health-updated">Loading…</span></div>
+        <div class="ql-wip-plate">
+          <h1>Australian Public Hospital Wait Finder</h1>
+          <p class="ql-wip-byline"><strong>Desk 04 · Public Health Systems</strong> &nbsp;·&nbsp; 351 Public Hospitals &nbsp;·&nbsp; 11 Surgical Procedures</p>
+          <hr class="ql-wip-rule">
+          <p class="ql-wip-dek">Emergency department 4-hour throughput, admitted patient bed-block, and Category 3 elective surgery wait times across 351 Australian public hospitals.</p>
+          <hr class="ql-wip-rule">
+          <div class="ql-wip-foot">
+            <span class="ql-wip-sources">Source: AIHW MyHospitals Public API &nbsp;·&nbsp; Snapshot: <span id="health-updated">Loading…</span></span>
+            <div class="ql-wip-actions">
+              <a class="ql-wip-btn" href="#health-tabs">Search 351 Hospitals &darr;</a>
+            </div>
+          </div>
         </div>
       </header>
 
@@ -740,7 +899,19 @@ const HEALTH_BODY = `
         </div>
       </section>
 
-      <div class="desk-tabs" role="tablist">
+      <section class="desk-findings" style="--desk-pillar:var(--pillar-health)" aria-label="Key hospital findings">
+        <div class="desk-findings-head">
+          <h2>What the Latest Records Show</h2>
+          <span>Auto-computed from AIHW MyHospitals</span>
+        </div>
+        <div class="findings-grid">
+          <div class="finding-item"><div class="finding-k">01 · Lowest Major ED Rate</div><p class="finding-v" id="health-find-1">Loading emergency throughput…</p></div>
+          <div class="finding-item"><div class="finding-k">02 · Severe Bed-Block</div><p class="finding-v" id="health-find-2">Loading admitted patient wait times…</p></div>
+          <div class="finding-item"><div class="finding-k">03 · Longest Surgery Queue</div><p class="finding-v" id="health-find-3">Loading elective procedure waits…</p></div>
+        </div>
+      </section>
+
+      <div class="desk-tabs" id="health-tabs" role="tablist">
         <button class="desk-tab" role="tab" aria-selected="true" aria-controls="panel-hospitals" data-tab="hospitals">1. Hospital Explorer (351)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-procedures" data-tab="procedures">2. Elective Surgery by Procedure</button>
       </div>
@@ -801,15 +972,22 @@ const HEALTH_BODY = `
 
 const COST_BODY = `
     <div class="wrap desk-main">
-      <header class="desk-head">
-        <div>
-          <span class="kicker">Desk 05 · Consumer Data Right &amp; Energy</span>
-          <h1>Ad-Free Cost of Living Register</h1>
-          <p class="standfirst">Zero affiliate links or paid placements. Variable mortgages, savings bonus cliffs, retail energy standing-offer taxes, live AEMO 5-minute NEM wholesale power, and WA FuelWatch.</p>
+      <header class="ql-wip-cover theme-cost">
+        <div class="ql-wip-art">
+          <img src="/assets/desk-cost-banner.jpg" alt="Woodcut editorial illustration of a bank vault door on a cliff, electricity pylons with oscillating waves, pressure dial, and scales" fetchpriority="high">
         </div>
-        <div class="desk-provenance">
-          <div>Sources: CDR Banking &amp; Energy · AEMO · FuelWatch</div>
-          <div>Snapshot: <span id="cost-updated">Loading…</span></div>
+        <div class="ql-wip-plate">
+          <h1>Ad-Free Cost of Living Register</h1>
+          <p class="ql-wip-byline"><strong>Desk 05 · Consumer Data Right &amp; Energy</strong> &nbsp;·&nbsp; Zero Affiliate Links &nbsp;·&nbsp; Live AEMO &amp; CDR APIs</p>
+          <hr class="ql-wip-rule">
+          <p class="ql-wip-dek">Zero affiliate links or paid placements. Variable mortgages, savings bonus cliffs, retail energy standing-offer taxes, live AEMO 5-minute NEM wholesale power, and WA FuelWatch.</p>
+          <hr class="ql-wip-rule">
+          <div class="ql-wip-foot">
+            <span class="ql-wip-sources">Sources: CDR Banking &amp; Energy · AEMO · FuelWatch &nbsp;·&nbsp; Snapshot: <span id="cost-updated">Loading…</span></span>
+            <div class="ql-wip-actions">
+              <a class="ql-wip-btn" href="#cost-tabs">Compare Live Rates &darr;</a>
+            </div>
+          </div>
         </div>
       </header>
 
@@ -836,7 +1014,19 @@ const COST_BODY = `
         </div>
       </section>
 
-      <div class="desk-tabs" role="tablist">
+      <section class="desk-findings" style="--desk-pillar:var(--pillar-cost)" aria-label="Key cost of living findings">
+        <div class="desk-findings-head">
+          <h2>What the Latest Records Show</h2>
+          <span>Auto-computed from CDR Banking, Energy &amp; AEMO</span>
+        </div>
+        <div class="findings-grid">
+          <div class="finding-item"><div class="finding-k">01 · Lowest Variable Mortgage</div><p class="finding-v" id="cost-find-1">Loading CDR mortgage rates…</p></div>
+          <div class="finding-item"><div class="finding-k">02 · Steepest Savings Cliff</div><p class="finding-v" id="cost-find-2">Loading savings bonus hoops…</p></div>
+          <div class="finding-item"><div class="finding-k">03 · Energy Standing-Offer Gap</div><p class="finding-v" id="cost-find-3">Loading retail energy plans…</p></div>
+        </div>
+      </section>
+
+      <div class="desk-tabs" id="cost-tabs" role="tablist">
         <button class="desk-tab" role="tab" aria-selected="true" aria-controls="panel-mort" data-tab="mortgages">1. Variable Mortgages (CDR)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-sav" data-tab="savings">2. Savings Bonus Cliffs (150)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-energy" data-tab="energy">3. Energy Plans, NEM &amp; Fuel</button>
@@ -923,15 +1113,22 @@ const COST_BODY = `
 
 const ENV_BODY = `
     <div class="wrap desk-main">
-      <header class="desk-head">
-        <div>
-          <span class="kicker">Desk 06 · Environmental Reporting</span>
-          <h1>Industrial Pollution by Postcode</h1>
-          <p class="standfirst">Official National Pollutant Inventory emissions reported by 2,514 Australian industrial facilities across 923 postcodes — PM2.5, sulfur dioxide, nitrogen oxides, lead, and mercury.</p>
+      <header class="ql-wip-cover theme-environment">
+        <div class="ql-wip-art">
+          <img src="/assets/desk-environment-banner.jpg" alt="Woodcut editorial illustration of industrial smokestacks and layered mine strata transitioning into Australian eucalyptus trees" fetchpriority="high">
         </div>
-        <div class="desk-provenance">
-          <div>Source: DCCEEW National Pollutant Inventory</div>
-          <div>Reporting Year: <span id="env-updated">Loading…</span></div>
+        <div class="ql-wip-plate">
+          <h1>Industrial Pollution by Postcode</h1>
+          <p class="ql-wip-byline"><strong>Desk 06 · Environmental Reporting</strong> &nbsp;·&nbsp; 2,514 Facilities &nbsp;·&nbsp; 923 Australian Postcodes</p>
+          <hr class="ql-wip-rule">
+          <p class="ql-wip-dek">Official National Pollutant Inventory emissions reported by 2,514 Australian industrial facilities across 923 postcodes — PM2.5, sulfur dioxide, nitrogen oxides, lead, and mercury.</p>
+          <hr class="ql-wip-rule">
+          <div class="ql-wip-foot">
+            <span class="ql-wip-sources">Source: DCCEEW National Pollutant Inventory &nbsp;·&nbsp; Reporting Year: <span id="env-updated">Loading…</span></span>
+            <div class="ql-wip-actions">
+              <a class="ql-wip-btn" href="#env-tabs">Look Up Your Postcode &darr;</a>
+            </div>
+          </div>
         </div>
       </header>
 
@@ -958,7 +1155,19 @@ const ENV_BODY = `
         </div>
       </section>
 
-      <div class="desk-tabs" role="tablist">
+      <section class="desk-findings" style="--desk-pillar:var(--pillar-environment)" aria-label="Key environment findings">
+        <div class="desk-findings-head">
+          <h2>What the Latest Records Show</h2>
+          <span>Auto-computed from DCCEEW NPI</span>
+        </div>
+        <div class="findings-grid">
+          <div class="finding-item"><div class="finding-k">01 · Top PM2.5 Postcode</div><p class="finding-v" id="env-find-1">Loading postcode emissions…</p></div>
+          <div class="finding-item"><div class="finding-k">02 · Largest Single Emitter</div><p class="finding-v" id="env-find-2">Loading industrial facilities…</p></div>
+          <div class="finding-item"><div class="finding-k">03 · National Pollutant Trend</div><p class="finding-v" id="env-find-3">Loading year-on-year changes…</p></div>
+        </div>
+      </section>
+
+      <div class="desk-tabs" id="env-tabs" role="tablist">
         <button class="desk-tab" role="tab" aria-selected="true" aria-controls="panel-pc" data-tab="postcodes">1. By Postcode (Top 300)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-fac" data-tab="facilities">2. Industrial Facilities (300)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-nat" data-tab="national">3. National Pollutant Trends</button>
@@ -1192,7 +1401,7 @@ fs.mkdirSync(DIST, { recursive: true });
 
 const IMPACT_BODY = `
     <div class="wrap desk-main ql-desk-main">
-      <header class="ql-wip-cover">
+      <header class="ql-wip-cover theme-impact">
         <div class="ql-wip-art">
           <img src="/assets/desk-impact-banner.jpg" alt="Woodcut editorial illustration of four figures ascending from a stormy pit up stone steps through a classical arch to a sunlit plateau aligned with a dotted replacement horizon" fetchpriority="high">
         </div>
@@ -1234,6 +1443,18 @@ const IMPACT_BODY = `
           <div class="stat-k">Top Marginal Dollar (T)</div>
           <div class="stat-v is-good" id="kpi-q-marg">—</div>
           <div class="stat-sub" id="kpi-q-marg-sub">—</div>
+        </div>
+      </section>
+
+      <section class="desk-findings" style="--desk-pillar:var(--pillar-impact)" aria-label="Key QLAR findings">
+        <div class="desk-findings-head">
+          <h2>What the Active Weights &amp; Baseline Show</h2>
+          <span>Live recalculation across active lens</span>
+        </div>
+        <div class="findings-grid">
+          <div class="finding-item"><div class="finding-k">01 · Biggest Welfare Shortfall</div><p class="finding-v" id="qlar-find-1">Calculating active lens…</p></div>
+          <div class="finding-item"><div class="finding-k">02 · Top Overall INT Priority</div><p class="finding-v" id="qlar-find-2">Calculating INT score…</p></div>
+          <div class="finding-item"><div class="finding-k">03 · Highest Marginal Return</div><p class="finding-v" id="qlar-find-3">Calculating QLAR per $1k…</p></div>
         </div>
       </section>
 

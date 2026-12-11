@@ -137,6 +137,28 @@ async function boot() {
     setText('kpi-he-worst-sub', worst ? `${worst.hospital_name} (${worst.state}) — lowest major ED rate` : '');
     setText('kpi-he-surg', t.median_es_wait_days ? `${fmtInt(t.median_es_wait_days)} days` : '—');
     setText('kpi-he-surg-sub', `Median Cat 3 non-urgent wait across ${fmtInt(t.procedure_rows)} procedure rows`);
+    setText('tick-health', fmtPct(t.median_ed_within_4h_pct));
+
+    const f1 = document.getElementById('health-find-1');
+    if (f1 && worst) {
+      f1.innerHTML = `<strong>${esc(worst.hospital_name)} (${esc(worst.state)})</strong> completed just <strong>${fmtPct(worst.ed_within_4h_pct, 0)}</strong> of ED visits within 4 hours vs the <strong>${fmtPct(t.median_ed_within_4h_pct)}</strong> national median.`;
+    }
+    const withBed = (data.hospitals || []).filter(
+      (h) => h.ed_admitted_within_4h_pct !== null && h.ed_admitted_within_4h_pct !== undefined
+    );
+    const majorBed = withBed.filter((h) => /principal|major/i.test(h.peer_group || ''));
+    const worstBed = [...(majorBed.length ? majorBed : withBed)].sort(
+      (a, b) => a.ed_admitted_within_4h_pct - b.ed_admitted_within_4h_pct
+    )[0];
+    const f2 = document.getElementById('health-find-2');
+    if (f2 && worstBed) {
+      f2.innerHTML = `<strong>${esc(worstBed.hospital_name)} (${esc(worstBed.state)})</strong> admitted only <strong>${fmtPct(worstBed.ed_admitted_within_4h_pct, 0)}</strong> of patients needing a ward bed within 4 hours.`;
+    }
+    const procItems = Object.entries(data.procedures_summary || {}).map(([name, v]) => ({ name, ...v })).sort((a, b) => (b.median_days || 0) - (a.median_days || 0));
+    const f3 = document.getElementById('health-find-3');
+    if (f3 && procItems[0]) {
+      f3.innerHTML = `<strong>${esc(procItems[0].name)}</strong> has the longest national median wait at <strong>${fmtInt(procItems[0].median_days)} days</strong> (up to <strong>${fmtInt(procItems[0].longest_wait_days)}d</strong> at peak hospital).`;
+    }
 
     const states = [...new Set(data.hospitals.map((h) => h.state).filter(Boolean))].sort();
     const peers = [...new Set(data.hospitals.map((h) => h.peer_group).filter(Boolean))].sort();

@@ -168,6 +168,24 @@ async function boot() {
       setText('kpi-h-nsw', fmtInt(data.totals.live_backlog_dwellings || data.totals.live_backlog_das));
       setText('kpi-h-nsw-sub', `${fmtInt(data.totals.councils_tracked)} NSW councils · ${fmtInt(data.totals.nsw_median_days)}d median DA wait`);
     }
+    if (acc) {
+      setText('tick-housing', fmtPct(acc.rolling_12m_pace_pct));
+      const f1 = document.getElementById('housing-find-1');
+      if (f1) {
+        f1.innerHTML = `Australia approved <strong>${fmtInt(acc.rolling_12m_actual)} dwellings</strong> over the past 12 months (<strong>${fmtPct(acc.rolling_12m_pace_pct)}</strong> of the 240,000/yr Accord pace), leaving a cumulative gap of <strong>${fmtInt(Math.abs(acc.cumulative_gap))}</strong>.`;
+      }
+    }
+    const councils = data.councils || [];
+    const slowest = [...councils].filter((c) => (c.da_count || 0) >= 15 && c.median_days).sort((a, b) => b.median_days - a.median_days)[0];
+    const biggestBacklog = [...councils].sort((a, b) => (b.backlog_dwellings || 0) - (a.backlog_dwellings || 0))[0];
+    const f2 = document.getElementById('housing-find-2');
+    if (f2 && slowest) {
+      f2.innerHTML = `<strong>${esc(slowest.council)}</strong> averages <strong>${fmtInt(slowest.median_days)} days</strong> median DA determination (P90: ${fmtInt(slowest.p90_days)}d across ${fmtInt(slowest.da_count)} recent DAs).`;
+    }
+    const f3 = document.getElementById('housing-find-3');
+    if (f3 && biggestBacklog) {
+      f3.innerHTML = `<strong>${esc(biggestBacklog.council)}</strong> holds the largest live NSW queue with <strong>${fmtInt(biggestBacklog.backlog_dwellings)} pending dwellings</strong> across ${fmtInt(biggestBacklog.backlog_das)} open DAs.`;
+    }
     renderStates();
     renderCouncils();
     renderMajor();
