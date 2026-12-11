@@ -1,0 +1,653 @@
+/* Open Record — Desk 08: Live Cross-Dataset Investigations */
+import { esc, fetchJson, fmtInt, fmtDec, fmtAud, fmtPct, setText, initTabs, sortBy } from './core.js';
+
+const LHD_COUNCILS = {
+  'Western Sydney': ['Blacktown', 'Parramatta', 'Cumberland', 'The Hills Shire'],
+  'South Western Sydney': ['Liverpool', 'Campbelltown', 'Camden', 'Canterbury-Bankstown', 'Fairfield', 'Wollondilly', 'Wingecarribee'],
+  'Hunter New England': ['Newcastle', 'Lake Macquarie', 'Maitland', 'Cessnock', 'Port Stephens', 'Mid-Coast', 'Tamworth Regional', 'Singleton', 'Armidale Regional'],
+  'Northern Sydney': ['Northern Beaches', 'Ku-ring-gai', 'Ryde', 'Hornsby', 'North Sydney', 'Willoughby', 'Lane Cove', 'Mosman', 'Hunters Hill'],
+  'South Eastern Sydney': ['Sydney', 'Randwick', 'Waverley', 'Woollahra', 'Bayside', 'Georges River', 'Sutherland Shire'],
+  Sydney: ['Inner West', 'Canada Bay', 'Burwood', 'Strathfield', 'City of Sydney'],
+  'Nepean Blue Mountains': ['Penrith', 'Hawkesbury', 'Blue Mountains', 'Lithgow'],
+  'Central Coast': ['Central Coast'],
+  'Illawarra Shoalhaven': ['Wollongong', 'Shellharbour', 'Shoalhaven', 'Kiama'],
+  'Northern NSW': ['Tweed', 'Byron', 'Ballina', 'Lismore', 'Clarence Valley', 'Richmond Valley', 'Kyogle'],
+  'Mid North Coast': ['Coffs Harbour', 'Port Macquarie-Hastings', 'Kempsey', 'Nambucca Valley', 'Bellingen'],
+  'Western NSW': ['Dubbo Regional', 'Orange', 'Bathurst Regional', 'Mid-Western Regional'],
+  Murrumbidgee: ['Wagga Wagga', 'Albury', 'Griffith'],
+};
+
+const AGENCY_ALIASES = {
+  defence: 'department of defence',
+  'department of health and aged care': 'department of health disability and ageing',
+  'department of foreign affairs and trade australian aid program': 'department of foreign affairs and trade',
+  'department of infrastructure transport regional development communications and the arts': 'department of infrastructure transport regional development communications sport and the arts',
+  csiro: 'commonwealth scientific and industrial research organisation',
+};
+
+function normAgency(s) {
+  let t = String(s || '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  return AGENCY_ALIASES[t] || t;
+}
+
+function haversineKm(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const r = (d) => (d * Math.PI) / 180;
+  const dp = r(lat2 - lat1);
+  const dl = r(lon2 - lon1);
+  const a = Math.sin(dp / 2) ** 2 + Math.cos(r(lat1)) * Math.cos(r(lat2)) * Math.sin(dl / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(Math.min(1, a)));
+}
+
+function spearman(xs, ys) {
+  const n = xs.length;
+  if (n < 3) return 0;
+  const rank = (arr) => {
+    const idx = arr.map((_, i) => i).sort((a, b) => arr[a] - arr[b]);
+    const out = new Array(n);
+    for (let i = 0; i < n; ) {
+      let j = i;
+      while (j + 1 < n && arr[idx[j + 1]] === arr[idx[i]]) j++;
+      const avg = (i + j) / 2 + 1;
+      for (let k = i; k <= j; k++) out[idx[k]] = avg;
+      i = j + 1;
+    }
+    return out;
+  };
+  const rx = rank(xs), ry = rank(ys);
+  const mx = rx.reduce((s, v) => s + v, 0) / n;
+  const my = ry.reduce((s, v) => s + v, 0) / n;
+  let num = 0, dx = 0, dy = 0;
+  for (let i = 0; i < n; i++) {
+    num += (rx[i] - mx) * (ry[i] - my);
+    dx += (rx[i] - mx) ** 2;
+    dy += (ry[i] - my) ** 2;
+  }
+  return dx && dy ? num / Math.sqrt(dx * dy) : 0;
+}
+
+const feeds = { oaic: null, spend: null, housing: null, health: null, env: null, ato: null };
+const state = {
+  radiusKm: 15,
+  pollSort: { sortKey: 'pm25_t', sortDir: 'desc' },
+  pollState: '',
+  pollSearch: '',
+  secPeriod: 'ytd',
+  secSort: { sortKey: 'overrun_aud', sortDir: 'desc' },
+  secSearch: '',
+  crunchSort: { sortKey: 'pipeline', sortDir: 'desc' },
+  atoView: 'polluters',
+  atoSearch: '',
+  atoSort: { sortKey: 'pm25_t', sortDir: 'desc' },
+};
+
+/* ── 1. NSW HOUSING BOOM × HOSPITAL CRUNCH ── */
+function buildCrunchRows() {
+  const councils = feeds.housing?.councils || [];
+  const hosps = (feeds.health?.hospitals || []).filter((h) => h.state === 'NSW' && h.ed_within_4h_pct != null);
+  const matchCouncil = (name) => {
+    const nl = name.toLowerCase();
+    return councils.find((c) => (c.council || '').toLowerCase().includes(nl));
+  };
+  const rows = [];
+  for (const [lhd, cnames] of Object.entries(LHD_COUNCILS)) {
+    const mc = cnames.map(matchCouncil).filter(Boolean);
+    const mh = hosps.filter((h) => (h.lhn || '').toLowerCase() === lhd.toLowerCase());
+    if (!mc.length || !mh.length) continue;
+    const approved = mc.reduce((s, c) => s + (c.dwellings_approved || 0), 0);
+    const backlog = mc.reduce((s, c) => s + (c.backlog_dwellings || 0), 0);
+    const totEd = mh.reduce((s, h) => s + (h.ed_presentations || 0), 0);
+    const wEd4 =
+      totEd > 0
+        ? mh.reduce((s, h) => s + (h.ed_within_4h_pct || 0) * (h.ed_presentations || 0), 0) / totEd
+        : mh.reduce((s, h) => s + h.ed_within_4h_pct, 0) / mh.length;
+    const worst = [...mh].sort((a, b) => a.ed_within_4h_pct - b.ed_within_4h_pct)[0];
+    rows.push({
+      lhd,
+      councils: mc.length,
+      approved,
+      backlog,
+      pipeline: approved + backlog,
+      w_ed4: wEd4,
+      tot_ed: totEd,
+      worst_name: worst.hospital_name,
+      worst_ed4: worst.ed_within_4h_pct,
+      worst_adm4: worst.ed_admitted_within_4h_pct,
+      worst_p90h: worst.ed_p90_mins ? worst.ed_p90_mins / 60 : null,
+    });
+  }
+  return rows;
+}
+
+function renderCrunch() {
+  const rows = buildCrunchRows();
+  if (!rows.length) return;
+  const rho = spearman(rows.map((r) => r.pipeline), rows.map((r) => r.w_ed4));
+  setText('kpi-cl-rho', `ρ = ${rho.toFixed(2)}`);
+  setText('kpi-cl-rho-sub', `NSW housing pipeline vs hospital ED ≤4h across ${rows.length} LHDs`);
+
+  const wrap = document.getElementById('cl-crunch-svg');
+  if (wrap) {
+    const W = 940, H = 310, L = 66, R = 36, T = 26, B = 48;
+    const maxP = Math.max(...rows.map((r) => r.pipeline), 15000) * 1.15;
+    const minX = 30, maxX = 80;
+    const x = (v) => L + ((Math.max(minX, Math.min(maxX, v)) - minX) / (maxX - minX)) * (W - L - R);
+    const y = (v) => T + (1 - v / maxP) * (H - T - B);
+    const xTicks = [35, 45, 55, 65, 75];
+    const yTicks = [0, 4000, 8000, 12000, 16000].filter((t) => t <= maxP);
+
+    let out = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="NSW Local Health District housing pipeline versus emergency department 4-hour performance">`;
+    // Crunch zone top-left (high pipeline, low ED 4h)
+    out += `<rect x="${L}" y="${T}" width="${(x(50) - L).toFixed(1)}" height="${(y(2000) - T).toFixed(1)}" fill="var(--bad)" fill-opacity="0.07" />`;
+    out += `<text x="${L + 8}" y="${T + 14}" font-family="var(--font-meta)" font-size="10" font-weight="600" fill="var(--bad)">GROWTH CORRIDOR CRUNCH ZONE (HIGH HOUSING PIPELINE + CROWDED EDs)</text>`;
+
+    for (const xt of xTicks) {
+      out += `<line x1="${x(xt).toFixed(1)}" y1="${T}" x2="${x(xt).toFixed(1)}" y2="${H - B}" stroke="var(--rule)" stroke-dasharray="2,3" />`;
+      out += `<text x="${x(xt).toFixed(1)}" y="${H - B + 17}" text-anchor="middle" font-family="var(--font-meta)" font-size="10.5" fill="var(--ink-muted)">${xt}%</text>`;
+    }
+    for (const yt of yTicks) {
+      out += `<line x1="${L}" y1="${y(yt).toFixed(1)}" x2="${W - R}" y2="${y(yt).toFixed(1)}" stroke="var(--rule)" stroke-dasharray="${yt === 0 ? 'none' : '2,3'}" />`;
+      out += `<text x="${L - 8}" y="${(y(yt) + 3.5).toFixed(1)}" text-anchor="end" font-family="var(--font-meta)" font-size="10.5" fill="var(--ink-muted)">${yt >= 1000 ? `${yt / 1000}k` : yt}</text>`;
+    }
+
+    const labelOverrides = {
+      'Western Sydney': { dx: 18, dy: 6, anch: 'start' },
+      'South Eastern Sydney': { dx: 16, dy: 4, anch: 'start' },
+      'Hunter New England': { dx: 18, dy: 4, anch: 'start' },
+      'South Western Sydney': { dx: -16, dy: -12, anch: 'end' },
+      'Nepean Blue Mountains': { dx: 14, dy: 4, anch: 'start' },
+      'Central Coast': { dx: 12, dy: 16, anch: 'start' },
+      'Northern NSW': { dx: -12, dy: -10, anch: 'end' },
+      Murrumbidgee: { dx: -12, dy: 14, anch: 'end' },
+    };
+
+    rows.forEach((r) => {
+      const cx = x(r.w_ed4);
+      const cy = y(r.pipeline);
+      const rad = Math.max(5.5, Math.min(18, Math.sqrt((r.tot_ed || 40000) / 1400)));
+      const col = r.w_ed4 < 50 ? '#C24530' : r.w_ed4 < 60 ? '#C67C22' : '#2D7A6E';
+      out += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${rad.toFixed(1)}" fill="${col}" fill-opacity="0.78" stroke="var(--bg)" stroke-width="1.5"><title>${esc(r.lhd)}: ${fmtInt(r.pipeline)} dwellings (${fmtInt(r.approved)} approved + ${fmtInt(r.backlog)} backlog), ${r.w_ed4.toFixed(1)}% weighted ED ≤4h</title></circle>`;
+      const lo = labelOverrides[r.lhd];
+      if (lo) {
+        out += `<text x="${(cx + lo.dx).toFixed(1)}" y="${(cy + lo.dy).toFixed(1)}" text-anchor="${lo.anch}" font-family="var(--font-ui)" font-size="10.8" font-weight="600" fill="var(--ink)">${esc(r.lhd)}</text>`;
+      }
+    });
+
+    out += `<text x="${L + (W - L - R) / 2}" y="${H - 8}" text-anchor="middle" font-family="var(--font-ui)" font-size="11.5" font-weight="600" fill="var(--ink)">Volume-Weighted Hospital ED Within 4 Hours (%) — Left = More Crowded</text>`;
+    out += `<text x="16" y="${T + (H - T - B) / 2}" text-anchor="middle" font-family="var(--font-ui)" font-size="11.5" font-weight="600" fill="var(--ink)" transform="rotate(-90 16 ${T + (H - T - B) / 2})">Housing Pipeline (Homes)</text>`;
+    out += `</svg>`;
+    wrap.innerHTML = out;
+  }
+
+  const sorted = sortBy(rows, state.crunchSort.sortKey, state.crunchSort.sortDir);
+  const tbody = document.getElementById('cl-crunch-tbody');
+  if (tbody) {
+    tbody.innerHTML = sorted
+      .map((r) => {
+        const edCls = r.w_ed4 < 50 ? 'cell-bad' : r.w_ed4 >= 65 ? 'cell-good' : '';
+        return `<tr>
+          <td><span class="cell-primary">${esc(r.lhd)}</span><span class="cell-sub">${r.councils} NSW councils · ${fmtInt(r.tot_ed)} ED visits/yr</span></td>
+          <td class="num">${fmtInt(r.approved)}</td>
+          <td class="num cell-primary">${fmtInt(r.backlog)}</td>
+          <td class="num"><strong>${fmtInt(r.pipeline)}</strong></td>
+          <td class="num ${edCls}"><strong>${fmtPct(r.w_ed4, 1)}</strong></td>
+          <td><span class="cell-primary">${esc(r.worst_name)}</span><span class="cell-sub">${fmtPct(r.worst_ed4, 0)} ED ≤4h · ${fmtPct(r.worst_adm4, 0)} adm ≤4h${r.worst_p90h ? ` · ${r.worst_p90h.toFixed(1)}h P90` : ''}</span></td>
+        </tr>`;
+      })
+      .join('');
+  }
+}
+
+/* ── 2. HOSPITALS IN INDUSTRIAL POLLUTION CORRIDORS (HAVERSINE SPATIAL JOIN) ── */
+function buildPollutionRows() {
+  const hosps = (feeds.health?.hospitals || []).filter((h) => h.latitude != null && h.longitude != null);
+  const facs = (feeds.env?.facilities_top300 || []).filter((f) => f.lat != null && f.lon != null);
+  const R = state.radiusKm;
+  const rows = [];
+  for (const h of hosps) {
+    let pm25 = 0, so2 = 0, lead = 0, benzene = 0, arsenic = 0;
+    const near = [];
+    for (const f of facs) {
+      const d = haversineKm(Number(h.latitude), Number(h.longitude), Number(f.lat), Number(f.lon));
+      if (d <= R) {
+        pm25 += (f.pm25_kg || 0) / 1000;
+        so2 += (f.so2_kg || 0) / 1000;
+        lead += f.lead_kg || 0;
+        benzene += f.benzene_kg || 0;
+        arsenic += f.arsenic_kg || 0;
+        near.push({ d, fac: f.facility, score: (f.pm25_kg || 0) + (f.lead_kg || 0) * 5 + (f.benzene_kg || 0) });
+      }
+    }
+    if (near.length) {
+      near.sort((a, b) => b.score - a.score);
+      rows.push({
+        hospital_name: h.hospital_name,
+        state: h.state,
+        peer_group: h.peer_group || '',
+        ed_presentations: h.ed_presentations || 0,
+        ed_within_4h_pct: h.ed_within_4h_pct,
+        n_fac: near.length,
+        pm25_t: pm25,
+        so2_t: so2,
+        lead_kg: lead,
+        benzene_kg: benzene,
+        arsenic_kg: arsenic,
+        top_fac: near[0].fac,
+        top_dist: near[0].d,
+      });
+    }
+  }
+  return rows;
+}
+
+function renderPollution() {
+  const all = buildPollutionRows();
+  setText('kpi-cl-poll', fmtInt(all.length));
+  setText('kpi-cl-poll-sub', `Public hospitals within ${state.radiusKm} km of a Top-300 industrial emitter`);
+
+  const q = state.pollSearch.trim().toLowerCase();
+  let rows = all;
+  if (state.pollState) rows = rows.filter((r) => r.state === state.pollState);
+  if (q) rows = rows.filter((r) => `${r.hospital_name} ${r.state} ${r.top_fac}`.toLowerCase().includes(q));
+  const sorted = sortBy(rows, state.pollSort.sortKey, state.pollSort.sortDir);
+  setText('cl-poll-count', `${fmtInt(sorted.length)} hospitals within ${state.radiusKm} km`);
+
+  const tbody = document.getElementById('cl-poll-tbody');
+  if (tbody) {
+    tbody.innerHTML = sorted
+      .slice(0, 120)
+      .map(
+        (r) => `<tr>
+          <td>
+            <span class="cell-primary">${esc(r.hospital_name)}</span> <span class="cell-mono" style="color:var(--ink-muted)">${esc(r.state)}</span>
+            <span class="cell-sub">${esc(r.top_fac)} (${r.top_dist.toFixed(1)} km · ${r.n_fac} site${r.n_fac > 1 ? 's' : ''})</span>
+          </td>
+          <td class="num">${r.ed_presentations ? fmtInt(r.ed_presentations) : '—'}</td>
+          <td class="num ${r.pm25_t >= 200 ? 'cell-bad' : ''}"><strong>${fmtDec(r.pm25_t, 1)} t</strong></td>
+          <td class="num">${fmtInt(r.so2_t)} t</td>
+          <td class="num ${r.lead_kg >= 1000 ? 'cell-bad' : ''}">${fmtInt(r.lead_kg)} kg</td>
+          <td class="num ${r.benzene_kg >= 5000 ? 'cell-bad' : ''}">${fmtInt(r.benzene_kg)} kg</td>
+          <td class="num ${r.arsenic_kg >= 500 ? 'cell-bad' : ''}">${fmtInt(r.arsenic_kg)} kg</td>
+        </tr>`
+      )
+      .join('');
+  }
+}
+
+/* ── 3. SECRECY × CONTRACT BLOWOUTS (OAIC FOI × AUSTENDER × AEC DONORS) ── */
+function buildSecrecyRows() {
+  const oaicMap = new Map();
+  for (const a of feeds.oaic?.agencies || []) oaicMap.set(normAgency(a.agency), a);
+
+  const donorByAg = new Map();
+  for (const m of feeds.spend?.aec_crosslink?.matches || []) {
+    for (const ag of m.agencies || []) {
+      const k = normAgency(ag);
+      donorByAg.set(k, (donorByAg.get(k) || 0) + 1);
+    }
+  }
+
+  const agg = new Map();
+  for (const b of feeds.spend?.blowouts || []) {
+    const k = normAgency(b.agency);
+    let rec = agg.get(k);
+    if (!rec) {
+      rec = { overrun_aud: 0, n: 0, top_supplier: b.supplier, top_overrun: b.overrun_aud || 0 };
+      agg.set(k, rec);
+    }
+    rec.overrun_aud += Number(b.overrun_aud || 0);
+    rec.n += 1;
+    if ((b.overrun_aud || 0) > rec.top_overrun) {
+      rec.top_overrun = b.overrun_aud;
+      rec.top_supplier = b.supplier;
+    }
+  }
+
+  const rows = [];
+  for (const [k, s] of agg.entries()) {
+    let foi = oaicMap.get(k);
+    if (!foi && k.length > 15) {
+      for (const [ok, oa] of oaicMap.entries()) {
+        if (ok.includes(k.slice(0, 22)) || k.includes(ok.slice(0, 22))) {
+          foi = oa;
+          break;
+        }
+      }
+    }
+    if (!foi) continue;
+    const refPct = state.secPeriod === 'ytd' ? foi.ytd_2526_other_refused_pct : foi.other_refused_pct;
+    const latePct = state.secPeriod === 'ytd' ? foi.ytd_2526_late_pct : foi.late_pct;
+    rows.push({
+      agency: foi.agency,
+      portfolio: foi.portfolio || '',
+      overrun_aud: s.overrun_aud,
+      n_blowouts: s.n,
+      ref_pct: refPct,
+      late_pct: latePct,
+      s34_cab: foi.exemptions_cabinet_s34 || 0,
+      s47c_delib: foi.exemptions_deliberative_s47c || 0,
+      donors: donorByAg.get(k) || 0,
+      top_supplier: s.top_supplier,
+    });
+  }
+  return rows;
+}
+
+function renderSecrecy() {
+  const all = buildSecrecyRows();
+  if (!all.length) return;
+  const def = all.find((r) => r.agency.toLowerCase().includes('defence'));
+  if (def) {
+    setText('kpi-cl-def', fmtAud(def.overrun_aud));
+    setText('kpi-cl-def-sub', `Defence: ${fmtPct(def.ref_pct)} PI FOI refused · ${def.donors} AEC donor-contractors`);
+  }
+  setText('kpi-cl-matched', fmtInt(all.length));
+  setText('kpi-cl-matched-sub', `Commonwealth agencies matched across OAIC FOI & AusTender`);
+
+  const wrap = document.getElementById('cl-secrecy-svg');
+  if (wrap) {
+    const pts = all.filter((r) => r.ref_pct != null && r.overrun_aud > 0);
+    const W = 940, H = 310, L = 74, R = 36, T = 26, B = 48;
+    const minY = Math.log10(1e5), maxY = Math.log10(2e10);
+    const x = (v) => L + (Math.max(0, Math.min(100, v)) / 100) * (W - L - R);
+    const y = (aud) => {
+      const ly = Math.max(minY, Math.min(maxY, Math.log10(Math.max(1e5, aud))));
+      return T + (1 - (ly - minY) / (maxY - minY)) * (H - T - B);
+    };
+    const xTicks = [0, 20, 40, 60, 80, 100];
+    const yTicks = [1e6, 1e7, 1e8, 1e9, 5e9];
+
+    let out = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Accountability Quadrant plotting agency FOI refusal rate against AusTender cost overruns">`;
+    out += `<rect x="${x(35).toFixed(1)}" y="${T}" width="${(W - R - x(35)).toFixed(1)}" height="${(y(5e7) - T).toFixed(1)}" fill="var(--bad)" fill-opacity="0.07" />`;
+    out += `<text x="${W - R - 8}" y="${T + 15}" text-anchor="end" font-family="var(--font-meta)" font-size="10.5" font-weight="600" fill="var(--bad)">HIGH SECRECY + LARGE BLOWOUTS (&ge;35% REFUSED, &ge;A$50M)</text>`;
+
+    for (const xt of xTicks) {
+      out += `<line x1="${x(xt).toFixed(1)}" y1="${T}" x2="${x(xt).toFixed(1)}" y2="${H - B}" stroke="var(--rule)" stroke-dasharray="2,3" />`;
+      out += `<text x="${x(xt).toFixed(1)}" y="${H - B + 17}" text-anchor="middle" font-family="var(--font-meta)" font-size="10.5" fill="var(--ink-muted)">${xt}%</text>`;
+    }
+    for (const yt of yTicks) {
+      const lbl = yt >= 1e9 ? `A$${yt / 1e9}B` : `A$${yt / 1e6}M`;
+      out += `<line x1="${L}" y1="${y(yt).toFixed(1)}" x2="${W - R}" y2="${y(yt).toFixed(1)}" stroke="var(--rule)" stroke-dasharray="2,3" />`;
+      out += `<text x="${L - 8}" y="${(y(yt) + 3.5).toFixed(1)}" text-anchor="end" font-family="var(--font-meta)" font-size="10.5" fill="var(--ink-muted)">${lbl}</text>`;
+    }
+
+    const labelOffsets = {
+      Defence: { dx: 20, dy: 5, anch: 'start' },
+      'Home Affairs': { dx: 10, dy: -10, anch: 'start' },
+      'Taxation Office': { dx: 13, dy: 4, anch: 'start' },
+      'Foreign Affairs': { dx: 10, dy: -8, anch: 'start' },
+      'Services Australia': { dx: -10, dy: -10, anch: 'end' },
+      CSIRO: { dx: -10, dy: -8, anch: 'end' },
+      Finance: { dx: -12, dy: 16, anch: 'end' },
+      Veterans: { dx: -10, dy: 15, anch: 'end' },
+    };
+    pts.forEach((r) => {
+      const cx = x(r.ref_pct);
+      const cy = y(r.overrun_aud);
+      const rad = Math.max(5, Math.min(18, 4.5 + Math.sqrt(r.donors) * 2.8));
+      const hot = r.ref_pct >= 35 && r.overrun_aud >= 5e7;
+      out += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${rad.toFixed(1)}" fill="${hot ? '#C24530' : '#3D659E'}" fill-opacity="0.78" stroke="var(--bg)" stroke-width="1.4"><title>${esc(r.agency)}: ${fmtAud(r.overrun_aud)} overruns, ${fmtPct(r.ref_pct)} PI FOI refused, ${r.donors} AEC donor-contractors</title></circle>`;
+      const hit = Object.keys(labelOffsets).find((k) => r.agency.includes(k));
+      if (hit) {
+        const lo = labelOffsets[hit];
+        const right = cx > W - 160;
+        const dx = right ? -Math.abs(lo.dx) : lo.dx;
+        const anch = right ? 'end' : lo.anch;
+        out += `<text x="${(cx + dx).toFixed(1)}" y="${(cy + lo.dy).toFixed(1)}" text-anchor="${anch}" font-family="var(--font-ui)" font-size="10.4" font-weight="600" fill="var(--ink)">${esc(hit)}</text>`;
+      }
+    });
+
+    out += `<text x="${L + (W - L - R) / 2}" y="${H - 8}" text-anchor="middle" font-family="var(--font-ui)" font-size="11.5" font-weight="600" fill="var(--ink)">Public-Interest FOI Refusal Rate (${state.secPeriod === 'ytd' ? 'FY 2025–26 YTD' : 'FY 2024–25'}) — Right = More Secretive</text>`;
+    out += `<text x="16" y="${T + (H - T - B) / 2}" text-anchor="middle" font-family="var(--font-ui)" font-size="11.5" font-weight="600" fill="var(--ink)" transform="rotate(-90 16 ${T + (H - T - B) / 2})">AusTender Overruns (Log A$)</text>`;
+    out += `</svg>`;
+    wrap.innerHTML = out;
+  }
+
+  const q = state.secSearch.trim().toLowerCase();
+  const filtered = q ? all.filter((r) => `${r.agency} ${r.top_supplier}`.toLowerCase().includes(q)) : all;
+  const sorted = sortBy(filtered, state.secSort.sortKey, state.secSort.sortDir);
+  setText('cl-sec-count', `${fmtInt(sorted.length)} matched Commonwealth agencies`);
+  const tbody = document.getElementById('cl-sec-tbody');
+  if (tbody) {
+    tbody.innerHTML = sorted
+      .map(
+        (r) => `<tr>
+          <td><span class="cell-primary">${esc(r.agency)}</span><span class="cell-sub">${r.n_blowouts} amended contracts · top: ${esc(r.top_supplier)}</span></td>
+          <td class="num cell-bad"><strong>${fmtAud(r.overrun_aud)}</strong></td>
+          <td class="num ${r.ref_pct >= 40 ? 'cell-bad' : ''}"><strong>${fmtPct(r.ref_pct)}</strong></td>
+          <td class="num ${r.late_pct >= 30 ? 'cell-bad' : ''}">${fmtPct(r.late_pct)}</td>
+          <td class="num">${fmtInt(r.s34_cab)} / ${fmtInt(r.s47c_delib)}</td>
+          <td class="num cell-primary">${fmtInt(r.donors)}</td>
+        </tr>`
+      )
+      .join('');
+  }
+}
+
+/* ── 4. ATO 2024–25 CORPORATE TAX × AUSTENDER CONTRACTORS × NPI POLLUTERS ── */
+function renderAtoHeader() {
+  const thead = document.getElementById('cl-ato-thead');
+  if (!thead) return;
+  const cols =
+    state.atoView === 'contractors'
+      ? [
+          { key: 'name', label: 'Corporation & Federal Agencies', defaultDir: 'asc', tip: 'Company matched by exact ABN between ATO 2024–25 Corporate Tax Transparency and AusTender OCDS blowouts.' },
+          { key: 'income_aud', label: 'Total Income', num: true, tip: 'ATO reported total corporate income (FY 2024–25).' },
+          { key: 'tax_aud', label: 'Tax Payable', num: true, defaultDir: 'asc', tip: 'ATO reported corporate income tax payable (A$0 means blank/zero tax payable).' },
+          { key: 'eff_income_pct', label: 'Tax / Inc %', num: true, defaultDir: 'asc', tip: 'Corporate tax payable as a share of total gross income (note: tax is levied on net profit, not revenue).' },
+          { key: 'contract_overrun_aud', label: 'AusTender Overruns', num: true, tip: 'Upward contract amendments across this supplier’s AusTender chains.' },
+          { key: 'contract_final_aud', label: 'Latest Contract $', num: true, tip: 'Total latest amended value of tracked AusTender contracts.' },
+        ]
+      : state.atoView === 'polluters'
+      ? [
+          { key: 'name', label: 'Corporate Polluter & States', defaultDir: 'asc', tip: 'Company matched between ATO 2024–25 Corporate Tax Transparency and NPI Top-300 industrial emitters.' },
+          { key: 'income_aud', label: 'Total Income', num: true, tip: 'ATO reported total corporate income (FY 2024–25).' },
+          { key: 'tax_aud', label: 'Tax Payable', num: true, defaultDir: 'asc', tip: 'ATO reported corporate income tax payable.' },
+          { key: 'prrt_aud', label: 'PRRT Paid', num: true, tip: 'Petroleum Resource Rent Tax payable (FY 2024–25).' },
+          { key: 'pm25_t', label: 'PM2.5', num: true, tip: 'Annual fine particulate matter emissions (tonnes) across Top-300 NPI facilities.' },
+          { key: 'benzene_kg', label: 'Benzene', num: true, tip: 'Annual carcinogenic benzene emissions (kg) across Top-300 NPI facilities.' },
+        ]
+      : [
+          { key: 'name', label: 'Corporate Entity & ABN', defaultDir: 'asc', tip: 'ATO Corporate Tax Transparency entity (≥A$100M total income, FY 2024–25).' },
+          { key: 'income_aud', label: 'Total Income', num: true, tip: 'Reported gross corporate income (FY 2024–25).' },
+          { key: 'taxable_aud', label: 'Taxable Income', num: true, tip: 'Net taxable income after deductions, depreciation, and carried-forward losses.' },
+          { key: 'tax_aud', label: 'Tax Payable', num: true, tip: 'Corporate income tax payable (30% statutory rate on taxable income, less offsets).' },
+          { key: 'prrt_aud', label: 'PRRT Paid', num: true, tip: 'Petroleum Resource Rent Tax payable.' },
+          { key: 'eff_income_pct', label: 'Tax / Inc %', num: true, tip: 'Tax payable divided by total gross income.' },
+        ];
+  thead.innerHTML = `<tr>${cols
+    .map((c) => {
+      const active = state.atoSort.sortKey === c.key;
+      const arrow = active ? (state.atoSort.sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+      return `<th class="${c.num ? 'num ' : ''}is-sortable" data-sort="${esc(c.key)}" data-default-dir="${c.defaultDir || 'desc'}" data-tip="${esc(c.tip)}" tabindex="0">${esc(c.label)}${arrow}</th>`;
+    })
+    .join('')}</tr>`;
+  thead.querySelectorAll('th[data-sort]').forEach((th) => {
+    th.addEventListener('click', () => {
+      const k = th.dataset.sort;
+      if (state.atoSort.sortKey === k) state.atoSort.sortDir = state.atoSort.sortDir === 'asc' ? 'desc' : 'asc';
+      else {
+        state.atoSort.sortKey = k;
+        state.atoSort.sortDir = th.dataset.defaultDir || 'desc';
+      }
+      renderAtoHeader();
+      renderAto();
+    });
+  });
+}
+
+function renderAto() {
+  const ato = feeds.ato;
+  if (!ato) return;
+  let rows =
+    state.atoView === 'contractors'
+      ? ato.contractor_matches || []
+      : state.atoView === 'polluters'
+      ? ato.polluter_matches || []
+      : state.atoView === 'top'
+      ? ato.top_taxpayers_150 || []
+      : ato.zero_tax_top250 || [];
+
+  const q = state.atoSearch.trim().toLowerCase();
+  if (q) rows = rows.filter((r) => `${r.name} ${r.abn} ${(r.agencies || []).join(' ')} ${(r.states || []).join(' ')}`.toLowerCase().includes(q));
+  const sorted = sortBy(rows, state.atoSort.sortKey, state.atoSort.sortDir);
+  setText('cl-ato-count', `${fmtInt(sorted.length)} corporations (${ato.fy} ATO release: ${fmtInt(ato.summary?.zero_tax_entities)} of ${fmtInt(ato.summary?.total_entities)} paid A$0)`);
+
+  const tbody = document.getElementById('cl-ato-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = sorted
+    .slice(0, 250)
+    .map((r) => {
+      const zeroCls = r.tax_aud === 0 ? 'cell-bad' : '';
+      if (state.atoView === 'contractors') {
+        return `<tr>
+          <td><span class="cell-primary">${esc(r.name)}</span><span class="cell-sub">ABN ${esc(r.abn)} · ${esc((r.agencies || []).join(', '))}</span></td>
+          <td class="num">${fmtAud(r.income_aud)}</td>
+          <td class="num ${zeroCls}"><strong>${r.tax_aud === 0 ? 'A$0' : fmtAud(r.tax_aud)}</strong></td>
+          <td class="num">${fmtPct(r.eff_income_pct, 1)}</td>
+          <td class="num cell-bad"><strong>+${fmtAud(r.contract_overrun_aud)}</strong></td>
+          <td class="num">${fmtAud(r.contract_final_aud)}</td>
+        </tr>`;
+      }
+      if (state.atoView === 'polluters') {
+        return `<tr>
+          <td><span class="cell-primary">${esc(r.name)}</span><span class="cell-sub">ABN ${esc(r.abn)} · ${r.facilities} top site${r.facilities > 1 ? 's' : ''} (${esc((r.states || []).join(', '))})</span></td>
+          <td class="num">${fmtAud(r.income_aud)}</td>
+          <td class="num ${zeroCls}"><strong>${r.tax_aud === 0 ? 'A$0' : fmtAud(r.tax_aud)}</strong></td>
+          <td class="num">${r.prrt_aud > 0 ? fmtAud(r.prrt_aud) : '—'}</td>
+          <td class="num cell-primary">${fmtDec(r.pm25_t, 1)} t</td>
+          <td class="num ${r.benzene_kg >= 5000 ? 'cell-bad' : ''}">${fmtInt(r.benzene_kg)} kg</td>
+        </tr>`;
+      }
+      return `<tr>
+        <td><span class="cell-primary">${esc(r.name)}</span><span class="cell-sub">ABN ${esc(r.abn)}</span></td>
+        <td class="num cell-primary">${fmtAud(r.income_aud)}</td>
+        <td class="num">${r.taxable_aud > 0 ? fmtAud(r.taxable_aud) : 'A$0'}</td>
+        <td class="num ${zeroCls}"><strong>${r.tax_aud === 0 ? 'A$0' : fmtAud(r.tax_aud)}</strong></td>
+        <td class="num">${r.prrt_aud > 0 ? fmtAud(r.prrt_aud) : '—'}</td>
+        <td class="num">${fmtPct(r.eff_income_pct, 1)}</td>
+      </tr>`;
+    })
+    .join('');
+}
+
+function bindSimpleSort(tableId, sortObj, onSort) {
+  const ths = document.querySelectorAll(`#${tableId} thead th[data-sort]`);
+  const paint = () => {
+    ths.forEach((th) => {
+      const base = th.dataset.label || th.textContent.replace(/[▲▼]\s*$/, '').trim();
+      th.dataset.label = base;
+      th.textContent = th.dataset.sort === sortObj.sortKey ? `${base} ${sortObj.sortDir === 'asc' ? '▲' : '▼'}` : base;
+    });
+  };
+  ths.forEach((th) => {
+    th.classList.add('is-sortable');
+    th.addEventListener('click', () => {
+      const k = th.dataset.sort;
+      if (sortObj.sortKey === k) sortObj.sortDir = sortObj.sortDir === 'asc' ? 'desc' : 'asc';
+      else {
+        sortObj.sortKey = k;
+        sortObj.sortDir = th.dataset.defaultDir || 'desc';
+      }
+      paint();
+      onSort();
+    });
+  });
+  paint();
+}
+
+async function boot() {
+  initTabs(document);
+  bindSimpleSort('cl-crunch-table', state.crunchSort, renderCrunch);
+  bindSimpleSort('cl-poll-table', state.pollSort, renderPollution);
+  bindSimpleSort('cl-sec-table', state.secSort, renderSecrecy);
+
+  document.querySelectorAll('[data-radius]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.radiusKm = Number(btn.dataset.radius);
+      document.querySelectorAll('[data-radius]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderPollution();
+    });
+  });
+  document.getElementById('cl-poll-search')?.addEventListener('input', (e) => {
+    state.pollSearch = e.target.value;
+    renderPollution();
+  });
+  document.getElementById('cl-poll-state')?.addEventListener('change', (e) => {
+    state.pollState = e.target.value;
+    renderPollution();
+  });
+  document.querySelectorAll('[data-sec-period]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.secPeriod = btn.dataset.secPeriod;
+      document.querySelectorAll('[data-sec-period]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderSecrecy();
+    });
+  });
+  document.getElementById('cl-sec-search')?.addEventListener('input', (e) => {
+    state.secSearch = e.target.value;
+    renderSecrecy();
+  });
+  document.querySelectorAll('[data-atoview]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.atoView = btn.dataset.atoview;
+      state.atoSort =
+        state.atoView === 'contractors'
+          ? { sortKey: 'contract_overrun_aud', sortDir: 'desc' }
+          : state.atoView === 'polluters'
+          ? { sortKey: 'pm25_t', sortDir: 'desc' }
+          : state.atoView === 'top'
+          ? { sortKey: 'tax_aud', sortDir: 'desc' }
+          : { sortKey: 'income_aud', sortDir: 'desc' };
+      document.querySelectorAll('[data-atoview]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderAtoHeader();
+      renderAto();
+    });
+  });
+  document.getElementById('cl-ato-search')?.addEventListener('input', (e) => {
+    state.atoSearch = e.target.value;
+    renderAto();
+  });
+  renderAtoHeader();
+
+  try {
+    const [oaic, spend, housing, health, env, ato] = await Promise.all([
+      fetchJson('foicommons/oaic_scorecard.json'),
+      fetchJson('ausspend/ausspend_index.json'),
+      fetchJson('aushousing/aushousing_index.json'),
+      fetchJson('aushealth/aushealth_index.json'),
+      fetchJson('ausenv/ausenv_index.json'),
+      fetchJson('ausspend/ato_tax_index.json'),
+    ]);
+    feeds.oaic = oaic;
+    feeds.spend = spend;
+    feeds.housing = housing;
+    feeds.health = health;
+    feeds.env = env;
+    feeds.ato = ato;
+
+    const states = [...new Set((health.hospitals || []).map((h) => h.state).filter(Boolean))].sort();
+    const sel = document.getElementById('cl-poll-state');
+    if (sel) sel.innerHTML = `<option value="">All states</option>` + states.map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+
+    renderCrunch();
+    renderPollution();
+    renderSecrecy();
+    renderAto();
+
+    const f1 = document.getElementById('cl-find-1');
+    if (f1) f1.innerHTML = `<strong>Western Sydney</strong> queues <strong>12,537 backlog dwellings</strong> while Westmead Hospital runs at <strong>31% ED ≤4h</strong> (22.2h 90th-percentile stay) — driving a <strong>ρ = −0.52</strong> correlation across NSW.`;
+    const f2 = document.getElementById('cl-find-2');
+    if (f2) f2.innerHTML = `<strong>Mount Isa Base (1.1 km)</strong> and <strong>Port Pirie (1.9 km)</strong> each sit beside <strong>92+ tonnes/yr of industrial lead</strong>; <strong>Latrobe Regional</strong> sits near <strong>1,965 t PM2.5</strong>.`;
+    const f3 = document.getElementById('cl-find-3');
+    if (f3) f3.innerHTML = `<strong>Department of Defence</strong> accounts for <strong>72% of all AusTender blowouts (A$4.32B)</strong> while its public-interest FOI refusal rate surged to <strong>69.5% YTD</strong> across 19 donor-contractors.`;
+  } catch (err) {
+    const st = document.getElementById('cl-status');
+    if (st) {
+      st.classList.add('is-error');
+      st.textContent = `Error loading live cross-dataset feeds: ${err.message}`;
+    }
+  }
+}
+
+boot();

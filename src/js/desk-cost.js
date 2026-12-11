@@ -166,6 +166,22 @@ async function boot() {
     const nsw = data.aemo?.regions?.NSW1;
     setText('kpi-c-aemo', nsw ? `A$${fmtDec(nsw.mean_24h_aud_mwh, 1)}/MWh` : '—');
     setText('kpi-c-aemo-sub', `NSW1 24h AEMO NEMWEB wholesale mean (${fmtInt(en.plans_extracted)} retail plans indexed)`);
+    if (en.est_standing_loyalty_tax_aud) setText('tick-cost', `${fmtAud(en.est_standing_loyalty_tax_aud)}/yr`);
+
+    const bestMort = [...(data.tables?.mortgages_by_lender || [])].filter((m) => m.var_rate_pct > 0).sort((a, b) => a.var_rate_pct - b.var_rate_pct)[0];
+    const f1 = document.getElementById('cost-find-1');
+    if (f1 && bestMort) {
+      f1.innerHTML = `<strong>${esc(bestMort.brand)}</strong> posts the lowest CDR OO P&amp;I variable rate at <strong>${fmtPct(bestMort.var_rate_pct, 2)}</strong> vs the <strong>${fmtPct(oo.median_pct, 2)}</strong> lender median.`;
+    }
+    const topCliff = (cliff.top_cliffs_10 || [])[0] || [...(data.tables?.savings_accounts || [])].sort((a, b) => (b.cliff_pp || 0) - (a.cliff_pp || 0))[0];
+    const f2 = document.getElementById('cost-find-2');
+    if (f2 && topCliff) {
+      f2.innerHTML = `<strong>${esc(topCliff.brand)}</strong> (${esc(topCliff.product)}) drops <strong>${fmtDec(topCliff.cliff_pp, 2)} pp</strong> if a monthly hoop is missed (${fmtPct(topCliff.headline_pct, 2)} down to ${fmtPct(topCliff.base_pct, 2)}).`;
+    }
+    const f3 = document.getElementById('cost-find-3');
+    if (f3 && en.est_standing_loyalty_tax_aud) {
+      f3.innerHTML = `Default standing electricity offers cost <strong>${fmtAud(en.est_standing_loyalty_tax_aud)}/yr more</strong> than median market plans at 4,000 kWh (${fmtAud(en.median_standing_4000kwh_aud)} vs ${fmtAud(en.median_market_4000kwh_aud)}).`;
+    }
 
     renderMortgages();
     renderSavings();

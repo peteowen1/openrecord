@@ -2,24 +2,353 @@ import {
   esc,
   fetchJson,
   fmtInt,
+  fmtDec,
+  fmtAud,
   fmtPct,
   fmtDate,
   setText,
   initTabs,
   sortBy,
-  bindSortHeaders,
 } from './core.js';
 
 let data = null;
 const state = {
+  view: 'overview',
   search: '',
   stateFilter: '',
   peerFilter: '',
+  expandedCode: null,
   sort: { sortKey: 'ed_within_4h_pct', sortDir: 'asc' },
 };
 
+const fmtMins = (m) => {
+  if (m === null || m === undefined) return '—';
+  const v = Math.round(Number(m));
+  if (v >= 180) return `${(v / 60).toFixed(1)}h`;
+  return `${fmtInt(v)}m`;
+};
+
+const fmtDays = (d) => (d === null || d === undefined ? '—' : `${fmtInt(d)}d`);
+
+const VIEWS = {
+  overview: {
+    defaultSort: { sortKey: 'ed_within_4h_pct', sortDir: 'asc' },
+    cols: [
+      {
+        key: 'hospital_name',
+        label: 'Hospital & Peer Group',
+        defaultDir: 'asc',
+        tip: 'Public hospital name, Local Hospital Network (LHN), and AIHW peer group. Click any row to open its full 18-metric scorecard.',
+        render: (h) => `<span class="cell-primary">${esc(h.hospital_name)}</span><span class="cell-sub">${esc(h.lhn || '')}${h.lhn && h.peer_group ? ' · ' : ''}${esc(h.peer_group || '')}</span>`,
+      },
+      {
+        key: 'state',
+        label: 'State',
+        defaultDir: 'asc',
+        cls: 'cell-mono',
+        tip: 'Australian state or territory.',
+        render: (h) => esc(h.state),
+      },
+      {
+        key: 'total_admissions',
+        label: 'Admissions/yr',
+        num: true,
+        tip: 'Total annual inpatient admissions (AIHW MYH0024) — the clearest indicator of overall hospital size.',
+        render: (h) => (h.total_admissions != null ? fmtInt(h.total_admissions) : '—'),
+      },
+      {
+        key: 'ed_presentations',
+        label: 'ED Visits/yr',
+        num: true,
+        tip: 'Total annual emergency department presentations (AIHW MYH0012).',
+        render: (h) => (h.ed_presentations != null ? fmtInt(h.ed_presentations) : '—'),
+      },
+      {
+        key: 'ed_within_4h_pct',
+        label: 'ED ≤4h',
+        num: true,
+        defaultDir: 'asc',
+        tip: 'Share of all emergency patients departing within 4 hours of arrival (AIHW MYH0005). Higher is better; below 50% signals severe crowding.',
+        cellClass: (h) => (h.ed_within_4h_pct != null ? (h.ed_within_4h_pct < 50 ? 'cell-bad' : h.ed_within_4h_pct >= 75 ? 'cell-good' : '') : ''),
+        render: (h) => fmtPct(h.ed_within_4h_pct, 0),
+      },
+      {
+        key: 'ed_admitted_within_4h_pct',
+        label: 'Admitted ≤4h',
+        num: true,
+        defaultDir: 'asc',
+        tip: 'Share of ED patients needing a hospital ward bed who were admitted within 4 hours — the sharpest measure of hospital bed-block.',
+        cellClass: (h) => (h.ed_admitted_within_4h_pct != null && h.ed_admitted_within_4h_pct < 30 ? 'cell-bad' : ''),
+        render: (h) => fmtPct(h.ed_admitted_within_4h_pct, 0),
+      },
+      {
+        key: 'es_median_days',
+        label: 'Cat 3 Med',
+        num: true,
+        tip: 'Median waiting time (days) for Category 3 non-urgent elective surgery (clinically recommended within 365 days).',
+        render: (h) => fmtDays(h.es_median_days),
+      },
+    ],
+  },
+  ed: {
+    defaultSort: { sortKey: 'ed_p90_mins', sortDir: 'desc' },
+    cols: [
+      {
+        key: 'hospital_name',
+        label: 'Hospital & Peer Group',
+        defaultDir: 'asc',
+        tip: 'Public hospital name, Local Hospital Network, and AIHW peer group. Click any row for all 18 metrics.',
+        render: (h) => `<span class="cell-primary">${esc(h.hospital_name)}</span><span class="cell-sub">${esc(h.lhn || '')}${h.lhn && h.peer_group ? ' · ' : ''}${esc(h.peer_group || '')}</span>`,
+      },
+      {
+        key: 'state',
+        label: 'State',
+        defaultDir: 'asc',
+        cls: 'cell-mono',
+        tip: 'Australian state or territory.',
+        render: (h) => esc(h.state),
+      },
+      {
+        key: 'ed_presentations',
+        label: 'ED Visits/yr',
+        num: true,
+        tip: 'Annual emergency department presentations (AIHW MYH0012).',
+        render: (h) => (h.ed_presentations != null ? fmtInt(h.ed_presentations) : '—'),
+      },
+      {
+        key: 'ed_within_4h_pct',
+        label: 'ED ≤4h',
+        num: true,
+        defaultDir: 'asc',
+        tip: 'Share of all ED patients who departed within 4 hours of arrival.',
+        cellClass: (h) => (h.ed_within_4h_pct != null ? (h.ed_within_4h_pct < 50 ? 'cell-bad' : h.ed_within_4h_pct >= 75 ? 'cell-good' : '') : ''),
+        render: (h) => fmtPct(h.ed_within_4h_pct, 0),
+      },
+      {
+        key: 'ed_admitted_within_4h_pct',
+        label: 'Admitted ≤4h',
+        num: true,
+        defaultDir: 'asc',
+        tip: 'Share of ED patients requiring admission to a ward bed who were moved within 4 hours (bed-block indicator).',
+        cellClass: (h) => (h.ed_admitted_within_4h_pct != null && h.ed_admitted_within_4h_pct < 30 ? 'cell-bad' : ''),
+        render: (h) => fmtPct(h.ed_admitted_within_4h_pct, 0),
+      },
+      {
+        key: 'ed_median_mins',
+        label: 'ED Median',
+        num: true,
+        tip: 'Typical (50th percentile) total time spent in the emergency department from arrival to departure (AIHW MYH0036).',
+        render: (h) => fmtMins(h.ed_median_mins),
+      },
+      {
+        key: 'ed_p90_mins',
+        label: 'ED 90th %ile',
+        num: true,
+        tip: '90th-percentile ED stay (AIHW MYH0013): 1 in 10 emergency patients spent at least this long in ED before departing or getting a bed.',
+        cellClass: (h) => (h.ed_p90_mins != null && h.ed_p90_mins >= 720 ? 'cell-bad' : ''),
+        render: (h) => fmtMins(h.ed_p90_mins),
+      },
+    ],
+  },
+  surgery: {
+    defaultSort: { sortKey: 'elective_surgeries', sortDir: 'desc' },
+    cols: [
+      {
+        key: 'hospital_name',
+        label: 'Hospital & Peer Group',
+        defaultDir: 'asc',
+        tip: 'Public hospital name, Local Hospital Network, and AIHW peer group. Click any row for full scorecard.',
+        render: (h) => `<span class="cell-primary">${esc(h.hospital_name)}</span><span class="cell-sub">${esc(h.lhn || '')}${h.lhn && h.peer_group ? ' · ' : ''}${esc(h.peer_group || '')}</span>`,
+      },
+      {
+        key: 'elective_surgeries',
+        label: 'Elective Ops/yr',
+        num: true,
+        tip: 'Annual non-emergency surgical admissions (AIHW MYH0024) — shows how large each hospital’s planned surgery program is.',
+        render: (h) => (h.elective_surgeries != null ? fmtInt(h.elective_surgeries) : '—'),
+      },
+      {
+        key: 'es_urgent_median_days',
+        label: 'Cat 1 Med',
+        num: true,
+        tip: 'Category 1 (Urgent) surgery median wait in days — clinically recommended within 30 days.',
+        render: (h) => fmtDays(h.es_urgent_median_days),
+      },
+      {
+        key: 'es_urgent_within_time_pct',
+        label: 'Cat 1 On-Time',
+        num: true,
+        defaultDir: 'asc',
+        tip: 'Share of Category 1 Urgent surgeries performed within the clinically recommended 30 days.',
+        cellClass: (h) => (h.es_urgent_within_time_pct != null && h.es_urgent_within_time_pct < 95 ? 'cell-bad' : ''),
+        render: (h) => fmtPct(h.es_urgent_within_time_pct, 0),
+      },
+      {
+        key: 'es_semiurgent_median_days',
+        label: 'Cat 2 Med',
+        num: true,
+        tip: 'Category 2 (Semi-urgent) surgery median wait in days — clinically recommended within 90 days.',
+        render: (h) => fmtDays(h.es_semiurgent_median_days),
+      },
+      {
+        key: 'es_semiurgent_within_time_pct',
+        label: 'Cat 2 On-Time',
+        num: true,
+        defaultDir: 'asc',
+        tip: 'Share of Category 2 Semi-urgent surgeries performed within the recommended 90 days.',
+        cellClass: (h) => (h.es_semiurgent_within_time_pct != null && h.es_semiurgent_within_time_pct < 75 ? 'cell-bad' : ''),
+        render: (h) => fmtPct(h.es_semiurgent_within_time_pct, 0),
+      },
+      {
+        key: 'es_median_days',
+        label: 'Cat 3 Med',
+        num: true,
+        tip: 'Category 3 (Non-urgent) surgery median wait in days — recommended within 365 days.',
+        render: (h) => fmtDays(h.es_median_days),
+      },
+      {
+        key: 'es_over_365d_pct',
+        label: '>365d %',
+        num: true,
+        tip: 'Share of Category 3 Non-urgent patients who waited longer than 1 full year (365 days) for surgery.',
+        cellClass: (h) => (h.es_over_365d_pct != null && h.es_over_365d_pct >= 20 ? 'cell-bad' : ''),
+        render: (h) => fmtPct(h.es_over_365d_pct, 0),
+      },
+    ],
+  },
+  safety: {
+    defaultSort: { sortKey: 'staph_rate_per_10k', sortDir: 'desc' },
+    cols: [
+      {
+        key: 'hospital_name',
+        label: 'Hospital & Peer Group',
+        defaultDir: 'asc',
+        tip: 'Public hospital name, Local Hospital Network, and AIHW peer group. Click any row for full scorecard.',
+        render: (h) => `<span class="cell-primary">${esc(h.hospital_name)}</span><span class="cell-sub">${esc(h.lhn || '')}${h.lhn && h.peer_group ? ' · ' : ''}${esc(h.peer_group || '')}</span>`,
+      },
+      {
+        key: 'state',
+        label: 'State',
+        defaultDir: 'asc',
+        cls: 'cell-mono',
+        tip: 'Australian state or territory.',
+        render: (h) => esc(h.state),
+      },
+      {
+        key: 'total_admissions',
+        label: 'Admissions/yr',
+        num: true,
+        tip: 'Total annual inpatient admissions (AIHW MYH0024).',
+        render: (h) => (h.total_admissions != null ? fmtInt(h.total_admissions) : '—'),
+      },
+      {
+        key: 'staph_rate_per_10k',
+        label: 'Golden Staph',
+        num: true,
+        tip: 'Healthcare-associated Staphylococcus aureus bloodstream infections per 10,000 patient bed-days (AIHW MYH0023). Lower is safer; national benchmark is ≤1.0.',
+        cellClass: (h) => (h.staph_rate_per_10k != null ? (h.staph_rate_per_10k > 1.0 ? 'cell-bad' : h.staph_rate_per_10k <= 0.5 ? 'cell-good' : '') : ''),
+        render: (h) => (h.staph_rate_per_10k != null ? fmtDec(h.staph_rate_per_10k, 2) : '—'),
+      },
+      {
+        key: 'hand_hygiene_pct',
+        label: 'Hand Hygiene',
+        num: true,
+        defaultDir: 'asc',
+        tip: 'Audited staff hand hygiene compliance rate across observed clinical moments (AIHW MYH0019). National benchmark is ≥80%.',
+        cellClass: (h) => (h.hand_hygiene_pct != null ? (h.hand_hygiene_pct < 80 ? 'cell-bad' : h.hand_hygiene_pct >= 90 ? 'cell-good' : '') : ''),
+        render: (h) => fmtPct(h.hand_hygiene_pct, 1),
+      },
+      {
+        key: 'cost_per_nwau_aud',
+        label: 'Cost / NWAU',
+        num: true,
+        tip: 'Average hospital cost per National Weighted Activity Unit (AIHW MYH0032) — a complexity-adjusted measure of how efficiently a hospital delivers acute care.',
+        render: (h) => (h.cost_per_nwau_aud != null ? fmtAud(h.cost_per_nwau_aud) : '—'),
+      },
+      {
+        key: 'private_patient_pct',
+        label: 'Private %',
+        num: true,
+        tip: 'Share of acute admitted patients in this public hospital treated using private health insurance (AIHW MYH0033).',
+        render: (h) => fmtPct(h.private_patient_pct, 0),
+      },
+    ],
+  },
+};
+
+function renderHeader() {
+  const thead = document.getElementById('health-thead');
+  if (!thead) return;
+  const spec = VIEWS[state.view];
+  thead.innerHTML = `<tr>${spec.cols
+    .map((c) => {
+      const active = state.sort.sortKey === c.key;
+      const arrow = active ? (state.sort.sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+      const ariaSort = active ? ` aria-sort="${state.sort.sortDir === 'asc' ? 'ascending' : 'descending'}"` : '';
+      return `<th class="${c.num ? 'num ' : ''}is-sortable" data-sort="${esc(c.key)}" data-default-dir="${c.defaultDir || 'desc'}" data-tip="${esc(c.tip)}" tabindex="0"${ariaSort}>${esc(c.label)}${arrow}</th>`;
+    })
+    .join('')}</tr>`;
+
+  thead.querySelectorAll('th[data-sort]').forEach((th) => {
+    const toggle = () => {
+      const k = th.dataset.sort;
+      if (state.sort.sortKey === k) {
+        state.sort.sortDir = state.sort.sortDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        state.sort.sortKey = k;
+        state.sort.sortDir = th.dataset.defaultDir || 'desc';
+      }
+      renderHeader();
+      renderHospitals();
+    };
+    th.addEventListener('click', toggle);
+    th.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggle();
+      }
+    });
+  });
+}
+
+function renderDrawerHtml(h) {
+  return `<div class="hosp-drawer-grid">
+    <div>
+      <div class="ql-d-head">Hospital Size &amp; Activity</div>
+      <dl>
+        <dt>Total Admissions / yr</dt><dd>${h.total_admissions != null ? fmtInt(h.total_admissions) : '—'}</dd>
+        <dt>Emergency Visits / yr</dt><dd>${h.ed_presentations != null ? fmtInt(h.ed_presentations) : '—'}</dd>
+        <dt>Elective Surgeries / yr</dt><dd>${h.elective_surgeries != null ? fmtInt(h.elective_surgeries) : '—'}</dd>
+        <dt>Emergency Surgeries / yr</dt><dd>${h.emergency_surgeries != null ? fmtInt(h.emergency_surgeries) : '—'}</dd>
+        <dt>Private Patients Share</dt><dd>${fmtPct(h.private_patient_pct, 0)}</dd>
+      </dl>
+    </div>
+    <div>
+      <div class="ql-d-head">Emergency Department Throughput</div>
+      <dl>
+        <dt>Departed within 4 hours</dt><dd>${fmtPct(h.ed_within_4h_pct, 0)}</dd>
+        <dt>Admitted to ward ≤4h</dt><dd>${fmtPct(h.ed_admitted_within_4h_pct, 0)}</dd>
+        <dt>Median ED stay (50%)</dt><dd>${h.ed_median_mins != null ? `${fmtInt(h.ed_median_mins)}m (${(h.ed_median_mins / 60).toFixed(1)}h)` : '—'}</dd>
+        <dt>90th-percentile ED stay</dt><dd>${h.ed_p90_mins != null ? `${fmtInt(h.ed_p90_mins)}m (${(h.ed_p90_mins / 60).toFixed(1)}h)` : '—'}</dd>
+        <dt>AIHW Hospital Code</dt><dd>${esc(h.hospital_code)}</dd>
+      </dl>
+    </div>
+    <div>
+      <div class="ql-d-head">Surgery Waits &amp; Clinical Safety</div>
+      <dl>
+        <dt>Cat 1 Urgent (≤30d)</dt><dd>${fmtDays(h.es_urgent_median_days)} · ${fmtPct(h.es_urgent_within_time_pct, 0)} on time</dd>
+        <dt>Cat 2 Semi-urgent (≤90d)</dt><dd>${fmtDays(h.es_semiurgent_median_days)} · ${fmtPct(h.es_semiurgent_within_time_pct, 0)} on time</dd>
+        <dt>Cat 3 Non-urgent (≤365d)</dt><dd>${fmtDays(h.es_median_days)} · ${fmtPct(h.es_over_365d_pct, 0)} &gt;1yr</dd>
+        <dt>Golden Staph (per 10k days)</dt><dd>${h.staph_rate_per_10k != null ? fmtDec(h.staph_rate_per_10k, 2) : '—'}</dd>
+        <dt>Hand Hygiene · Cost/NWAU</dt><dd>${fmtPct(h.hand_hygiene_pct, 1)} · ${h.cost_per_nwau_aud != null ? fmtAud(h.cost_per_nwau_aud) : '—'}</dd>
+      </dl>
+    </div>
+  </div>`;
+}
+
 function renderHospitals() {
   if (!data?.hospitals) return;
+  const spec = VIEWS[state.view];
   const q = state.search.trim().toLowerCase();
   let rows = data.hospitals;
   if (state.stateFilter) rows = rows.filter((h) => h.state === state.stateFilter);
@@ -33,35 +362,30 @@ function renderHospitals() {
   setText('health-count', `${fmtInt(sorted.length)} of ${fmtInt(data.hospitals.length)} public hospitals`);
 
   const tbody = document.getElementById('health-tbody');
-  tbody.innerHTML = sorted
-    .slice(0, 180)
-    .map((h) => {
-      const edCls =
-        h.ed_within_4h_pct !== null && h.ed_within_4h_pct !== undefined
-          ? h.ed_within_4h_pct < 50
-            ? 'cell-bad'
-            : h.ed_within_4h_pct >= 75
-            ? 'cell-good'
-            : ''
-          : '';
-      const admCls =
-        h.ed_admitted_within_4h_pct !== null && h.ed_admitted_within_4h_pct !== undefined && h.ed_admitted_within_4h_pct < 30
-          ? 'cell-bad'
-          : '';
-      return `<tr>
-        <td>
-          <span class="cell-primary">${esc(h.hospital_name)}</span>
-          <span class="cell-sub">${esc(h.lhn || '')} · ${esc(h.peer_group || '')}</span>
-        </td>
-        <td class="cell-mono">${esc(h.state)}</td>
-        <td class="num ${edCls}">${fmtPct(h.ed_within_4h_pct, 0)}</td>
-        <td class="num ${admCls}">${fmtPct(h.ed_admitted_within_4h_pct, 0)}</td>
-        <td class="num">${h.ed_median_mins ? `${fmtInt(h.ed_median_mins)}m` : '—'}</td>
-        <td class="num">${h.es_median_days ? `${fmtInt(h.es_median_days)}d` : '—'}</td>
-        <td class="num">${h.es_over_365d_pct !== null && h.es_over_365d_pct !== undefined ? fmtPct(h.es_over_365d_pct, 0) : '—'}</td>
-      </tr>`;
-    })
-    .join('');
+  tbody.innerHTML = '';
+  sorted.slice(0, 200).forEach((h) => {
+    const tr = document.createElement('tr');
+    tr.className = 'is-clickable';
+    tr.innerHTML = spec.cols
+      .map((c) => {
+        const dyn = c.cellClass ? c.cellClass(h) : '';
+        const cls = [c.num ? 'num' : '', c.cls || '', dyn].filter(Boolean).join(' ');
+        return `<td${cls ? ` class="${cls}"` : ''}>${c.render(h)}</td>`;
+      })
+      .join('');
+    tr.addEventListener('click', () => {
+      state.expandedCode = state.expandedCode === h.hospital_code ? null : h.hospital_code;
+      renderHospitals();
+    });
+    tbody.appendChild(tr);
+
+    if (state.expandedCode === h.hospital_code) {
+      const dtr = document.createElement('tr');
+      dtr.className = 'drawer-row';
+      dtr.innerHTML = `<td colspan="${spec.cols.length}">${renderDrawerHtml(h)}</td>`;
+      tbody.appendChild(dtr);
+    }
+  });
 }
 
 function renderProcedures() {
@@ -109,7 +433,18 @@ function renderProcedures() {
 
 async function boot() {
   initTabs(document);
-  bindSortHeaders(document.getElementById('health-table'), state.sort, renderHospitals);
+
+  document.querySelectorAll('[data-hview]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const next = btn.dataset.hview;
+      if (!VIEWS[next]) return;
+      state.view = next;
+      state.sort = { ...VIEWS[next].defaultSort };
+      document.querySelectorAll('[data-hview]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderHeader();
+      renderHospitals();
+    });
+  });
 
   document.getElementById('health-search')?.addEventListener('input', (e) => {
     state.search = e.target.value;
@@ -124,19 +459,54 @@ async function boot() {
     renderHospitals();
   });
 
+  renderHeader();
+
   try {
     data = await fetchJson('aushealth/aushealth_index.json');
     const t = data.totals || {};
     const worst = (data.worst_10_ed_4h || [])[0];
     setText('health-updated', fmtDate(data.built_at));
     setText('kpi-he-total', fmtInt(t.hospitals_with_metrics));
-    setText('kpi-he-total-sub', `${fmtInt(t.hospitals_with_ed_4h)} with ED 4h · ${fmtInt(t.hospitals_with_elective_surgery)} with elective surgery`);
+    setText(
+      'kpi-he-total-sub',
+      t.total_admissions
+        ? `${(t.total_admissions / 1e6).toFixed(2)}M admissions · ${(t.total_ed_presentations / 1e6).toFixed(2)}M ED visits/yr`
+        : `${fmtInt(t.hospitals_with_ed_4h)} with ED 4h · ${fmtInt(t.hospitals_with_elective_surgery)} with elective surgery`
+    );
     setText('kpi-he-ed', fmtPct(t.median_ed_within_4h_pct));
-    setText('kpi-he-ed-sub', 'National hospital median (all ED patients within 4 hours)');
+    setText('kpi-he-ed-sub', `National median across ${fmtInt(t.hospitals_with_ed_4h)} EDs`);
     setText('kpi-he-worst', worst ? fmtPct(worst.ed_within_4h_pct, 0) : '—');
     setText('kpi-he-worst-sub', worst ? `${worst.hospital_name} (${worst.state}) — lowest major ED rate` : '');
     setText('kpi-he-surg', t.median_es_wait_days ? `${fmtInt(t.median_es_wait_days)} days` : '—');
-    setText('kpi-he-surg-sub', `Median Cat 3 non-urgent wait across ${fmtInt(t.procedure_rows)} procedure rows`);
+    setText(
+      'kpi-he-surg-sub',
+      t.total_elective_surgeries
+        ? `${fmtInt(t.total_elective_surgeries)} elective surgeries/yr · ${fmtInt(t.hospitals_with_elective_surgery)} hospitals`
+        : `Median Cat 3 non-urgent wait across ${fmtInt(t.procedure_rows)} procedure rows`
+    );
+    setText('tick-health', fmtPct(t.median_ed_within_4h_pct));
+
+    const f1 = document.getElementById('health-find-1');
+    if (f1 && worst) {
+      const p90 = worst.ed_p90_mins ? ` (1 in 10 waited ${(worst.ed_p90_mins / 60).toFixed(1)}+ hrs)` : '';
+      f1.innerHTML = `<strong>${esc(worst.hospital_name)} (${esc(worst.state)})</strong> completed just <strong>${fmtPct(worst.ed_within_4h_pct, 0)}</strong> of ED visits within 4 hours${p90}.`;
+    }
+    const withBed = (data.hospitals || []).filter(
+      (h) => h.ed_admitted_within_4h_pct !== null && h.ed_admitted_within_4h_pct !== undefined
+    );
+    const majorBed = withBed.filter((h) => /principal|major/i.test(h.peer_group || ''));
+    const worstBed = [...(majorBed.length ? majorBed : withBed)].sort(
+      (a, b) => a.ed_admitted_within_4h_pct - b.ed_admitted_within_4h_pct
+    )[0];
+    const f2 = document.getElementById('health-find-2');
+    if (f2 && worstBed) {
+      f2.innerHTML = `<strong>${esc(worstBed.hospital_name)} (${esc(worstBed.state)})</strong> admitted only <strong>${fmtPct(worstBed.ed_admitted_within_4h_pct, 0)}</strong> of patients needing a ward bed within 4 hours (${worstBed.ed_presentations ? `${fmtInt(worstBed.ed_presentations)} ED visits/yr` : 'major public hospital'}).`;
+    }
+    const procItems = Object.entries(data.procedures_summary || {}).map(([name, v]) => ({ name, ...v })).sort((a, b) => (b.median_days || 0) - (a.median_days || 0));
+    const f3 = document.getElementById('health-find-3');
+    if (f3 && procItems[0]) {
+      f3.innerHTML = `<strong>${esc(procItems[0].name)}</strong> has the longest national median wait at <strong>${fmtInt(procItems[0].median_days)} days</strong> (up to <strong>${fmtInt(procItems[0].longest_wait_days)}d</strong> at peak hospital).`;
+    }
 
     const states = [...new Set(data.hospitals.map((h) => h.state).filter(Boolean))].sort();
     const peers = [...new Set(data.hospitals.map((h) => h.peer_group).filter(Boolean))].sort();

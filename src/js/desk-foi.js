@@ -14,6 +14,7 @@ import {
 
 const state = {
   period: '2024-25',
+  oaicView: 'overview',
   oaicSearch: '',
   oaicSort: { sortKey: 'received_total', sortDir: 'desc' },
   dsSearch: '',
@@ -76,6 +77,51 @@ function renderHistorySvg(history) {
   </svg>`;
 }
 
+function renderOaicHeader() {
+  const thead = document.getElementById('oaic-thead');
+  if (!thead) return;
+  const cols =
+    state.oaicView === 'exemptions'
+      ? [
+          { key: 'agency', label: 'Agency & Portfolio', defaultDir: 'asc', tip: 'Commonwealth agency and parent portfolio.' },
+          { key: 'received_other', label: 'Public-Interest', num: true, tip: 'Non-personal FOI requests received in the full reporting year.' },
+          { key: 'exemptions_cabinet_s34', label: 'Cabinet (s34)', num: true, tip: 'FOI refusals/redactions citing Section 34 Cabinet document secrecy.' },
+          { key: 'exemptions_deliberative_s47c', label: 'Deliberative (s47C)', num: true, tip: 'Refusals citing Section 47C deliberative processes ("frank and fearless" advice).' },
+          { key: 'practical_refusals', label: 'Practical Refusals', num: true, tip: 'Requests refused as an "unreasonable diversion of resources" under Section 24.' },
+          { key: 'staff_years', label: 'Staff-Years', num: true, tip: 'Reported full-time-equivalent staff years spent administering FOI.' },
+          { key: 'cost_per_request_aud', label: 'Cost / Req', num: true, tip: 'Reported agency administrative cost per FOI request processed.' },
+        ]
+      : [
+          { key: 'agency', label: 'Agency & Portfolio', defaultDir: 'asc', tip: 'Commonwealth agency or statutory authority and its parent ministerial portfolio.' },
+          { key: 'received_total', label: 'Requests', num: true, tip: 'Total Freedom of Information requests received (personal + non-personal).' },
+          { key: 'received_other', label: 'Public-Interest', num: true, tip: 'Non-personal / public-interest FOI requests (policy, contracts, statistics, and agency records).' },
+          { key: 'other_refused_pct', label: 'PI Refused %', num: true, tip: 'Share of decided public-interest FOI requests refused in full (higher means more secretive).' },
+          { key: 'late_pct', label: 'Late %', num: true, tip: 'Share of FOI decisions finalised past the statutory 30-day deadline.' },
+          { key: 'charges_collected_aud', label: 'Charges', num: true, tip: 'Total FOI processing fees collected from applicants.' },
+          { key: 'admin_cost_aud', label: 'Admin Cost', num: true, tip: 'Reported internal agency cost of administering the FOI Act.' },
+        ];
+  thead.innerHTML = `<tr>${cols
+    .map((c) => {
+      const active = state.oaicSort.sortKey === c.key;
+      const arrow = active ? (state.oaicSort.sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+      return `<th class="${c.num ? 'num ' : ''}is-sortable" data-sort="${esc(c.key)}" data-default-dir="${c.defaultDir || 'desc'}" data-tip="${esc(c.tip)}" tabindex="0">${esc(c.label)}${arrow}</th>`;
+    })
+    .join('')}</tr>`;
+  thead.querySelectorAll('th[data-sort]').forEach((th) => {
+    th.addEventListener('click', () => {
+      const k = th.dataset.sort;
+      if (state.oaicSort.sortKey === k) {
+        state.oaicSort.sortDir = state.oaicSort.sortDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        state.oaicSort.sortKey = k;
+        state.oaicSort.sortDir = th.dataset.defaultDir || 'desc';
+      }
+      renderOaicHeader();
+      renderOaicTable();
+    });
+  });
+}
+
 function renderOaicTable() {
   if (!oaicData) return;
   const q = state.oaicSearch.trim().toLowerCase();
@@ -88,11 +134,11 @@ function renderOaicTable() {
     );
   }
   const sortKey =
-    state.period === 'ytd' && state.oaicSort.sortKey === 'received_total'
+    state.oaicView === 'overview' && state.period === 'ytd' && state.oaicSort.sortKey === 'received_total'
       ? 'ytd_2526_requests'
-      : state.period === 'ytd' && state.oaicSort.sortKey === 'other_refused_pct'
+      : state.oaicView === 'overview' && state.period === 'ytd' && state.oaicSort.sortKey === 'other_refused_pct'
       ? 'ytd_2526_other_refused_pct'
-      : state.period === 'ytd' && state.oaicSort.sortKey === 'late_pct'
+      : state.oaicView === 'overview' && state.period === 'ytd' && state.oaicSort.sortKey === 'late_pct'
       ? 'ytd_2526_late_pct'
       : state.oaicSort.sortKey;
 
@@ -103,6 +149,19 @@ function renderOaicTable() {
   tbody.innerHTML = sorted
     .slice(0, 150)
     .map((a) => {
+      if (state.oaicView === 'exemptions') {
+        const cabCls = (a.exemptions_cabinet_s34 || 0) >= 10 ? 'cell-bad' : '';
+        const delCls = (a.exemptions_deliberative_s47c || 0) >= 20 ? 'cell-bad' : '';
+        return `<tr>
+          <td><span class="cell-primary">${esc(a.agency)}</span><span class="cell-sub">${esc(a.portfolio || 'Independent / Statutory')}</span></td>
+          <td class="num">${fmtInt(a.received_other)}</td>
+          <td class="num ${cabCls}">${fmtInt(a.exemptions_cabinet_s34 || 0)}</td>
+          <td class="num ${delCls}">${fmtInt(a.exemptions_deliberative_s47c || 0)}</td>
+          <td class="num">${fmtInt(a.practical_refusals || 0)}</td>
+          <td class="num">${a.staff_years != null ? Number(a.staff_years).toFixed(1) : '—'}</td>
+          <td class="num">${a.cost_per_request_aud > 0 ? fmtAud(a.cost_per_request_aud) : '—'}</td>
+        </tr>`;
+      }
       const reqs = state.period === 'ytd' ? a.ytd_2526_requests : a.received_total;
       const refPct = state.period === 'ytd' ? a.ytd_2526_other_refused_pct : a.other_refused_pct;
       const latePct = state.period === 'ytd' ? a.ytd_2526_late_pct : a.late_pct;
@@ -315,7 +374,20 @@ async function boot() {
     if (panelId === 'panel-datasets') loadCatalogOnce();
   });
 
-  bindSortHeaders(document.getElementById('oaic-table'), state.oaicSort, renderOaicTable);
+  renderOaicHeader();
+
+  document.querySelectorAll('[data-fview]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.oaicView = btn.dataset.fview;
+      state.oaicSort =
+        state.oaicView === 'exemptions'
+          ? { sortKey: 'exemptions_deliberative_s47c', sortDir: 'desc' }
+          : { sortKey: 'received_total', sortDir: 'desc' };
+      document.querySelectorAll('[data-fview]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderOaicHeader();
+      renderOaicTable();
+    });
+  });
 
   document.getElementById('oaic-search')?.addEventListener('input', (e) => {
     state.oaicSearch = e.target.value;
@@ -371,6 +443,23 @@ async function boot() {
     setText('kpi-foi-late-sub', `${fmtInt(oaic.totals?.requests_total)} total requests in ${oaic.fy}`);
     setText('kpi-foi-cost', fmtAud(oaic.totals?.admin_cost_aud));
     setText('kpi-foi-cost-sub', `${fmtAud(oaic.totals?.cost_per_request_aud)} avg cost / request · ${fmtAud(oaic.totals?.charges_collected_aud)} collected`);
+    setText('tick-foi', fmtPct(oaic.ytd_totals?.other_refused_pct));
+
+    const majorAgencies = (oaic.agencies || []).filter((a) => (a.received_other || 0) >= 25 && a.other_refused_pct !== null);
+    const worstRef = [...majorAgencies].sort((a, b) => (b.other_refused_pct || 0) - (a.other_refused_pct || 0))[0];
+    const f1 = document.getElementById('foi-find-1');
+    if (f1 && worstRef) {
+      f1.innerHTML = `<strong>${esc(worstRef.agency)}</strong> refused <strong>${fmtPct(worstRef.other_refused_pct)}</strong> of non-personal FOI requests (${fmtInt(worstRef.received_other)} public-interest filings in ${esc(oaic.fy)}).`;
+    }
+    const f2 = document.getElementById('foi-find-2');
+    if (f2) {
+      f2.innerHTML = `<strong>${fmtPct(oaic.ytd_totals?.late_pct)}</strong> of statutory decisions missed deadlines in ${esc(oaic.ytd_fy)}, while agencies spent <strong>${fmtAud(oaic.totals?.admin_cost_aud)}</strong> administering FOI.`;
+    }
+    const latestAudit = (anao.audits || [])[0];
+    const f3 = document.getElementById('foi-find-3');
+    if (f3 && latestAudit) {
+      f3.innerHTML = `<strong>${esc(latestAudit.title)}</strong> (${esc(latestAudit.published || latestAudit.fy || '')}) — one of ${fmtInt(anao.total_harvested)} Auditor-General reports indexed.`;
+    }
 
     renderHistorySvg(oaic.history);
     renderOaicTable();

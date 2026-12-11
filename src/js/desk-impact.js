@@ -1,0 +1,541 @@
+/* Open Record — Desk 07: Global & Australian Impact Ledger (QLAR) */
+import { esc, setText, initTabs } from './core.js';
+
+const CAT_COLORS = {
+  'Neglected Suffering': '#96281B',
+  'Infectious Disease': '#1A5C44',
+  'Child & Maternal Health': '#163066',
+  'Environment & Climate': '#A65E14',
+  'Mental Health': '#6B3654',
+  'Vision & Disability': '#2E6B52',
+  'Poverty & Livelihoods': '#586071',
+  'Food & Climate Shocks': '#7A4939',
+  'NCDs & Behavioral Risk': '#3D4454',
+  'Injuries & Safety': '#8C3B4A',
+  'Australia Domestic': '#26488E',
+  'Animal Welfare (Frontier)': '#8F4214',
+  'Global Catastrophic Risk': '#4A3870',
+};
+
+let DATA = null;
+const state = {
+  lens: 'global_human',
+  baseline: 'oecd_frontier',
+  preset: 'balanced',
+  w_mort: 1.0,
+  w_health: 1.0,
+  w_agony: 1.5,
+  w_dep: 1.0,
+  sortKey: 'int_score',
+  sortDir: 'desc',
+  search: '',
+  category: 'ALL',
+  evidence: 'ALL',
+  ivOnly: false,
+  expandedId: null,
+};
+
+const collator = new Intl.Collator('en-AU', { numeric: true, sensitivity: 'base' });
+const clip = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+function fmtQlar(m) {
+  if (m >= 100) return `${m.toFixed(0)}M`;
+  if (m >= 10) return `${m.toFixed(1)}M`;
+  return `${m.toFixed(2)}M`;
+}
+
+function fmtUsdQlar(u) {
+  if (u >= 1000) return `$${(u / 1000).toFixed(1)}k`;
+  if (u >= 100) return `$${u.toFixed(0)}`;
+  if (u >= 10) return `$${u.toFixed(1)}`;
+  return `$${u.toFixed(2)}`;
+}
+
+function activeCauses() {
+  if (!DATA) return [];
+  return DATA.causes.filter((c) => {
+    if (state.lens === 'global_human') return c.lens === 'global_human';
+    if (state.lens === 'global_plus_au') return c.lens === 'global_human' || c.lens === 'australia';
+    if (state.lens === 'global_plus_ea') return c.lens === 'global_human' || c.lens === 'frontier_ea';
+    if (state.lens === 'australia_only') return c.lens === 'australia';
+    return true;
+  });
+}
+
+function computeRow(c) {
+  const rle = c.rle_by_baseline[state.baseline];
+  const rleOecd = c.rle_by_baseline.oecd_frontier || 1;
+  const leRatio = rle / Math.max(1, rleOecd);
+
+  const yllM = (c.annual_deaths_k / 1000.0) * rle;
+  const yldNonAg = c.yld_m * (1.0 - c.agony_share);
+  const yldAg = c.yld_m * c.agony_share;
+  const depM = c.dep_m[state.baseline];
+  const depRatio = c.dep_m.oecd_frontier > 0 ? depM / c.dep_m.oecd_frontier : 1.0;
+
+  const qMort = state.w_mort * yllM;
+  const qHealth = state.w_health * (yldNonAg + state.w_agony * yldAg);
+  const qDep = state.w_dep * depM;
+  const qTotal = qMort + qHealth + qDep;
+
+  const usdPerQlar = c.spend_usd_m / Math.max(0.05, qTotal);
+  const mp = c.marg_per_1k;
+  const marg1k =
+    state.w_mort * mp.yll * leRatio +
+    state.w_health * (mp.yld + state.w_agony * mp.agony) +
+    state.w_dep * mp.dep * depRatio;
+
+  const iScore = clip((Math.log10(Math.max(1.0, qTotal)) / Math.log10(450.0)) * 100.0, 5.0, 100.0);
+  const nScore = clip(
+    (1.0 - (Math.log10(Math.max(0.5, usdPerQlar)) - Math.log10(0.5)) / (Math.log10(600.0) - Math.log10(0.5))) * 100.0,
+    5.0,
+    100.0
+  );
+  const tScore = clip((Math.log10(Math.max(0.4, marg1k) / 0.4) / Math.log10(25.0 / 0.4)) * 100.0, 5.0, 100.0);
+  const intScore = 0.25 * iScore + 0.30 * nScore + 0.45 * tScore;
+
+  return {
+    ...c,
+    rle,
+    q_mort: qMort,
+    q_health: qHealth,
+    q_dep: qDep,
+    qlar_total_m: qTotal,
+    usd_per_qlar: usdPerQlar,
+    marg_qlar_per_1k: marg1k,
+    i_score: iScore,
+    n_score: nScore,
+    t_score: tScore,
+    int_score: intScore,
+  };
+}
+
+function syncSlidersUI() {
+  const map = [
+    ['sl-mort', 'val-mort', state.w_mort],
+    ['sl-health', 'val-health', state.w_health],
+    ['sl-agony', 'val-agony', state.w_agony],
+    ['sl-dep', 'val-dep', state.w_dep],
+  ];
+  for (const [id, vid, val] of map) {
+    const el = document.getElementById(id);
+    if (!el) continue;
+    el.value = String(val);
+    el.style.setProperty('--attr-min', el.min || '0');
+    el.style.setProperty('--attr-max', el.max || '3');
+    el.style.setProperty('--control-value', String(val));
+    el.setAttribute('aria-valuetext', `${Number(val).toFixed(1)} times`);
+    setText(vid, `${Number(val).toFixed(1)}×`);
+  }
+}
+
+function renderShortfallRibbon(rows) {
+  const wrap = document.getElementById('qlar-shortfall-svg');
+  if (!wrap || !DATA) return;
+  const bl = DATA.meta.baselines[state.baseline];
+  const totM = rows.reduce((s, r) => s + r.q_mort, 0);
+  const totH = rows.reduce((s, r) => s + r.q_health, 0);
+  const totD = rows.reduce((s, r) => s + r.q_dep, 0);
+  const tot = Math.max(0.01, totM + totH + totD);
+  const pM = (totM / tot) * 100;
+  const pH = (totH / tot) * 100;
+  const pD = (totD / tot) * 100;
+
+  const fmtB = (v) => (v >= 1000 ? `${(v / 1000).toFixed(2)}B` : v >= 10 ? `${v.toFixed(0)}M` : `${v.toFixed(2)}M`);
+  const bw = 960;
+  const wM = (pM / 100) * bw;
+  const wH = (pH / 100) * bw;
+  const wD = (pD / 100) * bw;
+
+  wrap.innerHTML = `
+    <svg viewBox="0 0 984 96" role="img" aria-label="Replacement shortfall composition across mortality, illness/agony, and deprivation">
+      <line x1="12" y1="18" x2="972" y2="18" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="5,3" />
+      <text x="12" y="12" font-family="var(--font-meta)" font-size="11" font-weight="600" fill="var(--accent)">REPLACEMENT HORIZON · ${esc(bl.label.toUpperCase())} (${bl.le0} YR LE · ${bl.cantril}/10 WELLBEING)</text>
+      <text x="972" y="12" text-anchor="end" font-family="var(--font-meta)" font-size="11" font-weight="600" fill="var(--ink)">-${fmtB(tot)} QLAR / YR (${rows.length} ISSUES)</text>
+      <rect x="12" y="25" width="${wM.toFixed(1)}" height="28" fill="#1B3B7B" />
+      <rect x="${(12 + wM).toFixed(1)}" y="25" width="${wH.toFixed(1)}" height="28" fill="#DF5B34" />
+      <rect x="${(12 + wM + wH).toFixed(1)}" y="25" width="${wD.toFixed(1)}" height="28" fill="#D49B2A" />
+      ${pM >= 9 ? `<text x="${(12 + wM / 2).toFixed(1)}" y="43" text-anchor="middle" font-family="var(--font-meta)" font-size="11.5" font-weight="600" fill="#F5F2EA">DEATH ${pM.toFixed(0)}%</text>` : ''}
+      ${pH >= 9 ? `<text x="${(12 + wM + wH / 2).toFixed(1)}" y="43" text-anchor="middle" font-family="var(--font-meta)" font-size="11.5" font-weight="600" fill="#F5F2EA">ILLNESS &amp; AGONY ${pH.toFixed(0)}%</text>` : ''}
+      ${pD >= 9 ? `<text x="${(12 + wM + wH + wD / 2).toFixed(1)}" y="43" text-anchor="middle" font-family="var(--font-meta)" font-size="11.5" font-weight="600" fill="#141414">DEPRIVATION ${pD.toFixed(0)}%</text>` : ''}
+      <text x="12" y="71" font-family="var(--font-meta)" font-size="10.8" fill="var(--ink-soft)">Premature Death: ${fmtB(totM)} (${pM.toFixed(0)}%)  ·  Illness &amp; Agony: ${fmtB(totH)} (${pH.toFixed(0)}%)  ·  Poverty &amp; Deprivation: ${fmtB(totD)} (${pD.toFixed(0)}%)</text>
+      <text x="12" y="88" font-family="var(--font-meta)" font-size="10.4" fill="var(--ink-muted)">Active Weights: Death ${state.w_mort.toFixed(1)}× · Illness ${state.w_health.toFixed(1)}× (Agony ${state.w_agony.toFixed(1)}×) · Deprivation ${state.w_dep.toFixed(1)}×</text>
+    </svg>
+  `;
+}
+
+function renderMatrix(rows) {
+  const wrap = document.getElementById('qlar-matrix-svg');
+  if (!wrap) return;
+  const W = 1040;
+  const H = 520;
+  const pad = { t: 34, r: 42, b: 62, l: 72 };
+  const pw = W - pad.l - pad.r;
+  const ph = H - pad.t - pad.b;
+
+  const isAuOnly = state.lens === 'australia_only';
+  const hasAu = state.lens === 'global_plus_au' || state.lens === 'all';
+  const minUsd = isAuOnly ? 300.0 : 0.18;
+  const maxUsd = isAuOnly || hasAu ? 220000.0 : 650.0;
+  const rawMaxY = Math.max(...rows.map((r) => r.marg_qlar_per_1k));
+  const maxY = isAuOnly ? Math.max(1.2, rawMaxY * 1.25) : Math.max(18.0, Math.ceil(rawMaxY * 1.15));
+
+  const xScale = (u) => {
+    const cu = clip(u, minUsd, maxUsd);
+    const frac = (Math.log10(maxUsd) - Math.log10(cu)) / (Math.log10(maxUsd) - Math.log10(minUsd));
+    return pad.l + frac * pw;
+  };
+  const yScale = (y) => pad.t + ph - (clip(y, 0, maxY) / maxY) * ph;
+
+  const xTicks = isAuOnly
+    ? [150000, 30000, 10000, 3000, 500]
+    : hasAu
+    ? [100000, 10000, 500, 50, 10, 2, 0.5]
+    : [300, 50, 10, 2, 0.5];
+  const yStep = isAuOnly ? 0.25 : maxY > 28 ? 5 : 4;
+  const yTicks = [];
+  for (let v = 0; v <= maxY + 1e-6; v += yStep) yTicks.push(Number(v.toFixed(2)));
+
+  let out = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="INT Priority Matrix plotting Neglectedness versus Marginal QLAR per $1,000">`;
+
+  if (!isAuOnly) {
+    const x10 = xScale(10.0);
+    const y8 = yScale(8.0);
+    out += `<rect x="${x10}" y="${pad.t}" width="${Math.max(0, W - pad.r - x10)}" height="${Math.max(0, y8 - pad.t)}" fill="var(--good)" fill-opacity="0.09" />`;
+    out += `<text x="${W - pad.r - 10}" y="${pad.t + 18}" text-anchor="end" font-family="var(--font-meta)" font-size="11" font-weight="600" fill="var(--good)">SWEET SPOT: HIGH RETURN &amp; ULTRA-NEGLECTED</text>`;
+  }
+
+  for (const xt of xTicks) {
+    const x = xScale(xt);
+    const xlbl = xt >= 1000 ? `$${(xt / 1000).toFixed(0)}k` : xt >= 1 ? `$${xt}` : `$${xt.toFixed(2)}`;
+    out += `<line x1="${x}" y1="${pad.t}" x2="${x}" y2="${H - pad.b}" stroke="var(--rule)" stroke-width="1" />`;
+    out += `<text x="${x}" y="${H - pad.b + 20}" text-anchor="middle" font-family="var(--font-meta)" font-size="11" fill="var(--ink-muted)">${xlbl}</text>`;
+  }
+  for (const yt of yTicks) {
+    const y = yScale(yt);
+    out += `<line x1="${pad.l}" y1="${y}" x2="${W - pad.r}" y2="${y}" stroke="var(--rule)" stroke-width="1" />`;
+    out += `<text x="${pad.l - 10}" y="${y + 4}" text-anchor="end" font-family="var(--font-meta)" font-size="11" fill="var(--ink-muted)">${yt}</text>`;
+  }
+
+  if (!isAuOnly) {
+    const x10 = xScale(10.0);
+    const y8 = yScale(8.0);
+    out += `<line x1="${pad.l}" y1="${y8}" x2="${W - pad.r}" y2="${y8}" stroke="var(--bad)" stroke-dasharray="6,4" stroke-width="1.35" />`;
+    out += `<text x="${pad.l + 8}" y="${y8 - 6}" font-family="var(--font-meta)" font-size="10.5" font-weight="600" fill="var(--bad)">GiveWell ~10× Bar (~8 QLAR / $1k)</text>`;
+    out += `<line x1="${x10}" y1="${pad.t}" x2="${x10}" y2="${H - pad.b}" stroke="var(--good)" stroke-dasharray="4,4" stroke-width="1.2" />`;
+  }
+
+  out += `<text x="${pad.l + pw / 2}" y="${H - 14}" text-anchor="middle" font-family="var(--font-ui)" font-size="12" font-weight="600" fill="var(--ink)">Neglectedness: Global Spend per QLAR Lost (Log Scale, Reversed → Right = More Neglected)</text>`;
+  out += `<text x="18" y="${pad.t + ph / 2}" text-anchor="middle" font-family="var(--font-ui)" font-size="12" font-weight="600" fill="var(--ink)" transform="rotate(-90 18 ${pad.t + ph / 2})">Tractability: Marginal QLAR Gained per $1,000</text>`;
+
+  const ordered = [...rows].sort((a, b) => b.qlar_total_m - a.qlar_total_m);
+  const labelCfg = {
+    malaria: { txt: 'Malaria', dx: -16, dy: -16, anch: 'end' },
+    'zero-dose-vpds': { txt: 'Zero-Dose Vax', dx: -18, dy: 16, anch: 'end' },
+    'untreated-epilepsy': { txt: 'Epilepsy', dx: 0, dy: -18, anch: 'middle' },
+    'presbyopia-glasses': { txt: '$5 Glasses', dx: -18, dy: -8, anch: 'end' },
+    'lead-exposure': { txt: 'Lead Exposure', dx: -12, dy: -22, anch: 'end' },
+    'tobacco-lmic': { txt: 'Tobacco Tax', dx: -24, dy: 26, anch: 'end' },
+    'major-depression': { txt: 'Depression', dx: -26, dy: -6, anch: 'end' },
+    'snakebite-envenoming': { txt: 'Snakebite', dx: 14, dy: 14, anch: 'start' },
+    'morphine-desert': { txt: 'Morphine Desert', dx: -20, dy: -16, anch: 'end' },
+    'road-traffic-lmic': { txt: 'Road Deaths', dx: -22, dy: 18, anch: 'end' },
+    'extreme-indoor-heat': { txt: 'Cool Roofs', dx: 16, dy: 16, anch: 'start' },
+    'cataract-blindness': { txt: 'Cataracts', dx: 12, dy: 16, anch: 'start' },
+    'hiv-aids': { txt: 'HIV/AIDS', dx: 14, dy: -10, anch: 'start' },
+    'extreme-poverty': { txt: 'Extreme Poverty', dx: -26, dy: 22, anch: 'end' },
+    'au-gambling-alcohol-harm': { txt: 'AU Pokies/Alcohol', dx: -16, dy: -16, anch: 'end' },
+    'au-mental-health-suicide': { txt: 'AU Mental Health', dx: 14, dy: -16, anch: 'start' },
+    'au-housing-homelessness': { txt: 'AU Housing', dx: 14, dy: -14, anch: 'start' },
+    'au-indigenous-health-gap': { txt: 'AU Indigenous Gap', dx: -14, dy: -18, anch: 'end' },
+    'au-hospital-elective-waits': { txt: 'AU Hospitals', dx: 12, dy: -16, anch: 'start' },
+    'ea-factory-chickens': { txt: 'Factory Chickens', dx: -24, dy: 14, anch: 'end' },
+    'ea-farmed-fish-shrimp': { txt: 'Fish & Shrimp', dx: -24, dy: -14, anch: 'end' },
+    'ea-ai-catastrophic-risk': { txt: 'AI Risk (EV)', dx: -22, dy: -16, anch: 'end' },
+    'ea-biosecurity-pandemics': { txt: 'Pandemics (EV)', dx: 14, dy: -14, anch: 'start' },
+  };
+
+  for (const r of ordered) {
+    const cx = xScale(r.usd_per_qlar);
+    const cy = yScale(r.marg_qlar_per_1k);
+    const rad = isAuOnly
+      ? clip(Math.sqrt(Math.max(0.15, r.qlar_total_m)) * 16.0, 8.0, 24)
+      : clip(Math.sqrt(Math.max(4, r.qlar_total_m)) * 1.4, 6.5, 28);
+    const col = CAT_COLORS[r.category] || '#586071';
+    out += `<circle class="ql-bubble" data-id="${esc(r.id)}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${rad.toFixed(1)}" fill="${col}" fill-opacity="0.76" stroke="var(--ink)" stroke-width="1.1" style="cursor:pointer" />`;
+    const cfg = labelCfg[r.id];
+    if (cfg) {
+      const tx = clip(cx + cfg.dx, pad.l + 10, W - pad.r - 10);
+      const ty = clip(cy + cfg.dy, pad.t + 16, H - pad.b - 8);
+      out += `<line x1="${cx.toFixed(1)}" y1="${cy.toFixed(1)}" x2="${tx.toFixed(1)}" y2="${(ty - 3).toFixed(1)}" stroke="var(--ink-muted)" stroke-width="0.75" stroke-opacity="0.65" pointer-events="none" />`;
+      out += `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${cfg.anch}" font-family="var(--font-ui)" font-size="10.8" font-weight="600" fill="var(--ink)" pointer-events="none">${esc(cfg.txt)}</text>`;
+    }
+  }
+  out += '</svg>';
+  wrap.innerHTML = out;
+
+  const tip = document.getElementById('qlar-tooltip');
+  const rowMap = Object.fromEntries(rows.map((r) => [r.id, r]));
+  wrap.querySelectorAll('.ql-bubble').forEach((el) => {
+    el.addEventListener('mouseenter', () => {
+      const r = rowMap[el.dataset.id];
+      tip.innerHTML = `
+        <div style="font-weight:700;margin-bottom:0.2rem;">${esc(r.name)}</div>
+        <div>INT Priority: <strong>${r.int_score.toFixed(1)} / 100</strong> (${esc(r.evidence_tier)})</div>
+        <div>Problem Size: ${fmtQlar(r.qlar_total_m)} QLAR/yr</div>
+        <div>Neglectedness: ${fmtUsdQlar(r.usd_per_qlar)} / QLAR lost</div>
+        <div>Tractability: +${r.marg_qlar_per_1k.toFixed(1)} QLAR / $1,000</div>
+        <div style="margin-top:0.25rem;color:#E6A65C;"><em>${esc(r.best_intervention)}</em></div>
+      `;
+      tip.classList.add('is-on');
+    });
+    el.addEventListener('mousemove', (ev) => {
+      tip.style.left = `${Math.min(window.innerWidth - 330, ev.clientX + 14)}px`;
+      tip.style.top = `${Math.min(window.innerHeight - 170, ev.clientY + 14)}px`;
+    });
+    el.addEventListener('mouseleave', () => tip.classList.remove('is-on'));
+    el.addEventListener('click', () => {
+      tip.classList.remove('is-on');
+      state.expandedId = el.dataset.id;
+      document.querySelector('[data-tab="leaderboard"]')?.click();
+      renderAll();
+    });
+  });
+}
+
+function renderAll() {
+  if (!DATA) return;
+  const computed = activeCauses().map(computeRow);
+
+  const totQ = computed.reduce((s, r) => s + r.qlar_total_m, 0);
+  const byScale = [...computed].sort((a, b) => b.qlar_total_m - a.qlar_total_m);
+  const byInt = [...computed].sort((a, b) => b.int_score - a.int_score);
+  const byMarg = [...computed].sort((a, b) => b.marg_qlar_per_1k - a.marg_qlar_per_1k);
+
+  setText('kpi-q-total', totQ >= 1000 ? `${(totQ / 1000).toFixed(2)}B` : `${totQ.toFixed(2)}M`);
+  setText('kpi-q-total-sub', `${totQ >= 10 ? totQ.toFixed(0) : totQ.toFixed(2)}M QLAR/yr across ${computed.length} active causes`);
+  setText('kpi-q-scale', fmtQlar(byScale[0].qlar_total_m));
+  setText('kpi-q-scale-sub', byScale[0].name);
+  setText('kpi-q-int', `${byInt[0].int_score.toFixed(1)} / 100`);
+  setText('kpi-q-int-sub', `${byInt[0].name} (${fmtUsdQlar(byInt[0].usd_per_qlar)}/QLAR)`);
+  setText('kpi-q-marg', `+${byMarg[0].marg_qlar_per_1k.toFixed(1)} / $1k`);
+  setText('kpi-q-marg-sub', byMarg[0].name);
+  setText('tick-impact', totQ >= 1000 ? `${(totQ / 1000).toFixed(2)}B/yr` : `${totQ.toFixed(2)}M/yr`);
+
+  const qf1 = document.getElementById('qlar-find-1');
+  if (qf1) {
+    qf1.innerHTML = `<strong>${esc(byScale[0].name)}</strong> accounts for <strong>${fmtQlar(byScale[0].qlar_total_m)} QLAR/yr</strong> (${((byScale[0].qlar_total_m / Math.max(0.01, totQ)) * 100).toFixed(1)}% of the active lens total).`;
+  }
+  const qf2 = document.getElementById('qlar-find-2');
+  if (qf2) {
+    qf2.innerHTML = `<strong>${esc(byInt[0].name)}</strong> ranks #1 overall (<strong>INT ${byInt[0].int_score.toFixed(1)}</strong>) at just <strong>${fmtUsdQlar(byInt[0].usd_per_qlar)}/QLAR</strong> in global spend.`;
+  }
+  const qf3 = document.getElementById('qlar-find-3');
+  if (qf3) {
+    qf3.innerHTML = `<strong>${esc(byMarg[0].name)}</strong> delivers <strong>+${byMarg[0].marg_qlar_per_1k.toFixed(1)} QLAR per $1,000</strong> via <em>${esc(byMarg[0].best_intervention)}</em> (${esc(byMarg[0].evidence_tier)} evidence).`;
+  }
+
+  renderShortfallRibbon(computed);
+
+  const q = state.search.trim().toLowerCase();
+  const rows = computed.filter((r) => {
+    if (state.category !== 'ALL' && r.category !== state.category) return false;
+    if (state.evidence !== 'ALL' && r.evidence_tier !== state.evidence) return false;
+    if (state.ivOnly && !r.impactverse_project) return false;
+    if (q) {
+      const hay = `${r.name} ${r.category} ${r.best_intervention} ${r.sources}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const dir = state.sortDir === 'asc' ? 1 : -1;
+  rows.sort((a, b) => {
+    if (state.sortKey === 'name') return dir * collator.compare(a.name, b.name);
+    return dir * (a[state.sortKey] - b[state.sortKey]);
+  });
+
+  setText('qlar-count', `Showing ${rows.length} of ${computed.length} issues`);
+
+  const tbody = document.getElementById('qlar-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = '';
+
+  rows.forEach((r, idx) => {
+    const tr = document.createElement('tr');
+    tr.className = 'is-clickable';
+    const tot = Math.max(0.001, r.qlar_total_m);
+    const pM = (r.q_mort / tot) * 100;
+    const pH = (r.q_health / tot) * 100;
+    const pD = (r.q_dep / tot) * 100;
+    const evCls = r.evidence_tier === 'High' ? 'ql-b-high' : r.evidence_tier === 'Medium' ? 'ql-b-med' : 'ql-b-spec';
+    const ivTag = r.impactverse_project ? `<span class="ql-iv-tag">impactverse</span>` : '';
+
+    tr.innerHTML = `
+      <td class="cell-mono" style="color:var(--ink-muted)">${idx + 1}</td>
+      <td>
+        <span class="cell-primary">${esc(r.name)}${ivTag}</span>
+        <span class="cell-sub">${esc(r.category)} · <em>${esc(r.best_intervention)}</em></span>
+      </td>
+      <td style="min-width:136px">
+        <div class="ql-stack-bar" title="Death ${pM.toFixed(0)}% · Illness/Agony ${pH.toFixed(0)}% · Deprivation ${pD.toFixed(0)}%">
+          <span style="width:${pM.toFixed(1)}%;background:#1B3B7B"></span>
+          <span style="width:${pH.toFixed(1)}%;background:#DF5B34"></span>
+          <span style="width:${pD.toFixed(1)}%;background:#D49B2A"></span>
+        </div>
+        <div class="cell-mono" style="font-size:0.71rem;color:var(--ink-muted)">D:${pM.toFixed(0)}% · H:${pH.toFixed(0)}% · P:${pD.toFixed(0)}%</div>
+      </td>
+      <td class="num cell-mono"><strong>${fmtQlar(r.qlar_total_m)}</strong></td>
+      <td class="num cell-mono">${fmtUsdQlar(r.usd_per_qlar)}</td>
+      <td class="num cell-mono">
+        <strong>+${r.marg_qlar_per_1k.toFixed(1)}</strong>
+        <div><span class="ql-badge ${evCls}">${esc(r.evidence_tier)}</span></div>
+      </td>
+      <td class="num cell-mono"><strong style="color:var(--accent)">${r.int_score.toFixed(1)}</strong></td>
+    `;
+    tr.addEventListener('click', () => {
+      state.expandedId = state.expandedId === r.id ? null : r.id;
+      renderAll();
+    });
+    tbody.appendChild(tr);
+
+    if (state.expandedId === r.id) {
+      const dtr = document.createElement('tr');
+      dtr.className = 'drawer-row';
+      dtr.innerHTML = `
+        <td colspan="7">
+          <div class="ql-drawer-grid">
+            <div>
+              <div class="ql-d-head">Physical Replacement Breakdown</div>
+              <div><strong>Annual Deaths:</strong> ${r.annual_deaths_k > 0 ? `${r.annual_deaths_k.toLocaleString('en-AU')}k/yr (avg age ${r.avg_age_death} → ${r.rle} yrs lost)` : '0 direct (non-fatal or excluded to prevent double-counting)'}</div>
+              <div><strong>QLAR Pillars:</strong> Death ${fmtQlar(r.q_mort)} · Illness/Agony ${fmtQlar(r.q_health)} · Deprivation ${fmtQlar(r.q_dep)}</div>
+              <div><strong>Global Spend:</strong> $${r.spend_usd_m >= 1000 ? `${(r.spend_usd_m / 1000).toFixed(2)}B` : `${r.spend_usd_m.toFixed(0)}M`}/yr (${fmtUsdQlar(r.usd_per_qlar)} / QLAR lost)</div>
+              ${r.impactverse_project ? `<div style="margin-top:0.35rem;color:var(--good);font-weight:600;">↳ Deep Model: ${esc(r.impactverse_project)}</div>` : ''}
+            </div>
+            <div>
+              <div class="ql-d-head">Quantitative INT Subscores (0–100)</div>
+              <div class="ql-mini-bar"><span>Importance (I)</span><div class="ql-mini-track"><div style="width:${r.i_score}%;background:#163066"></div></div><span class="cell-mono">${r.i_score.toFixed(0)}</span></div>
+              <div class="ql-mini-bar"><span>Neglected (N)</span><div class="ql-mini-track"><div style="width:${r.n_score}%;background:#A65E14"></div></div><span class="cell-mono">${r.n_score.toFixed(0)}</span></div>
+              <div class="ql-mini-bar"><span>Tractable (T)</span><div class="ql-mini-track"><div style="width:${r.t_score}%;background:#96281B"></div></div><span class="cell-mono">${r.t_score.toFixed(0)}</span></div>
+              <div style="margin-top:0.3rem;"><strong>GiveWell / CEA Ref:</strong> ${esc(r.givewell_xcash_ref)}</div>
+            </div>
+            <div>
+              <div class="ql-d-head">Primary Sources &amp; Honest Caveat</div>
+              <div style="margin-bottom:0.35rem;">${esc(r.sources)}</div>
+              <div><strong>Key Caveat:</strong> ${esc(r.caveat)}</div>
+            </div>
+          </div>
+        </td>
+      `;
+      tbody.appendChild(dtr);
+    }
+  });
+
+  renderMatrix(computed);
+}
+
+function wireControls() {
+  document.querySelectorAll('#lens-group .ctl-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.lens = btn.dataset.lens;
+      state.expandedId = null;
+      document.querySelectorAll('#lens-group .ctl-btn').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      setText('lens-desc', DATA.meta.lenses[state.lens].desc);
+      renderAll();
+    });
+  });
+
+  document.querySelectorAll('#baseline-group .ctl-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.baseline = btn.dataset.baseline;
+      document.querySelectorAll('#baseline-group .ctl-btn').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      setText('baseline-desc', DATA.meta.baselines[state.baseline].desc);
+      renderAll();
+    });
+  });
+
+  document.querySelectorAll('#preset-group .ctl-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.preset = btn.dataset.preset;
+      const p = DATA.meta.presets[state.preset];
+      state.w_mort = p.w_mort;
+      state.w_health = p.w_health;
+      state.w_agony = p.w_agony;
+      state.w_dep = p.w_dep;
+      document.querySelectorAll('#preset-group .ctl-btn').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      setText('preset-desc', p.desc);
+      syncSlidersUI();
+      renderAll();
+    });
+  });
+
+  for (const [id, key] of [
+    ['sl-mort', 'w_mort'],
+    ['sl-health', 'w_health'],
+    ['sl-agony', 'w_agony'],
+    ['sl-dep', 'w_dep'],
+  ]) {
+    document.getElementById(id)?.addEventListener('input', (ev) => {
+      state[key] = parseFloat(ev.target.value);
+      state.preset = 'custom';
+      document.querySelectorAll('#preset-group .ctl-btn').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+      setText('preset-desc', 'Custom moral weights active — click any preset above to reset.');
+      syncSlidersUI();
+      renderAll();
+    });
+  }
+
+  document.getElementById('qlar-search')?.addEventListener('input', (e) => { state.search = e.target.value; renderAll(); });
+  document.getElementById('qlar-cat')?.addEventListener('change', (e) => { state.category = e.target.value; renderAll(); });
+  document.getElementById('qlar-ev')?.addEventListener('change', (e) => { state.evidence = e.target.value; renderAll(); });
+  document.getElementById('qlar-iv-only')?.addEventListener('change', (e) => { state.ivOnly = e.target.checked; renderAll(); });
+
+  const table = document.getElementById('qlar-table');
+  table?.querySelectorAll('thead th[data-key]').forEach((th) => {
+    th.classList.add('is-sortable');
+    th.addEventListener('click', () => {
+      const key = th.dataset.key;
+      const cur = th.getAttribute('aria-sort');
+      const next = cur === 'descending' ? 'asc' : 'desc';
+      table.querySelectorAll('thead th').forEach((h) => h.removeAttribute('aria-sort'));
+      th.setAttribute('aria-sort', next === 'asc' ? 'ascending' : 'descending');
+      state.sortKey = key;
+      state.sortDir = next;
+      renderAll();
+    });
+  });
+
+  initTabs(document, () => {
+    document.getElementById('qlar-tooltip')?.classList.remove('is-on');
+  });
+}
+
+async function boot() {
+  try {
+    const res = await fetch('/assets/qlar_causes_v1.json');
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    DATA = await res.json();
+    const cats = [...new Set(DATA.causes.map((c) => c.category))].sort();
+    const catSel = document.getElementById('qlar-cat');
+    const leg = document.getElementById('qlar-cat-legend');
+    for (const cat of cats) {
+      const opt = document.createElement('option');
+      opt.value = cat;
+      opt.textContent = cat;
+      catSel?.appendChild(opt);
+      if (leg) {
+        const sp = document.createElement('span');
+        sp.innerHTML = `<span class="ql-dot" style="background:${CAT_COLORS[cat] || '#586071'}"></span>${esc(cat)}`;
+        leg.appendChild(sp);
+      }
+    }
+    syncSlidersUI();
+    wireControls();
+    renderAll();
+  } catch (err) {
+    const tbody = document.getElementById('qlar-tbody');
+    if (tbody) tbody.innerHTML = `<tr><td colspan="7">Failed to load QLAR dataset: ${esc(err.message)}</td></tr>`;
+  }
+}
+
+boot();

@@ -12,15 +12,1001 @@ import {
 } from './core.js';
 
 let data = null;
+let mort = null;
+let hospitalsData = null;
+
+// Leaflet map & layer handles
+let lmap = null;
+let baseTileLayer = null;
+let labelTileLayer = null;
+let sa2Renderer = null;
+let plumeRenderer = null;
+let facRenderer = null;
+let sa2Layer = null;
+let plumeLayer = null;
+let reachLayer = null;
+let facLayer = null;
+let hospLayer = null;
+let jumpIndex = [];
+const markerByKey = new Map();
+
+const SECTOR_META = {
+  coal_power: { label: 'Coal Power', color: '#96281B' },
+  metals: { label: 'Steel, Aluminium & Smelters', color: '#C26619' },
+  refining: { label: 'Refining & Oil/Gas', color: '#1F4E79' },
+  mining: { label: 'Mining & Quarrying', color: '#596A47' },
+  other: { label: 'Other Industry', color: '#6A527A' },
+};
+
+const POPUP_OPTS = {
+  maxWidth: 295,
+  autoPanPaddingTopLeft: [48, 16],
+  autoPanPaddingBottomRight: [16, 16],
+};
+
+const ZOOM_PRESETS = {
+  all: { label: 'Australia', center: [-27.5, 134.2], zoom: 4 },
+  nsw: { label: 'NSW · Hunter, Sydney & Illawarra', center: [-33.35, 151.1], zoom: 8 },
+  vic: { label: 'VIC · Latrobe Valley & Melbourne', center: [-38.05, 145.75], zoom: 8 },
+  qld_se: { label: 'QLD · South East & Gladstone', center: [-25.9, 151.8], zoom: 7 },
+  mt_isa: { label: 'QLD · Mount Isa Industrial Corridor', center: [-20.73, 139.49], zoom: 11 },
+  wa: { label: 'WA · Perth, Kwinana & Collie', center: [-32.7, 116.0], zoom: 8 },
+  sa: { label: 'SA · Adelaide, Port Pirie & Whyalla', center: [-33.85, 138.1], zoom: 8 },
+};
+
 const state = {
+  mZoom: 'all',
+  mLayer: 'sources', // 'sources' | 'sa2' | 'both'
+  mMetric: 'deaths', // 'deaths' | 'rate'
+  showHospitals: false,
+  mTab: 'facilities', // 'facilities' | 'communities' | 'industries' | 'states'
+  mSearch: '',
+  mState: '',
+  mSort: { sortKey: 'deaths_central', sortDir: 'desc' },
+  // Existing NPI tabs
   pcSearch: '',
   pcState: '',
   pcSort: { sortKey: 'pm25_tonnes', sortDir: 'desc' },
   facSearch: '',
   facFocus: 'all',
+  facView: 'air',
   facSort: { sortKey: 'pm25_kg', sortDir: 'desc' },
 };
 
+const FAC_VIEWS = {
+  air: {
+    defaultSort: { sortKey: 'pm25_kg', sortDir: 'desc' },
+    cols: [
+      {
+        key: 'facility',
+        label: 'Facility, Company & Industry',
+        defaultDir: 'asc',
+        tip: 'NPI-reporting industrial facility, operator, location, and ANZSIC industry sector.',
+        render: (f) => `<span class="cell-primary">${esc(f.facility)}</span><span class="cell-sub">${esc(f.company)} · ${esc(f.suburb)}, ${esc(f.state)} ${esc(f.postcode)}</span><span class="cell-sub">${esc(f.industry)}</span>`,
+      },
+      {
+        key: 'pm25_kg',
+        label: 'PM2.5',
+        num: true,
+        tip: 'Fine particulate matter ≤2.5 microns (tonnes/yr) — penetrates deep into lungs and bloodstream.',
+        render: (f) => `${fmtDec((f.pm25_kg || 0) / 1000, 1)} t`,
+      },
+      {
+        key: 'pm10_kg',
+        label: 'PM10',
+        num: true,
+        tip: 'Coarse inhalable particulate matter ≤10 microns (tonnes/yr) — dust, mining, and combustion aerosols.',
+        render: (f) => `${fmtInt((f.pm10_kg || 0) / 1000)} t`,
+      },
+      {
+        key: 'so2_kg',
+        label: 'SO₂',
+        num: true,
+        tip: 'Sulfur dioxide emissions (tonnes/yr) — primarily from coal power stations and metal smelters.',
+        render: (f) => `${fmtInt((f.so2_kg || 0) / 1000)} t`,
+      },
+      {
+        key: 'nox_kg',
+        label: 'NOx',
+        num: true,
+        tip: 'Oxides of nitrogen (tonnes/yr) — industrial combustion byproduct driving smog and asthma.',
+        render: (f) => `${fmtInt((f.nox_kg || 0) / 1000)} t`,
+      },
+    ],
+  },
+  toxins: {
+    defaultSort: { sortKey: 'benzene_kg', sortDir: 'desc' },
+    cols: [
+      {
+        key: 'facility',
+        label: 'Facility, Company & Industry',
+        defaultDir: 'asc',
+        tip: 'NPI-reporting industrial facility, operator, location, and industry.',
+        render: (f) => `<span class="cell-primary">${esc(f.facility)}</span><span class="cell-sub">${esc(f.company)} · ${esc(f.suburb)}, ${esc(f.state)} ${esc(f.postcode)}</span><span class="cell-sub">${esc(f.industry)}</span>`,
+      },
+      {
+        key: 'lead_kg',
+        label: 'Lead',
+        num: true,
+        tip: 'Lead & lead compounds emitted (kg/yr) — neurotoxic heavy metal.',
+        cellClass: (f) => ((f.lead_kg || 0) >= 1000 ? 'cell-bad' : ''),
+        render: (f) => `${fmtInt(f.lead_kg || 0)} kg`,
+      },
+      {
+        key: 'mercury_kg',
+        label: 'Mercury',
+        num: true,
+        tip: 'Mercury & compounds emitted (kg/yr) — persistent bioaccumulative neurotoxin.',
+        cellClass: (f) => ((f.mercury_kg || 0) >= 50 ? 'cell-bad' : ''),
+        render: (f) => `${fmtDec(f.mercury_kg || 0, 1)} kg`,
+      },
+      {
+        key: 'arsenic_kg',
+        label: 'Arsenic',
+        num: true,
+        tip: 'Arsenic & compounds emitted (kg/yr) — Group 1 human carcinogen from smelting and gold mining.',
+        cellClass: (f) => ((f.arsenic_kg || 0) >= 1000 ? 'cell-bad' : ''),
+        render: (f) => `${fmtInt(f.arsenic_kg || 0)} kg`,
+      },
+      {
+        key: 'benzene_kg',
+        label: 'Benzene',
+        num: true,
+        tip: 'Benzene emitted (kg/yr) — Group 1 carcinogen linked to leukaemia, concentrated in LNG, refining, and steelworks.',
+        cellClass: (f) => ((f.benzene_kg || 0) >= 10000 ? 'cell-bad' : ''),
+        render: (f) => `${fmtInt(f.benzene_kg || 0)} kg`,
+      },
+    ],
+  },
+};
+
+const MORT_VIEWS = {
+  facilities: {
+    defaultSort: { sortKey: 'deaths_central', sortDir: 'desc' },
+    clickable: true,
+    cols: [
+      {
+        key: 'facility',
+        label: 'Industrial Facility & Sector',
+        defaultDir: 'asc',
+        tip: 'NPI air-emitting facility ranked by estimated annual premature deaths across surrounding SA2 communities.',
+        render: (r) => `<span class="cell-primary">${esc(r.facility)}</span><span class="cell-sub">${esc(r.company)} · ${esc(r.suburb)}, ${esc(r.state)} ${esc(r.postcode)}</span><span class="cell-sub">${esc(r.industry)}</span>`,
+      },
+      {
+        key: 'deaths_central',
+        label: 'Est. Deaths / Yr',
+        num: true,
+        tip: 'Central estimate of annual premature deaths attributable to this site (WHO 2021 AQG RR=1.08 per 10 µg/m³, calibrated to Ewald / Lethal Power).',
+        cellClass: (r) => ((r.deaths_central || 0) >= 25 ? 'cell-bad' : ''),
+        render: (r) => `<strong>${fmtDec(r.deaths_central, 1)}</strong><span class="cell-sub">${fmtDec(r.deaths_low, 0)}–${fmtDec(r.deaths_high, 0)}</span>`,
+      },
+      {
+        key: 'qlars_lost',
+        label: 'QLARs / Yr',
+        num: true,
+        tip: 'Estimated Quality-Adjusted Life-Years Lost per year (~11.5 YLL per PM2.5 premature death, AIHW benchmark).',
+        render: (r) => fmtInt(r.qlars_lost),
+      },
+      {
+        key: 'pm25_t',
+        label: 'PM2.5',
+        num: true,
+        tip: 'Primary fine particulate matter emitted to air (tonnes/yr).',
+        render: (r) => `${fmtDec(r.pm25_t, 1)} t`,
+      },
+      {
+        key: 'so2_t',
+        label: 'SO₂',
+        num: true,
+        tip: 'Sulfur dioxide emitted to air (tonnes/yr) — forms secondary sulfate PM2.5 downwind.',
+        render: (r) => `${fmtInt(r.so2_t)} t`,
+      },
+      {
+        key: 'top_impacted_sa2',
+        label: 'Most Affected SA2',
+        defaultDir: 'asc',
+        tip: 'Single ABS Statistical Area Level 2 community bearing the largest estimated mortality share from this facility.',
+        render: (r) => `${esc(r.top_impacted_sa2)}`,
+      },
+    ],
+  },
+  communities: {
+    defaultSort: { sortKey: 'deaths', sortDir: 'desc' },
+    clickable: true,
+    cols: [
+      {
+        key: 'name',
+        label: 'SA2 Community',
+        defaultDir: 'asc',
+        tip: 'Official ABS Statistical Area Level 2 community (ASGS2021) matched to 2024 Estimated Resident Population.',
+        render: (r) => `<span class="cell-primary">${esc(r.name)}</span><span class="cell-sub">${esc(r.state)} · Top source: ${esc(r.top_facility)} (${fmtInt(r.top_share_pct)}%)</span>`,
+      },
+      {
+        key: 'pop',
+        label: '2024 Pop',
+        num: true,
+        tip: 'ABS 2024 Estimated Resident Population for this SA2.',
+        render: (r) => fmtInt(r.pop),
+      },
+      {
+        key: 'deaths',
+        label: 'Est. Deaths / Yr',
+        num: true,
+        tip: 'Estimated annual premature deaths in this SA2 from all nearby NPI industrial air emitters (central estimate and 0.65×–1.45× band).',
+        cellClass: (r) => ((r.deaths || 0) >= 3 ? 'cell-bad' : ''),
+        render: (r) => `<strong>${fmtDec(r.deaths, 2)}</strong><span class="cell-sub">${fmtDec(r.deaths_low, 1)}–${fmtDec(r.deaths_high, 1)}</span>`,
+      },
+      {
+        key: 'rate_per_100k',
+        label: 'Rate / 100k',
+        num: true,
+        tip: 'Estimated annual premature industrial-pollution deaths per 100,000 residents — highlights high-risk regional towns regardless of size.',
+        cellClass: (r) => ((r.rate_per_100k || 0) >= 15 ? 'cell-bad' : ''),
+        render: (r) => fmtDec(r.rate_per_100k, 1),
+      },
+      {
+        key: 'pm25_ugm3',
+        label: '+PM2.5 (µg/m³)',
+        num: true,
+        tip: 'Modeled annual-mean industrial PM2.5 increment (primary + secondary sulfate/nitrate) in µg/m³.',
+        render: (r) => `+${fmtDec(r.pm25_ugm3, 2)}`,
+      },
+      {
+        key: 'qlars',
+        label: 'QLARs / Yr',
+        num: true,
+        tip: 'Estimated life-years lost per year in this community.',
+        render: (r) => fmtDec(r.qlars, 1),
+      },
+    ],
+  },
+  industries: {
+    defaultSort: { sortKey: 'deaths_central', sortDir: 'desc' },
+    clickable: false,
+    cols: [
+      {
+        key: 'industry',
+        label: 'ANZSIC Industry Sector',
+        defaultDir: 'asc',
+        tip: 'Industrial sector across all 2,098 air-emitting NPI facilities.',
+        render: (r) => `<span class="cell-primary">${esc(r.industry)}</span>`,
+      },
+      {
+        key: 'sites',
+        label: 'Sites',
+        num: true,
+        tip: 'Active NPI air-emitting facilities in this sector.',
+        render: (r) => fmtInt(r.sites),
+      },
+      {
+        key: 'deaths_central',
+        label: 'Est. Deaths / Yr',
+        num: true,
+        tip: 'Central estimate of annual premature deaths attributable to this industry sector (with 0.65×–1.45× uncertainty band).',
+        cellClass: (r) => ((r.deaths_central || 0) >= 30 ? 'cell-bad' : ''),
+        render: (r) => `<strong>${fmtDec(r.deaths_central, 1)}</strong><span class="cell-sub">${fmtDec(r.deaths_low, 0)}–${fmtDec(r.deaths_high, 0)}</span>`,
+      },
+      {
+        key: 'share_pct',
+        label: 'National Share',
+        num: true,
+        tip: 'Percentage of Australia’s modeled industrial air-pollution deaths.',
+        render: (r) => fmtPct(r.share_pct, 1),
+      },
+      {
+        key: 'pm25_t',
+        label: 'PM2.5',
+        num: true,
+        tip: 'Total primary PM2.5 emitted by this sector (tonnes/yr).',
+        render: (r) => `${fmtInt(r.pm25_t)} t`,
+      },
+      {
+        key: 'so2_t',
+        label: 'SO₂',
+        num: true,
+        tip: 'Total sulfur dioxide emitted by this sector (tonnes/yr).',
+        render: (r) => `${fmtInt(r.so2_t)} t`,
+      },
+    ],
+  },
+  states: {
+    defaultSort: { sortKey: 'deaths_central', sortDir: 'desc' },
+    clickable: false,
+    cols: [
+      {
+        key: 'state',
+        label: 'State / Territory',
+        defaultDir: 'asc',
+        tip: 'Australian state or territory (ABS ASGS2021).',
+        render: (r) => `<span class="cell-primary">${esc(r.state)}</span>`,
+      },
+      {
+        key: 'pop',
+        label: '2024 Pop',
+        num: true,
+        tip: 'Total ABS 2024 SA2 Estimated Resident Population modeled.',
+        render: (r) => fmtInt(r.pop),
+      },
+      {
+        key: 'deaths_central',
+        label: 'Est. Deaths / Yr',
+        num: true,
+        tip: 'Total estimated annual premature industrial air-pollution deaths among residents of this jurisdiction.',
+        cellClass: (r) => ((r.deaths_central || 0) >= 100 ? 'cell-bad' : ''),
+        render: (r) => `<strong>${fmtDec(r.deaths_central, 1)}</strong><span class="cell-sub">${fmtDec(r.deaths_low, 0)}–${fmtDec(r.deaths_high, 0)}</span>`,
+      },
+      {
+        key: 'deaths_per_100k',
+        label: 'Rate / 100k',
+        num: true,
+        tip: 'Estimated annual industrial air-pollution deaths per 100,000 residents.',
+        render: (r) => fmtDec(r.deaths_per_100k, 1),
+      },
+      {
+        key: 'mean_pm25_ugm3',
+        label: 'Pop-Wtd +PM2.5',
+        num: true,
+        tip: 'Population-weighted annual-mean industrial PM2.5 increment (µg/m³).',
+        render: (r) => `+${fmtDec(r.mean_pm25_ugm3, 2)} µg/m³`,
+      },
+      {
+        key: 'qlars_lost',
+        label: 'QLARs / Yr',
+        num: true,
+        tip: 'Estimated life-years lost per year across this jurisdiction.',
+        render: (r) => fmtInt(r.qlars_lost),
+      },
+    ],
+  },
+};
+
+/* ── COLOUR SCALE & LEGEND ── */
+function bubbleColor(val, metric) {
+  if (metric === 'rate') {
+    if (val >= 20) return '#7C1B15';
+    if (val >= 12) return '#B83B28';
+    if (val >= 7) return '#D97236';
+    if (val >= 4) return '#E5A24C';
+    return '#E8C57B';
+  }
+  if (val >= 3.5) return '#7C1B15';
+  if (val >= 2.0) return '#B83B28';
+  if (val >= 1.1) return '#D97236';
+  if (val >= 0.6) return '#E5A24C';
+  return '#E8C57B';
+}
+
+function renderMapLegend() {
+  const el = document.getElementById('env-map-legend');
+  if (!el) return;
+  const isRate = state.mMetric === 'rate';
+  const showSa2 = state.mLayer === 'sa2' || state.mLayer === 'both';
+  const showSources = state.mLayer === 'sources' || state.mLayer === 'both';
+  const stops = isRate
+    ? [
+        ['#E8C57B', '<4 / 100k'],
+        ['#E5A24C', '4–7'],
+        ['#D97236', '7–12'],
+        ['#B83B28', '12–20'],
+        ['#7C1B15', '20+ / 100k'],
+      ]
+    : [
+        ['#E8C57B', '<0.6 / yr'],
+        ['#E5A24C', '0.6–1.1'],
+        ['#D97236', '1.1–2.0'],
+        ['#B83B28', '2.0–3.5'],
+        ['#7C1B15', '3.5+ / yr'],
+      ];
+
+  const sourceLegend = showSources
+    ? `<span class="env-leg-group">
+        <strong>Primary Sources (sized by deaths/yr):</strong>
+        ${Object.values(SECTOR_META)
+          .map((m) => `<span><span class="env-leg-swatch" style="background:${m.color}"></span>${m.label}</span>`)
+          .join('')}
+        ${state.mLayer === 'sources' ? '<span style="opacity:0.8">· Faint rings = 50% mortality reach</span>' : ''}
+      </span>`
+    : '';
+
+  const sa2Legend = showSa2
+    ? `<span class="env-leg-group">
+        <strong>SA2 Suburbs (${isRate ? 'Per-Capita' : 'Annual Deaths'}):</strong>
+        ${stops.map(([c, lbl]) => `<span><span class="env-leg-swatch" style="background:${c}"></span>${lbl}</span>`).join('')}
+      </span>`
+    : '';
+
+  const hospLegend = state.showHospitals
+    ? `<span class="env-leg-group"><span><span class="env-leg-hosp">+</span>Public Hospital</span></span>`
+    : '';
+
+  el.innerHTML = `${sourceLegend}${sa2Legend}${hospLegend}`;
+}
+
+function updateMapTitle(regionLabel) {
+  let prefix = 'Primary Industrial Sources of Premature Air-Pollution Deaths';
+  if (state.mLayer === 'sa2') {
+    prefix =
+      state.mMetric === 'rate'
+        ? 'Estimated Per-Capita Industrial Air-Pollution Mortality Risk (/100k)'
+        : 'Estimated Annual Premature Deaths by SA2 Community';
+  } else if (state.mLayer === 'both') {
+    prefix = 'Primary Industrial Sources & Affected SA2 Communities';
+  }
+  setText('env-map-title', `${prefix} — ${regionLabel || 'Australia'}`);
+}
+
+function showFacilityReach(f) {
+  if (!lmap || !reachLayer || !window.L) return;
+  const L = window.L;
+  reachLayer.clearLayers();
+  const col = (SECTOR_META[f.sector_group] || SECTOR_META.other).color;
+  const r50m = (f.r50_km || 30) * 1000;
+  const r80m = (f.r80_km || 70) * 1000;
+  L.circle([f.lat, f.lon], {
+    renderer: plumeRenderer,
+    pane: 'plumePane',
+    radius: r80m,
+    color: col,
+    weight: 1.2,
+    dashArray: '5 5',
+    fillColor: col,
+    fillOpacity: 0.05,
+    interactive: false,
+  }).addTo(reachLayer);
+  L.circle([f.lat, f.lon], {
+    renderer: plumeRenderer,
+    pane: 'plumePane',
+    radius: r50m,
+    color: col,
+    weight: 1.8,
+    fillColor: col,
+    fillOpacity: 0.11,
+    interactive: false,
+  }).addTo(reachLayer);
+}
+
+/* ── LEAFLET INTERACTIVE PAN & ZOOM SLIPPY MAP ── */
+function applyBasemapTiles() {
+  if (!lmap || !window.L) return;
+  const L = window.L;
+  const dark = document.documentElement.dataset.theme === 'dark';
+  const baseUrl = dark
+    ? 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}'
+    : 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}';
+  const refUrl = dark
+    ? 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}'
+    : 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}';
+
+  if (baseTileLayer) lmap.removeLayer(baseTileLayer);
+  if (labelTileLayer) lmap.removeLayer(labelTileLayer);
+
+  baseTileLayer = L.tileLayer(baseUrl, {
+    maxZoom: 16,
+    attribution: 'Tiles &copy; Esri',
+  }).addTo(lmap);
+
+  labelTileLayer = L.tileLayer(refUrl, {
+    maxZoom: 16,
+    pane: 'labelPane',
+    opacity: 0.88,
+    updateWhenZooming: false,
+    keepBuffer: 1,
+  }).addTo(lmap);
+}
+
+function initLeafletMap() {
+  const host = document.getElementById('env-mort-map');
+  if (!host || !window.L || lmap) return;
+  const L = window.L;
+
+  lmap = L.map(host, {
+    center: ZOOM_PRESETS.all.center,
+    zoom: ZOOM_PRESETS.all.zoom,
+    minZoom: 3,
+    maxZoom: 15,
+    scrollWheelZoom: true,
+    zoomControl: true,
+  });
+  if (lmap.attributionControl) lmap.attributionControl.setPrefix('Leaflet');
+
+  // Explicit panes: base tiles (200) -> plumes (405) -> SA2 bubbles (410) -> reference labels (420) -> facilities (435) -> hospitals (450)
+  lmap.createPane('plumePane');
+  lmap.getPane('plumePane').style.zIndex = 405;
+  lmap.getPane('plumePane').style.pointerEvents = 'none';
+  lmap.createPane('sa2Pane');
+  lmap.getPane('sa2Pane').style.zIndex = 410;
+  lmap.createPane('labelPane');
+  lmap.getPane('labelPane').style.zIndex = 420;
+  lmap.getPane('labelPane').style.pointerEvents = 'none';
+  lmap.createPane('facPane');
+  lmap.getPane('facPane').style.zIndex = 435;
+  lmap.createPane('hospPane');
+  lmap.getPane('hospPane').style.zIndex = 450;
+
+  plumeRenderer = L.svg({ pane: 'plumePane' });
+  sa2Renderer = L.svg({ pane: 'sa2Pane' });
+  facRenderer = L.svg({ pane: 'facPane' });
+  applyBasemapTiles();
+
+  plumeLayer = L.layerGroup().addTo(lmap);
+  reachLayer = L.layerGroup().addTo(lmap);
+  sa2Layer = L.layerGroup().addTo(lmap);
+  facLayer = L.layerGroup().addTo(lmap);
+  hospLayer = L.layerGroup();
+
+  lmap.on('click', () => {
+    if (reachLayer) reachLayer.clearLayers();
+  });
+
+  // Keep circle radii nicely proportioned as the user zooms in & out
+  lmap.on('zoomend', () => {
+    const z = lmap.getZoom();
+    const sa2Scale = z <= 5 ? 1.0 : z <= 7 ? 1.25 : z <= 9 ? 1.55 : 1.85;
+    sa2Layer.eachLayer((layer) => {
+      if (layer._baseRadius) layer.setRadius(layer._baseRadius * sa2Scale);
+    });
+    const facScale = z <= 5 ? 1.0 : z <= 7 ? 1.15 : z <= 9 ? 1.3 : 1.45;
+    facLayer.eachLayer((layer) => {
+      if (layer._baseRadius) layer.setRadius(layer._baseRadius * facScale);
+    });
+  });
+
+  // Delegate "Zoom in closer (+)" button clicks inside Leaflet popups
+  host.addEventListener('click', (ev) => {
+    const btn = ev.target.closest?.('.env-pop-zoombtn');
+    if (!btn) return;
+    const lat = Number(btn.dataset.lat);
+    const lon = Number(btn.dataset.lon);
+    if (!Number.isNaN(lat) && !Number.isNaN(lon)) {
+      const nextZoom = Math.min(13, Math.max(lmap.getZoom() + 2, 11));
+      lmap.flyTo([lat, lon], nextZoom, { duration: 0.6 });
+    }
+  });
+
+  // Sync dark/light tiles whenever user toggles Dark mode
+  new MutationObserver(() => applyBasemapTiles()).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-theme'],
+  });
+}
+
+function buildJumpList() {
+  const dl = document.getElementById('env-map-datalist');
+  if (!dl || !mort) return;
+  jumpIndex = [];
+  for (const f of mort.top_facilities || []) {
+    jumpIndex.push({
+      label: `${f.facility} (${f.state}) — Facility`,
+      search: `${f.facility} ${f.company} ${f.suburb} ${f.postcode} ${f.state}`.toLowerCase(),
+      lat: f.lat,
+      lon: f.lon,
+      zoom: 11,
+      key: `fac:${f.facility}`,
+    });
+  }
+  for (const r of mort.sa2_hotspots || []) {
+    jumpIndex.push({
+      label: `${r.name} (${r.state}) — SA2 Community`,
+      search: `${r.name} ${r.state} ${r.top_facility}`.toLowerCase(),
+      lat: r.lat,
+      lon: r.lon,
+      zoom: 11,
+      key: `sa2:${r.code}`,
+    });
+  }
+  if (hospitalsData?.hospitals) {
+    for (const h of hospitalsData.hospitals) {
+      if (h.latitude == null || h.longitude == null) continue;
+      jumpIndex.push({
+        label: `${h.hospital_name} (${h.state}) — Public Hospital`,
+        search: `${h.hospital_name} ${h.state} ${h.lhn || ''}`.toLowerCase(),
+        lat: Number(h.latitude),
+        lon: Number(h.longitude),
+        zoom: 12,
+        key: `hosp:${h.hospital_name}`,
+      });
+    }
+  }
+  dl.innerHTML = jumpIndex
+    .slice(0, 750)
+    .map((item) => `<option value="${esc(item.label)}"></option>`)
+    .join('');
+}
+
+function renderMapLayers() {
+  if (!lmap || !mort || !window.L) return;
+  const L = window.L;
+  plumeLayer.clearLayers();
+  reachLayer.clearLayers();
+  sa2Layer.clearLayers();
+  facLayer.clearLayers();
+  markerByKey.clear();
+
+  const isRate = state.mMetric === 'rate';
+  const z = lmap.getZoom();
+  const zScale = z <= 5 ? 1.0 : z <= 7 ? 1.25 : z <= 9 ? 1.55 : 1.85;
+  const facScale = z <= 5 ? 1.0 : z <= 7 ? 1.15 : z <= 9 ? 1.3 : 1.45;
+  const showSa2 = state.mLayer === 'sa2' || state.mLayer === 'both';
+  const showSources = state.mLayer === 'sources' || state.mLayer === 'both';
+
+  // Toggle suburb-metric buttons dimmed when viewing Primary Sources only
+  const metricBtns = document.querySelectorAll('[data-mmetric]');
+  metricBtns.forEach((b) => {
+    b.style.opacity = showSa2 ? '1' : '0.45';
+  });
+
+  // 1. Ambient Plume Reach Halos (only in clean Primary Sources + Plumes mode)
+  if (state.mLayer === 'sources') {
+    for (const f of mort.top_facilities || []) {
+      if ((f.deaths_central || 0) < 12) continue;
+      const col = (SECTOR_META[f.sector_group] || SECTOR_META.other).color;
+      L.circle([f.lat, f.lon], {
+        renderer: plumeRenderer,
+        pane: 'plumePane',
+        radius: (f.r50_km || 50) * 1000,
+        color: col,
+        weight: 0.9,
+        dashArray: '4 4',
+        opacity: 0.35,
+        fillColor: col,
+        fillOpacity: 0.055,
+        interactive: false,
+      }).addTo(plumeLayer);
+    }
+  }
+
+  // 2. SA2 Community Bubbles (only when user picks Suburb Dots or Both)
+  if (showSa2) {
+    const sortedSa2 = [...(mort.sa2_hotspots || [])].sort((a, b) =>
+      isRate ? a.rate_per_100k - b.rate_per_100k : a.deaths - b.deaths
+    );
+    for (const r of sortedSa2) {
+      const val = isRate ? r.rate_per_100k : r.deaths;
+      const baseR = isRate
+        ? Math.max(4.5, Math.min(18, Math.sqrt(Math.max(0.5, val)) * 2.2))
+        : Math.max(4.5, Math.min(20, Math.sqrt(Math.max(0.08, val)) * 5.4));
+      const fill = bubbleColor(val, state.mMetric);
+      const circle = L.circleMarker([r.lat, r.lon], {
+        renderer: sa2Renderer,
+        pane: 'sa2Pane',
+        radius: baseR * zScale,
+        fillColor: fill,
+        fillOpacity: 0.7,
+        color: '#7C1B15',
+        weight: 0.85,
+        opacity: 0.65,
+      });
+      circle._baseRadius = baseR;
+      circle.bindTooltip(
+        `<strong>${esc(r.name)}</strong> (${esc(r.state)}) · ${fmtDec(r.deaths, 2)}/yr · ${fmtDec(r.rate_per_100k, 1)}/100k`,
+        { direction: 'top', className: 'env-hover-tip', offset: [0, -6] }
+      );
+      circle.bindPopup(`
+        <div class="env-pop-kicker">ABS SA2 Community · ${esc(r.state)}</div>
+        <h3 class="env-pop-title">${esc(r.name)}</h3>
+        <div class="env-pop-stat">~${fmtDec(r.deaths, 2)} est. deaths / yr <span style="font-weight:400;color:var(--ink-muted)">(${fmtDec(r.deaths_low, 1)}–${fmtDec(r.deaths_high, 1)})</span></div>
+        <div class="env-pop-meta">
+          Per-capita risk: <strong>${fmtDec(r.rate_per_100k, 1)} / 100k</strong> · +${fmtDec(r.pm25_ugm3, 2)} µg/m³ PM2.5<br>
+          2024 Population: ${fmtInt(r.pop)} · Life-years lost: ${fmtDec(r.qlars, 1)} QLARs/yr
+        </div>
+        <hr class="env-pop-rule">
+        <div class="env-pop-meta">Primary source: <strong>${esc(r.top_facility)}</strong> (${fmtInt(r.top_share_pct)}% share)</div>
+        <button type="button" class="env-pop-zoombtn" data-lat="${r.lat}" data-lon="${r.lon}">Zoom in closer (+)</button>
+      `, POPUP_OPTS);
+      circle.addTo(sa2Layer);
+      markerByKey.set(`sa2:${r.code}`, circle);
+    }
+  }
+
+  // 3. Top-120 Primary Emitting Sources (proportional sector-coloured circles in Sources mode, or sharp navy diamonds in Both mode)
+  if (showSources) {
+    const sortedFac = [...(mort.top_facilities || [])].sort((a, b) => a.deaths_central - b.deaths_central);
+    for (const f of sortedFac) {
+      const sec = SECTOR_META[f.sector_group] || SECTOR_META.other;
+      const retNote = f.retirement_year
+        ? `<div class="env-pop-meta" style="margin-top:0.22rem">Announced retirement: <strong>${esc(f.retirement_year)}</strong> (AEMO ISP)</div>`
+        : '';
+      const reachNote = f.r50_km
+        ? `<div class="env-pop-meta">Modeled mortality reach: <strong>50% within ${fmtInt(f.r50_km)} km</strong> · 80% within ${fmtInt(f.r80_km)} km</div>`
+        : '';
+      const popupHtml = `
+        <div class="env-pop-kicker">${esc(sec.label)} · ${esc(f.state)}</div>
+        <h3 class="env-pop-title">${esc(f.facility)}</h3>
+        <div class="env-pop-meta" style="margin-bottom:0.32rem">${esc(f.company)} · ${esc(f.industry)}</div>
+        <div class="env-pop-stat">~${fmtDec(f.deaths_central, 1)} est. deaths / yr <span style="font-weight:400;color:var(--ink-muted)">(${fmtDec(f.deaths_low, 0)}–${fmtDec(f.deaths_high, 0)})</span></div>
+        <div class="env-pop-meta">
+          Life-years lost: <strong>${fmtInt(f.qlars_lost)} QLARs/yr</strong><br>
+          Air: ${fmtDec(f.pm25_t, 1)} t PM2.5 · ${fmtInt(f.so2_t)} t SO₂ · ${fmtInt(f.nox_t)} t NOx
+        </div>
+        <hr class="env-pop-rule">
+        ${reachNote}
+        <div class="env-pop-meta">Most impacted SA2: <strong>${esc(f.top_impacted_sa2)}</strong></div>
+        ${retNote}
+        <button type="button" class="env-pop-zoombtn" data-lat="${f.lat}" data-lon="${f.lon}">Zoom in closer (+)</button>
+      `;
+
+      let mk;
+      if (state.mLayer === 'sources') {
+        const baseR = Math.max(4.5, Math.min(22, Math.sqrt(Math.max(0.4, f.deaths_central)) * 1.85));
+        mk = L.circleMarker([f.lat, f.lon], {
+          renderer: facRenderer,
+          pane: 'facPane',
+          radius: baseR * facScale,
+          fillColor: sec.color,
+          fillOpacity: 0.84,
+          color: '#FAF6EC',
+          weight: 1.4,
+          opacity: 0.95,
+        });
+        mk._baseRadius = baseR;
+      } else {
+        const sz = Math.round(Math.max(8, Math.min(18, Math.sqrt(Math.max(0.5, f.deaths_central)) * 1.55)));
+        const icon = L.divIcon({
+          className: 'env-fac-icon',
+          html: '<div class="env-fac-pin"></div>',
+          iconSize: [sz, sz],
+          iconAnchor: [sz / 2, sz / 2],
+        });
+        mk = L.marker([f.lat, f.lon], { pane: 'facPane', icon });
+      }
+
+      mk.bindTooltip(
+        `<strong>${esc(f.facility)}</strong> (${esc(f.state)}) · ~${fmtDec(f.deaths_central, 1)} deaths/yr${f.r50_km ? ` · 50% reach ${fmtInt(f.r50_km)} km` : ''}`,
+        { direction: 'top', className: 'env-hover-tip', offset: [0, -8] }
+      );
+      mk.bindPopup(popupHtml, POPUP_OPTS);
+      mk.on('click', (ev) => {
+        L.DomEvent.stopPropagation(ev);
+        showFacilityReach(f);
+      });
+      mk.addTo(facLayer);
+      markerByKey.set(`fac:${f.facility}`, { mk, fac: f });
+    }
+  }
+
+  renderMapLegend();
+}
+
+function renderClosureChart() {
+  const wrap = document.getElementById('env-closure-chart');
+  const rows = mort?.closure_trajectory || [];
+  if (!wrap || !rows.length) return;
+
+  const W = 940;
+  const rowH = 50;
+  const padT = 18;
+  const padB = 26;
+  const padL = 325;
+  const padR = 145;
+  const H = padT + rows.length * rowH + padB;
+  const maxVal = Math.max(...rows.map((r) => r.remaining_high || r.remaining_deaths || 1), 1000);
+  const x = (v) => padL + (v / maxVal) * (W - padL - padR);
+
+  let out = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Projected drop in Australian industrial air-pollution deaths as coal power stations retire 2025 to 2040">`;
+  const ticks = [0, 250, 500, 750, 1000, 1250].filter((t) => t <= maxVal * 1.02);
+  for (const t of ticks) {
+    const xt = x(t).toFixed(1);
+    out += `<line x1="${xt}" y1="${padT - 4}" x2="${xt}" y2="${H - padB}" stroke="var(--rule)" stroke-dasharray="${t === 0 ? 'none' : '2 3'}"/>`;
+    out += `<text x="${xt}" y="${H - 8}" text-anchor="middle" font-family="var(--font-meta)" font-size="10" fill="var(--ink-muted)">${fmtInt(t)}/yr</text>`;
+  }
+
+  rows.forEach((r, idx) => {
+    const yMid = padT + idx * rowH + rowH / 2;
+    const barH = 18;
+    const x0 = x(0);
+    const xVal = x(r.remaining_deaths);
+    const xLo = x(r.remaining_low);
+    const xHi = x(r.remaining_high);
+    const barCol = idx === 0 ? '#96281B' : idx <= 2 ? '#B84B28' : '#2C6E58';
+
+    out += `<text x="${padL - 12}" y="${(yMid - 3).toFixed(1)}" text-anchor="end" font-family="var(--font-ui)" font-size="12" font-weight="700" fill="var(--ink)">${r.year} · ${esc(r.label)}</text>`;
+    out += `<text x="${padL - 12}" y="${(yMid + 11).toFixed(1)}" text-anchor="end" font-family="var(--font-meta)" font-size="9.5" fill="var(--ink-muted)">${esc(r.note)}</text>`;
+
+    // Uncertainty band whisker + central bar
+    out += `<rect x="${x0.toFixed(1)}" y="${(yMid - barH / 2).toFixed(1)}" width="${Math.max(2, xVal - x0).toFixed(1)}" height="${barH}" fill="${barCol}" fill-opacity="0.88"/>`;
+    out += `<line x1="${xLo.toFixed(1)}" y1="${yMid.toFixed(1)}" x2="${xHi.toFixed(1)}" y2="${yMid.toFixed(1)}" stroke="var(--ink)" stroke-width="1.5" stroke-opacity="0.65"/>`;
+    out += `<line x1="${xLo.toFixed(1)}" y1="${(yMid - 4).toFixed(1)}" x2="${xLo.toFixed(1)}" y2="${(yMid + 4).toFixed(1)}" stroke="var(--ink)" stroke-width="1.5" stroke-opacity="0.65"/>`;
+    out += `<line x1="${xHi.toFixed(1)}" y1="${(yMid - 4).toFixed(1)}" x2="${xHi.toFixed(1)}" y2="${(yMid + 4).toFixed(1)}" stroke="var(--ink)" stroke-width="1.5" stroke-opacity="0.65"/>`;
+
+    const savedTxt = r.annual_lives_saved > 0 ? ` (−${fmtInt(r.annual_lives_saved)}/yr)` : ' (baseline)';
+    out += `<text x="${(xHi + 8).toFixed(1)}" y="${(yMid + 4).toFixed(1)}" font-family="var(--font-meta)" font-size="11" font-weight="600" fill="${idx === 0 ? 'var(--bad)' : 'var(--good)'}">${fmtInt(r.remaining_deaths)}/yr${savedTxt}</text>`;
+  });
+
+  out += '</svg>';
+  wrap.innerHTML = out;
+}
+
+async function toggleHospitalsOverlay() {
+  const btn = document.getElementById('env-hosp-toggle');
+  if (!lmap || !window.L) return;
+  const L = window.L;
+  state.showHospitals = !state.showHospitals;
+  if (btn) btn.setAttribute('aria-pressed', String(state.showHospitals));
+
+  if (!state.showHospitals) {
+    lmap.removeLayer(hospLayer);
+    renderMapLegend();
+    return;
+  }
+
+  if (!hospitalsData) {
+    if (btn) btn.textContent = 'Loading hospitals…';
+    try {
+      hospitalsData = await fetchJson('aushealth/aushealth_index.json');
+      buildJumpList();
+    } catch (_) {
+      state.showHospitals = false;
+      if (btn) {
+        btn.setAttribute('aria-pressed', 'false');
+        btn.textContent = '+ Public Hospitals';
+      }
+      return;
+    }
+    if (btn) btn.textContent = '+ Public Hospitals';
+  }
+
+  hospLayer.clearLayers();
+  const hospIcon = L.divIcon({
+    className: 'env-hosp-icon',
+    html: '<div class="env-hosp-pin">+</div>',
+    iconSize: [14, 14],
+    iconAnchor: [7, 7],
+  });
+  for (const h of hospitalsData.hospitals || []) {
+    if (h.latitude == null || h.longitude == null) continue;
+    const lat = Number(h.latitude);
+    const lon = Number(h.longitude);
+    const mk = L.marker([lat, lon], { pane: 'hospPane', icon: hospIcon });
+    mk.bindTooltip(
+      `<strong>${esc(h.hospital_name)}</strong> (${esc(h.state)})${h.ed_within_4h_pct != null ? ` · ED ≤4h: ${fmtPct(h.ed_within_4h_pct, 0)}` : ''}`,
+      { direction: 'top', className: 'env-hover-tip', offset: [0, -8] }
+    );
+    mk.bindPopup(`
+      <div class="env-pop-kicker">AIHW Public Hospital · ${esc(h.state)}</div>
+      <h3 class="env-pop-title">${esc(h.hospital_name)}</h3>
+      <div class="env-pop-stat is-hosp">${h.ed_within_4h_pct != null ? `ED ≤4h: ${fmtPct(h.ed_within_4h_pct, 0)}` : 'Public Hospital'}${h.ed_admitted_within_4h_pct != null ? ` · Admitted ≤4h: ${fmtPct(h.ed_admitted_within_4h_pct, 0)}` : ''}</div>
+      <div class="env-pop-meta">
+        ${esc(h.peer_group || '')}${h.lhn ? ` · ${esc(h.lhn)}` : ''}<br>
+        ED visits: ${h.ed_presentations ? fmtInt(h.ed_presentations) + '/yr' : '—'} · Admissions: ${h.total_admissions ? fmtInt(h.total_admissions) + '/yr' : '—'}
+      </div>
+      <button type="button" class="env-pop-zoombtn" data-lat="${lat}" data-lon="${lon}">Zoom in closer (+)</button>
+    `, POPUP_OPTS);
+    mk.addTo(hospLayer);
+    markerByKey.set(`hosp:${h.hospital_name}`, mk);
+  }
+  hospLayer.addTo(lmap);
+  renderMapLegend();
+}
+
+function flyToLocation(lat, lon, zoom, label, markerKey = null) {
+  if (!lmap) return;
+  // Auto-enable SA2 layer if user clicked an SA2 community while in Primary Sources mode
+  if (markerKey && markerKey.startsWith('sa2:') && state.mLayer === 'sources') {
+    state.mLayer = 'both';
+    document.querySelectorAll('[data-mlayer]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mlayer === 'both')));
+    renderMapLayers();
+  }
+  updateMapTitle(label);
+  document.querySelectorAll('[data-mzoom]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+  lmap.flyTo([lat, lon], zoom, { duration: 0.75 });
+  document.getElementById('env-mort-map')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  if (markerKey && markerByKey.has(markerKey)) {
+    const entry = markerByKey.get(markerKey);
+    const mk = entry?.mk || entry;
+    if (entry?.fac) showFacilityReach(entry.fac);
+    setTimeout(() => {
+      if (mk && mk.openPopup) mk.openPopup();
+    }, 650);
+  }
+}
+
+function runJumpSearch() {
+  const inp = document.getElementById('env-map-jump');
+  if (!inp || !jumpIndex.length) return;
+  const raw = inp.value.trim();
+  if (!raw) return;
+  const q = raw.toLowerCase();
+  const exact = jumpIndex.find((x) => x.label.toLowerCase() === q);
+  const hit = exact || jumpIndex.find((x) => x.search.includes(q));
+  if (hit) {
+    flyToLocation(hit.lat, hit.lon, hit.zoom, hit.label.split(' — ')[0], hit.key);
+  }
+}
+
+/* ── MORTALITY BREAKDOWN TABLE ── */
+function renderMortHeader() {
+  const thead = document.getElementById('env-mort-thead');
+  if (!thead) return;
+  const spec = MORT_VIEWS[state.mTab];
+  thead.innerHTML = `<tr>${spec.cols
+    .map((c) => {
+      const active = state.mSort.sortKey === c.key;
+      const arrow = active ? (state.mSort.sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+      return `<th class="${c.num ? 'num ' : ''}is-sortable" data-msort="${esc(c.key)}" data-default-dir="${c.defaultDir || 'desc'}" data-tip="${esc(c.tip)}" tabindex="0">${esc(c.label)}${arrow}</th>`;
+    })
+    .join('')}</tr>`;
+  thead.querySelectorAll('th[data-msort]').forEach((th) => {
+    th.addEventListener('click', () => {
+      const k = th.dataset.msort;
+      if (state.mSort.sortKey === k) {
+        state.mSort.sortDir = state.mSort.sortDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        state.mSort.sortKey = k;
+        state.mSort.sortDir = th.dataset.defaultDir || 'desc';
+      }
+      renderMortHeader();
+      renderMortTable();
+    });
+  });
+}
+
+function renderMortTable() {
+  if (!mort) return;
+  const spec = MORT_VIEWS[state.mTab];
+  let rows =
+    state.mTab === 'facilities'
+      ? mort.top_facilities || []
+      : state.mTab === 'communities'
+      ? mort.sa2_hotspots || []
+      : state.mTab === 'industries'
+      ? mort.industries || []
+      : mort.states || [];
+
+  const q = state.mSearch.trim().toLowerCase();
+  if (state.mState && (state.mTab === 'facilities' || state.mTab === 'communities' || state.mTab === 'states')) {
+    rows = rows.filter((r) => r.state === state.mState);
+  }
+  if (q) {
+    rows = rows.filter((r) =>
+      Object.values(r)
+        .filter((v) => typeof v === 'string' || typeof v === 'number')
+        .join(' ')
+        .toLowerCase()
+        .includes(q)
+    );
+  }
+
+  const sorted = sortBy(rows, state.mSort.sortKey, state.mSort.sortDir);
+  const unit =
+    state.mTab === 'facilities'
+      ? 'facilities'
+      : state.mTab === 'communities'
+      ? 'SA2 communities'
+      : state.mTab === 'industries'
+      ? 'industry sectors'
+      : 'states & territories';
+  setText('env-mort-count', `${fmtInt(sorted.length)} ${unit}`);
+
+  const tbody = document.getElementById('env-mort-tbody');
+  if (!tbody) return;
+  const visible = sorted.slice(0, 120);
+  tbody.innerHTML = visible
+    .map((r, i) => {
+      const rowCls = spec.clickable ? ' class="env-loc-row" data-loc-idx="' + i + '" title="Click to fly to this location on the map"' : '';
+      return `<tr${rowCls}>${spec.cols
+        .map((c) => {
+          const dyn = c.cellClass ? c.cellClass(r) : '';
+          const cls = [c.num ? 'num' : '', dyn].filter(Boolean).join(' ');
+          return `<td${cls ? ` class="${cls}"` : ''}>${c.render(r)}</td>`;
+        })
+        .join('')}</tr>`;
+    })
+    .join('');
+
+  if (spec.clickable) {
+    tbody.querySelectorAll('tr[data-loc-idx]').forEach((tr) => {
+      tr.addEventListener('click', () => {
+        const item = visible[Number(tr.dataset.locIdx)];
+        if (!item || item.lat == null || item.lon == null) return;
+        const label = item.facility || item.name || 'Selected location';
+        const key = item.facility ? `fac:${item.facility}` : item.code ? `sa2:${item.code}` : null;
+        flyToLocation(item.lat, item.lon, 11, `${label} (${item.state})`, key);
+      });
+    });
+  }
+}
+
+/* ── EXISTING NPI POSTCODE, FACILITY & NATIONAL TABLES ── */
 function renderNationalTrends() {
   const rows = data?.pollutants_national || [];
   const tbody = document.getElementById('env-national-tbody');
@@ -70,8 +1056,35 @@ function renderPostcodes() {
     .join('');
 }
 
+function renderFacHeader() {
+  const thead = document.getElementById('env-fac-thead');
+  if (!thead) return;
+  const spec = FAC_VIEWS[state.facView];
+  thead.innerHTML = `<tr>${spec.cols
+    .map((c) => {
+      const active = state.facSort.sortKey === c.key;
+      const arrow = active ? (state.facSort.sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+      return `<th class="${c.num ? 'num ' : ''}is-sortable" data-sort="${esc(c.key)}" data-default-dir="${c.defaultDir || 'desc'}" data-tip="${esc(c.tip)}" tabindex="0">${esc(c.label)}${arrow}</th>`;
+    })
+    .join('')}</tr>`;
+  thead.querySelectorAll('th[data-sort]').forEach((th) => {
+    th.addEventListener('click', () => {
+      const k = th.dataset.sort;
+      if (state.facSort.sortKey === k) {
+        state.facSort.sortDir = state.facSort.sortDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        state.facSort.sortKey = k;
+        state.facSort.sortDir = th.dataset.defaultDir || 'desc';
+      }
+      renderFacHeader();
+      renderFacilities();
+    });
+  });
+}
+
 function renderFacilities() {
   if (!data) return;
+  const spec = FAC_VIEWS[state.facView];
   let rows =
     state.facFocus === 'pm25'
       ? data.top_pm25_facilities || []
@@ -93,27 +1106,114 @@ function renderFacilities() {
   tbody.innerHTML = sorted
     .slice(0, 150)
     .map(
-      (f) => `<tr>
-        <td>
-          <span class="cell-primary">${esc(f.facility)}</span>
-          <span class="cell-sub">${esc(f.company)} · ${esc(f.suburb)}, ${esc(f.state)} ${esc(f.postcode)}</span>
-          <span class="cell-sub">${esc(f.industry)}</span>
-        </td>
-        <td class="num">${fmtDec((f.pm25_kg || 0) / 1000, 1)} t</td>
-        <td class="num">${fmtInt((f.so2_kg || 0) / 1000)} t</td>
-        <td class="num">${fmtInt((f.nox_kg || 0) / 1000)} t</td>
-        <td class="num">${fmtInt(f.lead_kg || 0)} kg</td>
-        <td class="num">${fmtDec(f.mercury_kg || 0, 1)} kg</td>
-      </tr>`
+      (f) => `<tr>${spec.cols
+        .map((c) => {
+          const dyn = c.cellClass ? c.cellClass(f) : '';
+          const cls = [c.num ? 'num' : '', dyn].filter(Boolean).join(' ');
+          return `<td${cls ? ` class="${cls}"` : ''}>${c.render(f)}</td>`;
+        })
+        .join('')}</tr>`
     )
     .join('');
 }
 
 async function boot() {
-  initTabs(document);
+  initTabs(document, (targetId) => {
+    if (targetId === 'panel-mort' && lmap) {
+      setTimeout(() => lmap.invalidateSize(), 60);
+    }
+  });
   bindSortHeaders(document.getElementById('env-pc-table'), state.pcSort, renderPostcodes);
-  bindSortHeaders(document.getElementById('env-fac-table'), state.facSort, renderFacilities);
+  renderFacHeader();
+  renderMortHeader();
+  initLeafletMap();
 
+  // Mortality map controls
+  document.querySelectorAll('[data-mzoom]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const k = btn.dataset.mzoom;
+      const preset = ZOOM_PRESETS[k];
+      if (!preset || !lmap) return;
+      state.mZoom = k;
+      document.querySelectorAll('[data-mzoom]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      updateMapTitle(preset.label);
+      lmap.flyTo(preset.center, preset.zoom, { duration: 0.7 });
+    });
+  });
+  document.getElementById('env-map-reset')?.addEventListener('click', () => {
+    if (!lmap) return;
+    state.mZoom = 'all';
+    document.querySelectorAll('[data-mzoom]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mzoom === 'all')));
+    updateMapTitle(ZOOM_PRESETS.all.label);
+    lmap.flyTo(ZOOM_PRESETS.all.center, ZOOM_PRESETS.all.zoom, { duration: 0.7 });
+    const inp = document.getElementById('env-map-jump');
+    if (inp) inp.value = '';
+  });
+  document.getElementById('env-map-jump-go')?.addEventListener('click', runJumpSearch);
+  document.getElementById('env-map-jump')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      runJumpSearch();
+    }
+  });
+  document.getElementById('env-map-jump')?.addEventListener('change', runJumpSearch);
+  document.getElementById('env-hosp-toggle')?.addEventListener('click', toggleHospitalsOverlay);
+
+  document.querySelectorAll('[data-mlayer]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.mLayer = btn.dataset.mlayer;
+      document.querySelectorAll('[data-mlayer]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      updateMapTitle((ZOOM_PRESETS[state.mZoom] || ZOOM_PRESETS.all).label);
+      renderMapLayers();
+    });
+  });
+  document.querySelectorAll('[data-mmetric]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.mMetric = btn.dataset.mmetric;
+      document.querySelectorAll('[data-mmetric]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      // Automatically switch to SA2 suburb dots if user clicks the Suburb Metric toggle while in Primary Sources mode
+      if (state.mLayer === 'sources') {
+        state.mLayer = 'sa2';
+        document.querySelectorAll('[data-mlayer]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mlayer === 'sa2')));
+      }
+      updateMapTitle((ZOOM_PRESETS[state.mZoom] || ZOOM_PRESETS.all).label);
+      renderMapLayers();
+    });
+  });
+  document.querySelectorAll('[data-mtab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const next = btn.dataset.mtab;
+      if (!MORT_VIEWS[next]) return;
+      state.mTab = next;
+      state.mSort = { ...MORT_VIEWS[next].defaultSort };
+      document.querySelectorAll('[data-mtab]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      const stSel = document.getElementById('env-mort-state');
+      if (stSel) stSel.disabled = next === 'industries';
+      renderMortHeader();
+      renderMortTable();
+    });
+  });
+  document.getElementById('env-mort-search')?.addEventListener('input', (e) => {
+    state.mSearch = e.target.value;
+    renderMortTable();
+  });
+  document.getElementById('env-mort-state')?.addEventListener('change', (e) => {
+    state.mState = e.target.value;
+    renderMortTable();
+  });
+
+  // Existing NPI controls
+  document.querySelectorAll('[data-eview]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const next = btn.dataset.eview;
+      if (!FAC_VIEWS[next]) return;
+      state.facView = next;
+      state.facSort = { ...FAC_VIEWS[next].defaultSort };
+      document.querySelectorAll('[data-eview]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderFacHeader();
+      renderFacilities();
+    });
+  });
   document.getElementById('env-pc-search')?.addEventListener('input', (e) => {
     state.pcSearch = e.target.value;
     renderPostcodes();
@@ -130,15 +1230,23 @@ async function boot() {
     btn.addEventListener('click', () => {
       state.facFocus = btn.dataset.facFocus;
       document.querySelectorAll('[data-fac-focus]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-      if (state.facFocus === 'pm25') state.facSort = { sortKey: 'pm25_kg', sortDir: 'desc' };
-      else if (state.facFocus === 'so2') state.facSort = { sortKey: 'so2_kg', sortDir: 'desc' };
-      else if (state.facFocus === 'metals') state.facSort = { sortKey: 'lead_kg', sortDir: 'desc' };
+      if (state.facFocus === 'pm25') { state.facView = 'air'; state.facSort = { sortKey: 'pm25_kg', sortDir: 'desc' }; }
+      else if (state.facFocus === 'so2') { state.facView = 'air'; state.facSort = { sortKey: 'so2_kg', sortDir: 'desc' }; }
+      else if (state.facFocus === 'metals') { state.facView = 'toxins'; state.facSort = { sortKey: 'lead_kg', sortDir: 'desc' }; }
+      document.querySelectorAll('[data-eview]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.eview === state.facView)));
+      renderFacHeader();
       renderFacilities();
     });
   });
 
   try {
-    data = await fetchJson('ausenv/ausenv_index.json');
+    const [idxRes, mortRes] = await Promise.all([
+      fetchJson('ausenv/ausenv_index.json'),
+      fetchJson('ausenv/ausenv_mortality.json?v=3').catch(() => null),
+    ]);
+    data = idxRes;
+    mort = mortRes;
+
     const t = data.totals || {};
     const pm = (data.pollutants_national || []).find((p) => p.substance.includes('PM2.5'));
     const so2 = (data.pollutants_national || []).find((p) => p.substance.includes('Sulfur'));
@@ -149,8 +1257,50 @@ async function boot() {
     setText('kpi-e-pm25-sub', pm ? `National industrial PM2.5 (${pm.yoy_pct > 0 ? '+' : ''}${fmtPct(pm.yoy_pct)} vs ${data.prev_year})` : '');
     setText('kpi-e-so2', so2 ? `${fmtInt(so2.latest_tonnes)} t` : '—');
     setText('kpi-e-so2-sub', so2 ? `National SO₂ (${so2.yoy_pct > 0 ? '+' : ''}${fmtPct(so2.yoy_pct)} YoY)` : '');
-    setText('kpi-e-rows', fmtInt(t.emission_rows_latest_year));
-    setText('kpi-e-rows-sub', `Verified NPI substance-facility emission records (${data.latest_year})`);
+    if (pm) setText('tick-env', `${fmtInt(pm.latest_tonnes)} t`);
+
+    if (mort?.summary) {
+      const ms = mort.summary;
+      setText('kpi-e-mort', `~${fmtInt(ms.total_deaths_central)} / yr`);
+      setText(
+        'kpi-e-mort-sub',
+        `Range ${fmtInt(ms.total_deaths_low)}–${fmtInt(ms.total_deaths_high)} · ${fmtInt(ms.total_qlars_lost)} QLARs/yr`
+      );
+      setText(
+        'env-map-range',
+        `Central: ~${fmtInt(ms.total_deaths_central)}/yr (Low ${fmtInt(ms.total_deaths_low)} – High ${fmtInt(ms.total_deaths_high)}) · Coal power ${fmtInt(ms.coal_power_deaths)}/yr (${fmtPct((ms.coal_power_deaths / ms.total_deaths_central) * 100, 0)})`
+      );
+      const f3 = document.getElementById('env-find-3');
+      if (f3) {
+        const topSt = (mort.states || [])[0];
+        f3.innerHTML = `Industrial air pollution is linked to <strong>~${fmtInt(ms.total_deaths_central)} premature deaths/yr</strong> (range ${fmtInt(ms.total_deaths_low)}–${fmtInt(ms.total_deaths_high)}, ~${fmtInt(ms.total_qlars_lost)} QLARs) — <strong>${fmtInt(ms.coal_power_deaths)}/yr</strong> from coal power and <strong>${fmtInt(ms.other_industry_deaths)}/yr</strong> from other industry${topSt ? ` (${esc(topSt.state)} bears ${fmtDec(topSt.deaths_central, 0)}/yr)` : ''}.`;
+      }
+      const mStates = [...new Set((mort.states || []).map((s) => s.state).filter(Boolean))].sort();
+      const mstSel = document.getElementById('env-mort-state');
+      if (mstSel) {
+        mstSel.innerHTML =
+          `<option value="">All states</option>` +
+          mStates.map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+      }
+      buildJumpList();
+      renderMapLayers();
+      renderClosureChart();
+      renderMortTable();
+    } else {
+      setText('kpi-e-mort', '—');
+      setText('kpi-e-mort-sub', 'Spatial mortality model feed unavailable');
+    }
+
+    const topPc = [...(data.postcodes_top300 || [])].sort((a, b) => (b.pm25_tonnes || 0) - (a.pm25_tonnes || 0))[0];
+    const f1 = document.getElementById('env-find-1');
+    if (f1 && topPc) {
+      f1.innerHTML = `Postcode <strong>${esc(topPc.postcode)} (${esc(topPc.state)})</strong> leads Australia at <strong>${fmtDec(topPc.pm25_tonnes, 1)} t PM2.5</strong> across ${fmtInt(topPc.facilities)} facilities (led by ${esc(topPc.top_facility)}).`;
+    }
+    const topBenz = [...(data.facilities_top300 || [])].sort((a, b) => (b.benzene_kg || 0) - (a.benzene_kg || 0))[0];
+    const f2 = document.getElementById('env-find-2');
+    if (f2 && topBenz) {
+      f2.innerHTML = `<strong>${esc(topBenz.facility)}</strong> (${esc(topBenz.company)}, ${esc(topBenz.state)}) emitted <strong>${fmtDec((topBenz.benzene_kg || 0) / 1000, 1)} t of carcinogenic benzene</strong> in ${esc(data.latest_year)}.`;
+    }
 
     const states = [...new Set((data.postcodes_top300 || []).map((p) => p.state).filter(Boolean))].sort();
     const stSel = document.getElementById('env-pc-state');

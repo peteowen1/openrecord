@@ -1,0 +1,3187 @@
+{
+  "meta": {
+    "version": "1.1",
+    "metric_name": "QLAR",
+    "metric_full_name": "Quality-of-Life-Years Against Replacement",
+    "generated_date": "2026-12-11",
+    "n_causes": 43,
+    "n_global_human": 30,
+    "n_australia": 8,
+    "n_frontier_ea": 5,
+    "n_impactverse_linked": 15,
+    "lenses": {
+      "global_human": {
+        "label": "Global Human (30)",
+        "desc": "Core 30 global human welfare & health causes (cleanest WHO/GBD/World Bank data)."
+      },
+      "global_plus_au": {
+        "label": "+ Australia Domestic (38)",
+        "desc": "Adds 8 Australian domestic issues (AIHW/ABS) on the exact same QLAR scale to compare domestic vs global scale & funding."
+      },
+      "global_plus_ea": {
+        "label": "+ Animal & X-Risk (35)",
+        "desc": "Adds 5 speculative frontier EA causes (factory farming, pandemics, AI, nuclear) with explicit ethical caveats."
+      },
+      "all": {
+        "label": "All 43 Issues",
+        "desc": "Full combined universe: 30 Global Human + 8 Australia Domestic + 5 Frontier EA."
+      },
+      "australia_only": {
+        "label": "Australia Only (8)",
+        "desc": "Compare Australian domestic issues side-by-side (AIHW / ABS / Productivity Commission)."
+      }
+    },
+    "baselines": {
+      "oecd_frontier": {
+        "label": "OECD Frontier (Default)",
+        "le0": 86.5,
+        "cantril": 7.2,
+        "desc": "Preventable shortfall vs healthy high-income living standard (~86.5 yr LE, 7.2/10 life satisfaction)."
+      },
+      "decent_floor": {
+        "label": "Decent Sufficiency Floor",
+        "le0": 75.0,
+        "cantril": 6.0,
+        "desc": "Shortfall below a dignified floor (~75 yr LE, clearing $3.65/day poverty & 6.0/10 wellbeing)."
+      },
+      "global_median": {
+        "label": "Global Median ('League Avg')",
+        "le0": 73.0,
+        "cantril": 5.5,
+        "desc": "Strict sports-WAR 'league-average' baseline (~73 yr LE, 5.5/10 global median wellbeing)."
+      }
+    },
+    "presets": {
+      "balanced": {
+        "label": "Balanced QLAR (Default)",
+        "desc": "Weights premature death, clinical illness, and material deprivation 1:1 on the Replacement scale, with a modest 1.5x lift for excruciating agony.",
+        "w_mort": 1.0,
+        "w_health": 1.0,
+        "w_dep": 1.0,
+        "w_agony": 1.5
+      },
+      "daly": {
+        "label": "Standard DALY (Health-Only)",
+        "desc": "Replicates classic WHO/GBD DALYs: counts Deaths + Clinical Illness only (0.0x material poverty, 1.0x standard pain weight).",
+        "w_mort": 1.0,
+        "w_health": 1.0,
+        "w_dep": 0.0,
+        "w_agony": 1.0
+      },
+      "suffering": {
+        "label": "Suffering-Focused (Agony & Misery)",
+        "desc": "Prioritizes relieving intense conscious suffering (4.0x severe agony, 2.5x physical/mental illness) over life extension (0.5x mortality).",
+        "w_mort": 0.5,
+        "w_health": 2.5,
+        "w_dep": 1.0,
+        "w_agony": 4.0
+      },
+      "wellby": {
+        "label": "Flourishing / WELLBY",
+        "desc": "Happier Lives Institute lens: puts heavy weight (1.5x) on lifting chronic poverty, depression, and everyday life satisfaction.",
+        "w_mort": 0.8,
+        "w_health": 1.2,
+        "w_dep": 1.5,
+        "w_agony": 1.5
+      }
+    }
+  },
+  "causes": [
+    {
+      "id": "extreme-poverty",
+      "name": "Extreme Material Poverty (<$2.15/day)",
+      "category": "Poverty & Livelihoods",
+      "annual_deaths_k": 0.0,
+      "avg_age_death": 30.0,
+      "yld_m": 0.0,
+      "agony_share": 0.0,
+      "dep_m": {
+        "oecd_frontier": 242.0,
+        "decent_floor": 173.0,
+        "global_median": 145.0
+      },
+      "spend_usd_m": 18000.0,
+      "best_intervention": "GiveDirectly Village Cash + Satellite Shortlist Rapid Audits",
+      "marg_per_1k": {
+        "yll": 0.45,
+        "yld": 0.15,
+        "agony": 0.05,
+        "dep": 2.45
+      },
+      "givewell_xcash_ref": "3.5x\u20134.0x (w/ spillovers & 2-stage audits)",
+      "evidence_tier": "High",
+      "impactverse_project": "Project #2 \u2014 GiveDirectly Overhead Paradox (#55)",
+      "sources": "World Bank PIP 2024 (~692M <$2.15/day); Gallup World Poll WELLBY gap; GiveDirectly spillovers + impactverse #55.",
+      "caveat": "Deaths are excluded here so they aren't double-counted with malaria, WASH, and malnutrition; captures pure chronic material deprivation.",
+      "lens": "global_human",
+      "rle_by_baseline": {
+        "oecd_frontier": 57.2,
+        "decent_floor": 47.2,
+        "global_median": 45.8
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 57.2,
+        "yll_m": 0.0,
+        "yld_non_agony_m": 0.0,
+        "yld_agony_m": 0.0,
+        "dep_m": 242.0,
+        "qlar_mort_m": 0.0,
+        "qlar_health_m": 0.0,
+        "qlar_dep_m": 242.0,
+        "qlar_total_m": 242.0,
+        "usd_per_qlar": 74.38,
+        "marg_qlar_per_1k": 3.12,
+        "i_score": 89.8,
+        "n_score": 29.4,
+        "t_score": 49.7,
+        "int_score": 53.7
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 242.0,
+          "marg_qlar_per_1k": 3.12,
+          "int_score": 53.7
+        },
+        "daly": {
+          "qlar_total_m": 0.0,
+          "marg_qlar_per_1k": 0.65,
+          "int_score": 8.0
+        },
+        "suffering": {
+          "qlar_total_m": 242.0,
+          "marg_qlar_per_1k": 3.55,
+          "int_score": 55.1
+        },
+        "wellby": {
+          "qlar_total_m": 363.0,
+          "marg_qlar_per_1k": 4.31,
+          "int_score": 60.5
+        }
+      }
+    },
+    {
+      "id": "moderate-poverty",
+      "name": "Moderate Poverty ($2.15\u2013$6.85/day)",
+      "category": "Poverty & Livelihoods",
+      "annual_deaths_k": 0.0,
+      "avg_age_death": 35.0,
+      "yld_m": 0.0,
+      "agony_share": 0.0,
+      "dep_m": {
+        "oecd_frontier": 399.0,
+        "decent_floor": 85.0,
+        "global_median": 28.0
+      },
+      "spend_usd_m": 45000.0,
+      "best_intervention": "Targeted Rural Livelihoods & Agricultural Extension",
+      "marg_per_1k": {
+        "yll": 0.05,
+        "yld": 0.05,
+        "agony": 0.0,
+        "dep": 1.3
+      },
+      "givewell_xcash_ref": "1.5x\u20132.5x",
+      "evidence_tier": "Medium",
+      "impactverse_project": null,
+      "sources": "World Bank PIP 2024 (~2.85B between $2.15 and $6.85/day); Gallup Cantril Ladder income-wellbeing elasticity.",
+      "caveat": "Shows why 'Replacement Level' matters: huge shortfall vs OECD living standards, almost zero shortfall vs Global Median!",
+      "lens": "global_human",
+      "rle_by_baseline": {
+        "oecd_frontier": 52.3,
+        "decent_floor": 42.5,
+        "global_median": 41.2
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 52.3,
+        "yll_m": 0.0,
+        "yld_non_agony_m": 0.0,
+        "yld_agony_m": 0.0,
+        "dep_m": 399.0,
+        "qlar_mort_m": 0.0,
+        "qlar_health_m": 0.0,
+        "qlar_dep_m": 399.0,
+        "qlar_total_m": 399.0,
+        "usd_per_qlar": 112.78,
+        "marg_qlar_per_1k": 1.4,
+        "i_score": 98.0,
+        "n_score": 23.6,
+        "t_score": 30.3,
+        "int_score": 45.2
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 399.0,
+          "marg_qlar_per_1k": 1.4,
+          "int_score": 45.2
+        },
+        "daly": {
+          "qlar_total_m": 0.0,
+          "marg_qlar_per_1k": 0.1,
+          "int_score": 5.0
+        },
+        "suffering": {
+          "qlar_total_m": 399.0,
+          "marg_qlar_per_1k": 1.45,
+          "int_score": 45.6
+        },
+        "wellby": {
+          "qlar_total_m": 598.5,
+          "marg_qlar_per_1k": 2.05,
+          "int_score": 51.6
+        }
+      }
+    },
+    {
+      "id": "neonatal-disorders",
+      "name": "Neonatal Disorders & Preterm Birth",
+      "category": "Child & Maternal Health",
+      "annual_deaths_k": 2300.0,
+      "avg_age_death": 0.1,
+      "yld_m": 16.5,
+      "agony_share": 0.15,
+      "dep_m": {
+        "oecd_frontier": 8.0,
+        "decent_floor": 6.0,
+        "global_median": 5.5
+      },
+      "spend_usd_m": 2200.0,
+      "best_intervention": "Kangaroo Mother Care + Skilled Birth & Low-Cost CPAP",
+      "marg_per_1k": {
+        "yll": 8.6,
+        "yld": 0.7,
+        "agony": 0.1,
+        "dep": 0.4
+      },
+      "givewell_xcash_ref": "10x\u201314x",
+      "evidence_tier": "High",
+      "impactverse_project": null,
+      "sources": "UN IGME 2024 (~2.3M neonatal deaths/yr); GBD 2021; IHME Financing Global Health MNCH spend; GiveWell KMC/maternal grants.",
+      "caveat": "Highest mortality-only QLAR burden on Earth because every newborn death loses ~86 replacement years under OECD Frontier.",
+      "lens": "global_human",
+      "rle_by_baseline": {
+        "oecd_frontier": 86.4,
+        "decent_floor": 75.0,
+        "global_median": 73.0
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 86.4,
+        "yll_m": 198.77,
+        "yld_non_agony_m": 14.03,
+        "yld_agony_m": 2.48,
+        "dep_m": 8.0,
+        "qlar_mort_m": 198.77,
+        "qlar_health_m": 17.74,
+        "qlar_dep_m": 8.0,
+        "qlar_total_m": 224.5,
+        "usd_per_qlar": 9.8,
+        "marg_qlar_per_1k": 9.85,
+        "i_score": 88.6,
+        "n_score": 58.0,
+        "t_score": 77.5,
+        "int_score": 74.4
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 224.5,
+          "marg_qlar_per_1k": 9.85,
+          "int_score": 74.4
+        },
+        "daly": {
+          "qlar_total_m": 215.27,
+          "marg_qlar_per_1k": 9.4,
+          "int_score": 73.6
+        },
+        "suffering": {
+          "qlar_total_m": 167.2,
+          "marg_qlar_per_1k": 7.45,
+          "int_score": 68.9
+        },
+        "wellby": {
+          "qlar_total_m": 192.3,
+          "marg_qlar_per_1k": 8.5,
+          "int_score": 71.5
+        }
+      }
+    },
+    {
+      "id": "malaria",
+      "name": "Malaria",
+      "category": "Infectious Disease",
+      "annual_deaths_k": 608.0,
+      "avg_age_death": 8.0,
+      "yld_m": 4.2,
+      "agony_share": 0.25,
+      "dep_m": {
+        "oecd_frontier": 9.5,
+        "decent_floor": 7.5,
+        "global_median": 6.8
+      },
+      "spend_usd_m": 4100.0,
+      "best_intervention": "MAP-Ranked AMF ITNs + 5th-Cycle SMC + $2.99 R21 Vaccine",
+      "marg_per_1k": {
+        "yll": 12.2,
+        "yld": 0.8,
+        "agony": 0.2,
+        "dep": 1.6
+      },
+      "givewell_xcash_ref": "14x\u201321x (MAP-ranked / 5th-cycle SMC)",
+      "evidence_tier": "High",
+      "impactverse_project": "Project #1 \u2014 Malaria Seasonality, 5th Cycles & MAP Scale-Up (#54/#47/#48)",
+      "sources": "WHO WMR 2024 (608k deaths, $4.1B spend); Aug 2025 MAP 5km rasters; GiveWell Oct 2026 CEAs; impactverse B1.",
+      "caveat": "Relatively well-funded compared to neglected pain/snakebite, yet subnational targeting & 5th SMC cycles still clear 15x\u201330x.",
+      "lens": "global_human",
+      "rle_by_baseline": {
+        "oecd_frontier": 78.8,
+        "decent_floor": 68.1,
+        "global_median": 66.5
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 78.8,
+        "yll_m": 47.93,
+        "yld_non_agony_m": 3.15,
+        "yld_agony_m": 1.05,
+        "dep_m": 9.5,
+        "qlar_mort_m": 47.93,
+        "qlar_health_m": 4.73,
+        "qlar_dep_m": 9.5,
+        "qlar_total_m": 62.15,
+        "usd_per_qlar": 65.97,
+        "marg_qlar_per_1k": 14.9,
+        "i_score": 67.6,
+        "n_score": 31.1,
+        "t_score": 87.5,
+        "int_score": 65.6
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 62.15,
+          "marg_qlar_per_1k": 14.9,
+          "int_score": 65.6
+        },
+        "daly": {
+          "qlar_total_m": 52.13,
+          "marg_qlar_per_1k": 13.2,
+          "int_score": 62.8
+        },
+        "suffering": {
+          "qlar_total_m": 51.84,
+          "marg_qlar_per_1k": 11.7,
+          "int_score": 61.5
+        },
+        "wellby": {
+          "qlar_total_m": 58.26,
+          "marg_qlar_per_1k": 13.48,
+          "int_score": 64.0
+        }
+      }
+    },
+    {
+      "id": "zero-dose-vpds",
+      "name": "Vaccine-Preventable Childhood Diseases",
+      "category": "Child & Maternal Health",
+      "annual_deaths_k": 1050.0,
+      "avg_age_death": 2.0,
+      "yld_m": 6.8,
+      "agony_share": 0.2,
+      "dep_m": {
+        "oecd_frontier": 6.5,
+        "decent_floor": 5.0,
+        "global_median": 4.5
+      },
+      "spend_usd_m": 4800.0,
+      "best_intervention": "New Incentives Clinic CCTs (N. Nigeria) & Fragile-State Outreach (Somalia/DRC)",
+      "marg_per_1k": {
+        "yll": 11.8,
+        "yld": 0.7,
+        "agony": 0.15,
+        "dep": 1.15
+      },
+      "givewell_xcash_ref": "14x\u201320x (N. Nigeria CCT / Somalia & DRC outreach)",
+      "evidence_tier": "High",
+      "impactverse_project": "Project #8 \u2014 Zero-Dose Child Subnational DHS CEA (#51)",
+      "sources": "UN IGME 2021 M1T59 cause-of-death; Live DHS subnational Nigeria/Ethiopia; Gavi May 2024 ($115-$197); New Incentives.",
+      "caveat": "National averages mislead wildly: Somalia (20.3x) & N. Nigeria CCTs (13.9x\u201322x) are blockbusters; Southern Nigeria/Ethiopia <5x.",
+      "lens": "global_human",
+      "rle_by_baseline": {
+        "oecd_frontier": 84.7,
+        "decent_floor": 73.7,
+        "global_median": 71.9
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 84.7,
+        "yll_m": 88.96,
+        "yld_non_agony_m": 5.44,
+        "yld_agony_m": 1.36,
+        "dep_m": 6.5,
+        "qlar_mort_m": 88.96,
+        "qlar_health_m": 7.48,
+        "qlar_dep_m": 6.5,
+        "qlar_total_m": 102.94,
+        "usd_per_qlar": 46.63,
+        "marg_qlar_per_1k": 13.88,
+        "i_score": 75.9,
+        "n_score": 36.0,
+        "t_score": 85.8,
+        "int_score": 68.4
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 102.94,
+          "marg_qlar_per_1k": 13.88,
+          "int_score": 68.4
+        },
+        "daly": {
+          "qlar_total_m": 95.76,
+          "marg_qlar_per_1k": 12.65,
+          "int_score": 66.8
+        },
+        "suffering": {
+          "qlar_total_m": 78.18,
+          "marg_qlar_per_1k": 10.3,
+          "int_score": 62.8
+        },
+        "wellby": {
+          "qlar_total_m": 89.89,
+          "marg_qlar_per_1k": 12.28,
+          "int_score": 65.9
+        }
+      }
+    },
+    {
+      "id": "morphine-desert",
+      "name": "Untreated Severe Pain ('Morphine Desert')",
+      "category": "Neglected Suffering",
+      "annual_deaths_k": 0.0,
+      "avg_age_death": 55.0,
+      "yld_m": 14.2,
+      "agony_share": 0.92,
+      "dep_m": {
+        "oecd_frontier": 4.5,
+        "decent_floor": 3.5,
+        "global_median": 3.0
+      },
+      "spend_usd_m": 35.0,
+      "best_intervention": "Uganda-Model Nurse-Prescribing Policy & Liquid Oral Morphine Reform",
+      "marg_per_1k": {
+        "yll": 0.0,
+        "yld": 0.5,
+        "agony": 5.6,
+        "dep": 0.8
+      },
+      "givewell_xcash_ref": "3.5x\u20138.4x DALY | 259\u2013611 agony-days/$100",
+      "evidence_tier": "Medium",
+      "impactverse_project": "Project #9 \u2014 The Morphine Desert & Paper-Yes Audit (#58)",
+      "sources": "Lancet Commission on Palliative Care (Knaul et al. 2018); WHO GHO; impactverse #58 & W2-9 (Nigeria/DRC 0.2% met).",
+      "caveat": "Invisible to death-only metrics; policy-reform returns depend on 25%\u201340% legislative success probability.",
+      "lens": "global_human",
+      "rle_by_baseline": {
+        "oecd_frontier": 33.1,
+        "decent_floor": 24.6,
+        "global_median": 23.6
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 33.1,
+        "yll_m": 0.0,
+        "yld_non_agony_m": 1.14,
+        "yld_agony_m": 13.06,
+        "dep_m": 4.5,
+        "qlar_mort_m": 0.0,
+        "qlar_health_m": 20.73,
+        "qlar_dep_m": 4.5,
+        "qlar_total_m": 25.23,
+        "usd_per_qlar": 1.39,
+        "marg_qlar_per_1k": 9.7,
+        "i_score": 52.8,
+        "n_score": 85.6,
+        "t_score": 77.1,
+        "int_score": 73.6
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 25.23,
+          "marg_qlar_per_1k": 9.7,
+          "int_score": 73.6
+        },
+        "daly": {
+          "qlar_total_m": 14.2,
+          "marg_qlar_per_1k": 6.1,
+          "int_score": 63.8
+        },
+        "suffering": {
+          "qlar_total_m": 137.98,
+          "marg_qlar_per_1k": 58.05,
+          "int_score": 95.2
+        },
+        "wellby": {
+          "qlar_total_m": 31.63,
+          "marg_qlar_per_1k": 11.88,
+          "int_score": 77.7
+        }
+      }
+    },
+    {
+      "id": "untreated-epilepsy",
+      "name": "Untreated Rural Epilepsy",
+      "category": "Neglected Suffering",
+      "annual_deaths_k": 125.0,
+      "avg_age_death": 26.0,
+      "yld_m": 13.5,
+      "agony_share": 0.45,
+      "dep_m": {
+        "oecd_frontier": 11.0,
+        "decent_floor": 8.5,
+        "global_median": 7.5
+      },
+      "spend_usd_m": 28.0,
+      "best_intervention": "Primary-Care Generic Phenobarbital ($23/yr) + Anti-Stockout Supply",
+      "marg_per_1k": {
+        "yll": 3.6,
+        "yld": 4.2,
+        "agony": 2.9,
+        "dep": 2.1
+      },
+      "givewell_xcash_ref": "11.2x\u201314.0x (0%\u201320% stockouts)",
+      "evidence_tier": "Medium",
+      "impactverse_project": "Project #9 \u2014 Untreated Rural Epilepsy & Stockout Audit (#58)",
+      "sources": "WHO Epilepsy Fact Sheet 2024; GBD 2021; impactverse #58 & W2-9 stockout stress test.",
+      "caveat": "Phenobarbital clears >11x even at 20% clinic stockouts, but modern levetiracetam ($88/yr) drops to 3.4x.",
+      "lens": "global_human",
+      "rle_by_baseline": {
+        "oecd_frontier": 61.1,
+        "decent_floor": 51.0,
+        "global_median": 49.5
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 61.1,
+        "yll_m": 7.64,
+        "yld_non_agony_m": 7.43,
+        "yld_agony_m": 6.08,
+        "dep_m": 11.0,
+        "qlar_mort_m": 7.64,
+        "qlar_health_m": 16.54,
+        "qlar_dep_m": 11.0,
+        "qlar_total_m": 35.18,
+        "usd_per_qlar": 0.8,
+        "marg_qlar_per_1k": 14.25,
+        "i_score": 58.3,
+        "n_score": 93.4,
+        "t_score": 86.4,
+        "int_score": 81.5
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 35.18,
+          "marg_qlar_per_1k": 14.25,
+          "int_score": 81.5
+        },
+        "daly": {
+          "qlar_total_m": 21.14,
+          "marg_qlar_per_1k": 10.7,
+          "int_score": 74.1
+        },
+        "suffering": {
+          "qlar_total_m": 94.13,
+          "marg_qlar_per_1k": 43.4,
+          "int_score": 93.6
+        },
+        "wellby": {
+          "qlar_total_m": 42.46,
+          "marg_qlar_per_1k": 16.29,
+          "int_score": 84.5
+        }
+      }
+    },
+    {
+      "id": "major-depression",
+      "name": "Major Depressive Disorder",
+      "category": "Mental Health",
+      "annual_deaths_k": 350.0,
+      "avg_age_death": 38.0,
+      "yld_m": 56.0,
+      "agony_share": 0.55,
+      "dep_m": {
+        "oecd_frontier": 48.0,
+        "decent_floor": 34.0,
+        "global_median": 28.0
+      },
+      "spend_usd_m": 220.0,
+      "best_intervention": "Task-Shifted Lay Group Psychotherapy (StrongMinds / Friendship Bench)",
+      "marg_per_1k": {
+        "yll": 0.4,
+        "yld": 3.8,
+        "agony": 3.2,
+        "dep": 2.8
+      },
+      "givewell_xcash_ref": "8x\u201314x (WELLBY lens; lower under pure DALY)",
+      "evidence_tier": "Medium",
+      "impactverse_project": null,
+      "sources": "GBD 2021 (~56M YLDs); WHO Suicide 2024; Happier Lives Institute Psychotherapy Meta-Analysis; IHME DAH.",
+      "caveat": "Effect duration beyond 1\u20132 years and self-report bias in psychotherapy RCTs remain actively debated.",
+      "lens": "global_human",
+      "rle_by_baseline": {
+        "oecd_frontier": 49.4,
+        "decent_floor": 39.7,
+        "global_median": 38.5
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 49.4,
+        "yll_m": 17.29,
+        "yld_non_agony_m": 25.2,
+        "yld_agony_m": 30.8,
+        "dep_m": 48.0,
+        "qlar_mort_m": 17.29,
+        "qlar_health_m": 71.4,
+        "qlar_dep_m": 48.0,
+        "qlar_total_m": 136.69,
+        "usd_per_qlar": 1.61,
+        "marg_qlar_per_1k": 11.8,
+        "i_score": 80.5,
+        "n_score": 83.5,
+        "t_score": 81.8,
+        "int_score": 82.0
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 136.69,
+          "marg_qlar_per_1k": 11.8,
+          "int_score": 82.0
+        },
+        "daly": {
+          "qlar_total_m": 73.29,
+          "marg_qlar_per_1k": 7.4,
+          "int_score": 71.7
+        },
+        "suffering": {
+          "qlar_total_m": 427.64,
+          "marg_qlar_per_1k": 44.5,
+          "int_score": 99.7
+        },
+        "wellby": {
+          "qlar_total_m": 171.51,
+          "marg_qlar_per_1k": 14.84,
+          "int_score": 86.4
+        }
+      }
+    },
+    {
+      "id": "anxiety-disorders",
+      "name": "Anxiety Disorders",
+      "category": "Mental Health",
+      "annual_deaths_k": 0.0,
+      "avg_age_death": 40.0,
+      "yld_m": 42.5,
+      "agony_share": 0.35,
+      "dep_m": {
+        "oecd_frontier": 28.0,
+        "decent_floor": 18.0,
+        "global_median": 14.0
+      },
+      "spend_usd_m": 80.0,
+      "best_intervention": "Community Lay-Counselor CBT & Digital Self-Help",
+      "marg_per_1k": {
+        "yll": 0.0,
+        "yld": 2.4,
+        "agony": 1.4,
+        "dep": 1.6
+      },
+      "givewell_xcash_ref": "5x\u20138x (WELLBY lens)",
+      "evidence_tier": "Medium",
+      "impactverse_project": null,
+      "sources": "GBD 2021 (~42.5M YLDs, 359M prevalent); WHO World Mental Health Report; HLI WELLBY weights.",
+      "caveat": "Huge global prevalence, though per-person severity is lower than severe major depression or terminal pain.",
+      "lens": "global_human",
+      "rle_by_baseline": {
+        "oecd_frontier": 47.5,
+        "decent_floor": 37.9,
+        "global_median": 36.7
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 47.5,
+        "yll_m": 0.0,
+        "yld_non_agony_m": 27.62,
+        "yld_agony_m": 14.87,
+        "dep_m": 28.0,
+        "qlar_mort_m": 0.0,
+        "qlar_health_m": 49.94,
+        "qlar_dep_m": 28.0,
+        "qlar_total_m": 77.94,
+        "usd_per_qlar": 1.03,
+        "marg_qlar_per_1k": 6.1,
+        "i_score": 71.3,
+        "n_score": 89.9,
+        "t_score": 65.9,
+        "int_score": 74.4
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 77.94,
+          "marg_qlar_per_1k": 6.1,
+          "int_score": 74.4
+        },
+        "daly": {
+          "qlar_total_m": 42.5,
+          "marg_qlar_per_1k": 3.8,
+          "int_score": 64.2
+        },
+        "suffering": {
+          "qlar_total_m": 245.81,
+          "marg_qlar_per_1k": 21.6,
+          "int_score": 95.9
+        },
+        "wellby": {
+          "qlar_total_m": 101.92,
+          "marg_qlar_per_1k": 7.8,
+          "int_score": 79.3
+        }
+      }
+    },
+    {
+      "id": "famine-malnutrition",
+      "name": "Severe Acute Malnutrition & Famine (IPC 3\u20135)",
+      "category": "Food & Climate Shocks",
+      "annual_deaths_k": 980.0,
+      "avg_age_death": 2.5,
+      "yld_m": 9.5,
+      "agony_share": 0.5,
+      "dep_m": {
+        "oecd_frontier": 42.0,
+        "decent_floor": 34.0,
+        "global_median": 30.0
+      },
+      "spend_usd_m": 12500.0,
+      "best_intervention": "CMAM RUTF Treatment + AI-Blended Anticipatory Cash (FEWS+ML)",
+      "marg_per_1k": {
+        "yll": 7.6,
+        "yld": 1.1,
+        "agony": 1.2,
+        "dep": 1.9
+      },
+      "givewell_xcash_ref": "9x\u201315x (CMAM / early anticipatory triage)",
+      "evidence_tier": "High",
+      "impactverse_project": "Project #3 \u2014 Famine Early Warning & OCHA Aid Audit (#53)",
+      "sources": "GRFC 2024 (282M IPC 3+); WHO wasting mortality; Live UN OCHA FTS 2023\u20132025; impactverse #53, B2, W2-4.",
+      "caveat": "Humanitarian funding dropped -41% across 10 African crisis nations (2023\u21922025), raising marginal value of early triage.",
+      "lens": "global_human",
+      "rle_by_baseline": {
+        "oecd_frontier": 84.2,
+        "decent_floor": 73.2,
+        "global_median": 71.5
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 84.2,
+        "yll_m": 82.55,
+        "yld_non_agony_m": 4.75,
+        "yld_agony_m": 4.75,
+        "dep_m": 42.0,
+        "qlar_mort_m": 82.55,
+        "qlar_health_m": 11.88,
+        "qlar_dep_m": 42.0,
+        "qlar_total_m": 136.43,
+        "usd_per_qlar": 91.62,
+        "marg_qlar_per_1k": 12.4,
+        "i_score": 80.5,
+        "n_score": 26.5,
+        "t_score": 83.0,
+        "int_score": 65.4
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 136.43,
+          "marg_qlar_per_1k": 12.4,
+          "int_score": 65.4
+        },
+        "daly": {
+          "qlar_total_m": 92.05,
+          "marg_qlar_per_1k": 9.9,
+          "int_score": 59.7
+        },
+        "suffering": {
+          "qlar_total_m": 142.65,
+          "marg_qlar_per_1k": 20.45,
+          "int_score": 71.3
+        },
+        "wellby": {
+          "qlar_total_m": 143.29,
+          "marg_qlar_per_1k": 12.41,
+          "int_score": 65.9
+        }
+      }
+    },
+    {
+      "id": "household-air-pollution",
+      "name": "Household Air Pollution (Indoor Cookstoves)",
+      "category": "Environment & Climate",
+      "annual_deaths_k": 3100.0,
+      "avg_age_death": 53.0,
+      "yld_m": 18.0,
+      "agony_share": 0.2,
+      "dep_m": {
+        "oecd_frontier": 38.0,
+        "decent_floor": 26.0,
+        "global_median": 21.0
+      },
+      "spend_usd_m": 450.0,
+      "best_intervention": "Clean LPG / Electric Induction Transition & Targeted Fuel Subsidies",
+      "marg_per_1k": {
+        "yll": 3.2,
+        "yld": 0.9,
+        "agony": 0.3,
+        "dep": 1.4
+      },
+      "givewell_xcash_ref": "4x\u20139x (LPG beats biomass stoves)",
+      "evidence_tier": "Medium",
+      "impactverse_project": null,
+      "sources": "GBD 2021 (~3.1M HAP deaths, 111M DALYs); WHO Clean Cooking 2024; HAPIN multi-country LPG RCT.",
+      "caveat": "Improved biomass stoves failed in RCTs due to 'stove stacking'; full LPG/electric transition works better but costs more.",
+      "lens": "global_human",
+      "rle_by_baseline": {
+        "oecd_frontier": 35.0,
+        "decent_floor": 26.3,
+        "global_median": 25.3
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 35.0,
+        "yll_m": 108.5,
+        "yld_non_agony_m": 14.4,
+        "yld_agony_m": 3.6,
+        "dep_m": 38.0,
+        "qlar_mort_m": 108.5,
+        "qlar_health_m": 19.8,
+        "qlar_dep_m": 38.0,
+        "qlar_total_m": 166.3,
+        "usd_per_qlar": 2.71,
+        "marg_qlar_per_1k": 5.95,
+        "i_score": 83.7,
+        "n_score": 76.2,
+        "t_score": 65.3,
+        "int_score": 73.2
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 166.3,
+          "marg_qlar_per_1k": 5.95,
+          "int_score": 73.2
+        },
+        "daly": {
+          "qlar_total_m": 126.5,
+          "marg_qlar_per_1k": 4.4,
+          "int_score": 67.6
+        },
+        "suffering": {
+          "qlar_total_m": 164.25,
+          "marg_qlar_per_1k": 8.25,
+          "int_score": 76.6
+        },
+        "wellby": {
+          "qlar_total_m": 167.56,
+          "marg_qlar_per_1k": 6.28,
+          "int_score": 73.8
+        }
+      }
+    },
+    {
+      "id": "ambient-air-pollution",
+      "name": "Outdoor Air Pollution (Ambient PM2.5)",
+      "category": "Environment & Climate",
+      "annual_deaths_k": 4700.0,
+      "avg_age_death": 67.0,
+      "yld_m": 22.0,
+      "agony_share": 0.15,
+      "dep_m": {
+        "oecd_frontier": 24.0,
+        "decent_floor": 14.0,
+        "global_median": 10.0
+      },
+      "spend_usd_m": 3500.0,
+      "best_intervention": "South Asia Zig-Zag Brick Kilns & Coal Desulfurization Policy",
+      "marg_per_1k": {
+        "yll": 6.4,
+        "yld": 1.1,
+        "agony": 0.2,
+        "dep": 0.9
+      },
+      "givewell_xcash_ref": "8x\u201315x (policy advocacy; high uncertainty)",
+      "evidence_tier": "Speculative",
+      "impactverse_project": null,
+      "sources": "GBD 2021 (~4.7M ambient PM2.5 deaths); Open Philanthropy / Clean Air Fund South Asia scoping.",
+      "caveat": "Huge death count, but avg age ~67 means fewer YLLs per death than child diseases; policy leverage is high-variance.",
+      "lens": "global_human",
+      "rle_by_baseline": {
+        "oecd_frontier": 22.3,
+        "decent_floor": 15.4,
+        "global_median": 14.6
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 22.3,
+        "yll_m": 104.9,
+        "yld_non_agony_m": 18.7,
+        "yld_agony_m": 3.3,
+        "dep_m": 24.0,
+        "qlar_mort_m": 104.9,
+        "qlar_health_m": 23.65,
+        "qlar_dep_m": 24.0,
+        "qlar_total_m": 152.55,
+        "usd_per_qlar": 22.94,
+        "marg_qlar_per_1k": 8.7,
+        "i_score": 82.3,
+        "n_score": 46.0,
+        "t_score": 74.5,
+        "int_score": 67.9
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 152.55,
+          "marg_qlar_per_1k": 8.7,
+          "int_score": 67.9
+        },
+        "daly": {
+          "qlar_total_m": 126.9,
+          "marg_qlar_per_1k": 7.7,
+          "int_score": 65.0
+        },
+        "suffering": {
+          "qlar_total_m": 156.2,
+          "marg_qlar_per_1k": 8.85,
+          "int_score": 68.3
+        },
+        "wellby": {
+          "qlar_total_m": 148.3,
+          "marg_qlar_per_1k": 8.15,
+          "int_score": 67.0
+        }
+      }
+    },
+    {
+      "id": "lead-exposure",
+      "name": "Lead Exposure (Paint, Spices, Batteries)",
+      "category": "Environment & Climate",
+      "annual_deaths_k": 1550.0,
+      "avg_age_death": 65.0,
+      "yld_m": 8.5,
+      "agony_share": 0.05,
+      "dep_m": {
+        "oecd_frontier": 46.0,
+        "decent_floor": 34.0,
+        "global_median": 29.0
+      },
+      "spend_usd_m": 40.0,
+      "best_intervention": "National Lead-Paint & Adulterated-Turmeric Regulation (LEEP / Pure Earth)",
+      "marg_per_1k": {
+        "yll": 6.8,
+        "yld": 0.6,
+        "agony": 0.05,
+        "dep": 5.4
+      },
+      "givewell_xcash_ref": "12x\u201320x (policy advocacy)",
+      "evidence_tier": "Medium",
+      "impactverse_project": null,
+      "sources": "UNICEF/Pure Earth 2020 (800M children); Larsen & S\u00e1nchez-Triana (Lancet Planet Health 2023); GiveWell LEEP grants.",
+      "caveat": "Extraordinary neglectedness + lifetime earnings upside, though causal CVD mortality & policy attribution remain uncertain.",
+      "lens": "global_human",
+      "rle_by_baseline": {
+        "oecd_frontier": 24.0,
+        "decent_floor": 16.7,
+        "global_median": 15.9
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 24.0,
+        "yll_m": 37.2,
+        "yld_non_agony_m": 8.07,
+        "yld_agony_m": 0.43,
+        "dep_m": 46.0,
+        "qlar_mort_m": 37.2,
+        "qlar_health_m": 8.71,
+        "qlar_dep_m": 46.0,
+        "qlar_total_m": 91.91,
+        "usd_per_qlar": 0.44,
+        "marg_qlar_per_1k": 12.88,
+        "i_score": 74.0,
+        "n_score": 100.0,
+        "t_score": 84.0,
+        "int_score": 86.3
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 91.91,
+          "marg_qlar_per_1k": 12.88,
+          "int_score": 86.3
+        },
+        "daly": {
+          "qlar_total_m": 45.7,
+          "marg_qlar_per_1k": 7.45,
+          "int_score": 75.1
+        },
+        "suffering": {
+          "qlar_total_m": 89.04,
+          "marg_qlar_per_1k": 10.8,
+          "int_score": 84.2
+        },
+        "wellby": {
+          "qlar_total_m": 109.22,
+          "marg_qlar_per_1k": 14.35,
+          "int_score": 88.2
+        }
+      }
+    },
+    {
+      "id": "cataract-blindness",
+      "name": "Cataract Blindness",
+      "category": "Vision & Disability",
+      "annual_deaths_k": 0.0,
+      "avg_age_death": 68.0,
+      "yld_m": 6.7,
+      "agony_share": 0.15,
+      "dep_m": {
+        "oecd_frontier": 12.5,
+        "decent_floor": 9.5,
+        "global_median": 8.5
+      },
+      "spend_usd_m": 260.0,
+      "best_intervention": "Rural High-Additionality Cataract Surgery ($113/op Africa System)",
+      "marg_per_1k": {
+        "yll": 0.2,
+        "yld": 4.9,
+        "agony": 0.4,
+        "dep": 3.1
+      },
+      "givewell_xcash_ref": "7.7x\u201310.4x (needs \u226564% additionality for 10x)",
+      "evidence_tier": "High",
+      "impactverse_project": "Project #10 \u2014 Fred Hollows ACNC Audit & Break-Even Heatmaps (#59)",
+      "sources": "WHO GHO eCSC (SSA 19%); Fred Hollows 2021\u20132025 ACNC filings; impactverse #59, B5a, W2-10.",
+      "caveat": "Clears 10x ONLY if rural additionality exceeds 64.2% at $113/surgery; urban subsidies risk displacing paid surgeries.",
+      "lens": "global_human",
+      "rle_by_baseline": {
+        "oecd_frontier": 21.5,
+        "decent_floor": 14.7,
+        "global_median": 14.0
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 21.5,
+        "yll_m": 0.0,
+        "yld_non_agony_m": 5.7,
+        "yld_agony_m": 1.0,
+        "dep_m": 12.5,
+        "qlar_mort_m": 0.0,
+        "qlar_health_m": 7.2,
+        "qlar_dep_m": 12.5,
+        "qlar_total_m": 19.7,
+        "usd_per_qlar": 13.2,
+        "marg_qlar_per_1k": 8.8,
+        "i_score": 48.8,
+        "n_score": 53.8,
+        "t_score": 74.8,
+        "int_score": 62.0
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 19.7,
+          "marg_qlar_per_1k": 8.8,
+          "int_score": 62.0
+        },
+        "daly": {
+          "qlar_total_m": 6.7,
+          "marg_qlar_per_1k": 5.5,
+          "int_score": 47.9
+        },
+        "suffering": {
+          "qlar_total_m": 36.79,
+          "marg_qlar_per_1k": 19.45,
+          "int_score": 75.8
+        },
+        "wellby": {
+          "qlar_total_m": 27.39,
+          "marg_qlar_per_1k": 11.41,
+          "int_score": 67.6
+        }
+      }
+    },
+    {
+      "id": "presbyopia-glasses",
+      "name": "Uncorrected Near-Vision Loss (Presbyopia)",
+      "category": "Vision & Disability",
+      "annual_deaths_k": 0.0,
+      "avg_age_death": 55.0,
+      "yld_m": 5.8,
+      "agony_share": 0.05,
+      "dep_m": {
+        "oecd_frontier": 28.0,
+        "decent_floor": 19.0,
+        "global_median": 15.0
+      },
+      "spend_usd_m": 60.0,
+      "best_intervention": "Targeted $5 Reading Glasses for Manual Workers (PROSPER/THRIVE)",
+      "marg_per_1k": {
+        "yll": 0.0,
+        "yld": 2.1,
+        "agony": 0.1,
+        "dep": 11.4
+      },
+      "givewell_xcash_ref": "17.1x targeted (needs \u22657.4% earnings lift)",
+      "evidence_tier": "Medium",
+      "impactverse_project": "Project #10 \u2014 $5 Reading Glasses Break-Even Analysis (#59)",
+      "sources": "PROSPER & THRIVE Lancet RCTs; WHO World Report on Vision; GiveWell $4.8M LSHTM RCT; impactverse B5a.",
+      "caveat": "Massive upside if GiveWell's LSHTM RCT confirms \u22657.4% earnings gains generalize beyond tea-pickers and last 2+ years.",
+      "lens": "global_human",
+      "rle_by_baseline": {
+        "oecd_frontier": 33.1,
+        "decent_floor": 24.6,
+        "global_median": 23.6
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 33.1,
+        "yll_m": 0.0,
+        "yld_non_agony_m": 5.51,
+        "yld_agony_m": 0.29,
+        "dep_m": 28.0,
+        "qlar_mort_m": 0.0,
+        "qlar_health_m": 5.94,
+        "qlar_dep_m": 28.0,
+        "qlar_total_m": 33.95,
+        "usd_per_qlar": 1.77,
+        "marg_qlar_per_1k": 13.65,
+        "i_score": 57.7,
+        "n_score": 82.2,
+        "t_score": 85.4,
+        "int_score": 77.5
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 33.95,
+          "marg_qlar_per_1k": 13.65,
+          "int_score": 77.5
+        },
+        "daly": {
+          "qlar_total_m": 5.8,
+          "marg_qlar_per_1k": 2.2,
+          "int_score": 42.9
+        },
+        "suffering": {
+          "qlar_total_m": 44.67,
+          "marg_qlar_per_1k": 17.65,
+          "int_score": 82.6
+        },
+        "wellby": {
+          "qlar_total_m": 49.13,
+          "marg_qlar_per_1k": 19.8,
+          "int_score": 84.6
+        }
+      }
+    },
+    {
+      "id": "snakebite-envenoming",
+      "name": "Snakebite Envenoming ('Antivenom Deserts')",
+      "category": "Neglected Suffering",
+      "annual_deaths_k": 110.0,
+      "avg_age_death": 30.0,
+      "yld_m": 2.9,
+      "agony_share": 0.65,
+      "dep_m": {
+        "oecd_frontier": 3.4,
+        "decent_floor": 2.8,
+        "global_median": 2.5
+      },
+      "spend_usd_m": 15.0,
+      "best_intervention": "Greedy-Optimized Desert Clinic Stocking + Near-Expiry Vial Rotation",
+      "marg_per_1k": {
+        "yll": 6.4,
+        "yld": 1.6,
+        "agony": 1.5,
+        "dep": 1.5
+      },
+      "givewell_xcash_ref": "10.1x\u201314.6x (Top 50\u2013200 hubs w/ rotation)",
+      "evidence_tier": "Medium",
+      "impactverse_project": "Project #11 \u2014 Snakebite Antivenom Deserts & Vial Rotation (#60)",
+      "sources": "WHO Snakebite Strategy; MAP 1km travel time + WorldPop KEN/MOZ; impactverse #60 & B5b.",
+      "caveat": "Requires WHO-prequalified effective polyvalent antivenom & near-expiry hub-and-spoke rotation to prevent vial waste.",
+      "lens": "global_human",
+      "rle_by_baseline": {
+        "oecd_frontier": 57.2,
+        "decent_floor": 47.2,
+        "global_median": 45.8
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 57.2,
+        "yll_m": 6.29,
+        "yld_non_agony_m": 1.01,
+        "yld_agony_m": 1.89,
+        "dep_m": 3.4,
+        "qlar_mort_m": 6.29,
+        "qlar_health_m": 3.84,
+        "qlar_dep_m": 3.4,
+        "qlar_total_m": 13.53,
+        "usd_per_qlar": 1.11,
+        "marg_qlar_per_1k": 11.75,
+        "i_score": 42.6,
+        "n_score": 88.8,
+        "t_score": 81.7,
+        "int_score": 74.1
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 13.53,
+          "marg_qlar_per_1k": 11.75,
+          "int_score": 74.1
+        },
+        "daly": {
+          "qlar_total_m": 9.19,
+          "marg_qlar_per_1k": 9.5,
+          "int_score": 68.5
+        },
+        "suffering": {
+          "qlar_total_m": 27.93,
+          "marg_qlar_per_1k": 23.7,
+          "int_score": 87.7
+        },
+        "wellby": {
+          "qlar_total_m": 14.74,
+          "marg_qlar_per_1k": 11.99,
+          "int_score": 75.0
+        }
+      }
+    },
+    {
+      "id": "extreme-indoor-heat",
+      "name": "Extreme Indoor Heat Stress (Tin-Roof Slums)",
+      "category": "Environment & Climate",
+      "annual_deaths_k": 180.0,
+      "avg_age_death": 50.0,
+      "yld_m": 4.8,
+      "agony_share": 0.4,
+      "dep_m": {
+        "oecd_frontier": 22.0,
+        "decent_floor": 16.0,
+        "global_median": 13.5
+      },
+      "spend_usd_m": 22.0,
+      "best_intervention": "Reflective Cool Roofs ($26.50 + Wash) & South Asia Shade Trees",
+      "marg_per_1k": {
+        "yll": 3.1,
+        "yld": 2.6,
+        "agony": 1.4,
+        "dep": 1.8
+      },
+      "givewell_xcash_ref": "9.1x\u201314.0x (Sahel & South Asia; <5x coastal)",
+      "evidence_tier": "Speculative",
+      "impactverse_project": "Project #12 \u2014 Cool Roofs Wet-Bulb Tw vs Solar Fans (#61)",
+      "sources": "10-yr ERA5 dry & Stull wet-bulb Tw; 39.9M Google Open Buildings roofs; Nouna RCT (Lancet Planet Health 2024); impactverse B6 & W3-1.",
+      "caveat": "Indoor cooling (-2 to -3.8\u00b0C) is RCT-proven, but health-DALY & labor translation still lacks large-scale mortality RCTs.",
+      "lens": "global_human",
+      "rle_by_baseline": {
+        "oecd_frontier": 37.9,
+        "decent_floor": 28.9,
+        "global_median": 27.9
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 37.9,
+        "yll_m": 6.81,
+        "yld_non_agony_m": 2.88,
+        "yld_agony_m": 1.92,
+        "dep_m": 22.0,
+        "qlar_mort_m": 6.81,
+        "qlar_health_m": 5.76,
+        "qlar_dep_m": 22.0,
+        "qlar_total_m": 34.57,
+        "usd_per_qlar": 0.64,
+        "marg_qlar_per_1k": 9.6,
+        "i_score": 58.0,
+        "n_score": 96.6,
+        "t_score": 76.9,
+        "int_score": 78.1
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 34.57,
+          "marg_qlar_per_1k": 9.6,
+          "int_score": 78.1
+        },
+        "daly": {
+          "qlar_total_m": 11.61,
+          "marg_qlar_per_1k": 7.1,
+          "int_score": 65.7
+        },
+        "suffering": {
+          "qlar_total_m": 51.81,
+          "marg_qlar_per_1k": 23.85,
+          "int_score": 90.6
+        },
+        "wellby": {
+          "qlar_total_m": 45.36,
+          "marg_qlar_per_1k": 10.82,
+          "int_score": 81.5
+        }
+      }
+    },
+    {
+      "id": "tropical-cyclones",
+      "name": "Tropical Cyclones & Disaster Poverty Traps",
+      "category": "Food & Climate Shocks",
+      "annual_deaths_k": 18.0,
+      "avg_age_death": 36.0,
+      "yld_m": 1.4,
+      "agony_share": 0.3,
+      "dep_m": {
+        "oecd_frontier": 14.5,
+        "decent_floor": 11.5,
+        "global_median": 10.0
+      },
+      "spend_usd_m": 420.0,
+      "best_intervention": "Day-1 Satellite Rain + WorldPop Parametric Insurance Triggers",
+      "marg_per_1k": {
+        "yll": 0.6,
+        "yld": 0.4,
+        "agony": 0.25,
+        "dep": 3.35
+      },
+      "givewell_xcash_ref": "4x\u20137x (with +34\u201367% trigger upgrade)",
+      "evidence_tier": "Medium",
+      "impactverse_project": "Project #4 \u2014 Pacific Cyclone Trigger & Reinsurance Pricing (#52)",
+      "sources": "NOAA IBTrACS + ERA5/IMERG + WorldPop 1km + IFRC GO; impactverse #52 M4 & B3 actuarial pricing.",
+      "caveat": "Reinsurance loads mean every $1 of premium yields ~25\u201331\u00a2 in verified disaster payouts (still +34\u201367% over Wind-Only).",
+      "lens": "global_human",
+      "rle_by_baseline": {
+        "oecd_frontier": 51.3,
+        "decent_floor": 41.6,
+        "global_median": 40.3
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 51.3,
+        "yll_m": 0.92,
+        "yld_non_agony_m": 0.98,
+        "yld_agony_m": 0.42,
+        "dep_m": 14.5,
+        "qlar_mort_m": 0.92,
+        "qlar_health_m": 1.61,
+        "qlar_dep_m": 14.5,
+        "qlar_total_m": 17.03,
+        "usd_per_qlar": 24.66,
+        "marg_qlar_per_1k": 4.72,
+        "i_score": 46.4,
+        "n_score": 45.0,
+        "t_score": 59.7,
+        "int_score": 52.0
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 17.03,
+          "marg_qlar_per_1k": 4.72,
+          "int_score": 52.0
+        },
+        "daly": {
+          "qlar_total_m": 2.32,
+          "marg_qlar_per_1k": 1.25,
+          "int_score": 20.9
+        },
+        "suffering": {
+          "qlar_total_m": 21.61,
+          "marg_qlar_per_1k": 7.15,
+          "int_score": 58.5
+        },
+        "wellby": {
+          "qlar_total_m": 24.42,
+          "marg_qlar_per_1k": 6.44,
+          "int_score": 58.3
+        }
+      }
+    },
+    {
+      "id": "wash-diarrhea",
+      "name": "Unsafe Water, Sanitation & Diarrhea (WASH)",
+      "category": "Infectious Disease",
+      "annual_deaths_k": 1170.0,
+      "avg_age_death": 28.0,
+      "yld_m": 11.5,
+      "agony_share": 0.25,
+      "dep_m": {
+        "oecd_frontier": 26.0,
+        "decent_floor": 20.0,
+        "global_median": 17.5
+      },
+      "spend_usd_m": 8500.0,
+      "best_intervention": "In-Line Chlorination (ILC) & Targeted ORS + Zinc",
+      "marg_per_1k": {
+        "yll": 6.4,
+        "yld": 1.0,
+        "agony": 0.3,
+        "dep": 1.1
+      },
+      "givewell_xcash_ref": "10x\u201316x (ILC / ORS+Zinc) vs ~2x (DSW post-audit)",
+      "evidence_tier": "High",
+      "impactverse_project": "Project #7 \u2014 GiveWell Monitoring Haircut & DSW Lookback (#32/#33)",
+      "sources": "GBD 2021; OECD DAC WASH ODA; GiveWell 2025\u20132026 DSW & CHAI ORS+Zinc lookbacks; impactverse #32.",
+      "caveat": "Huge variance by modality: independent surveys cut DSW Kenya from 7x \u2192 ~2x, while ILC & ORS+Zinc remain strong.",
+      "lens": "global_human",
+      "rle_by_baseline": {
+        "oecd_frontier": 59.2,
+        "decent_floor": 49.1,
+        "global_median": 47.6
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 59.2,
+        "yll_m": 69.22,
+        "yld_non_agony_m": 8.62,
+        "yld_agony_m": 2.88,
+        "dep_m": 26.0,
+        "qlar_mort_m": 69.22,
+        "qlar_health_m": 12.94,
+        "qlar_dep_m": 26.0,
+        "qlar_total_m": 108.15,
+        "usd_per_qlar": 78.59,
+        "marg_qlar_per_1k": 8.95,
+        "i_score": 76.7,
+        "n_score": 28.7,
+        "t_score": 75.2,
+        "int_score": 61.6
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 108.15,
+          "marg_qlar_per_1k": 8.95,
+          "int_score": 61.6
+        },
+        "daly": {
+          "qlar_total_m": 80.72,
+          "marg_qlar_per_1k": 7.7,
+          "int_score": 57.5
+        },
+        "suffering": {
+          "qlar_total_m": 110.92,
+          "marg_qlar_per_1k": 9.8,
+          "int_score": 62.8
+        },
+        "wellby": {
+          "qlar_total_m": 109.9,
+          "marg_qlar_per_1k": 8.51,
+          "int_score": 61.2
+        }
+      }
+    },
+    {
+      "id": "tuberculosis",
+      "name": "Tuberculosis (TB)",
+      "category": "Infectious Disease",
+      "annual_deaths_k": 1250.0,
+      "avg_age_death": 44.0,
+      "yld_m": 5.4,
+      "agony_share": 0.3,
+      "dep_m": {
+        "oecd_frontier": 11.5,
+        "decent_floor": 9.0,
+        "global_median": 8.0
+      },
+      "spend_usd_m": 5800.0,
+      "best_intervention": "Active Case Finding + Shorter Regimens & TB Vaccine R&D (M72)",
+      "marg_per_1k": {
+        "yll": 7.4,
+        "yld": 0.6,
+        "agony": 0.25,
+        "dep": 1.15
+      },
+      "givewell_xcash_ref": "8x\u201314x",
+      "evidence_tier": "High",
+      "impactverse_project": null,
+      "sources": "WHO Global Tuberculosis Report 2024 (1.25M deaths, $5.8B funding); GBD 2021.",
+      "caveat": "Deadliest single infectious agent globally again post-COVID, with ~3x less international funding than HIV.",
+      "lens": "global_human",
+      "rle_by_baseline": {
+        "oecd_frontier": 43.6,
+        "decent_floor": 34.2,
+        "global_median": 33.0
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 43.6,
+        "yll_m": 54.46,
+        "yld_non_agony_m": 3.78,
+        "yld_agony_m": 1.62,
+        "dep_m": 11.5,
+        "qlar_mort_m": 54.46,
+        "qlar_health_m": 6.21,
+        "qlar_dep_m": 11.5,
+        "qlar_total_m": 72.17,
+        "usd_per_qlar": 80.36,
+        "marg_qlar_per_1k": 9.53,
+        "i_score": 70.0,
+        "n_score": 28.4,
+        "t_score": 76.7,
+        "int_score": 60.5
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 72.17,
+          "marg_qlar_per_1k": 9.53,
+          "int_score": 60.5
+        },
+        "daly": {
+          "qlar_total_m": 59.86,
+          "marg_qlar_per_1k": 8.25,
+          "int_score": 57.4
+        },
+        "suffering": {
+          "qlar_total_m": 64.38,
+          "marg_qlar_per_1k": 8.85,
+          "int_score": 58.8
+        },
+        "wellby": {
+          "qlar_total_m": 68.27,
+          "marg_qlar_per_1k": 8.82,
+          "int_score": 59.2
+        }
+      }
+    },
+    {
+      "id": "hiv-aids",
+      "name": "HIV / AIDS",
+      "category": "Infectious Disease",
+      "annual_deaths_k": 630.0,
+      "avg_age_death": 37.0,
+      "yld_m": 5.1,
+      "agony_share": 0.2,
+      "dep_m": {
+        "oecd_frontier": 7.5,
+        "decent_floor": 5.8,
+        "global_median": 5.0
+      },
+      "spend_usd_m": 20800.0,
+      "best_intervention": "ART Retention Support & Long-Acting Injectable PrEP (Lenacapavir)",
+      "marg_per_1k": {
+        "yll": 5.2,
+        "yld": 0.6,
+        "agony": 0.15,
+        "dep": 0.65
+      },
+      "givewell_xcash_ref": "5x\u20139x (except PEPFAR-gap emergencies)",
+      "evidence_tier": "High",
+      "impactverse_project": null,
+      "sources": "UNAIDS 2024 Global AIDS Update (630k deaths, $20.8B LMIC spend); GBD 2021.",
+      "caveat": "Historically the best-funded global health cause ($300+/QLAR) \u2014 though sudden bilateral aid freezes can create acute gaps.",
+      "lens": "global_human",
+      "rle_by_baseline": {
+        "oecd_frontier": 50.4,
+        "decent_floor": 40.7,
+        "global_median": 39.4
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 50.4,
+        "yll_m": 31.73,
+        "yld_non_agony_m": 4.08,
+        "yld_agony_m": 1.02,
+        "dep_m": 7.5,
+        "qlar_mort_m": 31.73,
+        "qlar_health_m": 5.61,
+        "qlar_dep_m": 7.5,
+        "qlar_total_m": 44.84,
+        "usd_per_qlar": 463.9,
+        "marg_qlar_per_1k": 6.68,
+        "i_score": 62.3,
+        "n_score": 5.0,
+        "t_score": 68.1,
+        "int_score": 47.7
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 44.84,
+          "marg_qlar_per_1k": 6.68,
+          "int_score": 47.7
+        },
+        "daly": {
+          "qlar_total_m": 36.83,
+          "marg_qlar_per_1k": 5.95,
+          "int_score": 45.6
+        },
+        "suffering": {
+          "qlar_total_m": 43.76,
+          "marg_qlar_per_1k": 6.25,
+          "int_score": 46.9
+        },
+        "wellby": {
+          "qlar_total_m": 43.36,
+          "marg_qlar_per_1k": 6.12,
+          "int_score": 46.6
+        }
+      }
+    },
+    {
+      "id": "road-traffic-lmic",
+      "name": "Road Traffic Injuries (LMICs)",
+      "category": "Injuries & Safety",
+      "annual_deaths_k": 1100.0,
+      "avg_age_death": 33.0,
+      "yld_m": 15.8,
+      "agony_share": 0.35,
+      "dep_m": {
+        "oecd_frontier": 14.0,
+        "decent_floor": 10.5,
+        "global_median": 9.0
+      },
+      "spend_usd_m": 130.0,
+      "best_intervention": "Motorcycle Helmet Enforcement & Urban Pedestrian Blackspot Redesign",
+      "marg_per_1k": {
+        "yll": 5.8,
+        "yld": 1.6,
+        "agony": 0.5,
+        "dep": 1.1
+      },
+      "givewell_xcash_ref": "6x\u201312x (policy & blackspot enforcement)",
+      "evidence_tier": "Medium",
+      "impactverse_project": null,
+      "sources": "WHO Global Status Report on Road Safety 2023 (1.19M deaths); GBD 2021; Bloomberg Road Safety spend.",
+      "caveat": "#1 killer of ages 5\u201329 worldwide with ~100x less international funding than HIV, yet political enforcement is tricky.",
+      "lens": "global_human",
+      "rle_by_baseline": {
+        "oecd_frontier": 54.3,
+        "decent_floor": 44.4,
+        "global_median": 43.0
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 54.3,
+        "yll_m": 59.69,
+        "yld_non_agony_m": 10.27,
+        "yld_agony_m": 5.53,
+        "dep_m": 14.0,
+        "qlar_mort_m": 59.69,
+        "qlar_health_m": 18.57,
+        "qlar_dep_m": 14.0,
+        "qlar_total_m": 92.25,
+        "usd_per_qlar": 1.41,
+        "marg_qlar_per_1k": 9.25,
+        "i_score": 74.1,
+        "n_score": 85.4,
+        "t_score": 76.0,
+        "int_score": 78.3
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 92.25,
+          "marg_qlar_per_1k": 9.25,
+          "int_score": 78.3
+        },
+        "daly": {
+          "qlar_total_m": 75.49,
+          "marg_qlar_per_1k": 7.9,
+          "int_score": 74.9
+        },
+        "suffering": {
+          "qlar_total_m": 124.82,
+          "marg_qlar_per_1k": 13.0,
+          "int_score": 84.5
+        },
+        "wellby": {
+          "qlar_total_m": 91.03,
+          "marg_qlar_per_1k": 9.11,
+          "int_score": 78.0
+        }
+      }
+    },
+    {
+      "id": "micronutrient-deficiency",
+      "name": "Micronutrient Deficiency & Anemia",
+      "category": "Child & Maternal Health",
+      "annual_deaths_k": 210.0,
+      "avg_age_death": 4.0,
+      "yld_m": 52.0,
+      "agony_share": 0.05,
+      "dep_m": {
+        "oecd_frontier": 16.0,
+        "decent_floor": 11.5,
+        "global_median": 9.5
+      },
+      "spend_usd_m": 950.0,
+      "best_intervention": "Mandatory Large-Scale Food Fortification (Salt/Flour/Oil) & High-Burden VAS",
+      "marg_per_1k": {
+        "yll": 6.2,
+        "yld": 3.6,
+        "agony": 0.15,
+        "dep": 1.85
+      },
+      "givewell_xcash_ref": "10x\u201318x (Fortification; VAS swings 3x\u201379x)",
+      "evidence_tier": "High",
+      "impactverse_project": "Project #7 \u2014 Helen Keller VAS 18-Renewal Audit (W2-7)",
+      "sources": "GBD 2021 Anemia & VAD; GiveWell Fortification & Helen Keller 2022\u20132024 grants; impactverse W2-7.",
+      "caveat": "Large-scale fortification is ultra-cheap, whereas VAS campaigns showed huge downward revisions (med 0.71x in W2-7).",
+      "lens": "global_human",
+      "rle_by_baseline": {
+        "oecd_frontier": 82.8,
+        "decent_floor": 71.9,
+        "global_median": 70.2
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 82.8,
+        "yll_m": 17.38,
+        "yld_non_agony_m": 49.4,
+        "yld_agony_m": 2.6,
+        "dep_m": 16.0,
+        "qlar_mort_m": 17.38,
+        "qlar_health_m": 53.3,
+        "qlar_dep_m": 16.0,
+        "qlar_total_m": 86.68,
+        "usd_per_qlar": 10.96,
+        "marg_qlar_per_1k": 11.88,
+        "i_score": 73.0,
+        "n_score": 56.5,
+        "t_score": 82.0,
+        "int_score": 72.1
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 86.68,
+          "marg_qlar_per_1k": 11.88,
+          "int_score": 72.1
+        },
+        "daly": {
+          "qlar_total_m": 69.38,
+          "marg_qlar_per_1k": 9.95,
+          "int_score": 68.3
+        },
+        "suffering": {
+          "qlar_total_m": 174.19,
+          "marg_qlar_per_1k": 15.45,
+          "int_score": 80.8
+        },
+        "wellby": {
+          "qlar_total_m": 101.87,
+          "marg_qlar_per_1k": 12.33,
+          "int_score": 73.8
+        }
+      }
+    },
+    {
+      "id": "tobacco-lmic",
+      "name": "Tobacco Smoking (LMICs)",
+      "category": "NCDs & Behavioral Risk",
+      "annual_deaths_k": 5800.0,
+      "avg_age_death": 65.0,
+      "yld_m": 24.0,
+      "agony_share": 0.25,
+      "dep_m": {
+        "oecd_frontier": 18.0,
+        "decent_floor": 12.0,
+        "global_median": 9.0
+      },
+      "spend_usd_m": 115.0,
+      "best_intervention": "National Tobacco Excise Tax Reform Advocacy",
+      "marg_per_1k": {
+        "yll": 9.2,
+        "yld": 1.8,
+        "agony": 0.45,
+        "dep": 1.25
+      },
+      "givewell_xcash_ref": "10x\u201325x (tax advocacy; policy-risk adjusted)",
+      "evidence_tier": "Medium",
+      "impactverse_project": null,
+      "sources": "GBD 2021 Tobacco Risk; WHO Global Tobacco Epidemic 2023; GiveWell / Open Philanthropy tobacco-tax analyses.",
+      "caveat": "Massive scale & neglectedness; policy advocacy has high expected value even after discounting political failure risk.",
+      "lens": "global_human",
+      "rle_by_baseline": {
+        "oecd_frontier": 24.0,
+        "decent_floor": 16.7,
+        "global_median": 15.9
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 24.0,
+        "yll_m": 139.2,
+        "yld_non_agony_m": 18.0,
+        "yld_agony_m": 6.0,
+        "dep_m": 18.0,
+        "qlar_mort_m": 139.2,
+        "qlar_health_m": 27.0,
+        "qlar_dep_m": 18.0,
+        "qlar_total_m": 184.2,
+        "usd_per_qlar": 0.62,
+        "marg_qlar_per_1k": 12.92,
+        "i_score": 85.4,
+        "n_score": 96.9,
+        "t_score": 84.0,
+        "int_score": 88.2
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 184.2,
+          "marg_qlar_per_1k": 12.92,
+          "int_score": 88.2
+        },
+        "daly": {
+          "qlar_total_m": 163.2,
+          "marg_qlar_per_1k": 11.45,
+          "int_score": 85.9
+        },
+        "suffering": {
+          "qlar_total_m": 192.6,
+          "marg_qlar_per_1k": 14.85,
+          "int_score": 90.1
+        },
+        "wellby": {
+          "qlar_total_m": 170.76,
+          "marg_qlar_per_1k": 12.21,
+          "int_score": 87.0
+        }
+      }
+    },
+    {
+      "id": "alcohol-use-disorders",
+      "name": "Alcohol Use Disorders (LMICs)",
+      "category": "NCDs & Behavioral Risk",
+      "annual_deaths_k": 1950.0,
+      "avg_age_death": 48.0,
+      "yld_m": 16.5,
+      "agony_share": 0.35,
+      "dep_m": {
+        "oecd_frontier": 21.0,
+        "decent_floor": 15.0,
+        "global_median": 12.5
+      },
+      "spend_usd_m": 25.0,
+      "best_intervention": "Alcohol Excise Tax & Minimum Unit Pricing Policy Reform",
+      "marg_per_1k": {
+        "yll": 5.8,
+        "yld": 1.7,
+        "agony": 0.7,
+        "dep": 1.8
+      },
+      "givewell_xcash_ref": "8x\u201318x (policy advocacy; high uncertainty)",
+      "evidence_tier": "Speculative",
+      "impactverse_project": null,
+      "sources": "WHO Global Status Report on Alcohol and Health 2024 (2.6M deaths); GBD 2021.",
+      "caveat": "Enormous neglectedness & interpersonal family-harm spillovers, but weaker direct philanthropic track record than tobacco.",
+      "lens": "global_human",
+      "rle_by_baseline": {
+        "oecd_frontier": 39.8,
+        "decent_floor": 30.7,
+        "global_median": 29.6
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 39.8,
+        "yll_m": 77.51,
+        "yld_non_agony_m": 10.72,
+        "yld_agony_m": 5.77,
+        "dep_m": 21.0,
+        "qlar_mort_m": 77.51,
+        "qlar_health_m": 19.39,
+        "qlar_dep_m": 21.0,
+        "qlar_total_m": 117.9,
+        "usd_per_qlar": 0.21,
+        "marg_qlar_per_1k": 10.35,
+        "i_score": 78.1,
+        "n_score": 100.0,
+        "t_score": 78.7,
+        "int_score": 84.9
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 117.9,
+          "marg_qlar_per_1k": 10.35,
+          "int_score": 84.9
+        },
+        "daly": {
+          "qlar_total_m": 94.01,
+          "marg_qlar_per_1k": 8.2,
+          "int_score": 81.5
+        },
+        "suffering": {
+          "qlar_total_m": 144.32,
+          "marg_qlar_per_1k": 15.95,
+          "int_score": 90.5
+        },
+        "wellby": {
+          "qlar_total_m": 116.78,
+          "marg_qlar_per_1k": 10.64,
+          "int_score": 85.2
+        }
+      }
+    },
+    {
+      "id": "hypertension-cvd",
+      "name": "Uncontrolled Hypertension & CVD (LMICs)",
+      "category": "NCDs & Behavioral Risk",
+      "annual_deaths_k": 8200.0,
+      "avg_age_death": 68.0,
+      "yld_m": 28.0,
+      "agony_share": 0.15,
+      "dep_m": {
+        "oecd_frontier": 15.0,
+        "decent_floor": 10.0,
+        "global_median": 8.0
+      },
+      "spend_usd_m": 650.0,
+      "best_intervention": "Potassium-Enriched Salt Substitutes & $5/yr Generic BP Pills",
+      "marg_per_1k": {
+        "yll": 6.6,
+        "yld": 1.2,
+        "agony": 0.2,
+        "dep": 0.8
+      },
+      "givewell_xcash_ref": "8x\u201314x (Salt substitutes / Resolve to Save Lives)",
+      "evidence_tier": "High",
+      "impactverse_project": null,
+      "sources": "WHO Global Report on Hypertension 2023 (~1B uncontrolled in LMICs); SSaSS NEJM RCT; GBD 2021.",
+      "caveat": "Adjusted down to avoid overlap with tobacco, air pollution, and lead; older age (~68) lowers YLL per death vs child health.",
+      "lens": "global_human",
+      "rle_by_baseline": {
+        "oecd_frontier": 21.5,
+        "decent_floor": 14.7,
+        "global_median": 14.0
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 21.5,
+        "yll_m": 176.14,
+        "yld_non_agony_m": 23.8,
+        "yld_agony_m": 4.2,
+        "dep_m": 15.0,
+        "qlar_mort_m": 176.14,
+        "qlar_health_m": 30.1,
+        "qlar_dep_m": 15.0,
+        "qlar_total_m": 221.24,
+        "usd_per_qlar": 2.94,
+        "marg_qlar_per_1k": 8.9,
+        "i_score": 88.4,
+        "n_score": 75.0,
+        "t_score": 75.0,
+        "int_score": 78.4
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 221.24,
+          "marg_qlar_per_1k": 8.9,
+          "int_score": 78.4
+        },
+        "daly": {
+          "qlar_total_m": 204.14,
+          "marg_qlar_per_1k": 8.0,
+          "int_score": 76.5
+        },
+        "suffering": {
+          "qlar_total_m": 204.57,
+          "marg_qlar_per_1k": 9.1,
+          "int_score": 78.0
+        },
+        "wellby": {
+          "qlar_total_m": 199.53,
+          "marg_qlar_per_1k": 8.28,
+          "int_score": 76.7
+        }
+      }
+    },
+    {
+      "id": "ntds-worms-trachoma",
+      "name": "Neglected Tropical Diseases (Worms, Schisto, Trachoma)",
+      "category": "Infectious Disease",
+      "annual_deaths_k": 115.0,
+      "avg_age_death": 36.0,
+      "yld_m": 14.5,
+      "agony_share": 0.25,
+      "dep_m": {
+        "oecd_frontier": 12.0,
+        "decent_floor": 9.0,
+        "global_median": 8.0
+      },
+      "spend_usd_m": 680.0,
+      "best_intervention": "Targeted High-Burden Mass Drug Administration (MDA)",
+      "marg_per_1k": {
+        "yll": 1.2,
+        "yld": 3.4,
+        "agony": 0.6,
+        "dep": 3.6
+      },
+      "givewell_xcash_ref": "5x\u201314x (high-burden Nigeria; declining in Kenya)",
+      "evidence_tier": "High",
+      "impactverse_project": "Project #7 \u2014 Deworm the World Burden-Decay Audit (W2-7)",
+      "sources": "WHO NTD Roadmap 2024; GBD 2021; GiveWell 2021\u20132025 Deworm the World grants; impactverse W2-7.",
+      "caveat": "Ultra-cheap ($0.65\u2013$1.50/child), but GiveWell exited Kenya as worm prevalence declined \u2014 targeting high-burden states is key.",
+      "lens": "global_human",
+      "rle_by_baseline": {
+        "oecd_frontier": 51.3,
+        "decent_floor": 41.6,
+        "global_median": 40.3
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 51.3,
+        "yll_m": 5.9,
+        "yld_non_agony_m": 10.88,
+        "yld_agony_m": 3.62,
+        "dep_m": 12.0,
+        "qlar_mort_m": 5.9,
+        "qlar_health_m": 16.31,
+        "qlar_dep_m": 12.0,
+        "qlar_total_m": 34.22,
+        "usd_per_qlar": 19.87,
+        "marg_qlar_per_1k": 9.1,
+        "i_score": 57.8,
+        "n_score": 48.1,
+        "t_score": 75.6,
+        "int_score": 62.9
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 34.22,
+          "marg_qlar_per_1k": 9.1,
+          "int_score": 62.9
+        },
+        "daly": {
+          "qlar_total_m": 20.4,
+          "marg_qlar_per_1k": 5.2,
+          "int_score": 52.5
+        },
+        "suffering": {
+          "qlar_total_m": 78.39,
+          "marg_qlar_per_1k": 18.7,
+          "int_score": 77.6
+        },
+        "wellby": {
+          "qlar_total_m": 42.3,
+          "marg_qlar_per_1k": 11.52,
+          "int_score": 67.2
+        }
+      }
+    },
+    {
+      "id": "armed-conflict-displacement",
+      "name": "Armed Conflict & Forced Displacement",
+      "category": "Food & Climate Shocks",
+      "annual_deaths_k": 210.0,
+      "avg_age_death": 29.0,
+      "yld_m": 12.0,
+      "agony_share": 0.6,
+      "dep_m": {
+        "oecd_frontier": 54.0,
+        "decent_floor": 42.0,
+        "global_median": 37.0
+      },
+      "spend_usd_m": 24000.0,
+      "best_intervention": "Refugee Self-Reliance Cash & Legal Work-Right Advocacy",
+      "marg_per_1k": {
+        "yll": 0.5,
+        "yld": 0.8,
+        "agony": 0.7,
+        "dep": 2.9
+      },
+      "givewell_xcash_ref": "3x\u20136x (direct aid; prevention highly uncertain)",
+      "evidence_tier": "Medium",
+      "impactverse_project": "Project #3 \u2014 Conflict Signal in Famine Forecasting (#53)",
+      "sources": "UCDP GED 2024\u20132025; UNHCR Global Trends 2024 (120M displaced); UN OCHA FTS.",
+      "caveat": "Enormous human suffering, yet direct conflict prevention is very low-tractability for philanthropic capital.",
+      "lens": "global_human",
+      "rle_by_baseline": {
+        "oecd_frontier": 58.2,
+        "decent_floor": 48.1,
+        "global_median": 46.7
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 58.2,
+        "yll_m": 12.22,
+        "yld_non_agony_m": 4.8,
+        "yld_agony_m": 7.2,
+        "dep_m": 54.0,
+        "qlar_mort_m": 12.22,
+        "qlar_health_m": 15.6,
+        "qlar_dep_m": 54.0,
+        "qlar_total_m": 81.82,
+        "usd_per_qlar": 293.33,
+        "marg_qlar_per_1k": 5.25,
+        "i_score": 72.1,
+        "n_score": 10.1,
+        "t_score": 62.3,
+        "int_score": 49.1
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 81.82,
+          "marg_qlar_per_1k": 5.25,
+          "int_score": 49.1
+        },
+        "daly": {
+          "qlar_total_m": 24.22,
+          "marg_qlar_per_1k": 2.0,
+          "int_score": 32.1
+        },
+        "suffering": {
+          "qlar_total_m": 144.11,
+          "marg_qlar_per_1k": 12.15,
+          "int_score": 62.9
+        },
+        "wellby": {
+          "qlar_total_m": 109.49,
+          "marg_qlar_per_1k": 6.97,
+          "int_score": 54.6
+        }
+      }
+    },
+    {
+      "id": "learning-poverty",
+      "name": "Foundational Learning Poverty (Illiteracy)",
+      "category": "Poverty & Livelihoods",
+      "annual_deaths_k": 0.0,
+      "avg_age_death": 12.0,
+      "yld_m": 0.0,
+      "agony_share": 0.0,
+      "dep_m": {
+        "oecd_frontier": 93.0,
+        "decent_floor": 62.0,
+        "global_median": 46.0
+      },
+      "spend_usd_m": 14000.0,
+      "best_intervention": "Teaching at the Right Level (TaRL) & Structured Pedagogy",
+      "marg_per_1k": {
+        "yll": 0.1,
+        "yld": 0.1,
+        "agony": 0.0,
+        "dep": 4.6
+      },
+      "givewell_xcash_ref": "5x\u20139x (long-run earnings uncertain)",
+      "evidence_tier": "Medium",
+      "impactverse_project": null,
+      "sources": "World Bank / UNESCO Learning Poverty 2024 (~70% LMIC 10-yr-olds); J-PAL TaRL RCTs; OECD DAC Education ODA.",
+      "caveat": "Proven learning-score gains (TaRL), though translating primary reading scores into verified lifetime adult earnings is still uncertain.",
+      "lens": "global_human",
+      "rle_by_baseline": {
+        "oecd_frontier": 74.9,
+        "decent_floor": 64.3,
+        "global_median": 62.6
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 74.9,
+        "yll_m": 0.0,
+        "yld_non_agony_m": 0.0,
+        "yld_agony_m": 0.0,
+        "dep_m": 93.0,
+        "qlar_mort_m": 0.0,
+        "qlar_health_m": 0.0,
+        "qlar_dep_m": 93.0,
+        "qlar_total_m": 93.0,
+        "usd_per_qlar": 150.54,
+        "marg_qlar_per_1k": 4.8,
+        "i_score": 74.2,
+        "n_score": 19.5,
+        "t_score": 60.1,
+        "int_score": 51.4
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 93.0,
+          "marg_qlar_per_1k": 4.8,
+          "int_score": 51.4
+        },
+        "daly": {
+          "qlar_total_m": 0.0,
+          "marg_qlar_per_1k": 0.2,
+          "int_score": 5.0
+        },
+        "suffering": {
+          "qlar_total_m": 93.0,
+          "marg_qlar_per_1k": 4.9,
+          "int_score": 51.7
+        },
+        "wellby": {
+          "qlar_total_m": 139.5,
+          "marg_qlar_per_1k": 7.1,
+          "int_score": 59.1
+        }
+      }
+    },
+    {
+      "id": "maternal-mortality-fistula",
+      "name": "Maternal Mortality & Obstetric Fistula",
+      "category": "Child & Maternal Health",
+      "annual_deaths_k": 260.0,
+      "avg_age_death": 27.0,
+      "yld_m": 4.6,
+      "agony_share": 0.65,
+      "dep_m": {
+        "oecd_frontier": 6.0,
+        "decent_floor": 4.8,
+        "global_median": 4.2
+      },
+      "spend_usd_m": 3200.0,
+      "best_intervention": "IV Iron, Tranexamic Acid (PPH Bundle) & Fistula Repair Surgery",
+      "marg_per_1k": {
+        "yll": 6.4,
+        "yld": 1.1,
+        "agony": 1.1,
+        "dep": 0.9
+      },
+      "givewell_xcash_ref": "8x\u201313x (PPH bundles & maternal health)",
+      "evidence_tier": "High",
+      "impactverse_project": null,
+      "sources": "WHO Maternal Mortality 2024; UNFPA Fistula Campaign; E-MOTIVE NEJM PPH Trial 2023; IHME DAH.",
+      "caveat": "Every maternal death also dramatically elevates infant mortality risk for surviving newborns.",
+      "lens": "global_human",
+      "rle_by_baseline": {
+        "oecd_frontier": 60.1,
+        "decent_floor": 50.0,
+        "global_median": 48.6
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 60.1,
+        "yll_m": 15.64,
+        "yld_non_agony_m": 1.61,
+        "yld_agony_m": 2.99,
+        "dep_m": 6.0,
+        "qlar_mort_m": 15.64,
+        "qlar_health_m": 6.09,
+        "qlar_dep_m": 6.0,
+        "qlar_total_m": 27.73,
+        "usd_per_qlar": 115.39,
+        "marg_qlar_per_1k": 10.05,
+        "i_score": 54.4,
+        "n_score": 23.3,
+        "t_score": 78.0,
+        "int_score": 55.7
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 27.73,
+          "marg_qlar_per_1k": 10.05,
+          "int_score": 55.7
+        },
+        "daly": {
+          "qlar_total_m": 20.24,
+          "marg_qlar_per_1k": 8.6,
+          "int_score": 51.3
+        },
+        "suffering": {
+          "qlar_total_m": 47.74,
+          "marg_qlar_per_1k": 17.85,
+          "int_score": 66.4
+        },
+        "wellby": {
+          "qlar_total_m": 28.82,
+          "marg_qlar_per_1k": 9.77,
+          "int_score": 55.7
+        }
+      }
+    },
+    {
+      "id": "au-mental-health-suicide",
+      "lens": "australia",
+      "name": "Australia: Mental Health & Youth Suicide",
+      "category": "Australia Domestic",
+      "annual_deaths_k": 3.2,
+      "avg_age_death": 45.0,
+      "yld_m": 0.65,
+      "agony_share": 0.45,
+      "dep_m": {
+        "oecd_frontier": 0.45,
+        "decent_floor": 0.3,
+        "global_median": 0.22
+      },
+      "spend_usd_m": 8800.0,
+      "best_intervention": "Targeted Youth Crisis Prevention & Medicare Psychology Access Reform",
+      "marg_per_1k": {
+        "yll": 0.04,
+        "yld": 0.09,
+        "agony": 0.05,
+        "dep": 0.06
+      },
+      "givewell_xcash_ref": "~0.2x\u20130.4x global cash (~$7,000+/QLAR spent)",
+      "evidence_tier": "High",
+      "impactverse_project": null,
+      "sources": "AIHW Australian Burden of Disease 2024; ABS Causes of Death 2024 (~3,200 suicides); AIHW Mental Health Services spend.",
+      "caveat": "Massive domestic priority in Australia \u2014 yet on a global QLAR scale, Australia already spends ~$7,000/QLAR vs $1.61/QLAR in LMICs.",
+      "rle_by_baseline": {
+        "oecd_frontier": 42.6,
+        "decent_floor": 33.3,
+        "global_median": 32.1
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 42.6,
+        "yll_m": 0.14,
+        "yld_non_agony_m": 0.36,
+        "yld_agony_m": 0.29,
+        "dep_m": 0.45,
+        "qlar_mort_m": 0.14,
+        "qlar_health_m": 0.8,
+        "qlar_dep_m": 0.45,
+        "qlar_total_m": 1.38,
+        "usd_per_qlar": 6364.96,
+        "marg_qlar_per_1k": 0.27,
+        "i_score": 5.3,
+        "n_score": 5.0,
+        "t_score": 5.0,
+        "int_score": 5.1
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 1.38,
+          "marg_qlar_per_1k": 0.27,
+          "int_score": 5.1
+        },
+        "daly": {
+          "qlar_total_m": 0.79,
+          "marg_qlar_per_1k": 0.18,
+          "int_score": 5.0
+        },
+        "suffering": {
+          "qlar_total_m": 4.34,
+          "marg_qlar_per_1k": 0.81,
+          "int_score": 15.1
+        },
+        "wellby": {
+          "qlar_total_m": 1.74,
+          "marg_qlar_per_1k": 0.32,
+          "int_score": 6.0
+        }
+      }
+    },
+    {
+      "id": "au-housing-homelessness",
+      "lens": "australia",
+      "name": "Australia: Housing Stress & Homelessness",
+      "category": "Australia Domestic",
+      "annual_deaths_k": 0.6,
+      "avg_age_death": 52.0,
+      "yld_m": 0.08,
+      "agony_share": 0.35,
+      "dep_m": {
+        "oecd_frontier": 0.92,
+        "decent_floor": 0.32,
+        "global_median": 0.14
+      },
+      "spend_usd_m": 12500.0,
+      "best_intervention": "Upzoning / Planning Supply Reform & Housing First for Rough Sleepers",
+      "marg_per_1k": {
+        "yll": 0.01,
+        "yld": 0.03,
+        "agony": 0.02,
+        "dep": 0.14
+      },
+      "givewell_xcash_ref": "~0.15x\u20130.3x direct (zoning advocacy higher leverage)",
+      "evidence_tier": "Medium",
+      "impactverse_project": null,
+      "sources": "ABS Census Homelessness (~122k); AIHW Housing Assistance 2024; Grattan Institute housing affordability estimates.",
+      "caveat": "Huge lived stress in Australia; shrinks sharply under Global Median baseline because AU median living standards far exceed world median.",
+      "rle_by_baseline": {
+        "oecd_frontier": 36.0,
+        "decent_floor": 27.2,
+        "global_median": 26.2
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 36.0,
+        "yll_m": 0.02,
+        "yld_non_agony_m": 0.05,
+        "yld_agony_m": 0.03,
+        "dep_m": 0.92,
+        "qlar_mort_m": 0.02,
+        "qlar_health_m": 0.09,
+        "qlar_dep_m": 0.92,
+        "qlar_total_m": 1.04,
+        "usd_per_qlar": 12070.65,
+        "marg_qlar_per_1k": 0.21,
+        "i_score": 5.0,
+        "n_score": 5.0,
+        "t_score": 5.0,
+        "int_score": 5.0
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 1.04,
+          "marg_qlar_per_1k": 0.21,
+          "int_score": 5.0
+        },
+        "daly": {
+          "qlar_total_m": 0.1,
+          "marg_qlar_per_1k": 0.06,
+          "int_score": 5.0
+        },
+        "suffering": {
+          "qlar_total_m": 1.34,
+          "marg_qlar_per_1k": 0.42,
+          "int_score": 5.0
+        },
+        "wellby": {
+          "qlar_total_m": 1.51,
+          "marg_qlar_per_1k": 0.29,
+          "int_score": 5.4
+        }
+      }
+    },
+    {
+      "id": "au-hospital-elective-waits",
+      "lens": "australia",
+      "name": "Australia: Elective Surgery & ED Waitlists",
+      "category": "Australia Domestic",
+      "annual_deaths_k": 1.2,
+      "avg_age_death": 72.0,
+      "yld_m": 0.18,
+      "agony_share": 0.35,
+      "dep_m": {
+        "oecd_frontier": 0.12,
+        "decent_floor": 0.06,
+        "global_median": 0.04
+      },
+      "spend_usd_m": 58000.0,
+      "best_intervention": "High-Volume Dedicated Surgical Hubs & Aged-Care Bed Discharge Flow",
+      "marg_per_1k": {
+        "yll": 0.01,
+        "yld": 0.04,
+        "agony": 0.02,
+        "dep": 0.02
+      },
+      "givewell_xcash_ref": "~0.1x global cash (high-cost OECD health system)",
+      "evidence_tier": "High",
+      "impactverse_project": null,
+      "sources": "AIHW Elective Surgery Waiting Times 2024; AIHW Emergency Department Care; Productivity Commission RoGS.",
+      "caveat": "Australia's hospital system already spends >$150,000 per QLAR lost \u2014 marginal philanthropy cannot compete with global health.",
+      "rle_by_baseline": {
+        "oecd_frontier": 18.1,
+        "decent_floor": 12.1,
+        "global_median": 11.5
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 18.1,
+        "yll_m": 0.02,
+        "yld_non_agony_m": 0.12,
+        "yld_agony_m": 0.06,
+        "dep_m": 0.12,
+        "qlar_mort_m": 0.02,
+        "qlar_health_m": 0.21,
+        "qlar_dep_m": 0.12,
+        "qlar_total_m": 0.35,
+        "usd_per_qlar": 164192.46,
+        "marg_qlar_per_1k": 0.1,
+        "i_score": 5.0,
+        "n_score": 5.0,
+        "t_score": 5.0,
+        "int_score": 5.0
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 0.35,
+          "marg_qlar_per_1k": 0.1,
+          "int_score": 5.0
+        },
+        "daly": {
+          "qlar_total_m": 0.2,
+          "marg_qlar_per_1k": 0.07,
+          "int_score": 5.0
+        },
+        "suffering": {
+          "qlar_total_m": 1.05,
+          "marg_qlar_per_1k": 0.33,
+          "int_score": 5.0
+        },
+        "wellby": {
+          "qlar_total_m": 0.45,
+          "marg_qlar_per_1k": 0.12,
+          "int_score": 5.0
+        }
+      }
+    },
+    {
+      "id": "au-indigenous-health-gap",
+      "lens": "australia",
+      "name": "Australia: Indigenous Health Gap ('Closing the Gap')",
+      "category": "Australia Domestic",
+      "annual_deaths_k": 4.1,
+      "avg_age_death": 58.0,
+      "yld_m": 0.24,
+      "agony_share": 0.25,
+      "dep_m": {
+        "oecd_frontier": 0.28,
+        "decent_floor": 0.18,
+        "global_median": 0.13
+      },
+      "spend_usd_m": 4200.0,
+      "best_intervention": "Community-Controlled Primary Care (ACCHOs) & Remote Rheumatic Heart Prevention",
+      "marg_per_1k": {
+        "yll": 0.1,
+        "yld": 0.08,
+        "agony": 0.03,
+        "dep": 0.09
+      },
+      "givewell_xcash_ref": "~0.3x\u20130.6x global cash (highest domestic AU equity gap)",
+      "evidence_tier": "High",
+      "impactverse_project": null,
+      "sources": "AIHW Aboriginal & Torres Strait Islander Burden of Disease 2024; Productivity Commission Closing the Gap Dashboard.",
+      "caveat": "Australia's deepest domestic inequality (2.3x disease burden rate), though still ~100x smaller in headcount than SSA malaria.",
+      "rle_by_baseline": {
+        "oecd_frontier": 30.4,
+        "decent_floor": 22.2,
+        "global_median": 21.3
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 30.4,
+        "yll_m": 0.12,
+        "yld_non_agony_m": 0.18,
+        "yld_agony_m": 0.06,
+        "dep_m": 0.28,
+        "qlar_mort_m": 0.12,
+        "qlar_health_m": 0.27,
+        "qlar_dep_m": 0.28,
+        "qlar_total_m": 0.67,
+        "usd_per_qlar": 6226.68,
+        "marg_qlar_per_1k": 0.32,
+        "i_score": 5.0,
+        "n_score": 5.0,
+        "t_score": 5.0,
+        "int_score": 5.0
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 0.67,
+          "marg_qlar_per_1k": 0.32,
+          "int_score": 5.0
+        },
+        "daly": {
+          "qlar_total_m": 0.36,
+          "marg_qlar_per_1k": 0.21,
+          "int_score": 5.0
+        },
+        "suffering": {
+          "qlar_total_m": 1.39,
+          "marg_qlar_per_1k": 0.64,
+          "int_score": 8.0
+        },
+        "wellby": {
+          "qlar_total_m": 0.84,
+          "marg_qlar_per_1k": 0.36,
+          "int_score": 5.0
+        }
+      }
+    },
+    {
+      "id": "au-road-deaths",
+      "lens": "australia",
+      "name": "Australia: Road Trauma & Rural Crashes",
+      "category": "Australia Domestic",
+      "annual_deaths_k": 1.3,
+      "avg_age_death": 44.0,
+      "yld_m": 0.09,
+      "agony_share": 0.3,
+      "dep_m": {
+        "oecd_frontier": 0.06,
+        "decent_floor": 0.04,
+        "global_median": 0.03
+      },
+      "spend_usd_m": 3400.0,
+      "best_intervention": "Rural Wire-Rope Median Barriers & Point-to-Point Speed Cameras",
+      "marg_per_1k": {
+        "yll": 0.03,
+        "yld": 0.02,
+        "agony": 0.01,
+        "dep": 0.01
+      },
+      "givewell_xcash_ref": "~0.1x global cash (~$15,000/QLAR spent)",
+      "evidence_tier": "High",
+      "impactverse_project": null,
+      "sources": "BITRE Road Trauma Australia 2024 (~1,300 fatalities); AIHW Injury Surveillance.",
+      "caveat": "Stark contrast: AU road deaths cost ~0.22M QLAR/yr vs 92M QLAR/yr in LMICs (~400x smaller, >10,000x more funded per QLAR!).",
+      "rle_by_baseline": {
+        "oecd_frontier": 43.6,
+        "decent_floor": 34.2,
+        "global_median": 33.0
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 43.6,
+        "yll_m": 0.06,
+        "yld_non_agony_m": 0.06,
+        "yld_agony_m": 0.03,
+        "dep_m": 0.06,
+        "qlar_mort_m": 0.06,
+        "qlar_health_m": 0.1,
+        "qlar_dep_m": 0.06,
+        "qlar_total_m": 0.22,
+        "usd_per_qlar": 15444.65,
+        "marg_qlar_per_1k": 0.07,
+        "i_score": 5.0,
+        "n_score": 5.0,
+        "t_score": 5.0,
+        "int_score": 5.0
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 0.22,
+          "marg_qlar_per_1k": 0.07,
+          "int_score": 5.0
+        },
+        "daly": {
+          "qlar_total_m": 0.15,
+          "marg_qlar_per_1k": 0.06,
+          "int_score": 5.0
+        },
+        "suffering": {
+          "qlar_total_m": 0.52,
+          "marg_qlar_per_1k": 0.17,
+          "int_score": 5.0
+        },
+        "wellby": {
+          "qlar_total_m": 0.26,
+          "marg_qlar_per_1k": 0.08,
+          "int_score": 5.0
+        }
+      }
+    },
+    {
+      "id": "au-gambling-alcohol-harm",
+      "lens": "australia",
+      "name": "Australia: Pokies Gambling & Alcohol Harm",
+      "category": "Australia Domestic",
+      "annual_deaths_k": 5.9,
+      "avg_age_death": 57.0,
+      "yld_m": 0.26,
+      "agony_share": 0.3,
+      "dep_m": {
+        "oecd_frontier": 0.36,
+        "decent_floor": 0.22,
+        "global_median": 0.14
+      },
+      "spend_usd_m": 450.0,
+      "best_intervention": "Mandatory Cashless Pre-Commitment Card & Pokies Bet Limits Advocacy",
+      "marg_per_1k": {
+        "yll": 0.12,
+        "yld": 0.18,
+        "agony": 0.08,
+        "dep": 0.42
+      },
+      "givewell_xcash_ref": "~0.8x\u20131.5x (high domestic AU policy leverage!)",
+      "evidence_tier": "Medium",
+      "impactverse_project": null,
+      "sources": "Queensland Treasury Australian Gambling Statistics (A$31.5B losses); AIHW Alcohol Harm 2024; Alliance for Gambling Reform.",
+      "caveat": "Highest-leverage domestic Australian policy-advocacy cause on our list because gambling reform funding is tiny vs A$31.5B losses.",
+      "rle_by_baseline": {
+        "oecd_frontier": 31.3,
+        "decent_floor": 23.0,
+        "global_median": 22.1
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 31.3,
+        "yll_m": 0.18,
+        "yld_non_agony_m": 0.18,
+        "yld_agony_m": 0.08,
+        "dep_m": 0.36,
+        "qlar_mort_m": 0.18,
+        "qlar_health_m": 0.3,
+        "qlar_dep_m": 0.36,
+        "qlar_total_m": 0.84,
+        "usd_per_qlar": 533.46,
+        "marg_qlar_per_1k": 0.84,
+        "i_score": 5.0,
+        "n_score": 5.0,
+        "t_score": 17.9,
+        "int_score": 10.8
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 0.84,
+          "marg_qlar_per_1k": 0.84,
+          "int_score": 10.8
+        },
+        "daly": {
+          "qlar_total_m": 0.44,
+          "marg_qlar_per_1k": 0.38,
+          "int_score": 5.0
+        },
+        "suffering": {
+          "qlar_total_m": 1.69,
+          "marg_qlar_per_1k": 1.73,
+          "int_score": 21.5
+        },
+        "wellby": {
+          "qlar_total_m": 1.05,
+          "marg_qlar_per_1k": 1.09,
+          "int_score": 13.6
+        }
+      }
+    },
+    {
+      "id": "au-aged-care-pain",
+      "lens": "australia",
+      "name": "Australia: Chronic Pain & Aged Care Quality",
+      "category": "Australia Domestic",
+      "annual_deaths_k": 0.8,
+      "avg_age_death": 83.0,
+      "yld_m": 0.42,
+      "agony_share": 0.55,
+      "dep_m": {
+        "oecd_frontier": 0.2,
+        "decent_floor": 0.12,
+        "global_median": 0.08
+      },
+      "spend_usd_m": 24000.0,
+      "best_intervention": "Multidisciplinary Pain Clinics & Aged-Care Staffing Ratios",
+      "marg_per_1k": {
+        "yll": 0.005,
+        "yld": 0.04,
+        "agony": 0.05,
+        "dep": 0.02
+      },
+      "givewell_xcash_ref": "~0.15x global cash",
+      "evidence_tier": "High",
+      "impactverse_project": null,
+      "sources": "Royal Commission into Aged Care; AIHW Chronic Pain in Australia 2024; Federal Budget Aged Care papers.",
+      "caveat": "Well-funded nationally (~A$36B/yr); unlike the LMIC Morphine Desert, Australia actually exceeds 1,200% of basic opioid need (W2-9).",
+      "rle_by_baseline": {
+        "oecd_frontier": 10.0,
+        "decent_floor": 6.3,
+        "global_median": 5.9
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 10.0,
+        "yll_m": 0.01,
+        "yld_non_agony_m": 0.19,
+        "yld_agony_m": 0.23,
+        "dep_m": 0.2,
+        "qlar_mort_m": 0.01,
+        "qlar_health_m": 0.54,
+        "qlar_dep_m": 0.2,
+        "qlar_total_m": 0.74,
+        "usd_per_qlar": 32279.76,
+        "marg_qlar_per_1k": 0.14,
+        "i_score": 5.0,
+        "n_score": 5.0,
+        "t_score": 5.0,
+        "int_score": 5.0
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 0.74,
+          "marg_qlar_per_1k": 0.14,
+          "int_score": 5.0
+        },
+        "daly": {
+          "qlar_total_m": 0.43,
+          "marg_qlar_per_1k": 0.1,
+          "int_score": 5.0
+        },
+        "suffering": {
+          "qlar_total_m": 2.99,
+          "marg_qlar_per_1k": 0.62,
+          "int_score": 10.8
+        },
+        "wellby": {
+          "qlar_total_m": 0.95,
+          "marg_qlar_per_1k": 0.17,
+          "int_score": 5.0
+        }
+      }
+    },
+    {
+      "id": "au-fossil-pollution-heat",
+      "lens": "australia",
+      "name": "Australia: Coal Air Pollution & Heatwaves",
+      "category": "Australia Domestic",
+      "annual_deaths_k": 3.4,
+      "avg_age_death": 73.0,
+      "yld_m": 0.09,
+      "agony_share": 0.2,
+      "dep_m": {
+        "oecd_frontier": 0.11,
+        "decent_floor": 0.06,
+        "global_median": 0.04
+      },
+      "spend_usd_m": 2800.0,
+      "best_intervention": "Accelerated Coal-Plant Retirement & Rental Thermal Efficiency Standards",
+      "marg_per_1k": {
+        "yll": 0.05,
+        "yld": 0.02,
+        "agony": 0.01,
+        "dep": 0.03
+      },
+      "givewell_xcash_ref": "~0.15x domestic (higher if counting global CO2 spillovers)",
+      "evidence_tier": "Medium",
+      "impactverse_project": null,
+      "sources": "Lancet Countdown Australia 2024; AIHW Environmental Health; Australian Institute of Health & Welfare PM2.5.",
+      "caveat": "Domestic health footprint is modest (~0.27M QLAR/yr); Australia's global climate impact via fossil exports is far larger than domestic PM2.5.",
+      "rle_by_baseline": {
+        "oecd_frontier": 17.3,
+        "decent_floor": 11.4,
+        "global_median": 10.9
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 17.3,
+        "yll_m": 0.06,
+        "yld_non_agony_m": 0.07,
+        "yld_agony_m": 0.02,
+        "dep_m": 0.11,
+        "qlar_mort_m": 0.06,
+        "qlar_health_m": 0.1,
+        "qlar_dep_m": 0.11,
+        "qlar_total_m": 0.27,
+        "usd_per_qlar": 10457.44,
+        "marg_qlar_per_1k": 0.12,
+        "i_score": 5.0,
+        "n_score": 5.0,
+        "t_score": 5.0,
+        "int_score": 5.0
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 0.27,
+          "marg_qlar_per_1k": 0.12,
+          "int_score": 5.0
+        },
+        "daly": {
+          "qlar_total_m": 0.15,
+          "marg_qlar_per_1k": 0.08,
+          "int_score": 5.0
+        },
+        "suffering": {
+          "qlar_total_m": 0.5,
+          "marg_qlar_per_1k": 0.2,
+          "int_score": 5.0
+        },
+        "wellby": {
+          "qlar_total_m": 0.33,
+          "marg_qlar_per_1k": 0.13,
+          "int_score": 5.0
+        }
+      }
+    },
+    {
+      "id": "ea-factory-chickens",
+      "lens": "frontier_ea",
+      "name": "Factory Farming: Broiler Chickens & Laying Hens",
+      "category": "Animal Welfare (Frontier)",
+      "annual_deaths_k": 0.0,
+      "avg_age_death": 1.0,
+      "yld_m": 320.0,
+      "agony_share": 0.85,
+      "dep_m": {
+        "oecd_frontier": 80.0,
+        "decent_floor": 80.0,
+        "global_median": 80.0
+      },
+      "spend_usd_m": 180.0,
+      "best_intervention": "Corporate Cage-Free & Better Chicken Commitment Campaigns (THL / Sinergia)",
+      "marg_per_1k": {
+        "yll": 0.0,
+        "yld": 8.0,
+        "agony": 16.0,
+        "dep": 4.0
+      },
+      "givewell_xcash_ref": "Speculative (depends 100% on chicken moral weight!)",
+      "evidence_tier": "Speculative",
+      "impactverse_project": null,
+      "sources": "FAOSTAT (~75B chickens/yr); Rethink Priorities Moral Weight Project (2022); Welfare Footprint Project; Open Philanthropy.",
+      "caveat": "Depends entirely on your interspecies moral weight: we use an ultra-conservative ~1.5% human-equivalent weight; at 0% it drops to 0, at Rethink Priorities' 33% median it dwarfs every human cause 10x.",
+      "rle_by_baseline": {
+        "oecd_frontier": 85.7,
+        "decent_floor": 74.6,
+        "global_median": 72.8
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 85.7,
+        "yll_m": 0.0,
+        "yld_non_agony_m": 48.0,
+        "yld_agony_m": 272.0,
+        "dep_m": 80.0,
+        "qlar_mort_m": 0.0,
+        "qlar_health_m": 456.0,
+        "qlar_dep_m": 80.0,
+        "qlar_total_m": 536.0,
+        "usd_per_qlar": 0.34,
+        "marg_qlar_per_1k": 36.0,
+        "i_score": 100.0,
+        "n_score": 100.0,
+        "t_score": 100.0,
+        "int_score": 100.0
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 536.0,
+          "marg_qlar_per_1k": 36.0,
+          "int_score": 100.0
+        },
+        "daly": {
+          "qlar_total_m": 320.0,
+          "marg_qlar_per_1k": 24.0,
+          "int_score": 97.7
+        },
+        "suffering": {
+          "qlar_total_m": 2920.0,
+          "marg_qlar_per_1k": 184.0,
+          "int_score": 100.0
+        },
+        "wellby": {
+          "qlar_total_m": 667.2,
+          "marg_qlar_per_1k": 44.4,
+          "int_score": 100.0
+        }
+      }
+    },
+    {
+      "id": "ea-farmed-fish-shrimp",
+      "lens": "frontier_ea",
+      "name": "Factory Farming: Farmed Fish & Shrimp",
+      "category": "Animal Welfare (Frontier)",
+      "annual_deaths_k": 0.0,
+      "avg_age_death": 1.0,
+      "yld_m": 210.0,
+      "agony_share": 0.8,
+      "dep_m": {
+        "oecd_frontier": 40.0,
+        "decent_floor": 40.0,
+        "global_median": 40.0
+      },
+      "spend_usd_m": 18.0,
+      "best_intervention": "Electrical Stunning & Banning Eyestalk Ablation (Shrimp Welfare Project)",
+      "marg_per_1k": {
+        "yll": 0.0,
+        "yld": 6.0,
+        "agony": 14.0,
+        "dep": 2.0
+      },
+      "givewell_xcash_ref": "Speculative (depends on fish/shrimp sentience)",
+      "evidence_tier": "Speculative",
+      "impactverse_project": null,
+      "sources": "FAO Aquaculture 2024; Rethink Priorities Shrimp & Fish Sentience Reviews; Shrimp Welfare Project.",
+      "caveat": "Deep moral uncertainty on invertebrate/shrimp sentience (~10\u201340% credence), yet even heavily discounted EV is enormous.",
+      "rle_by_baseline": {
+        "oecd_frontier": 85.7,
+        "decent_floor": 74.6,
+        "global_median": 72.8
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 85.7,
+        "yll_m": 0.0,
+        "yld_non_agony_m": 42.0,
+        "yld_agony_m": 168.0,
+        "dep_m": 40.0,
+        "qlar_mort_m": 0.0,
+        "qlar_health_m": 294.0,
+        "qlar_dep_m": 40.0,
+        "qlar_total_m": 334.0,
+        "usd_per_qlar": 0.05,
+        "marg_qlar_per_1k": 29.0,
+        "i_score": 95.1,
+        "n_score": 100.0,
+        "t_score": 100.0,
+        "int_score": 98.8
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 334.0,
+          "marg_qlar_per_1k": 29.0,
+          "int_score": 98.8
+        },
+        "daly": {
+          "qlar_total_m": 210.0,
+          "marg_qlar_per_1k": 20.0,
+          "int_score": 94.5
+        },
+        "suffering": {
+          "qlar_total_m": 1825.0,
+          "marg_qlar_per_1k": 157.0,
+          "int_score": 100.0
+        },
+        "wellby": {
+          "qlar_total_m": 412.8,
+          "marg_qlar_per_1k": 35.4,
+          "int_score": 99.6
+        }
+      }
+    },
+    {
+      "id": "ea-biosecurity-pandemics",
+      "lens": "frontier_ea",
+      "name": "Catastrophic Pandemics & Biosecurity",
+      "category": "Global Catastrophic Risk",
+      "annual_deaths_k": 850.0,
+      "avg_age_death": 48.0,
+      "yld_m": 14.0,
+      "agony_share": 0.3,
+      "dep_m": {
+        "oecd_frontier": 45.0,
+        "decent_floor": 32.0,
+        "global_median": 26.0
+      },
+      "spend_usd_m": 1800.0,
+      "best_intervention": "DNA Synthesis Screening, Metagenomic Wastewater Monitoring & Far-UVC",
+      "marg_per_1k": {
+        "yll": 8.5,
+        "yld": 1.0,
+        "agony": 0.3,
+        "dep": 3.2
+      },
+      "givewell_xcash_ref": "Speculative EV (present-century only; 100x+ if longtermist)",
+      "evidence_tier": "Speculative",
+      "impactverse_project": null,
+      "sources": "Marani et al. PNAS 2021 pandemic probability; WHO Pandemic Fund; Open Philanthropy / NTI Biosecurity.",
+      "caveat": "Scored conservatively on present-century human expected deaths ONLY (no trillions of future people) so it stays comparable on the same axis.",
+      "rle_by_baseline": {
+        "oecd_frontier": 39.8,
+        "decent_floor": 30.7,
+        "global_median": 29.6
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 39.8,
+        "yll_m": 33.79,
+        "yld_non_agony_m": 9.8,
+        "yld_agony_m": 4.2,
+        "dep_m": 45.0,
+        "qlar_mort_m": 33.79,
+        "qlar_health_m": 16.1,
+        "qlar_dep_m": 45.0,
+        "qlar_total_m": 94.89,
+        "usd_per_qlar": 18.97,
+        "marg_qlar_per_1k": 13.15,
+        "i_score": 74.5,
+        "n_score": 48.7,
+        "t_score": 84.5,
+        "int_score": 71.3
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 94.89,
+          "marg_qlar_per_1k": 13.15,
+          "int_score": 71.3
+        },
+        "daly": {
+          "qlar_total_m": 47.79,
+          "marg_qlar_per_1k": 9.8,
+          "int_score": 62.3
+        },
+        "suffering": {
+          "qlar_total_m": 128.39,
+          "marg_qlar_per_1k": 12.95,
+          "int_score": 73.6
+        },
+        "wellby": {
+          "qlar_total_m": 113.85,
+          "marg_qlar_per_1k": 13.34,
+          "int_score": 72.9
+        }
+      }
+    },
+    {
+      "id": "ea-ai-catastrophic-risk",
+      "lens": "frontier_ea",
+      "name": "AI Misalignment & Catastrophic Risk",
+      "category": "Global Catastrophic Risk",
+      "annual_deaths_k": 2400.0,
+      "avg_age_death": 34.0,
+      "yld_m": 5.0,
+      "agony_share": 0.25,
+      "dep_m": {
+        "oecd_frontier": 25.0,
+        "decent_floor": 18.0,
+        "global_median": 14.0
+      },
+      "spend_usd_m": 600.0,
+      "best_intervention": "Independent Frontier Eval Infrastructure, Interpretability & Compute Governance",
+      "marg_per_1k": {
+        "yll": 10.5,
+        "yld": 0.5,
+        "agony": 0.2,
+        "dep": 1.8
+      },
+      "givewell_xcash_ref": "Highly Speculative EV (depends on p(doom) & tractability)",
+      "evidence_tier": "Speculative",
+      "impactverse_project": null,
+      "sources": "Expert AI safety surveys (Grace et al. 2024); Open Philanthropy / Coefficient Giving AI Safety funding estimates.",
+      "caveat": "Highest epistemic variance of any cause: depends completely on subjective p(catastrophe) and whether philanthropic safety work changes outcomes.",
+      "rle_by_baseline": {
+        "oecd_frontier": 53.3,
+        "decent_floor": 43.4,
+        "global_median": 42.1
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 53.3,
+        "yll_m": 127.87,
+        "yld_non_agony_m": 3.75,
+        "yld_agony_m": 1.25,
+        "dep_m": 25.0,
+        "qlar_mort_m": 127.87,
+        "qlar_health_m": 5.62,
+        "qlar_dep_m": 25.0,
+        "qlar_total_m": 158.5,
+        "usd_per_qlar": 3.79,
+        "marg_qlar_per_1k": 13.1,
+        "i_score": 82.9,
+        "n_score": 71.4,
+        "t_score": 84.4,
+        "int_score": 80.1
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 158.5,
+          "marg_qlar_per_1k": 13.1,
+          "int_score": 80.1
+        },
+        "daly": {
+          "qlar_total_m": 132.87,
+          "marg_qlar_per_1k": 11.2,
+          "int_score": 77.0
+        },
+        "suffering": {
+          "qlar_total_m": 110.81,
+          "marg_qlar_per_1k": 10.3,
+          "int_score": 74.5
+        },
+        "wellby": {
+          "qlar_total_m": 146.55,
+          "marg_qlar_per_1k": 12.06,
+          "int_score": 78.6
+        }
+      }
+    },
+    {
+      "id": "ea-nuclear-war-risk",
+      "lens": "frontier_ea",
+      "name": "Nuclear War & Nuclear Winter Risk",
+      "category": "Global Catastrophic Risk",
+      "annual_deaths_k": 1400.0,
+      "avg_age_death": 34.0,
+      "yld_m": 8.0,
+      "agony_share": 0.6,
+      "dep_m": {
+        "oecd_frontier": 20.0,
+        "decent_floor": 15.0,
+        "global_median": 12.0
+      },
+      "spend_usd_m": 85.0,
+      "best_intervention": "Crisis Hotlines, Early-Warning Verification & Resilient Food Contingency Plans",
+      "marg_per_1k": {
+        "yll": 6.8,
+        "yld": 0.5,
+        "agony": 0.4,
+        "dep": 1.2
+      },
+      "givewell_xcash_ref": "Highly Speculative EV (hard political tractability)",
+      "evidence_tier": "Speculative",
+      "impactverse_project": null,
+      "sources": "Xia et al. Nature Food 2022 nuclear winter; Metaculus/Superforecaster nuclear risk medians; ALLFED.",
+      "caveat": "Extremely neglected philanthropically (~$85M/yr), though political tractability of influencing nuclear states is famously low.",
+      "rle_by_baseline": {
+        "oecd_frontier": 53.3,
+        "decent_floor": 43.4,
+        "global_median": 42.1
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 53.3,
+        "yll_m": 74.59,
+        "yld_non_agony_m": 3.2,
+        "yld_agony_m": 4.8,
+        "dep_m": 20.0,
+        "qlar_mort_m": 74.59,
+        "qlar_health_m": 10.4,
+        "qlar_dep_m": 20.0,
+        "qlar_total_m": 104.99,
+        "usd_per_qlar": 0.81,
+        "marg_qlar_per_1k": 9.1,
+        "i_score": 76.2,
+        "n_score": 93.2,
+        "t_score": 75.6,
+        "int_score": 81.0
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 104.99,
+          "marg_qlar_per_1k": 9.1,
+          "int_score": 81.0
+        },
+        "daly": {
+          "qlar_total_m": 82.59,
+          "marg_qlar_per_1k": 7.7,
+          "int_score": 77.2
+        },
+        "suffering": {
+          "qlar_total_m": 113.3,
+          "marg_qlar_per_1k": 9.85,
+          "int_score": 82.5
+        },
+        "wellby": {
+          "qlar_total_m": 102.15,
+          "marg_qlar_per_1k": 8.56,
+          "int_score": 80.1
+        }
+      }
+    }
+  ]
+}

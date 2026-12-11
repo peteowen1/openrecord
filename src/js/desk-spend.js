@@ -116,6 +116,23 @@ async function boot() {
     setText('kpi-sp-aec-aud-sub', `Declared party receipts across ${fmtAud(aec.matched_contractors_final_aud)} in contracts`);
 
     if (aec.methodology_note) setText('aec-method-note', aec.methodology_note);
+    setText('tick-spend', fmtAud(s.total_cost_increase_aud));
+
+    const topBlow = (data.blowouts || [])[0];
+    const f1 = document.getElementById('spend-find-1');
+    if (f1 && topBlow) {
+      f1.innerHTML = `<strong>${esc(topBlow.supplier)}</strong> (${esc(topBlow.agency)}) jumped <strong>+${fmtAud(topBlow.overrun_aud)}</strong> (+${fmtPct(topBlow.overrun_pct, 0)}) across ${fmtInt(topBlow.n_amendments)} amendments.`;
+    }
+    const topDonor = [...(aec.matches || [])].sort((a, b) => (b.aec_total_aud || 0) - (a.aec_total_aud || 0))[0];
+    const f2 = document.getElementById('spend-find-2');
+    if (f2 && topDonor) {
+      f2.innerHTML = `<strong>${esc(topDonor.supplier_display)}</strong> declared <strong>${fmtAud(topDonor.aec_total_aud)}</strong> in AEC party receipts alongside <strong>${fmtAud(topDonor.contract_final_aud)}</strong> in amended federal contracts.`;
+    }
+    const f3 = document.getElementById('spend-find-3');
+    if (f3) {
+      const share = s.total_cost_increase_aud ? (s.consultancy_cost_increase_aud / s.total_cost_increase_aud) * 100 : 0;
+      f3.innerHTML = `Flagged consultancy contracts added <strong>${fmtAud(s.consultancy_cost_increase_aud)}</strong> (<strong>${fmtPct(share)}</strong> of all tracked upward revisions in the ${s.window_days || 60}-day window).`;
+    }
     renderBlowouts();
     renderAec();
   } catch (err) {

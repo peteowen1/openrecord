@@ -13,6 +13,7 @@ import {
 
 let data = null;
 const state = {
+  councilView: 'speed',
   councilSearch: '',
   councilSort: { sortKey: 'dwellings_approved', sortDir: 'desc' },
   majorSearch: '',
@@ -87,6 +88,51 @@ function renderStates() {
     .join('');
 }
 
+function renderCouncilsHeader() {
+  const thead = document.getElementById('councils-thead');
+  if (!thead) return;
+  const cols =
+    state.councilView === 'backlog'
+      ? [
+          { key: 'council', label: 'Council', defaultDir: 'asc', tip: 'NSW Local Government Area (council) planning authority.' },
+          { key: 'backlog_das', label: 'Backlog DAs', num: true, tip: 'Open Development Applications currently lodged and awaiting a decision.' },
+          { key: 'backlog_dwellings', label: 'Backlog Homes', num: true, tip: 'Proposed new dwellings currently sitting in the undecided DA queue.' },
+          { key: 'backlog_median_age_days', label: 'Queue Med Age', num: true, tip: 'Median age (calendar days) of open undecided DAs still waiting in the backlog.' },
+          { key: 'approval_rate_pct', label: 'Approval %', num: true, defaultDir: 'asc', tip: 'Share of determined DAs approved versus refused.' },
+          { key: 'dwellings_refused', label: 'Homes Refused', num: true, tip: 'Proposed residential dwellings refused in the tracked window.' },
+          { key: 'backlog_cost_aud', label: 'Backlog Value', num: true, tip: 'Estimated construction value of undecided applications currently sitting in the council queue.' },
+        ]
+      : [
+          { key: 'council', label: 'Council', defaultDir: 'asc', tip: 'NSW Local Government Area (council) planning authority.' },
+          { key: 'da_count', label: 'DAs (60d)', num: true, tip: 'Development Applications determined over the past 60 days.' },
+          { key: 'median_days', label: 'Median Wait', num: true, tip: 'Typical (median) calendar days from DA lodgement to determination.' },
+          { key: 'p90_days', label: 'P90 Wait', num: true, tip: '90th-percentile wait: 1 in 10 applicants waited at least this long.' },
+          { key: 'dwellings_approved', label: 'Homes Approved', num: true, tip: 'New residential dwellings approved in the tracked period.' },
+          { key: 'backlog_dwellings', label: 'Backlog Homes', num: true, tip: 'Proposed new homes sitting in the undecided queue.' },
+          { key: 'approved_cost_aud', label: 'Approved Value', num: true, tip: 'Estimated construction value of recently approved DAs.' },
+        ];
+  thead.innerHTML = `<tr>${cols
+    .map((c) => {
+      const active = state.councilSort.sortKey === c.key;
+      const arrow = active ? (state.councilSort.sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+      return `<th class="${c.num ? 'num ' : ''}is-sortable" data-sort="${esc(c.key)}" data-default-dir="${c.defaultDir || 'desc'}" data-tip="${esc(c.tip)}" tabindex="0">${esc(c.label)}${arrow}</th>`;
+    })
+    .join('')}</tr>`;
+  thead.querySelectorAll('th[data-sort]').forEach((th) => {
+    th.addEventListener('click', () => {
+      const k = th.dataset.sort;
+      if (state.councilSort.sortKey === k) {
+        state.councilSort.sortDir = state.councilSort.sortDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        state.councilSort.sortKey = k;
+        state.councilSort.sortDir = th.dataset.defaultDir || 'desc';
+      }
+      renderCouncilsHeader();
+      renderCouncils();
+    });
+  });
+}
+
 function renderCouncils() {
   if (!data?.councils) return;
   const q = state.councilSearch.trim().toLowerCase();
@@ -97,14 +143,25 @@ function renderCouncils() {
   const tbody = document.getElementById('councils-tbody');
   tbody.innerHTML = sorted
     .map((c) => {
+      if (state.councilView === 'backlog') {
+        const oldCls = (c.backlog_median_age_days || 0) >= 90 ? 'cell-bad' : '';
+        return `<tr>
+          <td><span class="cell-primary">${esc(c.council)}</span></td>
+          <td class="num">${fmtInt(c.backlog_das)}</td>
+          <td class="num cell-primary">${fmtInt(c.backlog_dwellings)}</td>
+          <td class="num ${oldCls}">${c.backlog_median_age_days != null ? `${fmtInt(c.backlog_median_age_days)}d` : '—'}</td>
+          <td class="num">${fmtPct(c.approval_rate_pct)}</td>
+          <td class="num">${fmtInt(c.dwellings_refused || 0)}</td>
+          <td class="num">${fmtAud(c.backlog_cost_aud)}</td>
+        </tr>`;
+      }
       const slow = c.median_days >= 100 ? 'cell-bad' : c.median_days <= 45 ? 'cell-good' : '';
       return `<tr>
         <td><span class="cell-primary">${esc(c.council)}</span></td>
         <td class="num">${fmtInt(c.da_count)}</td>
         <td class="num ${slow}">${fmtInt(c.median_days)}d</td>
         <td class="num">${fmtInt(c.p90_days)}d</td>
-        <td class="num">${fmtInt(c.dwellings_approved)}</td>
-        <td class="num">${fmtInt(c.backlog_das)}</td>
+        <td class="num cell-primary">${fmtInt(c.dwellings_approved)}</td>
         <td class="num">${fmtInt(c.backlog_dwellings)}</td>
         <td class="num">${fmtAud(c.approved_cost_aud)}</td>
       </tr>`;
@@ -140,7 +197,20 @@ function renderMajor() {
 
 async function boot() {
   initTabs(document);
-  bindSortHeaders(document.getElementById('councils-table'), state.councilSort, renderCouncils);
+  renderCouncilsHeader();
+
+  document.querySelectorAll('[data-hview-c]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.councilView = btn.dataset.hviewC;
+      state.councilSort =
+        state.councilView === 'backlog'
+          ? { sortKey: 'backlog_dwellings', sortDir: 'desc' }
+          : { sortKey: 'dwellings_approved', sortDir: 'desc' };
+      document.querySelectorAll('[data-hview-c]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderCouncilsHeader();
+      renderCouncils();
+    });
+  });
 
   document.getElementById('councils-search')?.addEventListener('input', (e) => {
     state.councilSearch = e.target.value;
@@ -167,6 +237,24 @@ async function boot() {
     if (data.totals) {
       setText('kpi-h-nsw', fmtInt(data.totals.live_backlog_dwellings || data.totals.live_backlog_das));
       setText('kpi-h-nsw-sub', `${fmtInt(data.totals.councils_tracked)} NSW councils · ${fmtInt(data.totals.nsw_median_days)}d median DA wait`);
+    }
+    if (acc) {
+      setText('tick-housing', fmtPct(acc.rolling_12m_pace_pct));
+      const f1 = document.getElementById('housing-find-1');
+      if (f1) {
+        f1.innerHTML = `Australia approved <strong>${fmtInt(acc.rolling_12m_actual)} dwellings</strong> over the past 12 months (<strong>${fmtPct(acc.rolling_12m_pace_pct)}</strong> of the 240,000/yr Accord pace), leaving a cumulative gap of <strong>${fmtInt(Math.abs(acc.cumulative_gap))}</strong>.`;
+      }
+    }
+    const councils = data.councils || [];
+    const slowest = [...councils].filter((c) => (c.da_count || 0) >= 15 && c.median_days).sort((a, b) => b.median_days - a.median_days)[0];
+    const biggestBacklog = [...councils].sort((a, b) => (b.backlog_dwellings || 0) - (a.backlog_dwellings || 0))[0];
+    const f2 = document.getElementById('housing-find-2');
+    if (f2 && slowest) {
+      f2.innerHTML = `<strong>${esc(slowest.council)}</strong> averages <strong>${fmtInt(slowest.median_days)} days</strong> median DA determination (P90: ${fmtInt(slowest.p90_days)}d across ${fmtInt(slowest.da_count)} recent DAs).`;
+    }
+    const f3 = document.getElementById('housing-find-3');
+    if (f3 && biggestBacklog) {
+      f3.innerHTML = `<strong>${esc(biggestBacklog.council)}</strong> holds the largest live NSW queue with <strong>${fmtInt(biggestBacklog.backlog_dwellings)} pending dwellings</strong> across ${fmtInt(biggestBacklog.backlog_das)} open DAs.`;
     }
     renderStates();
     renderCouncils();
