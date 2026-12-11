@@ -1896,3 +1896,177 @@ input.ql-range[type="range"]:focus-visible { outline: 2px solid var(--accent); o
   .impact-feature { grid-template-columns: 1fr; }
   .impact-feature-art { aspect-ratio: 16 / 9; }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   DESK 06 — AUSTRALIAN INDUSTRIAL POLLUTION MORTALITY CARTOGRAPHIC MAP
+   ═══════════════════════════════════════════════════════════════════════════ */
+.env-map-figure {
+  margin-top: 0.7rem;
+  margin-bottom: 1.25rem;
+}
+.env-map-wrap {
+  position: relative;
+  background: #E8EEF2;
+  border: 1px solid var(--rule);
+  overflow: hidden;
+  line-height: 0;
+}
+[data-theme="dark"] .env-map-wrap {
+  background: #131922;
+}
+.env-map-wrap svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+}
+.env-map-state {
+  fill: #FAF6EC;
+  stroke: #B8B09F;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+[data-theme="dark"] .env-map-state {
+  fill: #1E242E;
+  stroke: #3C4658;
+}
+.env-map-grid {
+  stroke: rgba(24, 38, 56, 0.08);
+  stroke-width: 0.8;
+  stroke-dasharray: 3 4;
+}
+[data-theme="dark"] .env-map-grid {
+  stroke: rgba(226, 232, 240, 0.07);
+}
+.env-map-stlbl {
+  font-family: var(--font-meta);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  fill: rgba(28, 36, 48, 0.32);
+  pointer-events: none;
+}
+[data-theme="dark"] .env-map-stlbl {
+  fill: rgba(226, 232, 240, 0.28);
+}
+.env-map-sa2 {
+  cursor: pointer;
+  transition: opacity 110ms ease, stroke-width 110ms ease;
+}
+.env-map-sa2:hover,
+.env-map-sa2.is-hot {
+  stroke: #141414 !important;
+  stroke-width: 1.8 !important;
+  fill-opacity: 0.94 !important;
+}
+[data-theme="dark"] .env-map-sa2:hover,
+[data-theme="dark"] .env-map-sa2.is-hot {
+  stroke: #F8F4EC !important;
+}
+.env-map-fac {
+  cursor: pointer;
+  fill: #182747;
+  stroke: #FAF6EC;
+  stroke-width: 1.1;
+  transition: transform 110ms ease, fill 110ms ease;
+}
+[data-theme="dark"] .env-map-fac {
+  fill: #EBC864;
+  stroke: #141821;
+}
+.env-map-fac:hover,
+.env-map-fac.is-hot {
+  fill: #96281B;
+  stroke: #FFFFFF;
+  stroke-width: 1.7;
+}
+.env-map-label {
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  font-weight: 600;
+  fill: #181818;
+  paint-order: stroke;
+  stroke: rgba(250, 246, 236, 0.92);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+[data-theme="dark"] .env-map-label {
+  fill: #F2EEE4;
+  stroke: rgba(20, 24, 33, 0.92);
+}
+.env-map-label-sub {
+  font-family: var(--font-meta);
+  font-size: 9px;
+  font-weight: 600;
+  fill: #7C1B15;
+  paint-order: stroke;
+  stroke: rgba(250, 246, 236, 0.92);
+  stroke-width: 2.8px;
+  pointer-events: none;
+}
+[data-theme="dark"] .env-map-label-sub {
+  fill: #F2A57E;
+  stroke: rgba(20, 24, 33, 0.92);
+}
+.env-map-focus-ring {
+  fill: none;
+  stroke: #96281B;
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+  pointer-events: none;
+}
+[data-theme="dark"] .env-map-focus-ring {
+  stroke: #F2A57E;
+}
+.env-map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem 1.25rem;
+  padding: 0.6rem 0.85rem;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-top: 0;
+  font-family: var(--font-meta);
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+}
+.env-leg-group {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.42rem 0.75rem;
+}
+.env-leg-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  vertical-align: middle;
+  margin-right: 0.25rem;
+}
+.env-leg-diamond {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  background: #182747;
+  border: 1px solid #FAF6EC;
+  transform: rotate(45deg);
+  vertical-align: middle;
+  margin-right: 0.3rem;
+}
+[data-theme="dark"] .env-leg-diamond {
+  background: #EBC864;
+  border-color: #141821;
+}
+.env-loc-row {
+  cursor: pointer;
+}
+.env-loc-row:hover td {
+  background: rgba(150, 40, 27, 0.06);
+}
+[data-theme="dark"] .env-loc-row:hover td {
+  background: rgba(235, 200, 100, 0.08);
+}

@@ -81,7 +81,7 @@ function renderPage({ title, description, canonicalPath, navKey, body, script = 
   <link rel="preload" href="/fonts/source-serif-4-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/libre-franklin-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles/fonts.css">
-  <link rel="stylesheet" href="/styles/almanac.css?v=6">
+  <link rel="stylesheet" href="/styles/almanac.css?v=8">
   <script>
     (function () {
       try {
@@ -172,8 +172,8 @@ ${body}
     </div>
   </footer>
 
-  <script type="module" src="/js/core.js?v=7"></script>
-  ${script ? `<script type="module" src="/js/${script}?v=7"></script>` : ''}
+  <script type="module" src="/js/core.js?v=8"></script>
+  ${script ? `<script type="module" src="/js/${script}?v=8"></script>` : ''}
 </body>
 </html>
 `;
@@ -1138,15 +1138,15 @@ const ENV_BODY = `
           <img src="/assets/desk-environment-banner.jpg" alt="Woodcut editorial illustration of industrial smokestacks and layered mine strata transitioning into Australian eucalyptus trees" fetchpriority="high">
         </div>
         <div class="ql-wip-plate">
-          <h1>Industrial Pollution by Postcode</h1>
-          <p class="ql-wip-byline"><strong>Desk 06 · Environmental Reporting</strong> &nbsp;·&nbsp; 2,514 Facilities &nbsp;·&nbsp; 923 Australian Postcodes</p>
+          <h1>Industrial Pollution &amp; Mortality Map</h1>
+          <p class="ql-wip-byline"><strong>Desk 06 · Environmental Reporting</strong> &nbsp;·&nbsp; 2,514 NPI Facilities &nbsp;·&nbsp; 2,414 ABS SA2 Communities</p>
           <hr class="ql-wip-rule">
-          <p class="ql-wip-dek">Official National Pollutant Inventory emissions reported by 2,514 Australian industrial facilities across 923 postcodes — PM2.5, sulfur dioxide, nitrogen oxides, lead, and mercury.</p>
+          <p class="ql-wip-dek">Official National Pollutant Inventory air emissions spatial-joined with ABS 2024 population to map estimated premature industrial PM2.5 mortality across Australia — plus postcode and facility lookup for PM2.5, SO&#8322;, NOx, lead, mercury, arsenic, and benzene.</p>
           <hr class="ql-wip-rule">
           <div class="ql-wip-foot">
-            <span class="ql-wip-sources">Source: DCCEEW National Pollutant Inventory &nbsp;·&nbsp; Reporting Year: <span id="env-updated">Loading…</span></span>
+            <span class="ql-wip-sources">Sources: DCCEEW NPI &nbsp;·&nbsp; ABS 2024 SA2 ERP &nbsp;·&nbsp; WHO 2021 AQG &nbsp;·&nbsp; Updated: <span id="env-updated">Loading…</span></span>
             <div class="ql-wip-actions">
-              <a class="ql-wip-btn" href="#env-tabs">Look Up Your Postcode &darr;</a>
+              <a class="ql-wip-btn" href="#env-tabs">Explore Mortality Map &amp; Postcodes &darr;</a>
             </div>
           </div>
         </div>
@@ -1169,33 +1169,96 @@ const ENV_BODY = `
           <div class="stat-sub" id="kpi-e-so2-sub">Loading…</div>
         </div>
         <div class="stat-cell">
-          <div class="stat-k">Emission Records</div>
-          <div class="stat-v" id="kpi-e-rows">—</div>
-          <div class="stat-sub" id="kpi-e-rows-sub">Loading…</div>
+          <div class="stat-k">Est. Industrial Deaths / Yr</div>
+          <div class="stat-v is-bad" id="kpi-e-mort">—</div>
+          <div class="stat-sub" id="kpi-e-mort-sub">Loading spatial model…</div>
         </div>
       </section>
 
       <section class="desk-findings" style="--desk-pillar:var(--pillar-environment)" aria-label="Key environment findings">
         <div class="desk-findings-head">
           <h2>What the Latest Records Show</h2>
-          <span>Auto-computed from DCCEEW NPI</span>
+          <span>Auto-computed from DCCEEW NPI &amp; ABS 2024 ERP</span>
         </div>
         <div class="findings-grid">
-          <div class="finding-item"><div class="finding-k">01 · Top PM2.5 Postcode</div><p class="finding-v" id="env-find-1">Loading postcode emissions…</p></div>
-          <div class="finding-item"><div class="finding-k">02 · Largest Single Emitter</div><p class="finding-v" id="env-find-2">Loading industrial facilities…</p></div>
-          <div class="finding-item"><div class="finding-k">03 · National Pollutant Trend</div><p class="finding-v" id="env-find-3">Loading year-on-year changes…</p></div>
+          <div class="finding-item"><div class="finding-k">01 · Estimated Premature Deaths</div><p class="finding-v" id="env-find-3">Loading calibrated mortality model…</p></div>
+          <div class="finding-item"><div class="finding-k">02 · Top PM2.5 Postcode</div><p class="finding-v" id="env-find-1">Loading postcode emissions…</p></div>
+          <div class="finding-item"><div class="finding-k">03 · Largest Single Toxin Emitter</div><p class="finding-v" id="env-find-2">Loading industrial facilities…</p></div>
         </div>
       </section>
 
       <div class="desk-tabs" id="env-tabs" role="tablist">
-        <button class="desk-tab" role="tab" aria-selected="true" aria-controls="panel-pc" data-tab="postcodes">1. By Postcode (Top 300)</button>
-        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-fac" data-tab="facilities">2. Industrial Facilities (300)</button>
-        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-nat" data-tab="national">3. National Pollutant Trends</button>
+        <button class="desk-tab" role="tab" aria-selected="true" aria-controls="panel-mort" data-tab="mortality">1. Mortality &amp; Exposure Map</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-pc" data-tab="postcodes">2. By Postcode (Top 300)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-fac" data-tab="facilities">3. Industrial Facilities (300)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-nat" data-tab="national">4. National Pollutant Trends</button>
       </div>
 
       <div id="env-status" class="desk-status"></div>
 
-      <section id="panel-pc" class="tab-panel" role="tabpanel">
+      <section id="panel-mort" class="tab-panel" role="tabpanel">
+        <div class="note-strip" id="env-mort-note">
+          <strong>Calibrated Industrial PM2.5 Mortality Model:</strong> Combines all 2,098 active 2024/25 NPI air-emitting facilities (primary PM2.5 + secondary sulfate/nitrate from SO&#8322; and NOx) with official ABS 2024 SA2 population (27.19M people across 2,414 communities) using the WHO 2021 AQG log-linear dose-response (RR = 1.08 per 10 &micro;g/m&sup3;), calibrated so active post-Liddell coal power stations match ~665 deaths/yr (Ewald 2018 / <em>Lethal Power</em> 2020). <strong>Honest caveats:</strong> isotropic radial dispersion does not model hourly wind roses, stack exit height, or inversions (most sensitive for extreme close-range SO&#8322; emitters like Mount Isa); figures reflect <em>industrial NPI point sources only</em> and exclude road traffic, woodsmoke, and bushfires (which drive the rest of Australia's ~3,200+ total annual air-pollution deaths).
+        </div>
+
+        <div class="view-toggle-bar" role="group" aria-label="Map region zoom">
+          <span class="view-toggle-lbl">Zoom:</span>
+          <button type="button" class="ctl-btn" data-mzoom="all" aria-pressed="true">All Australia</button>
+          <button type="button" class="ctl-btn" data-mzoom="nsw" aria-pressed="false">NSW · Hunter / Sydney</button>
+          <button type="button" class="ctl-btn" data-mzoom="vic" aria-pressed="false">VIC · Latrobe / Melb</button>
+          <button type="button" class="ctl-btn" data-mzoom="qld_se" aria-pressed="false">QLD · SE / Gladstone</button>
+          <button type="button" class="ctl-btn" data-mzoom="mt_isa" aria-pressed="false">QLD · Mount Isa</button>
+          <button type="button" class="ctl-btn" data-mzoom="wa" aria-pressed="false">WA · Perth / Collie</button>
+          <button type="button" class="ctl-btn" data-mzoom="sa" aria-pressed="false">SA · Port Pirie</button>
+        </div>
+
+        <div class="view-toggle-bar" role="group" aria-label="Map layers and metric">
+          <span class="view-toggle-lbl">Layers:</span>
+          <button type="button" class="ctl-btn" data-mlayer="both" aria-pressed="true">Communities + Facilities</button>
+          <button type="button" class="ctl-btn" data-mlayer="sa2" aria-pressed="false">Communities (SA2)</button>
+          <button type="button" class="ctl-btn" data-mlayer="fac" aria-pressed="false">Facilities Only</button>
+          <span class="view-toggle-lbl" style="margin-left:0.6rem">Bubble Metric:</span>
+          <button type="button" class="ctl-btn" data-mmetric="deaths" aria-pressed="true">Annual Deaths</button>
+          <button type="button" class="ctl-btn" data-mmetric="rate" aria-pressed="false">Per-Capita Risk (/100k)</button>
+        </div>
+
+        <figure class="figure-block env-map-figure">
+          <figcaption class="figure-head">
+            <h2 class="figure-title" id="env-map-title">Estimated Annual Premature Deaths from Industrial Air Pollution — Australia</h2>
+            <p class="figure-sub" id="env-map-sub">Warm circles show affected ABS SA2 communities; navy diamonds mark the highest-impact NPI industrial facilities. Hover any point for details or click a table row below to zoom straight to it.</p>
+          </figcaption>
+          <div class="figure-svg-wrap env-map-wrap" id="env-mort-map" aria-label="Interactive map of estimated Australian industrial air-pollution mortality"></div>
+          <div class="env-map-legend" id="env-map-legend"></div>
+          <div class="figure-foot">
+            <span>Sources: DCCEEW NPI (2024/25) &middot; ABS 2024 SA2 ERP &amp; ASGS2021 Boundaries &middot; WHO 2021 AQG (RR 1.08 / 10 &micro;g/m&sup3;)</span>
+            <span id="env-map-range">Uncertainty band: 0.65&times;&ndash;1.45&times; central estimate</span>
+          </div>
+        </figure>
+
+        <div class="view-toggle-bar" role="group" aria-label="Mortality breakdown table">
+          <span class="view-toggle-lbl">Breakdown:</span>
+          <button type="button" class="ctl-btn" data-mtab="facilities" aria-pressed="true">Top Emitting Facilities (120)</button>
+          <button type="button" class="ctl-btn" data-mtab="communities" aria-pressed="false">Affected Communities (SA2)</button>
+          <button type="button" class="ctl-btn" data-mtab="industries" aria-pressed="false">By Industry Sector</button>
+          <button type="button" class="ctl-btn" data-mtab="states" aria-pressed="false">By State &amp; Territory</button>
+          <span class="view-toggle-hint">Click any facility or community row to locate it on the map</span>
+        </div>
+
+        <div class="controls-bar">
+          <input class="ctl-input" id="env-mort-search" type="search" placeholder="Search facility, community, industry, or state…">
+          <select class="ctl-select" id="env-mort-state" aria-label="Filter mortality table by state"><option value="">All states</option></select>
+          <span class="ctl-count" id="env-mort-count">Loading…</span>
+        </div>
+
+        <div class="table-wrap">
+          <table class="almanac-table" id="env-mort-table">
+            <thead id="env-mort-thead"></thead>
+            <tbody id="env-mort-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-pc" class="tab-panel" role="tabpanel" hidden>
         <div class="controls-bar">
           <input class="ctl-input" id="env-pc-search" type="search" placeholder="Search postcode, suburb, or emitter…">
           <select class="ctl-select" id="env-pc-state" aria-label="Filter by state"><option value="">All states</option></select>
