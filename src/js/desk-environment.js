@@ -20,14 +20,26 @@ let lmap = null;
 let baseTileLayer = null;
 let labelTileLayer = null;
 let sa2Renderer = null;
+let plumeRenderer = null;
+let facRenderer = null;
 let sa2Layer = null;
+let plumeLayer = null;
+let reachLayer = null;
 let facLayer = null;
 let hospLayer = null;
 let jumpIndex = [];
 const markerByKey = new Map();
 
+const SECTOR_META = {
+  coal_power: { label: 'Coal Power', color: '#96281B' },
+  metals: { label: 'Steel, Aluminium & Smelters', color: '#C26619' },
+  refining: { label: 'Refining & Oil/Gas', color: '#1F4E79' },
+  mining: { label: 'Mining & Quarrying', color: '#596A47' },
+  other: { label: 'Other Industry', color: '#6A527A' },
+};
+
 const POPUP_OPTS = {
-  maxWidth: 280,
+  maxWidth: 295,
   autoPanPaddingTopLeft: [48, 16],
   autoPanPaddingBottomRight: [16, 16],
 };
@@ -44,7 +56,7 @@ const ZOOM_PRESETS = {
 
 const state = {
   mZoom: 'all',
-  mLayer: 'both', // 'both' | 'sa2' | 'fac'
+  mLayer: 'sources', // 'sources' | 'sa2' | 'both'
   mMetric: 'deaths', // 'deaths' | 'rate'
   showHospitals: false,
   mTab: 'facilities', // 'facilities' | 'communities' | 'industries' | 'states'
@@ -368,6 +380,8 @@ function renderMapLegend() {
   const el = document.getElementById('env-map-legend');
   if (!el) return;
   const isRate = state.mMetric === 'rate';
+  const showSa2 = state.mLayer === 'sa2' || state.mLayer === 'both';
+  const showSources = state.mLayer === 'sources' || state.mLayer === 'both';
   const stops = isRate
     ? [
         ['#E8C57B', '<4 / 100k'],
@@ -381,26 +395,74 @@ function renderMapLegend() {
         ['#E5A24C', '0.6–1.1'],
         ['#D97236', '1.1–2.0'],
         ['#B83B28', '2.0–3.5'],
-        ['#7C1B15', '3.5+ deaths/yr'],
+        ['#7C1B15', '3.5+ / yr'],
       ];
-  el.innerHTML = `
-    <span class="env-leg-group">
-      <strong>SA2 Community (${isRate ? 'Per-Capita Risk' : 'Annual Deaths'}):</strong>
-      ${stops.map(([c, lbl]) => `<span><span class="env-leg-swatch" style="background:${c}"></span>${lbl}</span>`).join('')}
-    </span>
-    <span class="env-leg-group">
-      <span><span class="env-leg-diamond"></span>NPI Facility</span>
-      ${state.showHospitals ? '<span><span class="env-leg-hosp">+</span>Public Hospital</span>' : ''}
-    </span>
-  `;
+
+  const sourceLegend = showSources
+    ? `<span class="env-leg-group">
+        <strong>Primary Sources (sized by deaths/yr):</strong>
+        ${Object.values(SECTOR_META)
+          .map((m) => `<span><span class="env-leg-swatch" style="background:${m.color}"></span>${m.label}</span>`)
+          .join('')}
+        ${state.mLayer === 'sources' ? '<span style="opacity:0.8">· Faint rings = 50% mortality reach</span>' : ''}
+      </span>`
+    : '';
+
+  const sa2Legend = showSa2
+    ? `<span class="env-leg-group">
+        <strong>SA2 Suburbs (${isRate ? 'Per-Capita' : 'Annual Deaths'}):</strong>
+        ${stops.map(([c, lbl]) => `<span><span class="env-leg-swatch" style="background:${c}"></span>${lbl}</span>`).join('')}
+      </span>`
+    : '';
+
+  const hospLegend = state.showHospitals
+    ? `<span class="env-leg-group"><span><span class="env-leg-hosp">+</span>Public Hospital</span></span>`
+    : '';
+
+  el.innerHTML = `${sourceLegend}${sa2Legend}${hospLegend}`;
 }
 
 function updateMapTitle(regionLabel) {
-  const metricTitle =
-    state.mMetric === 'rate'
-      ? 'Estimated Per-Capita Industrial Air-Pollution Mortality Risk (/100k)'
-      : 'Estimated Annual Premature Deaths from Industrial Air Pollution';
-  setText('env-map-title', `${metricTitle} — ${regionLabel || 'Australia'}`);
+  let prefix = 'Primary Industrial Sources of Premature Air-Pollution Deaths';
+  if (state.mLayer === 'sa2') {
+    prefix =
+      state.mMetric === 'rate'
+        ? 'Estimated Per-Capita Industrial Air-Pollution Mortality Risk (/100k)'
+        : 'Estimated Annual Premature Deaths by SA2 Community';
+  } else if (state.mLayer === 'both') {
+    prefix = 'Primary Industrial Sources & Affected SA2 Communities';
+  }
+  setText('env-map-title', `${prefix} — ${regionLabel || 'Australia'}`);
+}
+
+function showFacilityReach(f) {
+  if (!lmap || !reachLayer || !window.L) return;
+  const L = window.L;
+  reachLayer.clearLayers();
+  const col = (SECTOR_META[f.sector_group] || SECTOR_META.other).color;
+  const r50m = (f.r50_km || 30) * 1000;
+  const r80m = (f.r80_km || 70) * 1000;
+  L.circle([f.lat, f.lon], {
+    renderer: plumeRenderer,
+    pane: 'plumePane',
+    radius: r80m,
+    color: col,
+    weight: 1.2,
+    dashArray: '5 5',
+    fillColor: col,
+    fillOpacity: 0.05,
+    interactive: false,
+  }).addTo(reachLayer);
+  L.circle([f.lat, f.lon], {
+    renderer: plumeRenderer,
+    pane: 'plumePane',
+    radius: r50m,
+    color: col,
+    weight: 1.8,
+    fillColor: col,
+    fillOpacity: 0.11,
+    interactive: false,
+  }).addTo(reachLayer);
 }
 
 /* ── LEAFLET INTERACTIVE PAN & ZOOM SLIPPY MAP ── */
@@ -447,30 +509,45 @@ function initLeafletMap() {
   });
   if (lmap.attributionControl) lmap.attributionControl.setPrefix('Leaflet');
 
-  // Explicit panes: base tiles (200) -> SA2 bubbles (410) -> reference labels (420) -> facilities (430) -> hospitals (450)
+  // Explicit panes: base tiles (200) -> plumes (405) -> SA2 bubbles (410) -> reference labels (420) -> facilities (435) -> hospitals (450)
+  lmap.createPane('plumePane');
+  lmap.getPane('plumePane').style.zIndex = 405;
+  lmap.getPane('plumePane').style.pointerEvents = 'none';
   lmap.createPane('sa2Pane');
   lmap.getPane('sa2Pane').style.zIndex = 410;
   lmap.createPane('labelPane');
   lmap.getPane('labelPane').style.zIndex = 420;
   lmap.getPane('labelPane').style.pointerEvents = 'none';
   lmap.createPane('facPane');
-  lmap.getPane('facPane').style.zIndex = 430;
+  lmap.getPane('facPane').style.zIndex = 435;
   lmap.createPane('hospPane');
   lmap.getPane('hospPane').style.zIndex = 450;
 
+  plumeRenderer = L.svg({ pane: 'plumePane' });
   sa2Renderer = L.svg({ pane: 'sa2Pane' });
+  facRenderer = L.svg({ pane: 'facPane' });
   applyBasemapTiles();
 
+  plumeLayer = L.layerGroup().addTo(lmap);
+  reachLayer = L.layerGroup().addTo(lmap);
   sa2Layer = L.layerGroup().addTo(lmap);
   facLayer = L.layerGroup().addTo(lmap);
   hospLayer = L.layerGroup();
 
-  // Keep SA2 circle radii nicely proportioned as the user zooms in & out
+  lmap.on('click', () => {
+    if (reachLayer) reachLayer.clearLayers();
+  });
+
+  // Keep circle radii nicely proportioned as the user zooms in & out
   lmap.on('zoomend', () => {
     const z = lmap.getZoom();
-    const scale = z <= 5 ? 1.0 : z <= 7 ? 1.25 : z <= 9 ? 1.55 : 1.85;
+    const sa2Scale = z <= 5 ? 1.0 : z <= 7 ? 1.25 : z <= 9 ? 1.55 : 1.85;
     sa2Layer.eachLayer((layer) => {
-      if (layer._baseRadius) layer.setRadius(layer._baseRadius * scale);
+      if (layer._baseRadius) layer.setRadius(layer._baseRadius * sa2Scale);
+    });
+    const facScale = z <= 5 ? 1.0 : z <= 7 ? 1.15 : z <= 9 ? 1.3 : 1.45;
+    facLayer.eachLayer((layer) => {
+      if (layer._baseRadius) layer.setRadius(layer._baseRadius * facScale);
     });
   });
 
@@ -539,6 +616,8 @@ function buildJumpList() {
 function renderMapLayers() {
   if (!lmap || !mort || !window.L) return;
   const L = window.L;
+  plumeLayer.clearLayers();
+  reachLayer.clearLayers();
   sa2Layer.clearLayers();
   facLayer.clearLayers();
   markerByKey.clear();
@@ -546,9 +625,38 @@ function renderMapLayers() {
   const isRate = state.mMetric === 'rate';
   const z = lmap.getZoom();
   const zScale = z <= 5 ? 1.0 : z <= 7 ? 1.25 : z <= 9 ? 1.55 : 1.85;
+  const facScale = z <= 5 ? 1.0 : z <= 7 ? 1.15 : z <= 9 ? 1.3 : 1.45;
+  const showSa2 = state.mLayer === 'sa2' || state.mLayer === 'both';
+  const showSources = state.mLayer === 'sources' || state.mLayer === 'both';
 
-  // 1. SA2 Community Bubbles
-  if (state.mLayer !== 'fac') {
+  // Toggle suburb-metric buttons dimmed when viewing Primary Sources only
+  const metricBtns = document.querySelectorAll('[data-mmetric]');
+  metricBtns.forEach((b) => {
+    b.style.opacity = showSa2 ? '1' : '0.45';
+  });
+
+  // 1. Ambient Plume Reach Halos (only in clean Primary Sources + Plumes mode)
+  if (state.mLayer === 'sources') {
+    for (const f of mort.top_facilities || []) {
+      if ((f.deaths_central || 0) < 12) continue;
+      const col = (SECTOR_META[f.sector_group] || SECTOR_META.other).color;
+      L.circle([f.lat, f.lon], {
+        renderer: plumeRenderer,
+        pane: 'plumePane',
+        radius: (f.r50_km || 50) * 1000,
+        color: col,
+        weight: 0.9,
+        dashArray: '4 4',
+        opacity: 0.35,
+        fillColor: col,
+        fillOpacity: 0.055,
+        interactive: false,
+      }).addTo(plumeLayer);
+    }
+  }
+
+  // 2. SA2 Community Bubbles (only when user picks Suburb Dots or Both)
+  if (showSa2) {
     const sortedSa2 = [...(mort.sa2_hotspots || [])].sort((a, b) =>
       isRate ? a.rate_per_100k - b.rate_per_100k : a.deaths - b.deaths
     );
@@ -563,7 +671,7 @@ function renderMapLayers() {
         pane: 'sa2Pane',
         radius: baseR * zScale,
         fillColor: fill,
-        fillOpacity: 0.72,
+        fillOpacity: 0.7,
         color: '#7C1B15',
         weight: 0.85,
         opacity: 0.65,
@@ -590,24 +698,19 @@ function renderMapLayers() {
     }
   }
 
-  // 2. Top-120 NPI Facility Diamond Markers
-  if (state.mLayer !== 'sa2') {
+  // 3. Top-120 Primary Emitting Sources (proportional sector-coloured circles in Sources mode, or sharp navy diamonds in Both mode)
+  if (showSources) {
     const sortedFac = [...(mort.top_facilities || [])].sort((a, b) => a.deaths_central - b.deaths_central);
     for (const f of sortedFac) {
-      const sz = Math.round(Math.max(8, Math.min(18, Math.sqrt(Math.max(0.5, f.deaths_central)) * 1.55)));
-      const icon = L.divIcon({
-        className: 'env-fac-icon',
-        html: '<div class="env-fac-pin"></div>',
-        iconSize: [sz, sz],
-        iconAnchor: [sz / 2, sz / 2],
-      });
-      const mk = L.marker([f.lat, f.lon], { pane: 'facPane', icon });
-      mk.bindTooltip(
-        `<strong>${esc(f.facility)}</strong> (${esc(f.state)}) · ~${fmtDec(f.deaths_central, 1)} deaths/yr`,
-        { direction: 'top', className: 'env-hover-tip', offset: [0, -sz / 2 - 3] }
-      );
-      mk.bindPopup(`
-        <div class="env-pop-kicker">NPI Industrial Facility · ${esc(f.state)}</div>
+      const sec = SECTOR_META[f.sector_group] || SECTOR_META.other;
+      const retNote = f.retirement_year
+        ? `<div class="env-pop-meta" style="margin-top:0.22rem">Announced retirement: <strong>${esc(f.retirement_year)}</strong> (AEMO ISP)</div>`
+        : '';
+      const reachNote = f.r50_km
+        ? `<div class="env-pop-meta">Modeled mortality reach: <strong>50% within ${fmtInt(f.r50_km)} km</strong> · 80% within ${fmtInt(f.r80_km)} km</div>`
+        : '';
+      const popupHtml = `
+        <div class="env-pop-kicker">${esc(sec.label)} · ${esc(f.state)}</div>
         <h3 class="env-pop-title">${esc(f.facility)}</h3>
         <div class="env-pop-meta" style="margin-bottom:0.32rem">${esc(f.company)} · ${esc(f.industry)}</div>
         <div class="env-pop-stat">~${fmtDec(f.deaths_central, 1)} est. deaths / yr <span style="font-weight:400;color:var(--ink-muted)">(${fmtDec(f.deaths_low, 0)}–${fmtDec(f.deaths_high, 0)})</span></div>
@@ -616,15 +719,101 @@ function renderMapLayers() {
           Air: ${fmtDec(f.pm25_t, 1)} t PM2.5 · ${fmtInt(f.so2_t)} t SO₂ · ${fmtInt(f.nox_t)} t NOx
         </div>
         <hr class="env-pop-rule">
+        ${reachNote}
         <div class="env-pop-meta">Most impacted SA2: <strong>${esc(f.top_impacted_sa2)}</strong></div>
+        ${retNote}
         <button type="button" class="env-pop-zoombtn" data-lat="${f.lat}" data-lon="${f.lon}">Zoom in closer (+)</button>
-      `, POPUP_OPTS);
+      `;
+
+      let mk;
+      if (state.mLayer === 'sources') {
+        const baseR = Math.max(4.5, Math.min(22, Math.sqrt(Math.max(0.4, f.deaths_central)) * 1.85));
+        mk = L.circleMarker([f.lat, f.lon], {
+          renderer: facRenderer,
+          pane: 'facPane',
+          radius: baseR * facScale,
+          fillColor: sec.color,
+          fillOpacity: 0.84,
+          color: '#FAF6EC',
+          weight: 1.4,
+          opacity: 0.95,
+        });
+        mk._baseRadius = baseR;
+      } else {
+        const sz = Math.round(Math.max(8, Math.min(18, Math.sqrt(Math.max(0.5, f.deaths_central)) * 1.55)));
+        const icon = L.divIcon({
+          className: 'env-fac-icon',
+          html: '<div class="env-fac-pin"></div>',
+          iconSize: [sz, sz],
+          iconAnchor: [sz / 2, sz / 2],
+        });
+        mk = L.marker([f.lat, f.lon], { pane: 'facPane', icon });
+      }
+
+      mk.bindTooltip(
+        `<strong>${esc(f.facility)}</strong> (${esc(f.state)}) · ~${fmtDec(f.deaths_central, 1)} deaths/yr${f.r50_km ? ` · 50% reach ${fmtInt(f.r50_km)} km` : ''}`,
+        { direction: 'top', className: 'env-hover-tip', offset: [0, -8] }
+      );
+      mk.bindPopup(popupHtml, POPUP_OPTS);
+      mk.on('click', (ev) => {
+        L.DomEvent.stopPropagation(ev);
+        showFacilityReach(f);
+      });
       mk.addTo(facLayer);
-      markerByKey.set(`fac:${f.facility}`, mk);
+      markerByKey.set(`fac:${f.facility}`, { mk, fac: f });
     }
   }
 
   renderMapLegend();
+}
+
+function renderClosureChart() {
+  const wrap = document.getElementById('env-closure-chart');
+  const rows = mort?.closure_trajectory || [];
+  if (!wrap || !rows.length) return;
+
+  const W = 940;
+  const rowH = 50;
+  const padT = 18;
+  const padB = 26;
+  const padL = 325;
+  const padR = 145;
+  const H = padT + rows.length * rowH + padB;
+  const maxVal = Math.max(...rows.map((r) => r.remaining_high || r.remaining_deaths || 1), 1000);
+  const x = (v) => padL + (v / maxVal) * (W - padL - padR);
+
+  let out = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Projected drop in Australian industrial air-pollution deaths as coal power stations retire 2025 to 2040">`;
+  const ticks = [0, 250, 500, 750, 1000, 1250].filter((t) => t <= maxVal * 1.02);
+  for (const t of ticks) {
+    const xt = x(t).toFixed(1);
+    out += `<line x1="${xt}" y1="${padT - 4}" x2="${xt}" y2="${H - padB}" stroke="var(--rule)" stroke-dasharray="${t === 0 ? 'none' : '2 3'}"/>`;
+    out += `<text x="${xt}" y="${H - 8}" text-anchor="middle" font-family="var(--font-meta)" font-size="10" fill="var(--ink-muted)">${fmtInt(t)}/yr</text>`;
+  }
+
+  rows.forEach((r, idx) => {
+    const yMid = padT + idx * rowH + rowH / 2;
+    const barH = 18;
+    const x0 = x(0);
+    const xVal = x(r.remaining_deaths);
+    const xLo = x(r.remaining_low);
+    const xHi = x(r.remaining_high);
+    const barCol = idx === 0 ? '#96281B' : idx <= 2 ? '#B84B28' : '#2C6E58';
+
+    out += `<text x="${padL - 12}" y="${(yMid - 3).toFixed(1)}" text-anchor="end" font-family="var(--font-ui)" font-size="12" font-weight="700" fill="var(--ink)">${r.year} · ${esc(r.label)}</text>`;
+    out += `<text x="${padL - 12}" y="${(yMid + 11).toFixed(1)}" text-anchor="end" font-family="var(--font-meta)" font-size="9.5" fill="var(--ink-muted)">${esc(r.note)}</text>`;
+
+    // Uncertainty band whisker + central bar
+    out += `<rect x="${x0.toFixed(1)}" y="${(yMid - barH / 2).toFixed(1)}" width="${Math.max(2, xVal - x0).toFixed(1)}" height="${barH}" fill="${barCol}" fill-opacity="0.88"/>`;
+    out += `<line x1="${xLo.toFixed(1)}" y1="${yMid.toFixed(1)}" x2="${xHi.toFixed(1)}" y2="${yMid.toFixed(1)}" stroke="var(--ink)" stroke-width="1.5" stroke-opacity="0.65"/>`;
+    out += `<line x1="${xLo.toFixed(1)}" y1="${(yMid - 4).toFixed(1)}" x2="${xLo.toFixed(1)}" y2="${(yMid + 4).toFixed(1)}" stroke="var(--ink)" stroke-width="1.5" stroke-opacity="0.65"/>`;
+    out += `<line x1="${xHi.toFixed(1)}" y1="${(yMid - 4).toFixed(1)}" x2="${xHi.toFixed(1)}" y2="${(yMid + 4).toFixed(1)}" stroke="var(--ink)" stroke-width="1.5" stroke-opacity="0.65"/>`;
+
+    const savedTxt = r.annual_lives_saved > 0 ? ` (−${fmtInt(r.annual_lives_saved)}/yr)` : ' (baseline)';
+    out += `<text x="${(xHi + 8).toFixed(1)}" y="${(yMid + 4).toFixed(1)}" font-family="var(--font-meta)" font-size="11" font-weight="600" fill="${idx === 0 ? 'var(--bad)' : 'var(--good)'}">${fmtInt(r.remaining_deaths)}/yr${savedTxt}</text>`;
+  });
+
+  out += '</svg>';
+  wrap.innerHTML = out;
 }
 
 async function toggleHospitalsOverlay() {
@@ -691,12 +880,20 @@ async function toggleHospitalsOverlay() {
 
 function flyToLocation(lat, lon, zoom, label, markerKey = null) {
   if (!lmap) return;
+  // Auto-enable SA2 layer if user clicked an SA2 community while in Primary Sources mode
+  if (markerKey && markerKey.startsWith('sa2:') && state.mLayer === 'sources') {
+    state.mLayer = 'both';
+    document.querySelectorAll('[data-mlayer]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mlayer === 'both')));
+    renderMapLayers();
+  }
   updateMapTitle(label);
   document.querySelectorAll('[data-mzoom]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
   lmap.flyTo([lat, lon], zoom, { duration: 0.75 });
   document.getElementById('env-mort-map')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   if (markerKey && markerByKey.has(markerKey)) {
-    const mk = markerByKey.get(markerKey);
+    const entry = markerByKey.get(markerKey);
+    const mk = entry?.mk || entry;
+    if (entry?.fac) showFacilityReach(entry.fac);
     setTimeout(() => {
       if (mk && mk.openPopup) mk.openPopup();
     }, 650);
@@ -966,6 +1163,7 @@ async function boot() {
     btn.addEventListener('click', () => {
       state.mLayer = btn.dataset.mlayer;
       document.querySelectorAll('[data-mlayer]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      updateMapTitle((ZOOM_PRESETS[state.mZoom] || ZOOM_PRESETS.all).label);
       renderMapLayers();
     });
   });
@@ -973,6 +1171,11 @@ async function boot() {
     btn.addEventListener('click', () => {
       state.mMetric = btn.dataset.mmetric;
       document.querySelectorAll('[data-mmetric]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      // Automatically switch to SA2 suburb dots if user clicks the Suburb Metric toggle while in Primary Sources mode
+      if (state.mLayer === 'sources') {
+        state.mLayer = 'sa2';
+        document.querySelectorAll('[data-mlayer]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mlayer === 'sa2')));
+      }
       updateMapTitle((ZOOM_PRESETS[state.mZoom] || ZOOM_PRESETS.all).label);
       renderMapLayers();
     });
@@ -1039,7 +1242,7 @@ async function boot() {
   try {
     const [idxRes, mortRes] = await Promise.all([
       fetchJson('ausenv/ausenv_index.json'),
-      fetchJson('ausenv/ausenv_mortality.json').catch(() => null),
+      fetchJson('ausenv/ausenv_mortality.json?v=3').catch(() => null),
     ]);
     data = idxRes;
     mort = mortRes;
@@ -1081,6 +1284,7 @@ async function boot() {
       }
       buildJumpList();
       renderMapLayers();
+      renderClosureChart();
       renderMortTable();
     } else {
       setText('kpi-e-mort', '—');

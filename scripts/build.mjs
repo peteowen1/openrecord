@@ -81,7 +81,7 @@ function renderPage({ title, description, canonicalPath, navKey, body, script = 
   <link rel="preload" href="/fonts/source-serif-4-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/libre-franklin-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles/fonts.css">
-  <link rel="stylesheet" href="/styles/almanac.css?v=10">
+  <link rel="stylesheet" href="/styles/almanac.css?v=13">
   ${extraHead}
   <script>
     (function () {
@@ -174,8 +174,8 @@ ${body}
   </footer>
 
   ${extraBodyEnd}
-  <script type="module" src="/js/core.js?v=10"></script>
-  ${script ? `<script type="module" src="/js/${script}?v=10"></script>` : ''}
+  <script type="module" src="/js/core.js?v=13"></script>
+  ${script ? `<script type="module" src="/js/${script}?v=13"></script>` : ''}
 </body>
 </html>
 `;
@@ -1214,19 +1214,19 @@ const ENV_BODY = `
           <button type="button" class="ctl-btn" data-mzoom="sa" aria-pressed="false">SA · Port Pirie</button>
         </div>
 
-        <div class="view-toggle-bar" role="group" aria-label="Map layers and metric">
-          <span class="view-toggle-lbl">Layers:</span>
-          <button type="button" class="ctl-btn" data-mlayer="both" aria-pressed="true">Communities + Facilities</button>
-          <button type="button" class="ctl-btn" data-mlayer="sa2" aria-pressed="false">Communities (SA2)</button>
-          <button type="button" class="ctl-btn" data-mlayer="fac" aria-pressed="false">Facilities Only</button>
+        <div class="view-toggle-bar" role="group" aria-label="Map view mode and overlays">
+          <span class="view-toggle-lbl">Map View:</span>
+          <button type="button" class="ctl-btn" data-mlayer="sources" aria-pressed="true">Primary Sources + Plumes</button>
+          <button type="button" class="ctl-btn" data-mlayer="sa2" aria-pressed="false">Suburb Dots (SA2)</button>
+          <button type="button" class="ctl-btn" data-mlayer="both" aria-pressed="false">Both</button>
           <button type="button" class="ctl-btn" id="env-hosp-toggle" aria-pressed="false" title="Overlay Australia's 663 public hospitals (AIHW MyHospitals) on the pollution map">+ Public Hospitals</button>
-          <span class="view-toggle-lbl" style="margin-left:0.5rem">Metric:</span>
+          <span class="view-toggle-lbl" id="env-metric-lbl" style="margin-left:0.5rem">Suburb Metric:</span>
           <button type="button" class="ctl-btn" data-mmetric="deaths" aria-pressed="true">Annual Deaths</button>
           <button type="button" class="ctl-btn" data-mmetric="rate" aria-pressed="false">Per-Capita (/100k)</button>
         </div>
 
         <div class="controls-bar env-map-jumpbar">
-          <input class="ctl-input" id="env-map-jump" type="search" list="env-map-datalist" placeholder="Jump on map to suburb, SA2, facility, or hospital (e.g. Eraring, Mount Isa, Wollongong)…" autocomplete="off">
+          <input class="ctl-input" id="env-map-jump" type="search" list="env-map-datalist" placeholder="Jump on map to facility, suburb, SA2, or hospital (e.g. Eraring, Mount Isa, Wollongong)…" autocomplete="off">
           <datalist id="env-map-datalist"></datalist>
           <button type="button" class="ctl-btn" id="env-map-jump-go">Zoom to Location</button>
           <button type="button" class="ctl-btn" id="env-map-reset">Reset Australia View</button>
@@ -1234,14 +1234,26 @@ const ENV_BODY = `
 
         <figure class="figure-block env-map-figure">
           <figcaption class="figure-head">
-            <h2 class="figure-title" id="env-map-title">Estimated Annual Premature Deaths from Industrial Air Pollution — Australia</h2>
-            <p class="figure-sub" id="env-map-sub">Drag to pan, scroll or use + / &minus; to zoom down to suburb level, and click any SA2 circle, facility diamond, or hospital pin for full stats.</p>
+            <h2 class="figure-title" id="env-map-title">Primary Industrial Sources of Premature Air-Pollution Deaths — Australia</h2>
+            <p class="figure-sub" id="env-map-sub">Proportional markers show Australia's highest-impact industrial emitters coloured by sector; click any facility to reveal its modeled 50% and 80% mortality reach rings, or switch to Suburb Dots (SA2) to inspect local communities.</p>
           </figcaption>
           <div class="env-map-wrap env-leaflet-host" id="env-mort-map" aria-label="Interactive pan-and-zoom map of estimated Australian industrial air-pollution mortality"></div>
           <div class="env-map-legend" id="env-map-legend"></div>
           <div class="figure-foot">
             <span>Sources: DCCEEW NPI (2024/25) &middot; ABS 2024 SA2 ERP &middot; WHO 2021 AQG (RR 1.08 / 10 &micro;g/m&sup3;) &middot; Basemap &copy; Esri / OSM</span>
             <span id="env-map-range">Uncertainty band: 0.65&times;&ndash;1.45&times; central estimate</span>
+          </div>
+        </figure>
+
+        <figure class="figure-block" id="env-closure-block" style="margin-bottom:1.35rem;">
+          <figcaption class="figure-head">
+            <h2 class="figure-title">Projected Mortality Drop as Announced Coal Power Stations Retire (2025&ndash;2040)</h2>
+            <p class="figure-sub">Modeled national industrial PM2.5 premature deaths/year if AEMO-announced coal retirement dates hold (holding non-coal industry constant). Every year an aging station like Eraring (144 deaths/yr) or Bayswater (106/yr) stays open carries a measurable mortality toll.</p>
+          </figcaption>
+          <div class="figure-svg-wrap" id="env-closure-chart"></div>
+          <div class="figure-foot">
+            <span>Retirement dates: AEMO 2024 ISP &amp; operator announcements (subject to state reliability extensions)</span>
+            <span id="env-closure-foot">Projected saving by 2035: ~455 lives/yr (~5,235 QLARs/yr)</span>
           </div>
         </figure>
 
