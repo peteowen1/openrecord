@@ -50,7 +50,7 @@ function copyDir(from, to) {
   }
 }
 
-function renderPage({ title, description, canonicalPath, navKey, body, script = null, noindex = false }) {
+function renderPage({ title, description, canonicalPath, navKey, body, script = null, noindex = false, extraHead = '', extraBodyEnd = '' }) {
   const fullTitle = canonicalPath === '/' ? 'Open Record — Australian public data & records' : `${title} — Open Record`;
   const navLinks = [
     ...NAV,
@@ -81,7 +81,8 @@ function renderPage({ title, description, canonicalPath, navKey, body, script = 
   <link rel="preload" href="/fonts/source-serif-4-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/libre-franklin-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles/fonts.css">
-  <link rel="stylesheet" href="/styles/almanac.css?v=8">
+  <link rel="stylesheet" href="/styles/almanac.css?v=10">
+  ${extraHead}
   <script>
     (function () {
       try {
@@ -172,8 +173,9 @@ ${body}
     </div>
   </footer>
 
-  <script type="module" src="/js/core.js?v=8"></script>
-  ${script ? `<script type="module" src="/js/${script}?v=8"></script>` : ''}
+  ${extraBodyEnd}
+  <script type="module" src="/js/core.js?v=10"></script>
+  ${script ? `<script type="module" src="/js/${script}?v=10"></script>` : ''}
 </body>
 </html>
 `;
@@ -1217,20 +1219,28 @@ const ENV_BODY = `
           <button type="button" class="ctl-btn" data-mlayer="both" aria-pressed="true">Communities + Facilities</button>
           <button type="button" class="ctl-btn" data-mlayer="sa2" aria-pressed="false">Communities (SA2)</button>
           <button type="button" class="ctl-btn" data-mlayer="fac" aria-pressed="false">Facilities Only</button>
-          <span class="view-toggle-lbl" style="margin-left:0.6rem">Bubble Metric:</span>
+          <button type="button" class="ctl-btn" id="env-hosp-toggle" aria-pressed="false" title="Overlay Australia's 663 public hospitals (AIHW MyHospitals) on the pollution map">+ Public Hospitals</button>
+          <span class="view-toggle-lbl" style="margin-left:0.5rem">Metric:</span>
           <button type="button" class="ctl-btn" data-mmetric="deaths" aria-pressed="true">Annual Deaths</button>
-          <button type="button" class="ctl-btn" data-mmetric="rate" aria-pressed="false">Per-Capita Risk (/100k)</button>
+          <button type="button" class="ctl-btn" data-mmetric="rate" aria-pressed="false">Per-Capita (/100k)</button>
+        </div>
+
+        <div class="controls-bar env-map-jumpbar">
+          <input class="ctl-input" id="env-map-jump" type="search" list="env-map-datalist" placeholder="Jump on map to suburb, SA2, facility, or hospital (e.g. Eraring, Mount Isa, Wollongong)…" autocomplete="off">
+          <datalist id="env-map-datalist"></datalist>
+          <button type="button" class="ctl-btn" id="env-map-jump-go">Zoom to Location</button>
+          <button type="button" class="ctl-btn" id="env-map-reset">Reset Australia View</button>
         </div>
 
         <figure class="figure-block env-map-figure">
           <figcaption class="figure-head">
             <h2 class="figure-title" id="env-map-title">Estimated Annual Premature Deaths from Industrial Air Pollution — Australia</h2>
-            <p class="figure-sub" id="env-map-sub">Warm circles show affected ABS SA2 communities; navy diamonds mark the highest-impact NPI industrial facilities. Hover any point for details or click a table row below to zoom straight to it.</p>
+            <p class="figure-sub" id="env-map-sub">Drag to pan, scroll or use + / &minus; to zoom down to suburb level, and click any SA2 circle, facility diamond, or hospital pin for full stats.</p>
           </figcaption>
-          <div class="figure-svg-wrap env-map-wrap" id="env-mort-map" aria-label="Interactive map of estimated Australian industrial air-pollution mortality"></div>
+          <div class="env-map-wrap env-leaflet-host" id="env-mort-map" aria-label="Interactive pan-and-zoom map of estimated Australian industrial air-pollution mortality"></div>
           <div class="env-map-legend" id="env-map-legend"></div>
           <div class="figure-foot">
-            <span>Sources: DCCEEW NPI (2024/25) &middot; ABS 2024 SA2 ERP &amp; ASGS2021 Boundaries &middot; WHO 2021 AQG (RR 1.08 / 10 &micro;g/m&sup3;)</span>
+            <span>Sources: DCCEEW NPI (2024/25) &middot; ABS 2024 SA2 ERP &middot; WHO 2021 AQG (RR 1.08 / 10 &micro;g/m&sup3;) &middot; Basemap &copy; Esri / OSM</span>
             <span id="env-map-range">Uncertainty band: 0.65&times;&ndash;1.45&times; central estimate</span>
           </div>
         </figure>
@@ -1858,6 +1868,7 @@ copyDir(path.join(SRC, 'fonts'), path.join(DIST, 'fonts'));
 copyDir(path.join(SRC, 'assets'), path.join(DIST, 'assets'));
 copyDir(path.join(SRC, 'styles'), path.join(DIST, 'styles'));
 copyDir(path.join(SRC, 'js'), path.join(DIST, 'js'));
+copyDir(path.join(SRC, 'vendor'), path.join(DIST, 'vendor'));
 
 const PAGES = [
   {
@@ -1918,10 +1929,12 @@ const PAGES = [
     out: 'environment/index.html',
     canonicalPath: '/environment/',
     title: 'Environment',
-    description: 'National Pollutant Inventory industrial air and heavy-metal emissions across 2,514 Australian facilities and 923 postcodes.',
+    description: 'Interactive Australian industrial air-pollution mortality map and National Pollutant Inventory emissions across 2,514 facilities and 2,414 ABS SA2 communities.',
     navKey: 'environment',
     body: ENV_BODY,
     script: 'desk-environment.js',
+    extraHead: '<link rel="stylesheet" href="/vendor/leaflet/leaflet.css?v=1">',
+    extraBodyEnd: '<script src="/vendor/leaflet/leaflet.js?v=1"></script>',
   },
   {
     out: 'crosslinks/index.html',

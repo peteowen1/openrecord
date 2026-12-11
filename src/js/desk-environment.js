@@ -13,83 +13,40 @@ import {
 
 let data = null;
 let mort = null;
+let hospitalsData = null;
 
-const ZOOM_PRESETS = {
-  all: {
-    label: 'Australia',
-    lonMin: 112.0,
-    lonMax: 155.0,
-    latMin: -44.2,
-    latMax: -9.8,
-    gridStep: 10,
-  },
-  nsw: {
-    label: 'NSW · Hunter, Sydney & Illawarra',
-    lonMin: 149.2,
-    lonMax: 152.8,
-    latMin: -34.9,
-    latMax: -32.0,
-    gridStep: 1,
-  },
-  vic: {
-    label: 'VIC · Latrobe Valley & Greater Melbourne',
-    lonMin: 144.0,
-    lonMax: 147.6,
-    latMin: -38.9,
-    latMax: -37.2,
-    gridStep: 1,
-  },
-  qld_se: {
-    label: 'QLD · South East, Darling Downs & Gladstone',
-    lonMin: 149.8,
-    lonMax: 153.8,
-    latMin: -28.3,
-    latMax: -23.2,
-    gridStep: 1,
-  },
-  mt_isa: {
-    label: 'QLD · Mount Isa Industrial Corridor',
-    lonMin: 138.2,
-    lonMax: 141.0,
-    latMin: -21.7,
-    latMax: -19.8,
-    gridStep: 1,
-  },
-  wa: {
-    label: 'WA · Perth, Kwinana & Collie',
-    lonMin: 114.9,
-    lonMax: 117.3,
-    latMin: -33.9,
-    latMax: -31.5,
-    gridStep: 1,
-  },
-  sa: {
-    label: 'SA · Adelaide, Port Pirie & Whyalla',
-    lonMin: 136.6,
-    lonMax: 139.6,
-    latMin: -35.4,
-    latMax: -32.5,
-    gridStep: 1,
-  },
+// Leaflet map & layer handles
+let lmap = null;
+let baseTileLayer = null;
+let labelTileLayer = null;
+let sa2Renderer = null;
+let sa2Layer = null;
+let facLayer = null;
+let hospLayer = null;
+let jumpIndex = [];
+const markerByKey = new Map();
+
+const POPUP_OPTS = {
+  maxWidth: 280,
+  autoPanPaddingTopLeft: [48, 16],
+  autoPanPaddingBottomRight: [16, 16],
 };
 
-const STATE_LABEL_POS = [
-  { state: 'WA', lon: 122.2, lat: -25.2 },
-  { state: 'NT', lon: 133.4, lat: -19.5 },
-  { state: 'SA', lon: 135.4, lat: -29.8 },
-  { state: 'QLD', lon: 144.6, lat: -22.5 },
-  { state: 'NSW', lon: 146.8, lat: -32.3 },
-  { state: 'VIC', lon: 143.6, lat: -36.8 },
-  { state: 'TAS', lon: 146.6, lat: -42.1 },
-];
+const ZOOM_PRESETS = {
+  all: { label: 'Australia', center: [-27.5, 134.2], zoom: 4 },
+  nsw: { label: 'NSW · Hunter, Sydney & Illawarra', center: [-33.35, 151.1], zoom: 8 },
+  vic: { label: 'VIC · Latrobe Valley & Melbourne', center: [-38.05, 145.75], zoom: 8 },
+  qld_se: { label: 'QLD · South East & Gladstone', center: [-25.9, 151.8], zoom: 7 },
+  mt_isa: { label: 'QLD · Mount Isa Industrial Corridor', center: [-20.73, 139.49], zoom: 11 },
+  wa: { label: 'WA · Perth, Kwinana & Collie', center: [-32.7, 116.0], zoom: 8 },
+  sa: { label: 'SA · Adelaide, Port Pirie & Whyalla', center: [-33.85, 138.1], zoom: 8 },
+};
 
 const state = {
-  // Mortality map & table
   mZoom: 'all',
-  mCustomBox: null,
-  mFocus: null, // { lat, lon, label }
   mLayer: 'both', // 'both' | 'sa2' | 'fac'
   mMetric: 'deaths', // 'deaths' | 'rate'
+  showHospitals: false,
   mTab: 'facilities', // 'facilities' | 'communities' | 'industries' | 'states'
   mSearch: '',
   mState: '',
@@ -391,44 +348,7 @@ const MORT_VIEWS = {
   },
 };
 
-/* ── FLOATING MAP TOOLTIP ── */
-let mapTipEl = null;
-function ensureMapTip() {
-  if (!mapTipEl) {
-    mapTipEl = document.createElement('div');
-    mapTipEl.className = 'ql-tooltip';
-    mapTipEl.id = 'env-map-tip';
-    document.body.appendChild(mapTipEl);
-  }
-  return mapTipEl;
-}
-
-function showMapTip(html, ev) {
-  const el = ensureMapTip();
-  el.innerHTML = html;
-  el.classList.add('is-on');
-  positionMapTip(ev);
-}
-
-function positionMapTip(ev) {
-  if (!mapTipEl) return;
-  const pad = 14;
-  const tw = mapTipEl.offsetWidth || 280;
-  const th = mapTipEl.offsetHeight || 110;
-  let x = ev.clientX + pad;
-  let y = ev.clientY - th / 2;
-  if (x + tw + 10 > window.innerWidth) x = ev.clientX - tw - pad;
-  if (y < 10) y = 10;
-  if (y + th + 10 > window.innerHeight) y = window.innerHeight - th - 10;
-  mapTipEl.style.left = `${x}px`;
-  mapTipEl.style.top = `${y}px`;
-}
-
-function hideMapTip() {
-  if (mapTipEl) mapTipEl.classList.remove('is-on');
-}
-
-/* ── COLOUR SCALE FOR SA2 BUBBLES ── */
+/* ── COLOUR SCALE & LEGEND ── */
 function bubbleColor(val, metric) {
   if (metric === 'rate') {
     if (val >= 20) return '#7C1B15';
@@ -469,267 +389,331 @@ function renderMapLegend() {
       ${stops.map(([c, lbl]) => `<span><span class="env-leg-swatch" style="background:${c}"></span>${lbl}</span>`).join('')}
     </span>
     <span class="env-leg-group">
-      <span><span class="env-leg-diamond"></span>NPI Facility (sized by est. deaths/yr)</span>
+      <span><span class="env-leg-diamond"></span>NPI Facility</span>
+      ${state.showHospitals ? '<span><span class="env-leg-hosp">+</span>Public Hospital</span>' : ''}
     </span>
   `;
 }
 
-/* ── INTERACTIVE CARTOGRAPHIC SVG MAP ── */
-function renderMortalityMap() {
-  const wrap = document.getElementById('env-mort-map');
-  if (!wrap || !mort) return;
-
-  const box = state.mCustomBox || ZOOM_PRESETS[state.mZoom] || ZOOM_PRESETS.all;
-  const W = 960;
-  const H = 560;
-  const padX = 28;
-  const padY = 22;
-
-  const midLat = (box.latMin + box.latMax) / 2;
-  const cosLat = Math.cos((midLat * Math.PI) / 180);
-  const spanLon = Math.max(0.4, (box.lonMax - box.lonMin) * cosLat);
-  const spanLat = Math.max(0.4, box.latMax - box.latMin);
-
-  const scale = Math.min((W - padX * 2) / spanLon, (H - padY * 2) / spanLat);
-  const usedW = spanLon * scale;
-  const usedH = spanLat * scale;
-  const offX = (W - usedW) / 2;
-  const offY = (H - usedH) / 2;
-
-  const projX = (lon) => offX + (lon - box.lonMin) * cosLat * scale;
-  const projY = (lat) => offY + (box.latMax - lat) * scale;
-  const inView = (lon, lat, m = 0.08) =>
-    lon >= box.lonMin - m && lon <= box.lonMax + m && lat >= box.latMin - m && lat <= box.latMax + m;
-
-  // Dynamic figure title
+function updateMapTitle(regionLabel) {
   const metricTitle =
     state.mMetric === 'rate'
       ? 'Estimated Per-Capita Industrial Air-Pollution Mortality Risk (/100k)'
       : 'Estimated Annual Premature Deaths from Industrial Air Pollution';
-  setText('env-map-title', `${metricTitle} — ${box.label}`);
+  setText('env-map-title', `${metricTitle} — ${regionLabel || 'Australia'}`);
+}
 
-  // Graticule
-  const step = box.gridStep || 5;
-  const gridParts = [];
-  const startLon = Math.ceil(box.lonMin / step) * step;
-  for (let lon = startLon; lon <= box.lonMax; lon += step) {
-    const x = projX(lon).toFixed(1);
-    gridParts.push(`<line class="env-map-grid" x1="${x}" y1="0" x2="${x}" y2="${H}"/>`);
-  }
-  const startLat = Math.ceil(box.latMin / step) * step;
-  for (let lat = startLat; lat <= box.latMax; lat += step) {
-    const y = projY(lat).toFixed(1);
-    gridParts.push(`<line class="env-map-grid" x1="0" y1="${y}" x2="${W}" y2="${y}"/>`);
-  }
+/* ── LEAFLET INTERACTIVE PAN & ZOOM SLIPPY MAP ── */
+function applyBasemapTiles() {
+  if (!lmap || !window.L) return;
+  const L = window.L;
+  const dark = document.documentElement.dataset.theme === 'dark';
+  const baseUrl = dark
+    ? 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}'
+    : 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}';
+  const refUrl = dark
+    ? 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}'
+    : 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}';
 
-  // State polygons
-  const statePaths = (mort.australia_outline || [])
-    .map((st) => {
-      const d = (st.rings || [])
-        .map((ring) =>
-          ring
-            .map((pt, idx) => `${idx === 0 ? 'M' : 'L'}${projX(pt[0]).toFixed(1)},${projY(pt[1]).toFixed(1)}`)
-            .join('') + 'Z'
-        )
-        .join(' ');
-      return `<path class="env-map-state" d="${d}" data-state="${esc(st.state)}"/>`;
-    })
+  if (baseTileLayer) lmap.removeLayer(baseTileLayer);
+  if (labelTileLayer) lmap.removeLayer(labelTileLayer);
+
+  baseTileLayer = L.tileLayer(baseUrl, {
+    maxZoom: 16,
+    attribution: 'Tiles &copy; Esri',
+  }).addTo(lmap);
+
+  labelTileLayer = L.tileLayer(refUrl, {
+    maxZoom: 16,
+    pane: 'labelPane',
+    opacity: 0.88,
+    updateWhenZooming: false,
+    keepBuffer: 1,
+  }).addTo(lmap);
+}
+
+function initLeafletMap() {
+  const host = document.getElementById('env-mort-map');
+  if (!host || !window.L || lmap) return;
+  const L = window.L;
+
+  lmap = L.map(host, {
+    center: ZOOM_PRESETS.all.center,
+    zoom: ZOOM_PRESETS.all.zoom,
+    minZoom: 3,
+    maxZoom: 15,
+    scrollWheelZoom: true,
+    zoomControl: true,
+  });
+  if (lmap.attributionControl) lmap.attributionControl.setPrefix('Leaflet');
+
+  // Explicit panes: base tiles (200) -> SA2 bubbles (410) -> reference labels (420) -> facilities (430) -> hospitals (450)
+  lmap.createPane('sa2Pane');
+  lmap.getPane('sa2Pane').style.zIndex = 410;
+  lmap.createPane('labelPane');
+  lmap.getPane('labelPane').style.zIndex = 420;
+  lmap.getPane('labelPane').style.pointerEvents = 'none';
+  lmap.createPane('facPane');
+  lmap.getPane('facPane').style.zIndex = 430;
+  lmap.createPane('hospPane');
+  lmap.getPane('hospPane').style.zIndex = 450;
+
+  sa2Renderer = L.svg({ pane: 'sa2Pane' });
+  applyBasemapTiles();
+
+  sa2Layer = L.layerGroup().addTo(lmap);
+  facLayer = L.layerGroup().addTo(lmap);
+  hospLayer = L.layerGroup();
+
+  // Keep SA2 circle radii nicely proportioned as the user zooms in & out
+  lmap.on('zoomend', () => {
+    const z = lmap.getZoom();
+    const scale = z <= 5 ? 1.0 : z <= 7 ? 1.25 : z <= 9 ? 1.55 : 1.85;
+    sa2Layer.eachLayer((layer) => {
+      if (layer._baseRadius) layer.setRadius(layer._baseRadius * scale);
+    });
+  });
+
+  // Delegate "Zoom in closer (+)" button clicks inside Leaflet popups
+  host.addEventListener('click', (ev) => {
+    const btn = ev.target.closest?.('.env-pop-zoombtn');
+    if (!btn) return;
+    const lat = Number(btn.dataset.lat);
+    const lon = Number(btn.dataset.lon);
+    if (!Number.isNaN(lat) && !Number.isNaN(lon)) {
+      const nextZoom = Math.min(13, Math.max(lmap.getZoom() + 2, 11));
+      lmap.flyTo([lat, lon], nextZoom, { duration: 0.6 });
+    }
+  });
+
+  // Sync dark/light tiles whenever user toggles Dark mode
+  new MutationObserver(() => applyBasemapTiles()).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-theme'],
+  });
+}
+
+function buildJumpList() {
+  const dl = document.getElementById('env-map-datalist');
+  if (!dl || !mort) return;
+  jumpIndex = [];
+  for (const f of mort.top_facilities || []) {
+    jumpIndex.push({
+      label: `${f.facility} (${f.state}) — Facility`,
+      search: `${f.facility} ${f.company} ${f.suburb} ${f.postcode} ${f.state}`.toLowerCase(),
+      lat: f.lat,
+      lon: f.lon,
+      zoom: 11,
+      key: `fac:${f.facility}`,
+    });
+  }
+  for (const r of mort.sa2_hotspots || []) {
+    jumpIndex.push({
+      label: `${r.name} (${r.state}) — SA2 Community`,
+      search: `${r.name} ${r.state} ${r.top_facility}`.toLowerCase(),
+      lat: r.lat,
+      lon: r.lon,
+      zoom: 11,
+      key: `sa2:${r.code}`,
+    });
+  }
+  if (hospitalsData?.hospitals) {
+    for (const h of hospitalsData.hospitals) {
+      if (h.latitude == null || h.longitude == null) continue;
+      jumpIndex.push({
+        label: `${h.hospital_name} (${h.state}) — Public Hospital`,
+        search: `${h.hospital_name} ${h.state} ${h.lhn || ''}`.toLowerCase(),
+        lat: Number(h.latitude),
+        lon: Number(h.longitude),
+        zoom: 12,
+        key: `hosp:${h.hospital_name}`,
+      });
+    }
+  }
+  dl.innerHTML = jumpIndex
+    .slice(0, 750)
+    .map((item) => `<option value="${esc(item.label)}"></option>`)
     .join('');
+}
 
-  // State abbreviations (only on national view)
-  const stateLabels =
-    state.mZoom === 'all' && !state.mCustomBox
-      ? STATE_LABEL_POS.map(
-          (p) =>
-            `<text class="env-map-stlbl" x="${projX(p.lon).toFixed(1)}" y="${projY(p.lat).toFixed(1)}" text-anchor="middle">${p.state}</text>`
-        ).join('')
-      : '';
+function renderMapLayers() {
+  if (!lmap || !mort || !window.L) return;
+  const L = window.L;
+  sa2Layer.clearLayers();
+  facLayer.clearLayers();
+  markerByKey.clear();
 
-  const zoomBoost = state.mZoom === 'all' && !state.mCustomBox ? 1.0 : 1.45;
   const isRate = state.mMetric === 'rate';
+  const z = lmap.getZoom();
+  const zScale = z <= 5 ? 1.0 : z <= 7 ? 1.25 : z <= 9 ? 1.55 : 1.85;
 
-  // SA2 community bubbles
-  const visibleSa2 =
-    state.mLayer === 'fac'
-      ? []
-      : (mort.sa2_hotspots || [])
-          .filter((r) => inView(r.lon, r.lat, 0.25))
-          .sort((a, b) => (isRate ? a.rate_per_100k - b.rate_per_100k : a.deaths - b.deaths));
-
-  const sa2Circles = visibleSa2
-    .map((r, idx) => {
+  // 1. SA2 Community Bubbles
+  if (state.mLayer !== 'fac') {
+    const sortedSa2 = [...(mort.sa2_hotspots || [])].sort((a, b) =>
+      isRate ? a.rate_per_100k - b.rate_per_100k : a.deaths - b.deaths
+    );
+    for (const r of sortedSa2) {
       const val = isRate ? r.rate_per_100k : r.deaths;
-      const cx = projX(r.lon).toFixed(1);
-      const cy = projY(r.lat).toFixed(1);
-      const rawR = isRate
-        ? Math.max(2.6, Math.min(18, Math.sqrt(Math.max(0.5, val)) * 2.15))
-        : Math.max(2.6, Math.min(20, Math.sqrt(Math.max(0.08, val)) * 5.2));
-      const rad = (rawR * zoomBoost).toFixed(1);
+      const baseR = isRate
+        ? Math.max(4.5, Math.min(18, Math.sqrt(Math.max(0.5, val)) * 2.2))
+        : Math.max(4.5, Math.min(20, Math.sqrt(Math.max(0.08, val)) * 5.4));
       const fill = bubbleColor(val, state.mMetric);
-      return `<circle class="env-map-sa2" data-sa2-idx="${idx}" cx="${cx}" cy="${cy}" r="${rad}" fill="${fill}" fill-opacity="0.72" stroke="rgba(124,27,21,0.45)" stroke-width="0.7"/>`;
-    })
-    .join('');
-
-  // Facility diamond markers
-  const visibleFac =
-    state.mLayer === 'sa2'
-      ? []
-      : (mort.top_facilities || [])
-          .filter((f) => inView(f.lon, f.lat, 0.25))
-          .sort((a, b) => a.deaths_central - b.deaths_central);
-
-  const facMarks = visibleFac
-    .map((f, idx) => {
-      const x = projX(f.lon);
-      const y = projY(f.lat);
-      const sz = Math.max(3.6, Math.min(11.5, Math.sqrt(Math.max(0.5, f.deaths_central)) * 0.92)) * (zoomBoost > 1 ? 1.2 : 1.0);
-      const pts = `${x.toFixed(1)},${(y - sz).toFixed(1)} ${(x + sz).toFixed(1)},${y.toFixed(1)} ${x.toFixed(1)},${(y + sz).toFixed(1)} ${(x - sz).toFixed(1)},${y.toFixed(1)}`;
-      return `<polygon class="env-map-fac" data-fac-idx="${idx}" points="${pts}"/>`;
-    })
-    .join('');
-
-  // Focus ring (if user clicked a table row)
-  let focusSvg = '';
-  if (state.mFocus && inView(state.mFocus.lon, state.mFocus.lat, 0.2)) {
-    const fx = projX(state.mFocus.lon).toFixed(1);
-    const fy = projY(state.mFocus.lat).toFixed(1);
-    focusSvg = `<circle class="env-map-focus-ring" cx="${fx}" cy="${fy}" r="22"/><circle class="env-map-focus-ring" cx="${fx}" cy="${fy}" r="11"/>`;
-  }
-
-  // Collision-checked editorial callout labels
-  const placedBoxes = [];
-  const tryPlaceLabel = (x, y, text, sub, anchor = 'start') => {
-    const estW = Math.max(text.length * 6.0, (sub || '').length * 5.2) + 10;
-    const estH = sub ? 25 : 14;
-    const offsets =
-      anchor === 'end'
-        ? [
-            [-16 - estW, -estH / 2],
-            [16, -estH / 2],
-            [-estW / 2, -estH - 12],
-            [-estW / 2, 13],
-          ]
-        : [
-            [16, -estH / 2],
-            [-16 - estW, -estH / 2],
-            [-estW / 2, -estH - 12],
-            [-estW / 2, 13],
-          ];
-    for (const [dx, dy] of offsets) {
-      const bx1 = x + dx;
-      const by1 = y + dy;
-      const bx2 = bx1 + estW;
-      const by2 = by1 + estH;
-      if (bx1 < 8 || bx2 > W - 8 || by1 < 10 || by2 > H - 8) continue;
-      const hit = placedBoxes.some((b) => !(bx2 < b.x1 - 4 || bx1 > b.x2 + 4 || by2 < b.y1 - 3 || by1 > b.y2 + 3));
-      if (!hit) {
-        placedBoxes.push({ x1: bx1, y1: by1, x2: bx2, y2: by2 });
-        const lx = bx1 + 2;
-        const ly = by1 + 11;
-        return `<g><text class="env-map-label" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}">${esc(text)}</text>${
-          sub ? `<text class="env-map-label-sub" x="${lx.toFixed(1)}" y="${(ly + 11).toFixed(1)}">${esc(sub)}</text>` : ''
-        }</g>`;
-      }
-    }
-    return '';
-  };
-
-  const labelCandidates = [];
-  if (state.mZoom === 'all' && !state.mCustomBox) {
-    // Hand-curated iconic hubs across Australia (with live model numbers!)
-    const findFac = (kw) => (mort.top_facilities || []).find((f) => f.facility.toLowerCase().includes(kw));
-    const findSa2 = (kw) => (mort.sa2_hotspots || []).find((r) => r.name.toLowerCase().includes(kw));
-    const hubSpecs = [
-      { fac: findFac('eraring'), label: 'Hunter / Eraring', sub: (f) => `${fmtDec(f.deaths_central, 0)}/yr (Eraring)` },
-      { fac: findFac('loy yang'), label: 'Latrobe Valley', sub: (f) => `${fmtDec(f.deaths_central, 0)}/yr (Loy Yang)` },
-      { sa2: findSa2('mount isa'), label: 'Mount Isa', sub: (r) => `${fmtDec(r.deaths, 1)}/yr · ${fmtDec(r.rate_per_100k, 0)}/100k` },
-      { fac: findFac('tarong'), label: 'SE QLD / Tarong', sub: (f) => `${fmtDec(f.deaths_central, 0)}/yr` },
-      { fac: findFac('gladstone power'), label: 'Gladstone', sub: (f) => `${fmtDec(f.deaths_central, 0)}/yr` },
-      { fac: findFac('port kembla'), label: 'Port Kembla', sub: (f) => `${fmtDec(f.deaths_central, 0)}/yr` },
-      { fac: findFac('muja'), label: 'Collie / Perth', sub: (f) => `${fmtDec(f.deaths_central, 0)}/yr (Muja)` },
-      { fac: findFac('port pirie'), label: 'Port Pirie / SA', sub: (f) => `${fmtDec(f.deaths_central, 1)}/yr` },
-    ];
-    for (const h of hubSpecs) {
-      if (h.fac) {
-        const anchor = h.label.includes('Port Kembla') || h.label.includes('Latrobe') || h.label.includes('Collie') || h.label.includes('Port Pirie') ? 'start' : 'end';
-        labelCandidates.push({ lon: h.fac.lon, lat: h.fac.lat, text: h.label, sub: h.sub(h.fac), anchor });
-      } else if (h.sa2) {
-        labelCandidates.push({ lon: h.sa2.lon, lat: h.sa2.lat, text: h.label, sub: h.sub(h.sa2), anchor: 'start' });
-      }
-    }
-  } else {
-    // Regional view: label top facilities + top SA2s inside the zoomed viewport
-    const topF = [...visibleFac].sort((a, b) => b.deaths_central - a.deaths_central).slice(0, 7);
-    for (const f of topF) {
-      const shortName = f.facility
-        .replace(/BlueScope Steel /i, '')
-        .replace(/ Power Station| Smelter| Refinery| Steelworks| Cement Works/gi, '')
-        .trim()
-        .slice(0, 26);
-      labelCandidates.push({ lon: f.lon, lat: f.lat, text: shortName, sub: `${fmtDec(f.deaths_central, 1)} deaths/yr`, anchor: 'start' });
-    }
-    const topS = [...visibleSa2].sort((a, b) => (isRate ? b.rate_per_100k - a.rate_per_100k : b.deaths - a.deaths)).slice(0, 5);
-    for (const r of topS) {
-      const sub = isRate ? `${fmtDec(r.rate_per_100k, 1)}/100k` : `${fmtDec(r.deaths, 2)}/yr`;
-      labelCandidates.push({ lon: r.lon, lat: r.lat, text: r.name.slice(0, 22), sub, anchor: 'end' });
+      const circle = L.circleMarker([r.lat, r.lon], {
+        renderer: sa2Renderer,
+        pane: 'sa2Pane',
+        radius: baseR * zScale,
+        fillColor: fill,
+        fillOpacity: 0.72,
+        color: '#7C1B15',
+        weight: 0.85,
+        opacity: 0.65,
+      });
+      circle._baseRadius = baseR;
+      circle.bindTooltip(
+        `<strong>${esc(r.name)}</strong> (${esc(r.state)}) · ${fmtDec(r.deaths, 2)}/yr · ${fmtDec(r.rate_per_100k, 1)}/100k`,
+        { direction: 'top', className: 'env-hover-tip', offset: [0, -6] }
+      );
+      circle.bindPopup(`
+        <div class="env-pop-kicker">ABS SA2 Community · ${esc(r.state)}</div>
+        <h3 class="env-pop-title">${esc(r.name)}</h3>
+        <div class="env-pop-stat">~${fmtDec(r.deaths, 2)} est. deaths / yr <span style="font-weight:400;color:var(--ink-muted)">(${fmtDec(r.deaths_low, 1)}–${fmtDec(r.deaths_high, 1)})</span></div>
+        <div class="env-pop-meta">
+          Per-capita risk: <strong>${fmtDec(r.rate_per_100k, 1)} / 100k</strong> · +${fmtDec(r.pm25_ugm3, 2)} µg/m³ PM2.5<br>
+          2024 Population: ${fmtInt(r.pop)} · Life-years lost: ${fmtDec(r.qlars, 1)} QLARs/yr
+        </div>
+        <hr class="env-pop-rule">
+        <div class="env-pop-meta">Primary source: <strong>${esc(r.top_facility)}</strong> (${fmtInt(r.top_share_pct)}% share)</div>
+        <button type="button" class="env-pop-zoombtn" data-lat="${r.lat}" data-lon="${r.lon}">Zoom in closer (+)</button>
+      `, POPUP_OPTS);
+      circle.addTo(sa2Layer);
+      markerByKey.set(`sa2:${r.code}`, circle);
     }
   }
 
-  const labelSvg = labelCandidates
-    .map((c) => tryPlaceLabel(projX(c.lon), projY(c.lat), c.text, c.sub, c.anchor))
-    .join('');
-
-  wrap.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Map of estimated Australian industrial air-pollution mortality">
-    <g class="env-layer-grid">${gridParts.join('')}</g>
-    <g class="env-layer-states">${statePaths}</g>
-    <g class="env-layer-stlbls">${stateLabels}</g>
-    <g class="env-layer-sa2">${sa2Circles}</g>
-    <g class="env-layer-fac">${facMarks}</g>
-    <g class="env-layer-focus">${focusSvg}</g>
-    <g class="env-layer-labels">${labelSvg}</g>
-  </svg>`;
+  // 2. Top-120 NPI Facility Diamond Markers
+  if (state.mLayer !== 'sa2') {
+    const sortedFac = [...(mort.top_facilities || [])].sort((a, b) => a.deaths_central - b.deaths_central);
+    for (const f of sortedFac) {
+      const sz = Math.round(Math.max(8, Math.min(18, Math.sqrt(Math.max(0.5, f.deaths_central)) * 1.55)));
+      const icon = L.divIcon({
+        className: 'env-fac-icon',
+        html: '<div class="env-fac-pin"></div>',
+        iconSize: [sz, sz],
+        iconAnchor: [sz / 2, sz / 2],
+      });
+      const mk = L.marker([f.lat, f.lon], { pane: 'facPane', icon });
+      mk.bindTooltip(
+        `<strong>${esc(f.facility)}</strong> (${esc(f.state)}) · ~${fmtDec(f.deaths_central, 1)} deaths/yr`,
+        { direction: 'top', className: 'env-hover-tip', offset: [0, -sz / 2 - 3] }
+      );
+      mk.bindPopup(`
+        <div class="env-pop-kicker">NPI Industrial Facility · ${esc(f.state)}</div>
+        <h3 class="env-pop-title">${esc(f.facility)}</h3>
+        <div class="env-pop-meta" style="margin-bottom:0.32rem">${esc(f.company)} · ${esc(f.industry)}</div>
+        <div class="env-pop-stat">~${fmtDec(f.deaths_central, 1)} est. deaths / yr <span style="font-weight:400;color:var(--ink-muted)">(${fmtDec(f.deaths_low, 0)}–${fmtDec(f.deaths_high, 0)})</span></div>
+        <div class="env-pop-meta">
+          Life-years lost: <strong>${fmtInt(f.qlars_lost)} QLARs/yr</strong><br>
+          Air: ${fmtDec(f.pm25_t, 1)} t PM2.5 · ${fmtInt(f.so2_t)} t SO₂ · ${fmtInt(f.nox_t)} t NOx
+        </div>
+        <hr class="env-pop-rule">
+        <div class="env-pop-meta">Most impacted SA2: <strong>${esc(f.top_impacted_sa2)}</strong></div>
+        <button type="button" class="env-pop-zoombtn" data-lat="${f.lat}" data-lon="${f.lon}">Zoom in closer (+)</button>
+      `, POPUP_OPTS);
+      mk.addTo(facLayer);
+      markerByKey.set(`fac:${f.facility}`, mk);
+    }
+  }
 
   renderMapLegend();
+}
 
-  // Wire hover interactions
-  const svg = wrap.querySelector('svg');
-  if (!svg) return;
+async function toggleHospitalsOverlay() {
+  const btn = document.getElementById('env-hosp-toggle');
+  if (!lmap || !window.L) return;
+  const L = window.L;
+  state.showHospitals = !state.showHospitals;
+  if (btn) btn.setAttribute('aria-pressed', String(state.showHospitals));
 
-  svg.addEventListener('mousemove', (ev) => {
-    const facEl = ev.target.closest?.('[data-fac-idx]');
-    if (facEl) {
-      const f = visibleFac[Number(facEl.dataset.facIdx)];
-      if (f) {
-        showMapTip(
-          `<strong>${esc(f.facility)}</strong> (${esc(f.state)})<br>` +
-            `<span style="opacity:0.82">${esc(f.company)} · ${esc(f.industry)}</span><br>` +
-            `<strong>Est. deaths: ${fmtDec(f.deaths_central, 1)}/yr</strong> (range ${fmtDec(f.deaths_low, 0)}–${fmtDec(f.deaths_high, 0)})<br>` +
-            `Life-years lost: ${fmtInt(f.qlars_lost)} QLARs/yr<br>` +
-            `Air: ${fmtDec(f.pm25_t, 1)} t PM2.5 · ${fmtInt(f.so2_t)} t SO₂ · ${fmtInt(f.nox_t)} t NOx<br>` +
-            `<span style="opacity:0.85">Most impacted SA2: ${esc(f.top_impacted_sa2)}</span>`,
-          ev
-        );
-        return;
+  if (!state.showHospitals) {
+    lmap.removeLayer(hospLayer);
+    renderMapLegend();
+    return;
+  }
+
+  if (!hospitalsData) {
+    if (btn) btn.textContent = 'Loading hospitals…';
+    try {
+      hospitalsData = await fetchJson('aushealth/aushealth_index.json');
+      buildJumpList();
+    } catch (_) {
+      state.showHospitals = false;
+      if (btn) {
+        btn.setAttribute('aria-pressed', 'false');
+        btn.textContent = '+ Public Hospitals';
       }
+      return;
     }
-    const sa2El = ev.target.closest?.('[data-sa2-idx]');
-    if (sa2El) {
-      const r = visibleSa2[Number(sa2El.dataset.sa2Idx)];
-      if (r) {
-        showMapTip(
-          `<strong>${esc(r.name)}</strong> (${esc(r.state)} · SA2)<br>` +
-            `2024 Population: ${fmtInt(r.pop)}<br>` +
-            `<strong>Est. deaths: ${fmtDec(r.deaths, 2)}/yr</strong> (range ${fmtDec(r.deaths_low, 1)}–${fmtDec(r.deaths_high, 1)})<br>` +
-            `Per-capita risk: <strong>${fmtDec(r.rate_per_100k, 1)} / 100k</strong> · +${fmtDec(r.pm25_ugm3, 2)} µg/m³ PM2.5<br>` +
-            `<span style="opacity:0.85">Top source: ${esc(r.top_facility)} (${fmtInt(r.top_share_pct)}%)</span>`,
-          ev
-        );
-        return;
-      }
-    }
-    hideMapTip();
+    if (btn) btn.textContent = '+ Public Hospitals';
+  }
+
+  hospLayer.clearLayers();
+  const hospIcon = L.divIcon({
+    className: 'env-hosp-icon',
+    html: '<div class="env-hosp-pin">+</div>',
+    iconSize: [14, 14],
+    iconAnchor: [7, 7],
   });
-  svg.addEventListener('mouseleave', hideMapTip);
+  for (const h of hospitalsData.hospitals || []) {
+    if (h.latitude == null || h.longitude == null) continue;
+    const lat = Number(h.latitude);
+    const lon = Number(h.longitude);
+    const mk = L.marker([lat, lon], { pane: 'hospPane', icon: hospIcon });
+    mk.bindTooltip(
+      `<strong>${esc(h.hospital_name)}</strong> (${esc(h.state)})${h.ed_within_4h_pct != null ? ` · ED ≤4h: ${fmtPct(h.ed_within_4h_pct, 0)}` : ''}`,
+      { direction: 'top', className: 'env-hover-tip', offset: [0, -8] }
+    );
+    mk.bindPopup(`
+      <div class="env-pop-kicker">AIHW Public Hospital · ${esc(h.state)}</div>
+      <h3 class="env-pop-title">${esc(h.hospital_name)}</h3>
+      <div class="env-pop-stat is-hosp">${h.ed_within_4h_pct != null ? `ED ≤4h: ${fmtPct(h.ed_within_4h_pct, 0)}` : 'Public Hospital'}${h.ed_admitted_within_4h_pct != null ? ` · Admitted ≤4h: ${fmtPct(h.ed_admitted_within_4h_pct, 0)}` : ''}</div>
+      <div class="env-pop-meta">
+        ${esc(h.peer_group || '')}${h.lhn ? ` · ${esc(h.lhn)}` : ''}<br>
+        ED visits: ${h.ed_presentations ? fmtInt(h.ed_presentations) + '/yr' : '—'} · Admissions: ${h.total_admissions ? fmtInt(h.total_admissions) + '/yr' : '—'}
+      </div>
+      <button type="button" class="env-pop-zoombtn" data-lat="${lat}" data-lon="${lon}">Zoom in closer (+)</button>
+    `, POPUP_OPTS);
+    mk.addTo(hospLayer);
+    markerByKey.set(`hosp:${h.hospital_name}`, mk);
+  }
+  hospLayer.addTo(lmap);
+  renderMapLegend();
+}
+
+function flyToLocation(lat, lon, zoom, label, markerKey = null) {
+  if (!lmap) return;
+  updateMapTitle(label);
+  document.querySelectorAll('[data-mzoom]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+  lmap.flyTo([lat, lon], zoom, { duration: 0.75 });
+  document.getElementById('env-mort-map')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  if (markerKey && markerByKey.has(markerKey)) {
+    const mk = markerByKey.get(markerKey);
+    setTimeout(() => {
+      if (mk && mk.openPopup) mk.openPopup();
+    }, 650);
+  }
+}
+
+function runJumpSearch() {
+  const inp = document.getElementById('env-map-jump');
+  if (!inp || !jumpIndex.length) return;
+  const raw = inp.value.trim();
+  if (!raw) return;
+  const q = raw.toLowerCase();
+  const exact = jumpIndex.find((x) => x.label.toLowerCase() === q);
+  const hit = exact || jumpIndex.find((x) => x.search.includes(q));
+  if (hit) {
+    flyToLocation(hit.lat, hit.lon, hit.zoom, hit.label.split(' — ')[0], hit.key);
+  }
 }
 
 /* ── MORTALITY BREAKDOWN TABLE ── */
@@ -801,7 +785,7 @@ function renderMortTable() {
   const visible = sorted.slice(0, 120);
   tbody.innerHTML = visible
     .map((r, i) => {
-      const rowCls = spec.clickable ? ' class="env-loc-row" data-loc-idx="' + i + '" title="Click to zoom to this location on the map"' : '';
+      const rowCls = spec.clickable ? ' class="env-loc-row" data-loc-idx="' + i + '" title="Click to fly to this location on the map"' : '';
       return `<tr${rowCls}>${spec.cols
         .map((c) => {
           const dyn = c.cellClass ? c.cellClass(r) : '';
@@ -818,18 +802,8 @@ function renderMortTable() {
         const item = visible[Number(tr.dataset.locIdx)];
         if (!item || item.lat == null || item.lon == null) return;
         const label = item.facility || item.name || 'Selected location';
-        state.mCustomBox = {
-          label: `${label} (${item.state})`,
-          lonMin: item.lon - 1.6,
-          lonMax: item.lon + 1.6,
-          latMin: item.lat - 1.1,
-          latMax: item.lat + 1.1,
-          gridStep: 1,
-        };
-        state.mFocus = { lat: item.lat, lon: item.lon, label };
-        document.querySelectorAll('[data-mzoom]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
-        renderMortalityMap();
-        document.getElementById('env-mort-map')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const key = item.facility ? `fac:${item.facility}` : item.code ? `sa2:${item.code}` : null;
+        flyToLocation(item.lat, item.lon, 11, `${label} (${item.state})`, key);
       });
     });
   }
@@ -947,33 +921,60 @@ function renderFacilities() {
 }
 
 async function boot() {
-  initTabs(document);
+  initTabs(document, (targetId) => {
+    if (targetId === 'panel-mort' && lmap) {
+      setTimeout(() => lmap.invalidateSize(), 60);
+    }
+  });
   bindSortHeaders(document.getElementById('env-pc-table'), state.pcSort, renderPostcodes);
   renderFacHeader();
   renderMortHeader();
+  initLeafletMap();
 
   // Mortality map controls
   document.querySelectorAll('[data-mzoom]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      state.mZoom = btn.dataset.mzoom;
-      state.mCustomBox = null;
-      state.mFocus = null;
+      const k = btn.dataset.mzoom;
+      const preset = ZOOM_PRESETS[k];
+      if (!preset || !lmap) return;
+      state.mZoom = k;
       document.querySelectorAll('[data-mzoom]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-      renderMortalityMap();
+      updateMapTitle(preset.label);
+      lmap.flyTo(preset.center, preset.zoom, { duration: 0.7 });
     });
   });
+  document.getElementById('env-map-reset')?.addEventListener('click', () => {
+    if (!lmap) return;
+    state.mZoom = 'all';
+    document.querySelectorAll('[data-mzoom]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mzoom === 'all')));
+    updateMapTitle(ZOOM_PRESETS.all.label);
+    lmap.flyTo(ZOOM_PRESETS.all.center, ZOOM_PRESETS.all.zoom, { duration: 0.7 });
+    const inp = document.getElementById('env-map-jump');
+    if (inp) inp.value = '';
+  });
+  document.getElementById('env-map-jump-go')?.addEventListener('click', runJumpSearch);
+  document.getElementById('env-map-jump')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      runJumpSearch();
+    }
+  });
+  document.getElementById('env-map-jump')?.addEventListener('change', runJumpSearch);
+  document.getElementById('env-hosp-toggle')?.addEventListener('click', toggleHospitalsOverlay);
+
   document.querySelectorAll('[data-mlayer]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.mLayer = btn.dataset.mlayer;
       document.querySelectorAll('[data-mlayer]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-      renderMortalityMap();
+      renderMapLayers();
     });
   });
   document.querySelectorAll('[data-mmetric]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.mMetric = btn.dataset.mmetric;
       document.querySelectorAll('[data-mmetric]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-      renderMortalityMap();
+      updateMapTitle((ZOOM_PRESETS[state.mZoom] || ZOOM_PRESETS.all).label);
+      renderMapLayers();
     });
   });
   document.querySelectorAll('[data-mtab]').forEach((btn) => {
@@ -1078,7 +1079,8 @@ async function boot() {
           `<option value="">All states</option>` +
           mStates.map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
       }
-      renderMortalityMap();
+      buildJumpList();
+      renderMapLayers();
       renderMortTable();
     } else {
       setText('kpi-e-mort', '—');
