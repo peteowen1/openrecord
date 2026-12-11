@@ -6,6 +6,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(ROOT, 'src');
 const DIST = path.join(ROOT, 'dist');
 const DRAFTS_DIR = path.join(ROOT, 'content', 'drafts');
+const DISPATCHES_DIR = path.join(ROOT, 'content', 'dispatches');
 const SITE_URL = 'https://openrecord.au';
 
 const INCLUDE_DRAFTS =
@@ -14,11 +15,12 @@ const INCLUDE_DRAFTS =
   process.env.INCLUDE_DRAFTS === 'true';
 
 const NAV = [
+  { key: 'dispatches', label: 'Dispatches', href: '/dispatches/' },
   { key: 'foi', label: 'FOI', href: '/foi/' },
   { key: 'housing', label: 'Housing', href: '/housing/' },
   { key: 'spend', label: 'Spending', href: '/spend/' },
   { key: 'health', label: 'Hospitals', href: '/health/' },
-  { key: 'cost', label: 'Cost of Living', href: '/cost/' },
+  { key: 'cost', label: 'Costs', href: '/cost/' },
   { key: 'environment', label: 'Environment', href: '/environment/' },
   { key: 'crosslinks', label: 'Cross-Links', href: '/crosslinks/' },
   { key: 'impact', label: 'Impact', href: '/impact/' },
@@ -81,7 +83,7 @@ function renderPage({ title, description, canonicalPath, navKey, body, script = 
   <link rel="preload" href="/fonts/source-serif-4-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/libre-franklin-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles/fonts.css">
-  <link rel="stylesheet" href="/styles/almanac.css?v=13">
+  <link rel="stylesheet" href="/styles/almanac.css?v=14">
   ${extraHead}
   <script>
     (function () {
@@ -145,6 +147,7 @@ ${body}
         <div>
           <h2>Data Desks</h2>
           <ul>
+            <li><a href="/dispatches/">Flagship Investigations &amp; Dispatches</a></li>
             <li><a href="/foi/">Freedom of Information &amp; ANAO Audits</a></li>
             <li><a href="/housing/">Housing Approvals &amp; Council Backlogs</a></li>
             <li><a href="/spend/">AusTender Spending &amp; Political Donors</a></li>
@@ -337,6 +340,43 @@ const HOME_BODY = `
     </section>
 
     <div class="wrap front-main" style="padding-top:0.5rem">
+
+      <div class="section-rule-head">
+        <h2>Original Data Dispatches</h2>
+        <a href="/dispatches/" style="color:var(--ink);font-weight:600;text-decoration:none;">All 3 Investigations &rarr;</a>
+      </div>
+
+      <section class="desk-trio dispatch-front-trio" aria-label="Featured Open Record Dispatches">
+        <article class="desk-col">
+          <a href="/dispatches/industrial-pollution-deaths/" class="plate-wrap" aria-label="Read Australia's Hidden Industrial Death Toll">
+            <img class="plate-img" src="/assets/desk-environment.jpg?v=2" alt="Woodcut editorial illustration of industrial smokestacks and mine strata" loading="lazy">
+          </a>
+          <span class="kicker" style="color:var(--pillar-environment)">Dispatch 01 · Environment &amp; Health</span>
+          <h3><a href="/dispatches/industrial-pollution-deaths/">Australia's Hidden Industrial Death Toll (~920/yr)</a></h3>
+          <p>Joining 2,098 NPI air emitters with 27.19M Australians reveals why 72% of industrial air-pollution deaths come from 23 coal stations — and how closing Eraring &amp; Loy Yang cuts the toll in half.</p>
+          <div class="desk-foot"><span>6 min read · Live map</span><strong>Read dispatch &rarr;</strong></div>
+        </article>
+
+        <article class="desk-col">
+          <a href="/dispatches/hospitals-pollution-corridors/" class="plate-wrap" aria-label="Read 68 Public Hospitals Inside Industrial Pollution Corridors">
+            <img class="plate-img" src="/assets/desk-crosslinks.jpg" alt="Woodcut editorial illustration linking hospital clocktower and industrial smokestacks" loading="lazy">
+          </a>
+          <span class="kicker" style="color:var(--pillar-crosslinks)">Dispatch 02 · Hospitals × Pollution × Tax</span>
+          <h3><a href="/dispatches/hospitals-pollution-corridors/">Downwind of the Smokestack: 68 Public Hospitals Near Major Polluters</a></h3>
+          <p>From Mount Isa's 92.7 tonnes of lead 1.1 km from the hospital door to Latrobe Regional and Wollongong — paired with 2024–25 ATO corporate tax returns.</p>
+          <div class="desk-foot"><span>5 min read · Spatial join</span><strong>Read dispatch &rarr;</strong></div>
+        </article>
+
+        <article class="desk-col">
+          <a href="/dispatches/nsw-housing-hospital-crunch/" class="plate-wrap" aria-label="Read Building Into the Bottleneck">
+            <img class="plate-img" src="/assets/desk-health.jpg?v=2" alt="Woodcut editorial illustration of a public hospital clock tower and waiting queue" loading="lazy">
+          </a>
+          <span class="kicker" style="color:var(--pillar-health)">Dispatch 03 · Housing × Hospitals</span>
+          <h3><a href="/dispatches/nsw-housing-hospital-crunch/">Building Into the Bottleneck: NSW's Housing Pipeline vs Broken EDs</a></h3>
+          <p>Across all 13 NSW Local Health Districts (ρ = −0.52), the fastest-growing dwelling corridors land directly on hospitals already stuck at 31–37% ED 4-hour throughput.</p>
+          <div class="desk-foot"><span>5 min read · 13-LHD data</span><strong>Read dispatch &rarr;</strong></div>
+        </article>
+      </section>
 
       <div class="section-rule-head">
         <h2>Accountability &amp; Public Institutions</h2>
@@ -1390,8 +1430,11 @@ function parseFrontmatter(raw) {
 
 function mdToHtml(md) {
   const lines = md.split(/\r?\n/);
-  let out = [];
+  const out = [];
   let inList = false;
+  let inTable = false;
+  let tableRows = [];
+
   const inline = (s) =>
     escHtml(s)
       .replace(/`([^`]+)`/g, '<code>$1</code>')
@@ -1399,31 +1442,234 @@ function mdToHtml(md) {
       .replace(/\*([^*]+)\*/g, '<em>$1</em>')
       .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
 
+  const flushList = () => {
+    if (inList) {
+      out.push('</ul>');
+      inList = false;
+    }
+  };
+
+  const flushTable = () => {
+    if (!inTable || !tableRows.length) return;
+    const parseCells = (row) =>
+      row
+        .replace(/^\|/, '')
+        .replace(/\|$/, '')
+        .split('|')
+        .map((c) => c.trim());
+    const headers = parseCells(tableRows[0]);
+    const bodyStart = tableRows.length > 1 && /^[\s|:-]+$/.test(tableRows[1]) ? 2 : 1;
+    const bodyRows = tableRows.slice(bodyStart).map(parseCells);
+    out.push(
+      `<div class="table-wrap dispatch-table-wrap"><table class="almanac-table"><thead><tr>${headers
+        .map((h) => `<th>${inline(h)}</th>`)
+        .join('')}</tr></thead><tbody>${bodyRows
+        .map((r) => `<tr>${r.map((c) => `<td>${inline(c)}</td>`).join('')}</tr>`)
+        .join('')}</tbody></table></div>`
+    );
+    inTable = false;
+    tableRows = [];
+  };
+
   for (const line of lines) {
     const trimmed = line.trim();
     if (!trimmed) {
-      if (inList) {
-        out.push('</ul>');
-        inList = false;
-      }
+      flushList();
+      flushTable();
       continue;
     }
+    if (trimmed.startsWith('|') && trimmed.endsWith('|')) {
+      flushList();
+      inTable = true;
+      tableRows.push(trimmed);
+      continue;
+    }
+    flushTable();
+
     if (trimmed.startsWith('## ')) {
-      if (inList) { out.push('</ul>'); inList = false; }
+      flushList();
       out.push(`<h2>${inline(trimmed.slice(3))}</h2>`);
     } else if (trimmed.startsWith('### ')) {
-      if (inList) { out.push('</ul>'); inList = false; }
+      flushList();
       out.push(`<h3>${inline(trimmed.slice(4))}</h3>`);
+    } else if (trimmed.startsWith('> ')) {
+      flushList();
+      out.push(`<blockquote class="dispatch-callout">${inline(trimmed.slice(2))}</blockquote>`);
     } else if (/^[-*]\s+/.test(trimmed)) {
       if (!inList) { out.push('<ul>'); inList = true; }
       out.push(`<li>${inline(trimmed.replace(/^[-*]\s+/, ''))}</li>`);
     } else {
-      if (inList) { out.push('</ul>'); inList = false; }
+      flushList();
       out.push(`<p>${inline(trimmed)}</p>`);
     }
   }
-  if (inList) out.push('</ul>');
+  flushList();
+  flushTable();
   return out.join('\n');
+}
+
+function buildDispatches() {
+  if (!fs.existsSync(DISPATCHES_DIR)) return [];
+  const preferredOrder = [
+    'industrial-pollution-deaths.md',
+    'hospitals-pollution-corridors.md',
+    'nsw-housing-hospital-crunch.md',
+  ];
+  const allFiles = fs.readdirSync(DISPATCHES_DIR).filter((f) => f.endsWith('.md'));
+  const files = [
+    ...preferredOrder.filter((f) => allFiles.includes(f)),
+    ...allFiles.filter((f) => !preferredOrder.includes(f)).sort(),
+  ];
+
+  const items = [];
+  for (const file of files) {
+    const raw = fs.readFileSync(path.join(DISPATCHES_DIR, file), 'utf8');
+    const { meta, body } = parseFrontmatter(raw);
+    const slug = meta.slug || file.replace(/\.md$/, '');
+    items.push({ slug, meta, body });
+  }
+
+  // Render individual dispatch essay pages
+  for (const d of items) {
+    const m = d.meta;
+    const kpis = [1, 2, 3, 4]
+      .filter((n) => m[`kpi${n}_k`] && m[`kpi${n}_v`])
+      .map(
+        (n) => `<div class="stat-cell">
+          <div class="stat-k">${escHtml(m[`kpi${n}_k`])}</div>
+          <div class="stat-v${n === 1 ? ' is-bad' : n === 4 ? ' is-accent' : ''}">${escHtml(m[`kpi${n}_v`])}</div>
+          <div class="stat-sub">${escHtml(m[`kpi${n}_sub`] || '')}</div>
+        </div>`
+      )
+      .join('');
+
+    const others = items
+      .filter((x) => x.slug !== d.slug)
+      .map(
+        (x) => `<a class="index-entry" href="/dispatches/${escHtml(x.slug)}/">
+          <div class="index-meta"><span>${escHtml(x.meta.kicker || 'Dispatch')}</span><span>${escHtml(x.meta.read_time || '')}</span></div>
+          <span class="index-title">${escHtml(x.meta.title)}</span>
+          <p class="index-dek">${escHtml(x.meta.subtitle || '')}</p>
+        </a>`
+      )
+      .join('');
+
+    const essayBody = `
+      <div class="wrap desk-main">
+        <header class="ql-wip-cover ${escHtml(m.theme || 'theme-environment')}">
+          <div class="ql-wip-art">
+            <img src="${escHtml(m.banner || '/assets/home-cover-banner.jpg')}" alt="${escHtml(m.title)}" fetchpriority="high">
+          </div>
+          <div class="ql-wip-plate">
+            <h1>${escHtml(m.title)}</h1>
+            <p class="ql-wip-byline"><strong>${escHtml(m.kicker || 'Open Record Dispatch')}</strong> &nbsp;·&nbsp; ${escHtml(m.date || '')} &nbsp;·&nbsp; ${escHtml(m.read_time || '5 min read')} &nbsp;·&nbsp; By Pete Owen</p>
+            <hr class="ql-wip-rule">
+            <p class="ql-wip-dek">${escHtml(m.subtitle || '')}</p>
+            <hr class="ql-wip-rule">
+            <div class="ql-wip-foot">
+              <span class="ql-wip-sources">Sources: ${escHtml(m.sources || 'Australian public records')}</span>
+              <div class="ql-wip-actions">
+                ${m.cta_href ? `<a class="ql-wip-btn" href="${escHtml(m.cta_href)}">${escHtml(m.cta_label || 'Explore Live Data')} &rarr;</a>` : ''}
+                <a class="ql-wip-btn ql-wip-btn-ghost" href="/dispatches/">All Dispatches</a>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        ${kpis ? `<section class="stat-ledger" aria-label="Dispatch headline figures">${kpis}</section>` : ''}
+
+        <article class="dispatch-article">
+          <div class="dispatch-prose">
+            ${mdToHtml(d.body)}
+          </div>
+
+          <aside class="dispatch-cta-band">
+            <div>
+              <div class="finding-k">Inspect the Underlying Primary Data</div>
+              <p style="margin:0.25rem 0 0;color:var(--ink-soft);">Every table, map, and statistic in this dispatch updates automatically from primary government feeds on Open Record.</p>
+            </div>
+            ${m.cta_href ? `<a class="ql-wip-btn" href="${escHtml(m.cta_href)}">${escHtml(m.cta_label || 'Open Interactive Desk')} &rarr;</a>` : ''}
+          </aside>
+
+          <section class="dispatch-more" aria-label="More Open Record Dispatches">
+            <div class="section-rule-head" style="margin-top:2rem;">
+              <h2>More Open Record Dispatches</h2>
+              <a href="/dispatches/" style="color:var(--ink);font-weight:600;text-decoration:none;">View all &rarr;</a>
+            </div>
+            <div class="dispatch-more-grid">${others}</div>
+          </section>
+        </article>
+      </div>`;
+
+    writeOut(
+      `dispatches/${d.slug}/index.html`,
+      renderPage({
+        title: m.title,
+        description: m.subtitle || m.title,
+        canonicalPath: `/dispatches/${d.slug}/`,
+        navKey: 'dispatches',
+        body: essayBody,
+      })
+    );
+  }
+
+  // Render /dispatches/ index page
+  const lead = items[0];
+  const leadHtml = lead
+    ? `<header class="ql-wip-cover ${escHtml(lead.meta.theme || 'theme-environment')}">
+        <a href="/dispatches/${escHtml(lead.slug)}/" class="ql-wip-art" style="display:block;text-decoration:none;">
+          <img src="${escHtml(lead.meta.banner || '/assets/home-cover-banner.jpg')}" alt="${escHtml(lead.meta.title)}" fetchpriority="high">
+        </a>
+        <div class="ql-wip-plate">
+          <h1><a href="/dispatches/${escHtml(lead.slug)}/" style="color:inherit;text-decoration:none;">${escHtml(lead.meta.title)}</a></h1>
+          <p class="ql-wip-byline"><strong>Lead Investigation · ${escHtml(lead.meta.kicker || '')}</strong> &nbsp;·&nbsp; ${escHtml(lead.meta.date || '')} &nbsp;·&nbsp; ${escHtml(lead.meta.read_time || '')}</p>
+          <hr class="ql-wip-rule">
+          <p class="ql-wip-dek">${escHtml(lead.meta.subtitle || '')}</p>
+          <hr class="ql-wip-rule">
+          <div class="ql-wip-foot">
+            <span class="ql-wip-sources">Sources: ${escHtml(lead.meta.sources || '')}</span>
+            <div class="ql-wip-actions">
+              <a class="ql-wip-btn" href="/dispatches/${escHtml(lead.slug)}/">Read Full Investigation &rarr;</a>
+              ${lead.meta.cta_href ? `<a class="ql-wip-btn ql-wip-btn-ghost" href="${escHtml(lead.meta.cta_href)}">Open Live Map</a>` : ''}
+            </div>
+          </div>
+        </div>
+      </header>`
+    : '';
+
+  const cardsHtml = items
+    .map(
+      (d) => `<article class="desk-col">
+        <a href="/dispatches/${escHtml(d.slug)}/" class="plate-wrap">
+          <img class="plate-img" src="${escHtml(d.meta.card_img || d.meta.banner)}" alt="${escHtml(d.meta.title)}" loading="lazy">
+        </a>
+        <span class="kicker">${escHtml(d.meta.kicker || 'Dispatch')}</span>
+        <h3><a href="/dispatches/${escHtml(d.slug)}/">${escHtml(d.meta.title)}</a></h3>
+        <p>${escHtml(d.meta.subtitle || '')}</p>
+        <div class="desk-foot"><span>${escHtml(d.meta.date || '')} · ${escHtml(d.meta.read_time || '')}</span><strong>Read dispatch &rarr;</strong></div>
+      </article>`
+    )
+    .join('\n');
+
+  writeOut(
+    'dispatches/index.html',
+    renderPage({
+      title: 'Dispatches & Investigations',
+      description: 'Original Australian public-data investigations from Open Record: industrial air-pollution mortality, public hospitals in pollution corridors, and NSW housing vs hospital capacity.',
+      canonicalPath: '/dispatches/',
+      navKey: 'dispatches',
+      body: `<div class="wrap desk-main">
+        ${leadHtml}
+        <div class="section-rule-head" style="margin-top:2rem;">
+          <h2>All Published Dispatches (${items.length})</h2>
+          <span>Reproducible methods · Primary government sources · Honest caveats</span>
+        </div>
+        <section class="desk-trio">${cardsHtml}</section>
+      </div>`,
+    })
+  );
+
+  return items;
 }
 
 function buildDrafts() {
@@ -1980,6 +2226,7 @@ for (const page of PAGES) {
   writeOut(page.out, renderPage(page));
 }
 
+const dispatches = buildDispatches();
 const draftCount = buildDrafts();
 
 /* Cloudflare Pages headers, robots.txt, sitemap.xml, minimal RSS */
@@ -2003,12 +2250,28 @@ writeOut(
 );
 
 const today = new Date().toISOString().slice(0, 10);
+const allSitemapPaths = [
+  ...PAGES.map((p) => p.canonicalPath),
+  '/dispatches/',
+  ...dispatches.map((d) => `/dispatches/${d.slug}/`),
+];
 writeOut(
   'sitemap.xml',
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${PAGES.map(
-    (p) => `  <url><loc>${SITE_URL}${p.canonicalPath}</loc><lastmod>${today}</lastmod></url>`
-  ).join('\n')}\n</urlset>\n`
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${allSitemapPaths
+    .map((cp) => `  <url><loc>${SITE_URL}${cp}</loc><lastmod>${today}</lastmod></url>`)
+    .join('\n')}\n</urlset>\n`
 );
+
+const rssItems = dispatches
+  .map(
+    (d) => `    <item>
+      <title>${escHtml(d.meta.title)}</title>
+      <link>${SITE_URL}/dispatches/${escHtml(d.slug)}/</link>
+      <guid>${SITE_URL}/dispatches/${escHtml(d.slug)}/</guid>
+      <description>${escHtml(d.meta.subtitle || '')}</description>
+    </item>`
+  )
+  .join('\n');
 
 writeOut(
   'feed.xml',
@@ -2017,9 +2280,10 @@ writeOut(
   <channel>
     <title>Open Record</title>
     <link>${SITE_URL}/</link>
-    <description>Australian public data &amp; records — FOI, housing, public spending, hospitals, cost of living, and environment.</description>
+    <description>Australian public data &amp; records — FOI, housing, public spending, hospitals, cost of living, environment, and original data dispatches.</description>
     <language>en-AU</language>
     <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
+${rssItems}
   </channel>
 </rss>
 `
@@ -2027,5 +2291,5 @@ writeOut(
 
 const ms = (performance.now() - t0).toFixed(0);
 console.log(
-  `Built Open Record -> dist/ in ${ms}ms (${PAGES.length} pages${INCLUDE_DRAFTS ? ` + ${draftCount} dev draft(s)` : ', production — 0 drafts'})`
+  `Built Open Record -> dist/ in ${ms}ms (${PAGES.length + dispatches.length + 1} pages${INCLUDE_DRAFTS ? ` + ${draftCount} dev draft(s)` : ', production — 0 drafts'})`
 );
