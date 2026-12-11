@@ -14,17 +14,72 @@ const INCLUDE_DRAFTS =
   process.env.INCLUDE_DRAFTS === '1' ||
   process.env.INCLUDE_DRAFTS === 'true';
 
-const NAV = [
-  { key: 'dispatches', label: 'Dispatches', href: '/dispatches/' },
-  { key: 'foi', label: 'FOI', href: '/foi/' },
-  { key: 'housing', label: 'Housing', href: '/housing/' },
-  { key: 'spend', label: 'Spending', href: '/spend/' },
-  { key: 'health', label: 'Hospitals', href: '/health/' },
-  { key: 'cost', label: 'Costs', href: '/cost/' },
-  { key: 'environment', label: 'Environment', href: '/environment/' },
-  { key: 'crosslinks', label: 'Cross-Links', href: '/crosslinks/' },
-  { key: 'impact', label: 'Impact', href: '/impact/' },
-  { key: 'about', label: 'About', href: '/about/' },
+const NAV_GROUPS = [
+  {
+    key: 'dispatches',
+    label: 'Dispatches',
+    href: '/dispatches/',
+    activeKeys: ['dispatches'],
+    items: [
+      { label: 'All Dispatches & Investigations', sub: 'Original Australian data journalism & maps', href: '/dispatches/', dot: 'var(--accent)' },
+      { label: "Australia's Hidden Industrial Death Toll", sub: '~920 premature deaths/yr & 2025–2040 coal closures', href: '/dispatches/industrial-pollution-deaths/', dot: 'var(--pillar-environment)' },
+      { label: '68 Public Hospitals Near Polluters', sub: 'Hospitals × NPI emissions × ATO corporate tax', href: '/dispatches/hospitals-pollution-corridors/', dot: 'var(--pillar-crosslinks)' },
+      { label: 'NSW Housing Boom × Broken EDs', sub: '13-LHD dwelling pipeline vs 31–37% ED throughput', href: '/dispatches/nsw-housing-hospital-crunch/', dot: 'var(--pillar-health)' },
+    ],
+  },
+  {
+    key: 'gov',
+    label: 'Government & Money',
+    href: '/foi/',
+    activeKeys: ['foi', 'spend'],
+    items: [
+      { label: 'FOI Commons & Agency Secrecy', sub: '228 agencies, 5,723 verified FOI tables & ANAO audits', href: '/foi/', dot: 'var(--pillar-foi)' },
+      { label: 'AusTender Blowouts & Political Donors', sub: 'Federal contract overruns × 6 yrs of AEC returns', href: '/spend/', dot: 'var(--pillar-spend)' },
+      { label: 'ATO 2024–25 Corporate Tax Cross-Link', sub: '4,298 entities matched to contractors & polluters', href: '/crosslinks/#tax', dot: 'var(--pillar-crosslinks)' },
+      { label: 'FOI Secrecy × Contract Blowouts', sub: 'Accountability quadrant across 43 federal agencies', href: '/crosslinks/#secrecy', dot: 'var(--pillar-foi)' },
+    ],
+  },
+  {
+    key: 'housing-health',
+    label: 'Housing & Health',
+    href: '/health/',
+    activeKeys: ['housing', 'health'],
+    items: [
+      { label: 'Public Hospital Wait Finder', sub: '18 AIHW metrics across 663 Australian public hospitals', href: '/health/', dot: 'var(--pillar-health)' },
+      { label: 'Housing Supply & NSW Council Backlogs', sub: 'National 1.2M Accord pace & 128 NSW councils', href: '/housing/', dot: 'var(--pillar-housing)' },
+      { label: 'NSW Housing × Hospital Crunch', sub: 'Live 13-LHD scatter plot (Spearman ρ = −0.52)', href: '/crosslinks/#crunch', dot: 'var(--pillar-crosslinks)' },
+    ],
+  },
+  {
+    key: 'environment',
+    label: 'Environment',
+    href: '/environment/',
+    activeKeys: ['environment'],
+    items: [
+      { label: 'Interactive Industrial Mortality Map', sub: '~920 est. deaths/yr, plume reach rings & coal closures', href: '/environment/', dot: 'var(--pillar-environment)' },
+      { label: 'Pollution by Postcode (923)', sub: 'Look up PM2.5, SO₂, NOx, lead & mercury near you', href: '/environment/#postcodes', dot: 'var(--pillar-environment)' },
+      { label: 'Heavy Metals & Carcinogens (Top 300)', sub: 'Facility lookup including Benzene, Arsenic & Lead', href: '/environment/#facilities', dot: 'var(--pillar-environment)' },
+      { label: 'Hospitals in Pollution Corridors', sub: '68 public hospitals within 15 km of top emitters', href: '/crosslinks/#pollution', dot: 'var(--pillar-crosslinks)' },
+    ],
+  },
+  {
+    key: 'costs-impact',
+    label: 'Costs & Impact',
+    href: '/cost/',
+    activeKeys: ['cost', 'impact', 'crosslinks'],
+    alignRight: true,
+    items: [
+      { label: 'Cost of Living (Banking & Energy)', sub: 'Ad-free CDR mortgages, savings cliffs & AEMO power', href: '/cost/', dot: 'var(--pillar-cost)' },
+      { label: 'QLAR Global & Australian Impact Ledger', sub: '43 issues scored on Important × Neglected × Tractable', href: '/impact/', dot: 'var(--pillar-impact)' },
+      { label: 'Cross-Dataset Investigations Hub', sub: 'All 4 live Australian public-data cross-joins', href: '/crosslinks/', dot: 'var(--pillar-crosslinks)' },
+    ],
+  },
+  {
+    key: 'about',
+    label: 'About',
+    href: '/about/',
+    activeKeys: ['about'],
+  },
 ];
 
 function escHtml(s) {
@@ -54,14 +109,29 @@ function copyDir(from, to) {
 
 function renderPage({ title, description, canonicalPath, navKey, body, script = null, noindex = false, extraHead = '', extraBodyEnd = '' }) {
   const fullTitle = canonicalPath === '/' ? 'Open Record — Australian public data & records' : `${title} — Open Record`;
-  const navLinks = [
-    ...NAV,
-    ...(INCLUDE_DRAFTS ? [{ key: 'drafts', label: 'Drafts', href: '/drafts/' }] : []),
-  ]
-    .map(
-      (item) =>
-        `<a href="${item.href}" data-desk="${escHtml(item.key)}"${navKey === item.key ? ' aria-current="page"' : ''}>${escHtml(item.label)}</a>`
-    )
+  const navGroups = [
+    ...NAV_GROUPS,
+    ...(INCLUDE_DRAFTS ? [{ key: 'drafts', label: 'Drafts', href: '/drafts/', activeKeys: ['drafts'] }] : []),
+  ];
+  const navHtml = navGroups
+    .map((group) => {
+      const isCurrent = (group.activeKeys || []).includes(navKey);
+      if (!group.items) {
+        return `<div class="nav-item"><a class="nav-top-link" href="${group.href}"${isCurrent ? ' aria-current="page"' : ''}>${escHtml(group.label)}</a></div>`;
+      }
+      const subLinks = group.items
+        .map(
+          (sub) =>
+            `<a class="nav-drop-link" href="${sub.href}"><span class="nav-drop-dot" style="background:${sub.dot || 'var(--accent)'}" aria-hidden="true"></span><span><strong>${escHtml(sub.label)}</strong><small>${escHtml(sub.sub || '')}</small></span></a>`
+        )
+        .join('\n              ');
+      return `<div class="nav-item has-drop${group.alignRight ? ' is-right' : ''}${isCurrent ? ' is-active' : ''}">
+            <button type="button" class="nav-top-btn" aria-expanded="false" aria-haspopup="true">${escHtml(group.label)} <span class="nav-caret" aria-hidden="true">&#9662;</span></button>
+            <div class="nav-drop" role="menu">
+              ${subLinks}
+            </div>
+          </div>`;
+    })
     .join('\n          ');
 
   return `<!DOCTYPE html>
@@ -83,7 +153,7 @@ function renderPage({ title, description, canonicalPath, navKey, body, script = 
   <link rel="preload" href="/fonts/source-serif-4-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/libre-franklin-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles/fonts.css">
-  <link rel="stylesheet" href="/styles/almanac.css?v=16">
+  <link rel="stylesheet" href="/styles/almanac.css?v=17">
   ${extraHead}
   <script>
     (function () {
@@ -118,18 +188,20 @@ function renderPage({ title, description, canonicalPath, navKey, body, script = 
     </div>
   </div>
   <header class="masthead">
-    <div class="mast-inner">
+    <div class="mast-top">
       <div class="mast-id">
         <a class="mast-wordmark" href="/">Open Record<span class="mast-dot">.</span></a>
         <span class="mast-deck">Australian public data &amp; records</span>
       </div>
-      <nav class="mast-nav" id="mast-nav" aria-label="Primary navigation">
-        ${navLinks}
-      </nav>
       <div class="mast-controls">
         <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle dark mode">Dark</button>
         <button type="button" class="nav-toggle" id="nav-toggle" aria-controls="mast-nav" aria-expanded="false">Menu</button>
       </div>
+    </div>
+    <div class="mast-bar">
+      <nav class="mast-nav" id="mast-nav" aria-label="Primary sections">
+        ${navHtml}
+      </nav>
     </div>
   </header>
 
@@ -177,8 +249,8 @@ ${body}
   </footer>
 
   ${extraBodyEnd}
-  <script type="module" src="/js/core.js?v=16"></script>
-  ${script ? `<script type="module" src="/js/${script}?v=16"></script>` : ''}
+  <script type="module" src="/js/core.js?v=17"></script>
+  ${script ? `<script type="module" src="/js/${script}?v=17"></script>` : ''}
 </body>
 </html>
 `;

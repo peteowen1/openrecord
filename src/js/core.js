@@ -87,6 +87,33 @@ export function initChrome() {
     });
   }
 
+  // Dropdown section menus (click/tap toggle + Escape & outside-click dismissal)
+  const dropItems = Array.from(document.querySelectorAll('.nav-item.has-drop'));
+  const closeAllDrops = (except = null) => {
+    for (const item of dropItems) {
+      if (item === except) continue;
+      item.classList.remove('is-open');
+      item.querySelector('.nav-top-btn')?.setAttribute('aria-expanded', 'false');
+    }
+  };
+  for (const item of dropItems) {
+    const btn = item.querySelector('.nav-top-btn');
+    if (!btn) continue;
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = !item.classList.contains('is-open');
+      closeAllDrops(item);
+      item.classList.toggle('is-open', willOpen);
+      btn.setAttribute('aria-expanded', String(willOpen));
+    });
+  }
+  document.addEventListener('click', (e) => {
+    if (!e.target?.closest?.('.nav-item.has-drop')) closeAllDrops();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeAllDrops();
+  });
+
   initTooltips();
 }
 
@@ -152,11 +179,14 @@ export function initTabs(container = document, onSelect = null) {
   for (const tab of tabs) {
     tab.addEventListener('click', () => activate(tab));
   }
-  const hash = location.hash.replace(/^#/, '');
-  if (hash) {
+  const applyHash = () => {
+    const hash = location.hash.replace(/^#/, '');
+    if (!hash) return;
     const match = tabs.find((t) => t.dataset.tab === hash || t.getAttribute('aria-controls') === hash);
     if (match) activate(match);
-  }
+  };
+  applyHash();
+  window.addEventListener('hashchange', applyHash);
 }
 
 export function sortBy(rows, key, dir = 'desc') {
