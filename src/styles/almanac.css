@@ -1535,6 +1535,7 @@ input.ql-range[type="range"]:focus-visible { outline: 2px solid var(--accent); o
   border: 1px solid #141414;
   background: var(--wip-art);
 }
+.ql-wip-cover.theme-home        { --wip-art: #3F7A8C; --wip-plate: #F1DFB6; --wip-art-dark: #336676; --wip-plate-dark: #DEC99C; }
 .ql-wip-cover.theme-foi         { --wip-art: #5078B1; --wip-plate: #EDE0BA; --wip-art-dark: #43679A; --wip-plate-dark: #DACCA5; }
 .ql-wip-cover.theme-housing     { --wip-art: #E29D47; --wip-plate: #D8E4EB; --wip-art-dark: #CA8A3A; --wip-plate-dark: #C3D2DC; }
 .ql-wip-cover.theme-spend       { --wip-art: #D55942; --wip-plate: #EAD8B1; --wip-art-dark: #BE4C37; --wip-plate-dark: #D8C59C; }
@@ -1579,6 +1580,14 @@ input.ql-range[type="range"]:focus-visible { outline: 2px solid var(--accent); o
   line-height: 1.08;
   letter-spacing: -0.022em;
   margin: 0 0 0.3rem;
+  color: #141414;
+}
+.home-hero-h1 a {
+  color: #141414;
+  text-decoration: none;
+}
+.home-hero-h1 a:hover {
+  text-decoration: underline;
   color: #141414;
 }
 .ql-wip-byline {

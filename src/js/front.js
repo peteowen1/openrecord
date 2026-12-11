@@ -59,6 +59,9 @@ async function hydrateFront() {
     setText('fp-foi-datasets', fmtInt(foiM.totals.verified_datasets));
     setText('fp-foi-agencies', fmtInt(foiM.totals.agencies_with_verified));
     setText('fp-foi-facts', fmtInt(foiM.totals.verified_facts));
+    setText('fp-foi-datasets-2', fmtInt(foiM.totals.verified_datasets));
+    setText('fp-foi-agencies-2', fmtInt(foiM.totals.agencies_with_verified));
+    setText('fp-foi-facts-2', fmtInt(foiM.totals.verified_facts));
     setText('fp-foi-updated', fmtDate(foiM.built_at));
   }
   if (oaic?.ytd_totals) {

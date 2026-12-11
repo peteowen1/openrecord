@@ -80,7 +80,7 @@ function renderPage({ title, description, canonicalPath, navKey, body, script = 
   <link rel="preload" href="/fonts/source-serif-4-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/libre-franklin-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles/fonts.css">
-  <link rel="stylesheet" href="/styles/almanac.css?v=2">
+  <link rel="stylesheet" href="/styles/almanac.css?v=4">
   <script>
     (function () {
       try {
@@ -180,29 +180,30 @@ ${body}
 /* ── PAGE BODIES ── */
 
 const HOME_BODY = `
-    <div class="wrap front-main">
-      <section class="cover-grid" aria-label="Lead archive and live national index">
-        <div class="cover-lead">
-          <span class="kicker">Featured Open Archive · Commonwealth FOI &amp; Audits</span>
-          <h1 class="cover-h1"><a href="/foi/">Every verified table released under Australian FOI, searchable in one register.</a></h1>
-          <p class="cover-dek">Thousands of statistical spreadsheets buried inside agency disclosure-log PDFs — extracted, checked against source text and arithmetic, summarised in plain English, and paired with 43 years of OAIC secrecy statistics and ANAO performance audits.</p>
-
-          <div class="cover-lead-ledger">
-            <div>
-              <div class="ll-num" id="fp-foi-datasets">5,723</div>
-              <div class="ll-lbl">Verified stitched FOI datasets</div>
-            </div>
-            <div>
-              <div class="ll-num" id="fp-foi-agencies">40</div>
-              <div class="ll-lbl">Commonwealth agencies indexed</div>
-            </div>
-            <div>
-              <div class="ll-num" id="fp-foi-facts">223,161</div>
-              <div class="ll-lbl">Verified statistical facts</div>
+    <div class="wrap front-main" style="padding-top:1.35rem;padding-bottom:1.6rem;">
+      <section class="ql-wip-cover theme-home home-hero-cover" aria-label="Featured Open Archive Cover">
+        <a href="/foi/" class="ql-wip-art" style="display:block;text-decoration:none;" aria-label="Open the FOI and Audit Desk">
+          <img src="/assets/home-cover-banner.jpg" alt="Woodcut panorama of Australian civic institutions — Parliament House, archival cabinet with owl, Victorian terraces, open public ledger on a lectern, civic clocktower, power pylons, and eucalyptus trees" fetchpriority="high">
+        </a>
+        <div class="ql-wip-plate">
+          <h1 class="home-hero-h1"><a href="/foi/">Every verified table released under Australian FOI, searchable in one register.</a></h1>
+          <p class="ql-wip-byline"><strong>Featured Open Archive · Commonwealth FOI &amp; Audits</strong> &nbsp;·&nbsp; <span id="fp-foi-datasets">5,723</span> verified datasets &nbsp;·&nbsp; <span id="fp-foi-agencies">40</span> agencies &nbsp;·&nbsp; <span id="fp-foi-facts">223,161</span> facts</p>
+          <hr class="ql-wip-rule">
+          <p class="ql-wip-dek">Thousands of statistical spreadsheets buried inside agency disclosure-log PDFs — extracted, checked against source text and arithmetic, summarised in plain English, and paired with 43 years of OAIC secrecy statistics and ANAO performance audits.</p>
+          <hr class="ql-wip-rule">
+          <div class="ql-wip-foot">
+            <span class="ql-wip-sources">Sources: OAIC · ANAO · 40 Agency Disclosure Logs &nbsp;·&nbsp; Updated <span id="fp-foi-updated">live via R2</span></span>
+            <div class="ql-wip-actions">
+              <a class="ql-wip-btn" href="/foi/">Open the FOI &amp; Audit Desk &rarr;</a>
+              <a class="ql-wip-btn ql-wip-btn-ghost" href="/foi/#datasets">Search Verified CSVs</a>
             </div>
           </div>
+        </div>
+      </section>
 
-          <div class="cover-chart-card">
+      <section class="cover-grid" style="margin-top:1.65rem;" aria-label="Lead FOI chart and live national index">
+        <div class="cover-lead">
+          <div class="cover-chart-card" style="margin-top:0;">
             <div class="cover-chart-head">
               <p class="cover-chart-title" id="fp-chart-title">Commonwealth FOI requests &amp; public-interest filings (1982–2025)</p>
               <span class="cover-chart-tag" id="fp-chart-tag">42.3% public-interest refused</span>
@@ -227,10 +228,19 @@ const HOME_BODY = `
             </div>
           </div>
 
-          <div class="cover-actions">
-            <a class="btn-ink" href="/foi/">Open the FOI &amp; Audit Desk &rarr;</a>
-            <a href="/foi/#datasets">Search 5,723 verified CSVs</a>
-            <span style="font-family:var(--font-meta);font-size:0.75rem;color:var(--ink-muted)">Updated <span id="fp-foi-updated">live via R2</span></span>
+          <div class="cover-lead-ledger" style="margin-top:1.1rem;">
+            <div>
+              <div class="ll-num" id="fp-foi-datasets-2">5,723</div>
+              <div class="ll-lbl">Verified stitched FOI datasets</div>
+            </div>
+            <div>
+              <div class="ll-num" id="fp-foi-agencies-2">40</div>
+              <div class="ll-lbl">Commonwealth agencies indexed</div>
+            </div>
+            <div>
+              <div class="ll-num" id="fp-foi-facts-2">223,161</div>
+              <div class="ll-lbl">Verified statistical facts</div>
+            </div>
           </div>
         </div>
 
