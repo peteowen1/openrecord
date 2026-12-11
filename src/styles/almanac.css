@@ -1706,6 +1706,86 @@ input.ql-range[type="range"]:focus-visible { outline: 2px solid var(--accent); o
 }
 .finding-v strong { color: var(--ink); font-weight: 700; }
 
+/* OWID-Style Plain-English Column Header Tooltips & View-Mode Toggle Bar */
+.almanac-table th[data-tip] {
+  text-decoration: underline dotted var(--ink-muted);
+  text-underline-offset: 4px;
+}
+.almanac-table th[data-tip]:hover {
+  text-decoration-color: var(--ink);
+}
+.or-tip {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  max-width: 280px;
+  background: #141821;
+  color: #F5F2EA;
+  border: 1px solid #EBC864;
+  padding: 0.55rem 0.72rem;
+  font-family: var(--font-ui);
+  font-size: 0.77rem;
+  font-weight: 400;
+  line-height: 1.44;
+  letter-spacing: 0;
+  text-transform: none;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+  opacity: 0;
+  transition: opacity 110ms ease;
+}
+.or-tip.is-on { opacity: 1; }
+.view-toggle-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.7rem 0 0.85rem;
+  margin-bottom: 0.85rem;
+  border-bottom: 1px solid var(--rule);
+}
+.view-toggle-lbl {
+  font-family: var(--font-meta);
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+  margin-right: 0.35rem;
+}
+.view-toggle-hint {
+  margin-inline-start: auto;
+  font-family: var(--font-meta);
+  font-size: 0.71rem;
+  color: var(--ink-muted);
+}
+.hosp-drawer-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem 1.4rem;
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+  line-height: 1.48;
+  color: var(--ink-soft);
+}
+.hosp-drawer-grid dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.22rem 0.75rem;
+  margin: 0;
+}
+.hosp-drawer-grid dt { color: var(--ink-muted); }
+.hosp-drawer-grid dd {
+  margin: 0;
+  font-family: var(--font-meta);
+  font-weight: 600;
+  color: var(--ink);
+  text-align: right;
+}
+@media (max-width: 860px) {
+  .hosp-drawer-grid { grid-template-columns: 1fr; }
+  .view-toggle-hint { margin-inline-start: 0; width: 100%; }
+}
+
 /* Responsive additions for new editorial bands */
 @media (max-width: 960px) {
   .insights-grid, .findings-grid { grid-template-columns: 1fr; }

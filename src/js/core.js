@@ -60,6 +60,8 @@ export function setText(id, val) {
 }
 
 export function initChrome() {
+  if (document.documentElement.dataset.chromeReady) return;
+  document.documentElement.dataset.chromeReady = '1';
   const themeBtn = document.getElementById('theme-toggle');
   if (themeBtn) {
     const syncLabel = () => {
@@ -84,6 +86,54 @@ export function initChrome() {
       navBtn.setAttribute('aria-expanded', String(open));
     });
   }
+
+  initTooltips();
+}
+
+export function initTooltips() {
+  if (document.getElementById('or-tip')) return;
+  const tip = document.createElement('div');
+  tip.id = 'or-tip';
+  tip.className = 'or-tip';
+  tip.setAttribute('role', 'tooltip');
+  document.body.appendChild(tip);
+
+  let activeEl = null;
+  const show = (el) => {
+    const text = el.getAttribute('data-tip');
+    if (!text) return;
+    activeEl = el;
+    tip.textContent = text;
+    tip.classList.add('is-on');
+    const r = el.getBoundingClientRect();
+    const tw = tip.offsetWidth || 260;
+    const th = tip.offsetHeight || 48;
+    let left = r.left + r.width / 2 - tw / 2;
+    left = Math.max(10, Math.min(window.innerWidth - tw - 10, left));
+    let top = r.top - th - 10;
+    if (top < 10) top = r.bottom + 10;
+    tip.style.left = `${left}px`;
+    tip.style.top = `${top}px`;
+  };
+  const hide = () => {
+    activeEl = null;
+    tip.classList.remove('is-on');
+  };
+
+  document.addEventListener('mouseover', (e) => {
+    const target = e.target?.closest?.('[data-tip]');
+    if (target) show(target);
+    else if (activeEl) hide();
+  });
+  document.addEventListener('mouseout', (e) => {
+    if (activeEl && !e.relatedTarget?.closest?.('[data-tip]')) hide();
+  });
+  document.addEventListener('focusin', (e) => {
+    const target = e.target?.closest?.('[data-tip]');
+    if (target) show(target);
+  });
+  document.addEventListener('focusout', () => hide());
+  window.addEventListener('scroll', hide, { passive: true });
 }
 
 export function initTabs(container = document, onSelect = null) {

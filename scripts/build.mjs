@@ -80,7 +80,7 @@ function renderPage({ title, description, canonicalPath, navKey, body, script = 
   <link rel="preload" href="/fonts/source-serif-4-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/libre-franklin-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles/fonts.css">
-  <link rel="stylesheet" href="/styles/almanac.css?v=4">
+  <link rel="stylesheet" href="/styles/almanac.css?v=5">
   <script>
     (function () {
       try {
@@ -170,8 +170,8 @@ ${body}
     </div>
   </footer>
 
-  <script type="module" src="/js/core.js"></script>
-  ${script ? `<script type="module" src="/js/${script}"></script>` : ''}
+  <script type="module" src="/js/core.js?v=5"></script>
+  ${script ? `<script type="module" src="/js/${script}?v=5"></script>` : ''}
 </body>
 </html>
 `;
@@ -540,13 +540,13 @@ const FOI_BODY = `
           <table class="almanac-table" id="oaic-table">
             <thead>
               <tr>
-                <th data-sort="agency" data-default-dir="asc">Agency &amp; Portfolio</th>
-                <th class="num" data-sort="received_total">Requests</th>
-                <th class="num" data-sort="received_other">Public-Interest</th>
-                <th class="num" data-sort="other_refused_pct">PI Refused %</th>
-                <th class="num" data-sort="late_pct">Late %</th>
-                <th class="num" data-sort="charges_collected_aud">Charges Collected</th>
-                <th class="num" data-sort="admin_cost_aud">Admin Cost</th>
+                <th data-sort="agency" data-default-dir="asc" data-tip="Commonwealth government agency or statutory authority and its parent ministerial portfolio.">Agency &amp; Portfolio</th>
+                <th class="num" data-sort="received_total" data-tip="Total Freedom of Information requests received (personal + non-personal).">Requests</th>
+                <th class="num" data-sort="received_other" data-tip="Non-personal / public-interest FOI requests (policy, contracts, statistics, and agency records).">Public-Interest</th>
+                <th class="num" data-sort="other_refused_pct" data-tip="Share of decided public-interest FOI requests refused in full (higher means more secretive).">PI Refused %</th>
+                <th class="num" data-sort="late_pct" data-tip="Share of FOI decisions finalised past the statutory 30-day deadline (including approved extensions).">Late %</th>
+                <th class="num" data-sort="charges_collected_aud" data-tip="Total FOI processing fees collected from applicants in the reporting year.">Charges Collected</th>
+                <th class="num" data-sort="admin_cost_aud" data-tip="Reported internal agency staff and processing cost of administering the FOI Act.">Admin Cost</th>
               </tr>
             </thead>
             <tbody id="oaic-tbody"></tbody>
@@ -713,14 +713,14 @@ const HOUSING_BODY = `
           <table class="almanac-table" id="councils-table">
             <thead>
               <tr>
-                <th data-sort="council" data-default-dir="asc">Council</th>
-                <th class="num" data-sort="da_count">DAs (60d)</th>
-                <th class="num" data-sort="median_days">Median Wait</th>
-                <th class="num" data-sort="p90_days">P90 Wait</th>
-                <th class="num" data-sort="dwellings_approved">Dwellings Approved</th>
-                <th class="num" data-sort="backlog_das">Backlog DAs</th>
-                <th class="num" data-sort="backlog_dwellings">Backlog Dwellings</th>
-                <th class="num" data-sort="approved_cost_aud">Approved Value</th>
+                <th data-sort="council" data-default-dir="asc" data-tip="NSW Local Government Area (council) planning authority.">Council</th>
+                <th class="num" data-sort="da_count" data-tip="Development Applications determined over the past 60 days.">DAs (60d)</th>
+                <th class="num" data-sort="median_days" data-tip="Typical (median) calendar days from DA lodgement to determination — lower is faster.">Median Wait</th>
+                <th class="num" data-sort="p90_days" data-tip="90th-percentile DA wait: 1 in 10 applicants waited at least this many days.">P90 Wait</th>
+                <th class="num" data-sort="dwellings_approved" data-tip="New residential dwellings approved in the tracked period.">Dwellings Approved</th>
+                <th class="num" data-sort="backlog_das" data-tip="Open Development Applications currently lodged and awaiting a decision.">Backlog DAs</th>
+                <th class="num" data-sort="backlog_dwellings" data-tip="Proposed new homes currently sitting in the council’s undecided DA queue.">Backlog Dwellings</th>
+                <th class="num" data-sort="approved_cost_aud" data-tip="Estimated total construction value of recently approved DAs.">Approved Value</th>
               </tr>
             </thead>
             <tbody id="councils-tbody"></tbody>
@@ -825,12 +825,12 @@ const SPEND_BODY = `
           <table class="almanac-table" id="spend-table">
             <thead>
               <tr>
-                <th data-sort="supplier" data-default-dir="asc">Supplier, Agency &amp; Contract</th>
-                <th class="num" data-sort="original_aud">Original</th>
-                <th class="num" data-sort="final_aud">Latest Value</th>
-                <th class="num" data-sort="overrun_aud">Cost Increase</th>
-                <th class="num" data-sort="overrun_pct">Increase %</th>
-                <th class="num" data-sort="n_amendments">Amends</th>
+                <th data-sort="supplier" data-default-dir="asc" data-tip="Contracted supplier, Commonwealth buyer agency, and AusTender CN link.">Supplier, Agency &amp; Contract</th>
+                <th class="num" data-sort="original_aud" data-tip="Initial signed value on the first AusTender Contract Notice.">Original</th>
+                <th class="num" data-sort="final_aud" data-tip="Total contract value after all subsequent AusTender amendments.">Latest Value</th>
+                <th class="num" data-sort="overrun_aud" data-tip="Dollar increase between the original signed contract and latest amended total.">Cost Increase</th>
+                <th class="num" data-sort="overrun_pct" data-tip="Percentage increase above the original signed contract value.">Increase %</th>
+                <th class="num" data-sort="n_amendments" data-tip="Total number of published contract amendment notices in this chain.">Amends</th>
               </tr>
             </thead>
             <tbody id="spend-tbody"></tbody>
@@ -873,14 +873,14 @@ const HEALTH_BODY = `
         </div>
         <div class="ql-wip-plate">
           <h1>Australian Public Hospital Wait Finder</h1>
-          <p class="ql-wip-byline"><strong>Desk 04 · Public Health Systems</strong> &nbsp;·&nbsp; 351 Public Hospitals &nbsp;·&nbsp; 11 Surgical Procedures</p>
+          <p class="ql-wip-byline"><strong>Desk 04 · Public Health Systems</strong> &nbsp;·&nbsp; 663 Public Hospitals &nbsp;·&nbsp; 18 AIHW Metrics &nbsp;·&nbsp; 11 Surgical Procedures</p>
           <hr class="ql-wip-rule">
-          <p class="ql-wip-dek">Emergency department 4-hour throughput, admitted patient bed-block, and Category 3 elective surgery wait times across 351 Australian public hospitals.</p>
+          <p class="ql-wip-dek">Hospital volume (admissions, ED visits &amp; elective surgeries), emergency 4-hour &amp; 90th-percentile waits, Category 1–3 surgery delays, Golden Staph infections, hand hygiene, and cost efficiency across Australia’s public hospitals.</p>
           <hr class="ql-wip-rule">
           <div class="ql-wip-foot">
             <span class="ql-wip-sources">Source: AIHW MyHospitals Public API &nbsp;·&nbsp; Snapshot: <span id="health-updated">Loading…</span></span>
             <div class="ql-wip-actions">
-              <a class="ql-wip-btn" href="#health-tabs">Search 351 Hospitals &darr;</a>
+              <a class="ql-wip-btn" href="#health-tabs">Search Public Hospitals &darr;</a>
             </div>
           </div>
         </div>
@@ -922,13 +922,21 @@ const HEALTH_BODY = `
       </section>
 
       <div class="desk-tabs" id="health-tabs" role="tablist">
-        <button class="desk-tab" role="tab" aria-selected="true" aria-controls="panel-hospitals" data-tab="hospitals">1. Hospital Explorer (351)</button>
+        <button class="desk-tab" role="tab" aria-selected="true" aria-controls="panel-hospitals" data-tab="hospitals">1. Hospital Explorer (663)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-procedures" data-tab="procedures">2. Elective Surgery by Procedure</button>
       </div>
 
       <div id="health-status" class="desk-status"></div>
 
       <section id="panel-hospitals" class="tab-panel" role="tabpanel">
+        <div class="view-toggle-bar" role="group" aria-label="Hospital table metric view">
+          <span class="view-toggle-lbl">Table View:</span>
+          <button type="button" class="ctl-btn" data-hview="overview" aria-pressed="true">Overview &amp; Size</button>
+          <button type="button" class="ctl-btn" data-hview="ed" aria-pressed="false">Emergency Crowding (P90)</button>
+          <button type="button" class="ctl-btn" data-hview="surgery" aria-pressed="false">Elective Surgery (Cat 1–3)</button>
+          <button type="button" class="ctl-btn" data-hview="safety" aria-pressed="false">Safety &amp; Cost (AIHW)</button>
+          <span class="view-toggle-hint">Hover any column header for definition · Click any row for all 18 metrics</span>
+        </div>
         <div class="controls-bar">
           <input class="ctl-input" id="health-search" type="search" placeholder="Search hospital or health network…">
           <select class="ctl-select" id="health-state" aria-label="Filter by state"><option value="">All states</option></select>
@@ -937,17 +945,7 @@ const HEALTH_BODY = `
         </div>
         <div class="table-wrap">
           <table class="almanac-table" id="health-table">
-            <thead>
-              <tr>
-                <th data-sort="hospital_name" data-default-dir="asc">Hospital &amp; Peer Group</th>
-                <th data-sort="state" data-default-dir="asc">State</th>
-                <th class="num" data-sort="ed_within_4h_pct" data-default-dir="asc">ED &le;4h</th>
-                <th class="num" data-sort="ed_admitted_within_4h_pct" data-default-dir="asc">Admitted &le;4h</th>
-                <th class="num" data-sort="ed_median_mins">ED Median</th>
-                <th class="num" data-sort="es_median_days">Surgery Med</th>
-                <th class="num" data-sort="es_over_365d_pct">&gt;365d %</th>
-              </tr>
-            </thead>
+            <thead id="health-thead"></thead>
             <tbody id="health-tbody"></tbody>
           </table>
         </div>
@@ -967,10 +965,10 @@ const HEALTH_BODY = `
           <table class="almanac-table">
             <thead>
               <tr>
-                <th>Procedure / Urgency Category</th>
-                <th class="num">Hospitals Reporting</th>
-                <th class="num">National Median</th>
-                <th class="num">Longest Hospital Median</th>
+                <th data-tip="Elective surgery procedure or clinical urgency category tracked by AIHW.">Procedure / Urgency Category</th>
+                <th class="num" data-tip="Number of Australian public hospitals reporting median waits for this procedure.">Hospitals Reporting</th>
+                <th class="num" data-tip="Typical (median) wait time in days across reporting public hospitals.">National Median</th>
+                <th class="num" data-tip="Highest single-hospital median wait recorded nationally for this procedure.">Longest Hospital Median</th>
               </tr>
             </thead>
             <tbody id="proc-tbody"></tbody>
@@ -1053,11 +1051,11 @@ const COST_BODY = `
           <table class="almanac-table" id="mort-table">
             <thead>
               <tr>
-                <th data-sort="brand" data-default-dir="asc">Lender &amp; Lowest OO P&amp;I Variable</th>
-                <th class="num" data-sort="var_rate_pct" data-default-dir="asc">Variable</th>
-                <th class="num" data-sort="comp_rate_pct" data-default-dir="asc">Comparison</th>
-                <th class="num" data-sort="fixed_2y_pct" data-default-dir="asc">2y Fixed</th>
-                <th data-sort="lvr_hint" data-default-dir="asc">LVR Hint</th>
+                <th data-sort="brand" data-default-dir="asc" data-tip="Authorised bank or lender publishing live rates via the Australian Consumer Data Right (CDR) API.">Lender &amp; Lowest OO P&amp;I Variable</th>
+                <th class="num" data-sort="var_rate_pct" data-default-dir="asc" data-tip="Lowest advertised owner-occupier principal-and-interest variable home loan rate.">Variable</th>
+                <th class="num" data-sort="comp_rate_pct" data-default-dir="asc" data-tip="Statutory comparison rate combining interest rate plus standard upfront and ongoing fees.">Comparison</th>
+                <th class="num" data-sort="fixed_2y_pct" data-default-dir="asc" data-tip="Lowest 2-year fixed owner-occupier P&amp;I rate published by this lender.">2y Fixed</th>
+                <th data-sort="lvr_hint" data-default-dir="asc" data-tip="Maximum Loan-to-Value Ratio tier required to qualify for this headline rate (e.g. ≤60% LVR needs 40% deposit).">LVR Hint</th>
               </tr>
             </thead>
             <tbody id="mort-tbody"></tbody>
@@ -1195,13 +1193,13 @@ const ENV_BODY = `
           <table class="almanac-table" id="env-pc-table">
             <thead>
               <tr>
-                <th data-sort="postcode" data-default-dir="asc">Postcode &amp; Suburbs</th>
-                <th data-sort="top_facility" data-default-dir="asc">Largest Emitter</th>
-                <th class="num" data-sort="pm25_tonnes">PM2.5</th>
-                <th class="num" data-sort="so2_tonnes">SO&#8322;</th>
-                <th class="num" data-sort="nox_tonnes">NOx</th>
-                <th class="num" data-sort="lead_kg">Lead</th>
-                <th class="num" data-sort="mercury_kg">Mercury</th>
+                <th data-sort="postcode" data-default-dir="asc" data-tip="Australian postcode and suburbs containing NPI-reporting industrial sites.">Postcode &amp; Suburbs</th>
+                <th data-sort="top_facility" data-default-dir="asc" data-tip="Single largest industrial emitter inside this postcode.">Largest Emitter</th>
+                <th class="num" data-sort="pm25_tonnes" data-tip="Fine particulate matter ≤2.5 microns (tonnes/yr) — penetrates deep into lungs and bloodstream.">PM2.5</th>
+                <th class="num" data-sort="so2_tonnes" data-tip="Sulfur dioxide emissions (tonnes/yr) — linked to coal combustion, smelting, and respiratory irritation.">SO&#8322;</th>
+                <th class="num" data-sort="nox_tonnes" data-tip="Oxides of nitrogen (tonnes/yr) — industrial combustion byproduct driving smog and asthma.">NOx</th>
+                <th class="num" data-sort="lead_kg" data-tip="Lead and lead compounds emitted to air/land/water (kg/yr) — neurotoxic heavy metal.">Lead</th>
+                <th class="num" data-sort="mercury_kg" data-tip="Mercury and compounds emitted (kg/yr) — persistent bioaccumulative toxin.">Mercury</th>
               </tr>
             </thead>
             <tbody id="env-pc-tbody"></tbody>
@@ -1553,13 +1551,13 @@ const IMPACT_BODY = `
           <table class="almanac-table" id="qlar-table">
             <thead>
               <tr>
-                <th>#</th>
-                <th data-key="name">Cause &amp; Best Marginal Intervention</th>
-                <th>3-Pillar Mix</th>
-                <th class="num" data-key="qlar_total_m">Size (QLAR/yr)</th>
-                <th class="num" data-key="usd_per_qlar">$/QLAR</th>
-                <th class="num" data-key="marg_qlar_per_1k">QLAR/$1k</th>
-                <th class="num" data-key="int_score" aria-sort="descending">INT</th>
+                <th data-tip="Rank under active sort order and moral weights.">#</th>
+                <th data-key="name" data-tip="Welfare or health issue paired with its highest-leverage marginal intervention.">Cause &amp; Best Marginal Intervention</th>
+                <th data-tip="Share of annual QLAR lost from Premature Death (blue), Illness &amp; Severe Agony (coral), and Poverty/Deprivation (ochre).">3-Pillar Mix</th>
+                <th class="num" data-key="qlar_total_m" data-tip="Total annual Quality-of-Life-Years lost below your selected Replacement Baseline (millions/yr).">Size (QLAR/yr)</th>
+                <th class="num" data-key="usd_per_qlar" data-tip="Current global aid and public spending per QLAR lost — lower numbers mean a more neglected problem.">$/QLAR</th>
+                <th class="num" data-key="marg_qlar_per_1k" data-tip="Estimated marginal QLAR gained per US$1,000 spent on the best proven intervention (GiveWell &amp; impactverse models).">QLAR/$1k</th>
+                <th class="num" data-key="int_score" aria-sort="descending" data-tip="Composite 0–100 priority score combining Importance (25%), Neglectedness (30%), and Tractability (45%).">INT</th>
               </tr>
             </thead>
             <tbody id="qlar-tbody"></tbody>
