@@ -29,6 +29,8 @@ Australia publishes rich open datasets on public hospital workloads (through the
 
 When Open Record ran an exact Haversine spatial join across all **663 active Australian public hospitals** and the **Top 300 NPI industrial polluters**, a striking geographic map emerged: **68 public hospitals sit within 15 km** of at least one major industrial emitter — and **17 sit within 5 km**.
 
+{{map:hospitals-corridors}}
+
 You can toggle the radius live (`5 km / 15 km / 25 km`) on [Cross-Links Tab 2](/crosslinks/#pollution), or turn on **`+ Public Hospitals`** directly inside the [interactive Pollution Mortality Map](/environment/) to see each hospital pin sitting alongside the nearby stacks.
 
 ## Three Distinct Australian Industrial Corridors
@@ -52,6 +54,8 @@ In Australia's historic smelting towns, heavy-metal emitters do not sit over the
 ### 3. The Dense Metro-Regional Surprise: Wollongong
 Unlike remote mining towns, **Wollongong Hospital (NSW)** is a major tertiary referral hospital handling **`72,765` emergency visits per year** — and its emergency department is already severely stretched (`41%` seen within 4 hours; **`19.7-hour`** 90th-percentile stay). Just **`4.3 km`** away sits BlueScope Steel Port Kembla, reporting **`189.1 t` of `PM2.5`**, **`5,738 t` of `SO₂`**, **`833 kg` of Lead**, and **`42,557 kg` of carcinogenic Benzene**.
 
+{{chart:hospitals-pm25}}
+
 | Public Hospital | State | ED Visits / Yr | Nearest Major Emitter (Dist.) | Nearby PM2.5 (15 km) | Nearby SO₂ (15 km) | Nearby Lead / Benzene |
 | --- | --- | --- | --- | --- | --- | --- |
 | Latrobe Regional Hospital | VIC | 41,592 | EnergyAustralia Yallourn (12.4 km) | **1,964.6 t** | 76,401 t | 642 kg Lead |
@@ -65,6 +69,8 @@ Unlike remote mining towns, **Wollongong Hospital (NSW)** is a major tertiary re
 ## Who Pays the Health Externality? The ATO Corporate Tax Link
 
 Adding the **2024–25 ATO Corporate Tax Transparency** ledger (available interactively on [Cross-Links Tab 4](/crosslinks/#tax)) adds an uncomfortable fiscal dimension. Matching Australia's Top-300 NPI operators by legal entity against the ATO's `4,298` disclosed corporate tax entities shows that **23 of 42 matched heavy polluters (55%) paid `A$0` in federal corporate income tax in FY 2024–25**:
+
+{{chart:ato-polluters-tax}}
 
 - **EnergyAustralia Holdings** (operator of Yallourn, 12.4 km from Latrobe Regional): `A$7.49B` total income · **`A$0` corporate tax**.
 - **Boyne Smelters** (`A$1.48B` income) and **Queensland Alumina** (`A$930M` income) in Gladstone: both **`A$0` corporate tax**.

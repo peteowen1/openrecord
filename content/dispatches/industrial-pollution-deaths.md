@@ -31,6 +31,8 @@ To estimate both **how many premature deaths** that industrial air pollution cau
 
 The headline result is stark: industrial air emissions in Australia are linked to an estimated **~920 premature deaths every year** (uncertainty band: **598 to 1,333**), costing roughly **10,575 life-years (QLARs) annually**.
 
+{{map:pollution-mortality}}
+
 ## Extreme Concentration: 23 Sites Cause Nearly Three-Quarters of the Toll
 
 One might assume Australia's industrial pollution burden is spread evenly across thousands of mines, quarries, and factories. It is not. Almost the entire national mortality toll is driven by the intersection of two facts: **massive sulfur dioxide (`SO₂`) and `PM2.5` stacks**, and **proximity to dense coastal populations**.
@@ -58,6 +60,8 @@ Because secondary sulfate aerosols formed from sulfur dioxide (`SO₂`) travel `
 
 That single geographic fact explains why **New South Wales accounts for 524.4 deaths/year (`6.2 per 100,000` residents) — 57% of Australia's entire industrial total**. Victoria follows at **185.4/yr (`2.7 / 100k`)**, driven by the Latrobe Valley generators upwind of Melbourne, ahead of Queensland (**137.8/yr**, `2.5 / 100k`), Western Australia (**50.4/yr**, `1.7 / 100k`), and South Australia (**14.9/yr**, `0.8 / 100k`).
 
+{{chart:pollution-states}}
+
 You can inspect these exact reach rings on the [interactive Primary Sources + Plumes map](/environment/): clicking any emitter lights up its modeled 50% and 80% reach contours over the basemap, and toggling **Suburb Dots (SA2)** breaks down local exposure across 517 affected communities.
 
 ## The Regional Outlier: Mount Isa
@@ -69,6 +73,8 @@ While east-coast coal stations drive the highest aggregate death toll because mi
 The most actionable takeaway from the model is forward-looking. In Australia's energy debate, extending the operating life of an aging coal generator for two or three years is usually priced solely in megawatts, wholesale price stability, and taxpayer underwriting dollars. The public-health side of the ledger is almost never added to the same spreadsheet.
 
 If AEMO's 2024 Integrated System Plan announced retirement dates hold (holding all non-coal industry constant), Australia's industrial air-pollution death toll falls sharply over the next decade:
+
+{{chart:coal-closure}}
 
 | Milestone | Stations Retired | Remaining Industrial Deaths / Yr | Annual Lives Saved | Annual QLARs Saved |
 | --- | --- | --- | --- | --- |

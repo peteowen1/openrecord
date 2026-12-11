@@ -2340,6 +2340,32 @@ input.ql-range[type="range"]:focus-visible { outline: 2px solid var(--accent); o
   margin-bottom: 1.6rem;
   font-family: var(--font-ui);
 }
+.dispatch-figure {
+  margin: 1.65rem auto 1.85rem !important;
+  max-inline-size: 56rem;
+  font-family: var(--font-ui);
+}
+.dispatch-figure .figure-title {
+  font-size: 1.08rem;
+  margin: 0 0 0.28rem;
+}
+.dispatch-figure .figure-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.35rem 1.25rem;
+}
+.dispatch-map-bar {
+  margin-top: 0.45rem;
+  margin-bottom: 0.45rem;
+}
+.dispatch-leaflet-host {
+  height: 460px;
+  min-height: 360px;
+}
+@media (max-width: 720px) {
+  .dispatch-leaflet-host { height: 370px; }
+}
 .dispatch-cta-band {
   max-inline-size: 44rem;
   margin: 2.2rem auto 0;

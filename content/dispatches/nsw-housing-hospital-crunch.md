@@ -37,6 +37,8 @@ When Open Record joined **128 NSW councils' live OnlineDA dwelling pipelines** (
 
 Inspecting all 13 LHDs side by side (live and interactive on [Cross-Links Tab 1](/crosslinks/#crunch)) reveals a stark divide between outer-metro/coastal growth corridors and low-growth regional districts:
 
+{{chart:nsw-crunch-scatter}}
+
 | NSW Local Health District | Pending Backlog | 60-Day Approved | Weighted ED ≤4h | Anchor Hospital & Bed-Block Snapshot |
 | --- | --- | --- | --- | --- |
 | **Western Sydney** | **12,537** | 1,043 | **43.0%** | Westmead: **31% ED ≤4h** · 17% admitted ≤4h · **22.2h P90** |
@@ -53,6 +55,8 @@ Inspecting all 13 LHDs side by side (live and interactive on [Cross-Links Tab 1]
 Clicking into the full 18-metric hospital scorecards on Open Record's [Public Hospitals Desk](/health/) makes clear *why* these growth-corridor EDs are failing: it is not simply minor presentations crowding the triage desk.
 
 Across **Gosford (`12%`)**, **Maitland (`15%`)**, **Nepean (`15%`)**, **Liverpool (`17%`)**, and **Westmead (`17%`)**, fewer than one in five seriously ill emergency patients who require an inpatient ward bed gets admitted within four hours. When inpatient wards are at 98–100% occupancy, admitted patients back up inside the emergency department for 15 to 22 hours — simultaneously stalling ambulance offloads and stretching Category 3 elective surgery queues past 320 days (`Westmead 321d`, `Maitland 324d`).
+
+{{chart:nsw-bedblock}}
 
 ## The Right Policy Takeaway Is Pro-Housing *and* Pro-Capacity
 
