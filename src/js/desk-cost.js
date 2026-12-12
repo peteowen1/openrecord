@@ -196,4 +196,153 @@ async function boot() {
   }
 }
 
+let pokiesData = null;
+const pokiesState = {
+  view: 'venues',
+  search: '',
+  typeFilter: 'ALL',
+  sortKey: 'loss_2425',
+  sortDir: 'desc',
+};
+
+const POKIES_VIEWS = {
+  venues: {
+    unit: 'Victorian venues',
+    defaultSort: 'loss_2425',
+    cols: [
+      { key: 'name', label: 'Venue, Council (LGA) & Type', dir: 'asc', tip: 'Licensed Victorian pub (Hotel) or community club (RSL/sporting/bowling) reporting EGM losses to VGCCC.' },
+      { key: 'egms', label: 'Machines', num: true, tip: 'Average number of Electronic Gaming Machines (pokies) operating at this venue in June 2025.' },
+      { key: 'loss_2425', label: 'FY 2024–25 Loss', num: true, tip: 'Total net player losses (venue gaming expenditure) during FY 2024–25 (excl. Crown Casino).' },
+      { key: 'loss_per_egm', label: 'Loss / Machine', num: true, tip: 'Average annual player loss extracted per individual pokies machine at this venue.' },
+      { key: 'yoy_pct', label: 'YoY %', num: true, tip: 'Year-on-year percentage change in player losses vs FY 2023–24.' },
+    ],
+  },
+  lgas: {
+    unit: 'Victorian councils',
+    defaultSort: 'loss_2425',
+    cols: [
+      { key: 'lga', label: 'Council (LGA) & Region', dir: 'asc', tip: 'Victorian Local Government Area hosting licensed pub/club pokies venues (excludes Crown Melbourne).' },
+      { key: 'venues', label: 'Venues', num: true, tip: 'Number of licensed pokies pubs and clubs operating inside this council.' },
+      { key: 'egms', label: 'Machines', num: true, tip: 'Total operating Electronic Gaming Machines (EGMs) across this council.' },
+      { key: 'loss_2425', label: 'FY 2024–25 Loss', num: true, tip: 'Total net player losses across all pubs and clubs in this LGA during FY 2024–25.' },
+      { key: 'loss_per_egm', label: 'Loss / Machine', num: true, tip: 'Average annual player loss extracted per pokies machine in this LGA.' },
+    ],
+  },
+};
+
+function renderPokies() {
+  const thead = document.getElementById('pokies-thead');
+  const tbody = document.getElementById('pokies-tbody');
+  if (!thead || !tbody) return;
+  if (!pokiesData) {
+    tbody.innerHTML = '<tr><td colspan="5" style="color:var(--ink-muted)">Loading VGCCC Victorian pokies register…</td></tr>';
+    return;
+  }
+
+  const cfg = POKIES_VIEWS[pokiesState.view] || POKIES_VIEWS.venues;
+  const raw = pokiesState.view === 'venues' ? pokiesData.venues || [] : pokiesData.lgas || [];
+  const typeSel = document.getElementById('pokies-type');
+  if (typeSel) typeSel.style.display = pokiesState.view === 'venues' ? '' : 'none';
+
+  const q = pokiesState.search.trim().toLowerCase();
+  const filtered = raw.filter((r) => {
+    if (pokiesState.view === 'venues' && pokiesState.typeFilter !== 'ALL' && r.type !== pokiesState.typeFilter) return false;
+    if (!q) return true;
+    return `${r.name || ''} ${r.lga || ''} ${r.region || ''} ${r.type || ''}`.toLowerCase().includes(q);
+  });
+  const rows = sortBy(filtered, pokiesState.sortKey, pokiesState.sortDir);
+  setText('pokies-count', `Showing ${fmtInt(Math.min(rows.length, 250))} of ${fmtInt(filtered.length)} ${cfg.unit}`);
+
+  thead.innerHTML = `<tr>${cfg.cols
+    .map((c) => {
+      const isActive = pokiesState.sortKey === c.key;
+      const arrow = isActive ? (pokiesState.sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+      const sortAttr = isActive ? ` aria-sort="${pokiesState.sortDir === 'asc' ? 'ascending' : 'descending'}"` : '';
+      return `<th class="${c.num ? 'num ' : ''}is-sortable" data-pokies-sort="${esc(c.key)}" data-default-dir="${c.dir || 'desc'}" data-tip="${esc(c.tip)}"${sortAttr}>${esc(c.label)}${arrow}</th>`;
+    })
+    .join('')}</tr>`;
+
+  thead.querySelectorAll('th[data-pokies-sort]').forEach((th) => {
+    th.addEventListener('click', () => {
+      const k = th.dataset.pokiesSort;
+      if (pokiesState.sortKey === k) {
+        pokiesState.sortDir = pokiesState.sortDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        pokiesState.sortKey = k;
+        pokiesState.sortDir = th.dataset.defaultDir || 'desc';
+      }
+      renderPokies();
+    });
+  });
+
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="${cfg.cols.length}" style="color:var(--ink-muted)">No matching Victorian pokies records.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = rows
+    .slice(0, 250)
+    .map((r) => {
+      if (pokiesState.view === 'venues') {
+        const yTxt = r.yoy_pct != null ? `${r.yoy_pct >= 0 ? '+' : ''}${fmtDec(r.yoy_pct, 1)}%` : '—';
+        return `<tr>
+          <td><span class="cell-primary">${esc(r.name)}</span><span class="cell-sub">${esc(r.lga)} · ${esc(r.type)} · ${esc(r.region)}</span></td>
+          <td class="num cell-mono">${fmtInt(r.egms)}</td>
+          <td class="num cell-mono"><strong style="color:var(--bad)">${fmtAud(r.loss_2425)}</strong></td>
+          <td class="num cell-mono">${fmtAud(r.loss_per_egm)}</td>
+          <td class="num cell-mono" style="color:${r.yoy_pct > 5 ? 'var(--bad)' : 'var(--ink-muted)'}">${yTxt}</td>
+        </tr>`;
+      }
+      return `<tr>
+        <td><span class="cell-primary">${esc(r.lga)}</span><span class="cell-sub">${esc(r.region)} · ${fmtInt(r.hotels)} hotels, ${fmtInt(r.clubs)} clubs · ${fmtAud(r.loss_per_day)}/day</span></td>
+        <td class="num cell-mono">${fmtInt(r.venues)}</td>
+        <td class="num cell-mono">${fmtInt(r.egms)}</td>
+        <td class="num cell-mono"><strong style="color:var(--bad)">${fmtAud(r.loss_2425)}</strong></td>
+        <td class="num cell-mono">${fmtAud(r.loss_per_egm)}</td>
+      </tr>`;
+    })
+    .join('');
+}
+
+async function bootPokies() {
+  document.querySelectorAll('[data-pokies-view]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nv = btn.dataset.pokiesView;
+      if (!POKIES_VIEWS[nv]) return;
+      pokiesState.view = nv;
+      pokiesState.sortKey = POKIES_VIEWS[nv].defaultSort;
+      pokiesState.sortDir = 'desc';
+      document.querySelectorAll('[data-pokies-view]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderPokies();
+    });
+  });
+  document.getElementById('pokies-search')?.addEventListener('input', (e) => {
+    pokiesState.search = e.target.value;
+    renderPokies();
+  });
+  document.getElementById('pokies-type')?.addEventListener('change', (e) => {
+    pokiesState.typeFilter = e.target.value;
+    renderPokies();
+  });
+
+  try {
+    pokiesData = await fetchJson('ausspend/vic_pokies.json');
+    const s = pokiesData.summary || {};
+    setText('kpi-pok-tot', fmtAud(s.total_loss_2425_aud));
+    setText('kpi-pok-tot-sub', `+${fmtDec(s.yoy_pct, 1)}% YoY · ${fmtAud(s.loss_per_day_aud)} lost/day`);
+    setText('kpi-pok-egm', fmtAud(s.avg_loss_per_egm_aud));
+    setText('kpi-pok-egm-sub', `${fmtInt(s.venues_count)} venues · ${fmtInt(s.egms_count)} machines`);
+    setText('kpi-pok-hot', fmtPct(s.hotel_share_pct, 1));
+    setText('kpi-pok-hot-sub', `Hotels ${fmtAud(s.hotel_loss_per_egm)}/EGM vs Clubs ${fmtAud(s.club_loss_per_egm)}/EGM`);
+    setText('kpi-pok-top', fmtAud(s.top_venue_loss_aud));
+    setText('kpi-pok-top-sub', `#1 Venue: ${s.top_venue} · #1 LGA: ${s.top_lga} (${fmtAud(s.top_lga_loss_aud)})`);
+    renderPokies();
+  } catch (err) {
+    const tbody = document.getElementById('pokies-tbody');
+    if (tbody) tbody.innerHTML = `<tr><td colspan="5">Failed to load VGCCC pokies feed: ${esc(err.message)}</td></tr>`;
+    setText('pokies-count', 'Unavailable');
+  }
+}
+
 boot();
+bootPokies();

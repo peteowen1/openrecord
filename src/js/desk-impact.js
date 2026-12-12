@@ -525,6 +525,28 @@ function wireControls() {
     acncState.search = e.target.value;
     renderAcnc();
   });
+
+  document.querySelectorAll('[data-dfat-view]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nextView = btn.dataset.dfatView;
+      if (!DFAT_VIEWS[nextView]) return;
+      dfatState.view = nextView;
+      dfatState.sortKey = DFAT_VIEWS[nextView].defaultSort;
+      dfatState.sortDir = 'desc';
+      document.querySelectorAll('[data-dfat-view]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderDfat();
+    });
+  });
+
+  document.getElementById('dfat-search')?.addEventListener('input', (e) => {
+    dfatState.search = e.target.value;
+    renderDfat();
+  });
+
+  document.getElementById('dfat-tier')?.addEventListener('change', (e) => {
+    dfatState.tier = e.target.value;
+    renderDfat();
+  });
 }
 
 let ACNC = null;
@@ -749,8 +771,220 @@ async function loadAcnc() {
   }
 }
 
+let DFAT = null;
+const dfatState = {
+  view: 'projects',
+  search: '',
+  tier: 'ALL',
+  sortKey: 'fy25_aud',
+  sortDir: 'desc',
+};
+
+const DFAT_TIER_META = {
+  tier1_direct_health: { short: 'Tier 1 · Health/WASH', col: '#1F6B4E' },
+  tier2_humanitarian: { short: 'Tier 2 · Humanitarian', col: '#2D608C' },
+  tier3_systems: { short: 'Tier 3 · Systems/IDA', col: '#586B85' },
+  tier4_governance_infra: { short: 'Tier 4 · Gov/Infra', col: '#C47D2C' },
+  tier5_donor_retained: { short: 'Tier 5 · Admin/Awards', col: '#96281B' },
+};
+
+const DFAT_VIEWS = {
+  projects: {
+    unit: 'DFAT investments',
+    defaultSort: 'fy25_aud',
+    cols: [
+      { key: 'title', label: 'Investment, Country & Sector', dir: 'asc', tip: 'Official DFAT IATI investment title, ID, recipient country/region, OECD DAC sector, and named implementing partners.' },
+      { key: 'qlar_tier', label: 'QLAR Tier', dir: 'asc', tip: 'Empirical cost-effectiveness tier mapped from official OECD DAC 5-digit sector code.' },
+      { key: 'fy25_aud', label: 'FY 2024–25', num: true, tip: 'Official IATI disbursements/expenditures recorded for FY 2024–25 (ending 30 Jun 2025).' },
+      { key: 'fy24_aud', label: 'FY 2023–24', num: true, tip: 'Prior-year disbursements in FY 2023–24 for year-on-year comparison.' },
+      { key: 'budget_fy26_aud', label: 'FY 25–26 Budget', num: true, tip: 'Forward budget allocation published in DFAT’s IATI activity file.' },
+    ],
+  },
+  sectors: {
+    unit: 'DAC sectors',
+    defaultSort: 'aud',
+    cols: [
+      { key: 'name', label: 'OECD DAC 5-Digit Sector', dir: 'asc', tip: 'Official OECD Development Assistance Committee CRS 5-digit sector taxonomy.' },
+      { key: 'qlar_tier', label: 'QLAR Tier', dir: 'asc', tip: 'Empirical QLAR cost-effectiveness tier assigned to this DAC sector.' },
+      { key: 'aud', label: 'FY 2024–25', num: true, tip: 'Total DFAT FY 2024–25 disbursements coded to this 5-digit DAC sector.' },
+      { key: 'share_pct', label: 'Share of ODA', num: true, tip: 'Percentage share of Australia’s A$5.034B total FY 2024–25 IATI disbursements.' },
+      { key: 'prev_aud', label: 'FY 2023–24', num: true, tip: 'Prior financial year disbursements in the same DAC sector.' },
+    ],
+  },
+  countries: {
+    unit: 'recipient countries',
+    defaultSort: 'aud',
+    cols: [
+      { key: 'name', label: 'Recipient Country', dir: 'asc', tip: 'Country-allocable FY 2024–25 disbursements (excludes multi-country global/regional allocations).' },
+      { key: 'aud', label: 'FY 2024–25', num: true, tip: 'Total FY 2024–25 DFAT disbursements allocated to this country.' },
+      { key: 'share_pct', label: 'Share of Total ODA', num: true, tip: 'Percentage of Australia’s A$5.034B total ODA (global/regional allocations make up the remainder).' },
+    ],
+  },
+  contractors: {
+    unit: 'managing contractors',
+    defaultSort: 'combined_project_aud',
+    cols: [
+      { key: 'contractor', label: 'Commercial Firm & Sample Programs', dir: 'asc', tip: 'Major commercial development contractor named as a role-4 implementing partner on bilateral (non-core multilateral) DFAT projects.' },
+      { key: 'activities', label: 'Active Projects', num: true, tip: 'Number of FY 2024–25 bilateral activities naming this contractor as an implementing partner.' },
+      { key: 'combined_project_aud', label: 'Combined Project Spend', num: true, tip: 'Sum of total FY 2024–25 project budgets for bilateral activities naming this firm (includes multi-partner projects — not sole contractor fees).' },
+    ],
+  },
+};
+
+function renderDfatTierBar() {
+  const wrap = document.getElementById('dfat-tier-bar');
+  if (!wrap || !DFAT?.qlar_tiers) return;
+  const tiers = DFAT.qlar_tiers;
+  const segs = tiers
+    .map((t) => {
+      const m = DFAT_TIER_META[t.id] || { short: t.label, col: '#586071' };
+      return `<div style="width:${t.share_pct}%;background:${m.col};height:18px;" title="${esc(t.label)}: ${fmtAud(t.aud)} (${t.share_pct}%)"></div>`;
+    })
+    .join('');
+  const leg = tiers
+    .map((t) => {
+      const m = DFAT_TIER_META[t.id] || { short: t.label, col: '#586071' };
+      return `<span style="display:inline-flex;align-items:center;gap:0.35rem;font-size:0.78rem;"><span style="width:10px;height:10px;display:inline-block;background:${m.col};"></span><strong>${esc(m.short)}</strong>: ${fmtAud(t.aud)} (${t.share_pct.toFixed(1)}%)</span>`;
+    })
+    .join('');
+  wrap.innerHTML = `<div style="display:flex;width:100%;overflow:hidden;border:1px solid var(--rule);margin-bottom:0.55rem;">${segs}</div><div style="display:flex;flex-wrap:wrap;gap:0.55rem 1.15rem;">${leg}</div>`;
+}
+
+function renderDfat() {
+  const thead = document.getElementById('dfat-thead');
+  const tbody = document.getElementById('dfat-tbody');
+  if (!thead || !tbody) return;
+  if (!DFAT) {
+    tbody.innerHTML = '<tr><td colspan="5" style="color:var(--ink-muted)">Loading DFAT IATI aid dataset…</td></tr>';
+    return;
+  }
+
+  const cfg = DFAT_VIEWS[dfatState.view] || DFAT_VIEWS.projects;
+  let raw = [];
+  if (dfatState.view === 'projects') raw = DFAT.top_projects || [];
+  else if (dfatState.view === 'sectors') raw = DFAT.sectors5 || [];
+  else if (dfatState.view === 'countries') raw = DFAT.countries || [];
+  else if (dfatState.view === 'contractors') raw = DFAT.contractors || [];
+
+  const tierEl = document.getElementById('dfat-tier');
+  if (tierEl) tierEl.style.display = dfatState.view === 'projects' || dfatState.view === 'sectors' ? '' : 'none';
+
+  const q = dfatState.search.trim().toLowerCase();
+  const filtered = raw.filter((r) => {
+    if ((dfatState.view === 'projects' || dfatState.view === 'sectors') && dfatState.tier !== 'ALL' && r.qlar_tier !== dfatState.tier) {
+      return false;
+    }
+    if (!q) return true;
+    if (dfatState.view === 'projects') {
+      return `${r.title} ${r.id} ${r.country} ${r.sector} ${r.channel} ${(r.partners || []).join(' ')} ${(r.contractors || []).join(' ')}`.toLowerCase().includes(q);
+    }
+    if (dfatState.view === 'sectors') return `${r.code} ${r.name}`.toLowerCase().includes(q);
+    if (dfatState.view === 'countries') return `${r.code} ${r.name}`.toLowerCase().includes(q);
+    return `${r.contractor} ${(r.sample_projects || []).join(' ')}`.toLowerCase().includes(q);
+  });
+
+  const rows = sortBy(filtered, dfatState.sortKey, dfatState.sortDir);
+  setText('dfat-count', `Showing ${fmtInt(rows.length)} of ${fmtInt(raw.length)} ${cfg.unit}`);
+
+  thead.innerHTML = `<tr>${cfg.cols
+    .map((c) => {
+      const isActive = dfatState.sortKey === c.key;
+      const arrow = isActive ? (dfatState.sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+      const sortAttr = isActive ? ` aria-sort="${dfatState.sortDir === 'asc' ? 'ascending' : 'descending'}"` : '';
+      return `<th class="${c.num ? 'num ' : ''}is-sortable" data-dfat-sort="${esc(c.key)}" data-default-dir="${c.dir || 'desc'}" data-tip="${esc(c.tip)}"${sortAttr}>${esc(c.label)}${arrow}</th>`;
+    })
+    .join('')}</tr>`;
+
+  thead.querySelectorAll('th[data-dfat-sort]').forEach((th) => {
+    th.addEventListener('click', () => {
+      const k = th.dataset.dfatSort;
+      if (dfatState.sortKey === k) {
+        dfatState.sortDir = dfatState.sortDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        dfatState.sortKey = k;
+        dfatState.sortDir = th.dataset.defaultDir || 'desc';
+      }
+      renderDfat();
+    });
+  });
+
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="${cfg.cols.length}" style="color:var(--ink-muted)">No rows match your filter in this view.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = rows
+    .map((r) => {
+      if (dfatState.view === 'projects') {
+        const tm = DFAT_TIER_META[r.qlar_tier] || { short: r.qlar_tier, col: '#586071' };
+        const pTxt = (r.partners || []).slice(0, 2).join(', ');
+        return `<tr>
+          <td>
+            <span class="cell-primary">${esc(r.title)}</span>
+            <span class="cell-sub">${esc(r.country)} · ${esc(r.sector)} (DAC ${esc(r.dac5)}) · ${esc(r.channel)}${pTxt ? ` · ${esc(pTxt)}` : ''}</span>
+          </td>
+          <td><span style="display:inline-block;padding:0.12rem 0.42rem;font-family:var(--font-meta);font-size:0.72rem;font-weight:600;color:#fff;background:${tm.col};white-space:nowrap;">${esc(tm.short)}</span></td>
+          <td class="num cell-mono"><strong>${fmtAud(r.fy25_aud)}</strong></td>
+          <td class="num cell-mono" style="color:var(--ink-muted)">${r.fy24_aud ? fmtAud(r.fy24_aud) : '—'}</td>
+          <td class="num cell-mono" style="color:var(--ink-muted)">${r.budget_fy26_aud ? fmtAud(r.budget_fy26_aud) : '—'}</td>
+        </tr>`;
+      }
+      if (dfatState.view === 'sectors') {
+        const tm = DFAT_TIER_META[r.qlar_tier] || { short: r.qlar_tier, col: '#586071' };
+        return `<tr>
+          <td>
+            <span class="cell-primary">${esc(r.name)}</span>
+            <span class="cell-sub">OECD DAC Code ${esc(r.code)}</span>
+          </td>
+          <td><span style="display:inline-block;padding:0.12rem 0.42rem;font-family:var(--font-meta);font-size:0.72rem;font-weight:600;color:#fff;background:${tm.col};white-space:nowrap;">${esc(tm.short)}</span></td>
+          <td class="num cell-mono"><strong>${fmtAud(r.aud)}</strong></td>
+          <td class="num cell-mono">${fmtPct(r.share_pct, 2)}</td>
+          <td class="num cell-mono" style="color:var(--ink-muted)">${r.prev_aud ? fmtAud(r.prev_aud) : '—'}</td>
+        </tr>`;
+      }
+      if (dfatState.view === 'countries') {
+        return `<tr>
+          <td><span class="cell-primary">${esc(r.name)}</span> <span class="cell-sub" style="display:inline;margin-left:0.35rem;">(${esc(r.code)})</span></td>
+          <td class="num cell-mono"><strong>${fmtAud(r.aud)}</strong></td>
+          <td class="num cell-mono">${fmtPct(r.share_pct, 2)}</td>
+        </tr>`;
+      }
+      return `<tr>
+        <td>
+          <span class="cell-primary">${esc(r.contractor)}</span>
+          <span class="cell-sub">Includes: ${esc((r.sample_projects || []).join(' · '))}</span>
+        </td>
+        <td class="num cell-mono"><strong>${fmtInt(r.activities)}</strong></td>
+        <td class="num cell-mono"><strong>${fmtAud(r.combined_project_aud)}</strong></td>
+      </tr>`;
+    })
+    .join('');
+}
+
+async function loadDfat() {
+  try {
+    DFAT = await fetchJson('ausspend/dfat_iati_aid.json');
+    const s = DFAT.summary || {};
+    setText('kpi-dfat-tot', fmtAud(s.total_oda_aud));
+    setText('kpi-dfat-tot-sub', `${fmtInt(s.fy25_active_activities)} active projects (FY ${DFAT.latest_fy || '2024-25'})`);
+    setText('kpi-dfat-admin', fmtAud(s.donor_admin_aud));
+    setText('kpi-dfat-admin-sub', `${fmtPct(s.donor_admin_share_pct, 2)} of ODA (> all direct basic health)`);
+    setText('kpi-dfat-health', fmtAud(s.direct_health_aud));
+    setText('kpi-dfat-health-sub', `${fmtPct(s.direct_health_share_pct, 2)} · Gavi + Global Fund ${fmtAud(s.gavi_plus_gfatm_aud)}`);
+    setText('kpi-dfat-shift', `+${(s.counterfactual_10pct_extra_qlars / 1e6).toFixed(2)}M`);
+    setText('kpi-dfat-shift-sub', `Extra QLARs/yr if 10% (${fmtAud(s.shift_10pct_aud)}) shifts to Tier 1`);
+    renderDfatTierBar();
+    renderDfat();
+  } catch (err) {
+    const tbody = document.getElementById('dfat-tbody');
+    if (tbody) tbody.innerHTML = `<tr><td colspan="5">Failed to load DFAT IATI dataset: ${esc(err.message)}</td></tr>`;
+    setText('dfat-count', 'Unavailable');
+  }
+}
+
 async function boot() {
   loadAcnc();
+  loadDfat();
   try {
     const res = await fetch('/assets/qlar_causes_v1.json');
     if (!res.ok) throw new Error(`HTTP ${res.status}`);

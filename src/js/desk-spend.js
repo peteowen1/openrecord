@@ -144,4 +144,113 @@ async function boot() {
   }
 }
 
+let ipeaData = null;
+const ipeaState = {
+  mode: 'all',
+  party: 'ALL',
+  search: '',
+  sortKey: 'total_aud',
+  sortDir: 'desc',
+};
+
+function renderIpea() {
+  const tbody = document.getElementById('ipea-tbody');
+  if (!tbody) return;
+  if (!ipeaData) {
+    tbody.innerHTML = '<tr><td colspan="7" style="color:var(--ink-muted)">Loading IPEA FY 2025–26 expenditure ledger…</td></tr>';
+    return;
+  }
+
+  let rows = ipeaData.parliamentarians || [];
+  if (ipeaState.mode === 'former') rows = rows.filter((m) => m.is_former);
+  if (ipeaState.party !== 'ALL') rows = rows.filter((m) => m.party === ipeaState.party);
+  const q = ipeaState.search.trim().toLowerCase();
+  if (q) {
+    rows = rows.filter((m) => `${m.name} ${m.party} ${m.electorate} ${m.state}`.toLowerCase().includes(q));
+  }
+
+  const sorted = sortBy(rows, ipeaState.sortKey, ipeaState.sortDir);
+  setText('ipea-count', `Showing ${fmtInt(sorted.length)} of ${fmtInt((ipeaData.parliamentarians || []).length)} offices`);
+
+  if (!sorted.length) {
+    tbody.innerHTML = '<tr><td colspan="7" style="color:var(--ink-muted)">No matching parliamentarians found.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = sorted
+    .map((m) => `<tr>
+      <td>
+        <span class="cell-primary">${esc(m.name)}</span>
+        <span class="cell-sub">${esc(m.party)} · ${esc(m.electorate)}${m.state ? ` (${esc(m.state)})` : ''} · ${fmtInt(m.tx_count)} claims</span>
+      </td>
+      <td class="num cell-mono"><strong>${fmtAud(m.total_aud)}</strong></td>
+      <td class="num cell-mono">${fmtAud(m.office_fac_aud)}</td>
+      <td class="num cell-mono" style="${m.printing_aud >= 250000 ? 'color:var(--bad);font-weight:700' : ''}">${fmtAud(m.printing_aud)}</td>
+      <td class="num cell-mono">${fmtAud(m.emp_travel_aud + m.flights_aud + m.intl_aud)}</td>
+      <td class="num cell-mono" style="color:var(--ink-muted)">${fmtAud(m.comcar_aud)}</td>
+      <td class="num cell-mono" style="color:var(--ink-muted)">${fmtAud(m.family_aud + m.charter_aud)}</td>
+    </tr>`)
+    .join('');
+}
+
+async function bootIpea() {
+  document.querySelectorAll('[data-ipea-mode]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const m = btn.dataset.ipeaMode;
+      ipeaState.mode = m;
+      if (m === 'printing') {
+        ipeaState.sortKey = 'printing_aud';
+        ipeaState.sortDir = 'desc';
+      } else if (m === 'family') {
+        ipeaState.sortKey = 'family_aud';
+        ipeaState.sortDir = 'desc';
+      } else {
+        ipeaState.sortKey = 'total_aud';
+        ipeaState.sortDir = 'desc';
+      }
+      document.querySelectorAll('[data-ipea-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderIpea();
+    });
+  });
+
+  document.getElementById('ipea-search')?.addEventListener('input', (e) => {
+    ipeaState.search = e.target.value;
+    renderIpea();
+  });
+  document.getElementById('ipea-party')?.addEventListener('change', (e) => {
+    ipeaState.party = e.target.value;
+    renderIpea();
+  });
+
+  const tbl = document.getElementById('ipea-table');
+  if (tbl) {
+    bindSortHeaders(tbl, ipeaState, () => renderIpea());
+  }
+
+  try {
+    ipeaData = await fetchJson('ausspend/ipea_mp_expenses.json');
+    const s = ipeaData.summary || {};
+    setText('kpi-ipea-tot', fmtAud(s.total_aud));
+    setText('kpi-ipea-tot-sub', `${fmtInt(s.transactions)} claims across ${fmtInt(s.parliamentarians)} offices (FY ${ipeaData.fy || '2025-26'})`);
+    setText('kpi-ipea-print', fmtAud(s.printing_comms_aud));
+    setText('kpi-ipea-print-sub', `Top: ${s.top_printer_name} (${fmtAud(s.top_printer_aud)})`);
+    setText('kpi-ipea-trv', fmtAud(s.employee_travel_aud + s.flights_aud + s.intl_travel_aud));
+    setText('kpi-ipea-trv-sub', `COMCAR ${fmtAud(s.comcar_aud)} · Family ${fmtAud(s.family_travel_aud)} · Charter ${fmtAud(s.charter_aud)}`);
+    setText('kpi-ipea-pm', fmtAud(s.former_mps_aud));
+    setText('kpi-ipea-pm-sub', `${fmtInt(s.former_mps_count)} former PMs & MPs (Turnbull, Abbott, Howard, Keating, Rudd, Gillard)`);
+
+    const sel = document.getElementById('ipea-party');
+    if (sel) {
+      const parties = (ipeaData.parties || []).map((p) => p.party);
+      sel.innerHTML = '<option value="ALL">All parties</option>' + parties.map((p) => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
+    }
+    renderIpea();
+  } catch (err) {
+    const tbody = document.getElementById('ipea-tbody');
+    if (tbody) tbody.innerHTML = `<tr><td colspan="7">Failed to load IPEA feed: ${esc(err.message)}</td></tr>`;
+    setText('ipea-count', 'Unavailable');
+  }
+}
+
 boot();
+bootIpea();

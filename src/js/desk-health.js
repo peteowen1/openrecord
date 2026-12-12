@@ -656,4 +656,193 @@ async function loadBulkBilling() {
   }
 }
 
+let ndisData = null;
+const ndisState = {
+  view: 'districts',
+  search: '',
+  sortKey: 'util_pct',
+  sortDir: 'asc',
+};
+
+const NDIS_VIEWS = {
+  districts: {
+    unit: 'Service Districts',
+    defaultSort: 'util_pct',
+    defaultDir: 'asc',
+    cols: [
+      { key: 'district', label: 'NDIS Service District & State', dir: 'asc', tip: 'Official NDIA Service District (30 September 2026).' },
+      { key: 'util_pct', label: 'Utilisation %', num: true, dir: 'asc', tip: 'Share of committed plan budgets actually spent — low rates signal thin regional/remote provider markets.' },
+      { key: 'participants', label: 'Participants', num: true, tip: 'Active NDIS participants as at 30 September 2026.' },
+      { key: 'avg_budget_aud', label: 'Avg Plan', num: true, tip: 'Average annualised committed support budget per participant.' },
+      { key: 'unspent_aud', label: 'Est. Unspent / yr', num: true, tip: 'Estimated annualised committed plan budget left unspent in this district.' },
+    ],
+  },
+  lgas: {
+    unit: 'Australian LGAs',
+    defaultSort: 'participants',
+    defaultDir: 'desc',
+    cols: [
+      { key: 'lga', label: 'Council (LGA), State & District', dir: 'asc', tip: 'Local Government Area with ≥50 active NDIS participants (30 September 2026).' },
+      { key: 'participants', label: 'Sep 2026', num: true, tip: 'Active NDIS participants in this LGA as at 30 September 2026.' },
+      { key: 'participants_dec21', label: 'Dec 2021', num: true, tip: 'Active NDIS participants in this LGA in December 2021 (20 quarters earlier).' },
+      { key: 'growth_5yr_pct', label: '5-Yr Growth', num: true, tip: 'Percentage growth in active NDIS participants from Dec 2021 to Sep 2026.' },
+      { key: 'district_util_pct', label: 'District Util %', num: true, dir: 'asc', tip: 'Plan budget utilisation rate for this council’s enclosing NDIS Service District.' },
+    ],
+  },
+  disabilities: {
+    unit: 'disability groups',
+    defaultSort: 'committed_aud',
+    defaultDir: 'desc',
+    cols: [
+      { key: 'disability', label: 'Primary Disability Group', dir: 'asc', tip: 'Official NDIA primary disability classification (30 September 2026).' },
+      { key: 'participants', label: 'Participants', num: true, tip: 'Active NDIS participants with this primary disability.' },
+      { key: 'avg_budget_aud', label: 'Avg Plan', num: true, tip: 'Average annualised committed support budget per participant.' },
+      { key: 'committed_aud', label: 'Total Committed', num: true, tip: 'Total annualised committed plan budgets (participants × average plan).' },
+      { key: 'util_pct', label: 'Utilisation %', num: true, tip: 'Share of committed plan budgets utilised by this disability group.' },
+    ],
+  },
+  ages: {
+    unit: 'age bands',
+    defaultSort: 'committed_aud',
+    defaultDir: 'desc',
+    cols: [
+      { key: 'age_band', label: 'Participant Age Band', dir: 'asc', tip: 'Official NDIA participant age cohort (30 September 2026).' },
+      { key: 'participants', label: 'Participants', num: true, tip: 'Active NDIS participants in this age band.' },
+      { key: 'participant_share_pct', label: '% of People', num: true, tip: 'Share of all 792,304 active NDIS participants.' },
+      { key: 'avg_budget_aud', label: 'Avg Plan', num: true, tip: 'Average annualised committed support budget per participant.' },
+      { key: 'committed_aud', label: 'Total Committed', num: true, tip: 'Total annualised committed plan budgets for this age cohort.' },
+    ],
+  },
+};
+
+function renderNdis() {
+  const thead = document.getElementById('ndis-thead');
+  const tbody = document.getElementById('ndis-tbody');
+  if (!thead || !tbody) return;
+  if (!ndisData) {
+    tbody.innerHTML = '<tr><td colspan="5" style="color:var(--ink-muted)">Loading NDIS September 2026 dataset…</td></tr>';
+    return;
+  }
+
+  const cfg = NDIS_VIEWS[ndisState.view] || NDIS_VIEWS.districts;
+  let raw = [];
+  if (ndisState.view === 'districts') raw = ndisData.districts || [];
+  else if (ndisState.view === 'lgas') raw = ndisData.lgas || [];
+  else if (ndisState.view === 'disabilities') raw = ndisData.disabilities || [];
+  else raw = ndisData.age_bands || [];
+
+  const q = ndisState.search.trim().toLowerCase();
+  const filtered = q
+    ? raw.filter((r) => `${r.district || ''} ${r.lga || ''} ${r.state || ''} ${r.disability || ''} ${r.age_band || ''}`.toLowerCase().includes(q))
+    : raw;
+  const rows = sortBy(filtered, ndisState.sortKey, ndisState.sortDir);
+  setText('ndis-count', `Showing ${fmtInt(Math.min(rows.length, 250))} of ${fmtInt(filtered.length)} ${cfg.unit}`);
+
+  thead.innerHTML = `<tr>${cfg.cols
+    .map((c) => {
+      const isActive = ndisState.sortKey === c.key;
+      const arrow = isActive ? (ndisState.sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+      const sortAttr = isActive ? ` aria-sort="${ndisState.sortDir === 'asc' ? 'ascending' : 'descending'}"` : '';
+      return `<th class="${c.num ? 'num ' : ''}is-sortable" data-ndis-sort="${esc(c.key)}" data-default-dir="${c.dir || 'desc'}" data-tip="${esc(c.tip)}"${sortAttr}>${esc(c.label)}${arrow}</th>`;
+    })
+    .join('')}</tr>`;
+
+  thead.querySelectorAll('th[data-ndis-sort]').forEach((th) => {
+    th.addEventListener('click', () => {
+      const k = th.dataset.ndisSort;
+      if (ndisState.sortKey === k) {
+        ndisState.sortDir = ndisState.sortDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        ndisState.sortKey = k;
+        ndisState.sortDir = th.dataset.defaultDir || 'desc';
+      }
+      renderNdis();
+    });
+  });
+
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="${cfg.cols.length}" style="color:var(--ink-muted)">No matching records found.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = rows
+    .slice(0, 250)
+    .map((r) => {
+      if (ndisState.view === 'districts') {
+        const uCls = r.util_pct != null && r.util_pct < 65 ? 'color:var(--bad);font-weight:700' : r.util_pct >= 78 ? 'color:var(--good);font-weight:700' : '';
+        return `<tr>
+          <td><span class="cell-primary">${esc(r.district)}</span><span class="cell-sub">${esc(r.state)} · Committed ${fmtAud(r.committed_aud)}</span></td>
+          <td class="num cell-mono" style="${uCls}">${r.util_pct != null ? fmtPct(r.util_pct, 0) : '—'}</td>
+          <td class="num cell-mono">${fmtInt(r.participants)}</td>
+          <td class="num cell-mono">${fmtAud(r.avg_budget_aud)}</td>
+          <td class="num cell-mono" style="color:var(--ink-muted)">${r.unspent_aud != null ? fmtAud(r.unspent_aud) : '—'}</td>
+        </tr>`;
+      }
+      if (ndisState.view === 'lgas') {
+        const gCls = r.growth_5yr_pct != null && r.growth_5yr_pct >= 80 ? 'color:var(--bad);font-weight:700' : '';
+        return `<tr>
+          <td><span class="cell-primary">${esc(r.lga)}</span><span class="cell-sub">${esc(r.state)} · ${esc(r.district)}</span></td>
+          <td class="num cell-mono"><strong>${fmtInt(r.participants)}</strong></td>
+          <td class="num cell-mono" style="color:var(--ink-muted)">${r.participants_dec21 != null ? fmtInt(r.participants_dec21) : '—'}</td>
+          <td class="num cell-mono" style="${gCls}">${r.growth_5yr_pct != null ? `+${fmtDec(r.growth_5yr_pct, 1)}%` : '—'}</td>
+          <td class="num cell-mono">${r.district_util_pct != null ? fmtPct(r.district_util_pct, 0) : '—'}</td>
+        </tr>`;
+      }
+      if (ndisState.view === 'disabilities') {
+        return `<tr>
+          <td><span class="cell-primary">${esc(r.disability)}</span><span class="cell-sub">${fmtPct(r.participant_share_pct, 1)} of participants · ${fmtPct(r.budget_share_pct, 1)} of budgets</span></td>
+          <td class="num cell-mono">${fmtInt(r.participants)}</td>
+          <td class="num cell-mono">${fmtAud(r.avg_budget_aud)}</td>
+          <td class="num cell-mono"><strong>${fmtAud(r.committed_aud)}</strong></td>
+          <td class="num cell-mono">${r.util_pct != null ? fmtPct(r.util_pct, 0) : '—'}</td>
+        </tr>`;
+      }
+      return `<tr>
+        <td><span class="cell-primary">${esc(r.age_band)}</span><span class="cell-sub">${fmtPct(r.budget_share_pct, 1)} of committed budgets</span></td>
+        <td class="num cell-mono">${fmtInt(r.participants)}</td>
+        <td class="num cell-mono">${fmtPct(r.participant_share_pct, 1)}</td>
+        <td class="num cell-mono">${fmtAud(r.avg_budget_aud)}</td>
+        <td class="num cell-mono"><strong>${fmtAud(r.committed_aud)}</strong></td>
+      </tr>`;
+    })
+    .join('');
+}
+
+async function bootNdis() {
+  document.querySelectorAll('[data-ndis-view]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nv = btn.dataset.ndisView;
+      if (!NDIS_VIEWS[nv]) return;
+      ndisState.view = nv;
+      ndisState.sortKey = NDIS_VIEWS[nv].defaultSort;
+      ndisState.sortDir = NDIS_VIEWS[nv].defaultDir || 'desc';
+      document.querySelectorAll('[data-ndis-view]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderNdis();
+    });
+  });
+  document.getElementById('ndis-search')?.addEventListener('input', (e) => {
+    ndisState.search = e.target.value;
+    renderNdis();
+  });
+
+  try {
+    ndisData = await fetchJson('aushealth/ndis_index.json');
+    const s = ndisData.summary || {};
+    setText('kpi-ndis-ppl', fmtInt(s.active_participants));
+    setText('kpi-ndis-ppl-sub', `+${fmtDec(s.growth_since_dec21_pct, 1)}% since Dec 2021 (${ndisData.report_label || 'Sep 2026'})`);
+    setText('kpi-ndis-bud', fmtAud(s.total_committed_aud));
+    setText('kpi-ndis-bud-sub', `Avg ${fmtAud(s.avg_plan_budget_aud)} · ~${fmtAud(s.est_annual_spend_aud)} spent (${fmtPct(s.utilisation_pct, 0)})`);
+    setText('kpi-ndis-kids', fmtPct(s.kids_0_14_share_pct, 1));
+    setText('kpi-ndis-kids-sub', `${fmtInt(s.kids_0_14_participants)} children 0–14 · Autism+DD ${fmtPct(s.autism_dd_share_pct, 1)}`);
+    setText('kpi-ndis-gap', `${fmtDec(s.util_gap_pp, 0)} pp`);
+    setText('kpi-ndis-gap-sub', `${s.lowest_util_district} (${fmtPct(s.lowest_util_pct, 0)}) vs ${s.highest_util_district} (${fmtPct(s.highest_util_pct, 0)})`);
+    renderNdis();
+  } catch (err) {
+    const tbody = document.getElementById('ndis-tbody');
+    if (tbody) tbody.innerHTML = `<tr><td colspan="5">Failed to load NDIS feed: ${esc(err.message)}</td></tr>`;
+    setText('ndis-count', 'Unavailable');
+  }
+}
+
 boot();
+bootNdis();

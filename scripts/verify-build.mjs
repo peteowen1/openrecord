@@ -24,6 +24,10 @@ execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'build.mjs')], {
 const expectedPages = [
   'index.html',
   'dispatches/index.html',
+  'dispatches/federal-mp-expenses-ipea-fy26/index.html',
+  'dispatches/victoria-pokies-losses-venues/index.html',
+  'dispatches/ndis-plan-budgets-thin-markets/index.html',
+  'dispatches/dfat-aid-projects-iati-audit/index.html',
   'dispatches/accountability-triangle-donors-contracts-tax/index.html',
   'dispatches/medicare-bulk-billing-one-year/index.html',
   'dispatches/nsw-schools-industrial-pollution/index.html',

@@ -59,3 +59,82 @@ description: "Data-first, non-sensational launch thread drafts for @openrecordau
 - **Post 2:** **22 suppliers** holding **A$5.98B** in amended federal contracts (`+A$485.7M` overruns) disclosed **A$3.21M** in AEC party receipts — split **53% Labor (A$1.70M) / 47% Coalition (A$1.51M)**. KPMG, Deloitte, Built, Optus & Telstra hedge right down the middle.
 - **Post 3:** Exact-ABN match to ATO 2024–25: **5 of 28** matched contractors paid **A$0** corporate income tax on **A$3.74B** combined income (`+A$82.7M` overruns) — led by **Hanwha Defense AU** (`A$4.70B` Defence contract, `+A$66.7M` overrun, `A$88k` AEC, `A$0` tax) + **Omni Executive** (`A$18,067` tax / `0.02%` on `A$101.5M` income, `+A$16M` overruns, `A$51.5k` AEC). Meanwhile **Defence** sits at **69.5% public-interest FOI refusal YTD**.
 - **Post 4 (Honest caveat + CTA):** Corporate tax is on net profit after capex write-offs (like Hanwha's Geelong factory) & AEC "receipts" include paid forums. Explore every ABN, donor & agency live: `openrecord.au/dispatches/accountability-triangle-donors-contracts-tax/`.
+
+
+---
+
+## Thread 11 — Inside Australia's A$5.03B Foreign Aid Budget (DFAT IATI XML × QLAR)
+**URL:** `https://openrecord.au/dispatches/dfat-aid-projects-iati-audit/` · **Live Explorer:** `https://openrecord.au/impact/#aid-projects`
+
+**Tweet 1 (Hook):**
+We parsed every single project inside DFAT's official IATI XML foreign aid register (989 active FY 2024–25 investments totalling A$5.034 billion).
+
+One number jumps straight off the ledger:
+
+DFAT's own departmental admin bill (A$311.5M) is LARGER than Australia's entire direct basic health, vaccines, malaria, TB, nutrition & HIV budget combined (A$296.5M). 🧵
+
+**Tweet 2 (Data):**
+Break down Australia's A$5.03B aid budget by OECD DAC 5-digit sector:
+• Gov & Civil Society: A$794.6M (15.8%)
+• DFAT Donor Admin: A$311.5M (6.2%)
+• Australia Awards (largely AU university tuition): A$283.8M (5.6%)
+• Direct Basic Health + Vaccines + HIV: A$296.5M (5.9%)
+• Gavi + Global Fund combined: A$134.0M (2.7%)
+• Malaria: A$25.0M (0.5%) · Basic Nutrition: A$12.5M (0.25%)
+
+**Tweet 3 (Reallocation + CTA):**
+Reallocating just 10% of existing ODA (A$503M) from overhead, in-Australia scholarships & governance into proven Tier 1 global health (Gavi, Global Fund, GiveWell-tier child survival) adds ~1.40M extra QLARs/yr (~17,500 child deaths averted equivalent) at zero added taxpayer cost.
+
+Search all 989 DFAT projects & managing contractors live: https://openrecord.au/impact/#aid-projects
+
+---
+
+## Thread 12 — The A$68.9B NDIS Ledger & 29-Point Thin-Market Chasm (Sep 2026)
+**URL:** `https://openrecord.au/dispatches/ndis-plan-budgets-thin-markets/` · **Live Explorer:** `https://openrecord.au/health/#ndis`
+
+**Tweet 1 (Hook):**
+Fresh September 2026 NDIS data is out:
+• 792,304 active participants (+57.7% since Dec 2021)
+• A$68.93B in committed plans (~A$51.0B spent at 74% utilisation)
+• 40.6% are children aged 0–14
+
+Yet A$17.9 BILLION in approved support plans goes unspent — and the gap between remote & metro Australia is 29 percentage points. 🧵
+
+**Tweet 2 (Thin markets + Headcount vs Dollars):**
+Two structural truths hiding in the NDIA CSVs:
+1. Autism + Dev Delay = 55.0% of participants (435,906), yet just 27.3% of plan dollars (avg A$23k–A$47k vs A$141k–A$244k for complex adult disabilities).
+2. Remote thin markets: Darwin Remote (53% util), Wheat Belt (56%), Far North SA (57%) vs South Western Sydney (82%).
+
+Search all 80 Service Districts & 426 councils (5-yr growth): https://openrecord.au/health/#ndis
+
+---
+
+## Thread 13 — A$8.62M a Day: Victoria's A$3.15B Pub & Club Pokies Map
+**URL:** `https://openrecord.au/dispatches/victoria-pokies-losses-venues/` · **Live Explorer:** `https://openrecord.au/cost/#pokies`
+
+**Tweet 1 (Hook):**
+Even excluding Crown Casino, Victorians lost A$3.145 BILLION on suburban pub & club pokies in FY 2024–25 — A$8.62 million EVERY DAY (+3.8% YoY).
+
+We audited all 483 Victorian venues from VGCCC records:
+• Brimbank lost A$175.9M — 14.1× affluent Bayside (A$12.5M)
+• Commercial pubs extract 68% more per machine than clubs (A$148.6k vs A$88.4k)
+• Plough Hotel (Whittlesea) took A$26.25M alone
+
+Search every pub, RSL & council in Victoria: https://openrecord.au/cost/#pokies
+
+---
+
+## Thread 14 — A$175.1M in Federal MP & Senator Expenses (IPEA FY 2025–26)
+**URL:** `https://openrecord.au/dispatches/federal-mp-expenses-ipea-fy26/` · **Live Explorer:** `https://openrecord.au/spend/#mp-expenses`
+
+**Tweet 1 (Hook):**
+We stitched all 4 quarters of FY 2025–26 IPEA federal parliamentary expense extracts — 155,967 line items totalling A$175.12 MILLION across 280 offices.
+
+Forget headlines about single cab rides — over 75% goes to 3 lines:
+• Office Facilities: A$48.70M
+• Staff Travel: A$47.72M
+• Incumbent Printing & Comms (mailouts): A$36.21M
+
+Plus 6 former Prime Ministers billed A$1.64M in FY 2025–26 (Turnbull A$403k, Abbott A$355k, Howard A$354k, Keating, Rudd, Gillard).
+
+Look up your local MP or Senator live: https://openrecord.au/spend/#mp-expenses
