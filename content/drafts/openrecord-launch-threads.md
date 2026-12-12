@@ -138,3 +138,51 @@ Forget headlines about single cab rides — over 75% goes to 3 lines:
 Plus 6 former Prime Ministers billed A$1.64M in FY 2025–26 (Turnbull A$403k, Abbott A$355k, Howard A$354k, Keating, Rudd, Gillard).
 
 Look up your local MP or Senator live: https://openrecord.au/spend/#mp-expenses
+
+
+---
+
+## Thread 15 — Two-Speed Australia: 409 Councils Joined Across NDIS, Bulk Billing & Pokies
+**URL:** `https://openrecord.au/dispatches/council-squeeze-two-speed-australia/` · **Live Explorer:** `https://openrecord.au/crosslinks/#squeeze`
+
+**Tweet 1 (Hook):**
+We joined 409 Australian councils across 3 official datasets: AIHW GP Bulk Billing (Oct 2026) × NDIA NDIS (Sep 2026) × VGCCC Victoria Pokies (FY 2024–25).
+
+It exposes TWO distinct squeezes across Australia:
+1. 10 Regional Double Access Deserts (low GP bulk billing <75% AND thin NDIS markets ≤71% — Queanbeyan, Clarence, Mansfield, Moora, Lower Eyre)
+2. 36 Outer-Suburban Growth Belts (Melton +104% NDIS + A$95.7M pokies; Casey +73% + A$166.6M; Wyndham +80% + A$132.4M; ρ = +0.35 across VIC).
+
+Search all 409 joined councils live: https://openrecord.au/crosslinks/#squeeze
+
+---
+
+## Thread 16 — Australia's A$14.17B PBS Drug Bill (FY 2025–26, 334M Scripts) × QLAR
+**URL:** `https://openrecord.au/dispatches/pbs-drug-spending-qlar-fy26/` · **Live Explorer:** `https://openrecord.au/health/#pbs`
+
+**Tweet 1 (Hook):**
+We parsed all 399,848 monthly dispensing records in the Dept of Health's FY 2025–26 PBS Date of Supply microdata (334.2 million scripts · A$14.17B published taxpayer cost + A$3.67B patient co-pays).
+
+Three jaw-dropping numbers:
+• Just 86 ultra-high-cost drugs (≥A$3k/script) take 25.0% (A$3.54B) of the ENTIRE PBS
+• ADHD stimulant scripts surged +27.8% in ONE YEAR to 6.75 MILLION scripts (Vyvanse alone: 3.15M)
+• #1 drug Dupilumab (A$510.9M list price, +A$100M YoY) exceeds Australia's entire direct basic health foreign aid budget (A$296.5M) — even allowing for confidential SPA rebates.
+
+Search all 250 top PBS drugs live: https://openrecord.au/health/#pbs
+
+---
+
+## Thread 17 — 245,612 Australian Schoolchildren Within 10 km of a Top-300 Polluter (ACARA 2026)
+**URL:** `https://openrecord.au/dispatches/australia-schools-pollution-segregation-2026/` · **Live Explorer:** `https://openrecord.au/crosslinks/#schools-national`
+
+**Tweet 1 (Hook):**
+We scaled our school pollution audit to EVERY SINGLE SCHOOL IN AUSTRALIA — all 9,784 Government, Catholic & Independent schools (4.21 million students, ACARA 2026) × NPI Top-300 industrial emitters.
+
+245,612 Australian schoolchildren (619 schools) sit within 10 km of a Top-300 polluter — and 67,801 are within 5 km.
+
+The national socio-economic gap is 5.6×:
+• ICSEA <900 schools: 11.47% exposed
+• ICSEA 1100+ schools: 2.05% exposed
+
+Plus: Government schools (62.6% of kids) teach 79.2% of Bottom-SEA and 80.6% of Indigenous kids — while Independent schools (18.6% of kids, ICSEA 1094) teach 30.1% of Top-SEA kids at 11.6 students/FTE teacher.
+
+Search all 619 exposed Australian schools live: https://openrecord.au/crosslinks/#schools-national

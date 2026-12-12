@@ -22,6 +22,9 @@ const NAV_GROUPS = [
     activeKeys: ['dispatches'],
     items: [
       { label: 'All Dispatches & Investigations', sub: 'Original Australian data journalism & maps', href: '/dispatches/', dot: 'var(--accent)' },
+      { label: '245,612 Australian Schoolchildren Near Polluters (2026)', sub: 'All 9,784 schools × NPI emitters (5.6× ICSEA gap & 79% public equity load)', href: '/dispatches/australia-schools-pollution-segregation-2026/', dot: 'var(--pillar-environment)' },
+      { label: 'Australia’s A$14.17B PBS Drug Bill (334M Scripts)', sub: '86 ultra-high-cost drugs take 25% · +27.8% ADHD surge · Dupilumab A$511M', href: '/dispatches/pbs-drug-spending-qlar-fy26/', dot: 'var(--pillar-health)' },
+      { label: 'Two-Speed Australia: 409 Councils Cross-Joined', sub: '10 regional Double Access Deserts & 36 outer-suburban growth belts', href: '/dispatches/council-squeeze-two-speed-australia/', dot: 'var(--pillar-crosslinks)' },
       { label: 'A$175.1M in Federal MP & Senator Expenses (IPEA)', sub: '155,967 FY 2025–26 claims, A$36.2M printing & 6 former PMs', href: '/dispatches/federal-mp-expenses-ipea-fy26/', dot: 'var(--pillar-spend)' },
       { label: 'A$8.62M/Day: Victoria’s A$3.15B Pokies Map', sub: '483 pubs & clubs · Hotels +68%/EGM · Brimbank 14× Bayside', href: '/dispatches/victoria-pokies-losses-venues/', dot: 'var(--pillar-cost)' },
       { label: 'The A$68.9B NDIS Ledger & 29pp Thin-Market Gap', sub: '792,304 participants, 40.6% under 15 & Darwin Remote 53% util', href: '/dispatches/ndis-plan-budgets-thin-markets/', dot: 'var(--pillar-health)' },
@@ -60,6 +63,7 @@ const NAV_GROUPS = [
       { label: 'Public Hospital Wait Finder', sub: '18 AIHW metrics across 663 Australian public hospitals', href: '/health/', dot: 'var(--pillar-health)' },
       { label: 'GP Bulk Billing by Council (506 LGAs)', sub: 'AIHW monthly rates (1984–Oct 2026) & Nov 2025 reform jump', href: '/health/#bulk-billing', dot: 'var(--pillar-health)' },
       { label: 'NDIS Budgets & Thin Markets (Sep 2026)', sub: '792,304 participants across 80 districts & 426 councils', href: '/health/#ndis', dot: 'var(--pillar-health)' },
+      { label: 'PBS Drug Spending Explorer (FY 2025–26)', sub: 'A$14.17B across 334M scripts, ADHD +28% & top 250 medicines', href: '/health/#pbs', dot: 'var(--pillar-health)' },
       { label: 'Housing Supply & NSW Council Backlogs', sub: 'National 1.2M Accord pace & 128 NSW councils', href: '/housing/', dot: 'var(--pillar-housing)' },
       { label: 'Signed Rents & Bond Disputes (NSW & VIC)', sub: 'Real lodged leases (2021–2026) & landlord bond claims', href: '/housing/#rents', dot: 'var(--pillar-housing)' },
       { label: 'NSW Housing × Hospital Crunch', sub: 'Live 13-LHD scatter plot (Spearman ρ = −0.52)', href: '/crosslinks/#crunch', dot: 'var(--pillar-crosslinks)' },
@@ -75,6 +79,7 @@ const NAV_GROUPS = [
       { label: 'Pollution by Postcode (923)', sub: 'Look up PM2.5, SO₂, NOx, lead & mercury near you', href: '/environment/#postcodes', dot: 'var(--pillar-environment)' },
       { label: 'Heavy Metals & Carcinogens (Top 300)', sub: 'Facility lookup including Benzene, Arsenic & Lead', href: '/environment/#facilities', dot: 'var(--pillar-environment)' },
       { label: 'NSW Schools Inside Pollution Corridors', sub: '42,564 students across 127 schools within 10 km', href: '/crosslinks/#schools', dot: 'var(--pillar-crosslinks)' },
+      { label: 'All-Australia Schools × Pollution (2026)', sub: '245,612 students across 619 schools (5.6× national ICSEA gap)', href: '/crosslinks/#schools-national', dot: 'var(--pillar-environment)' },
       { label: 'Hospitals in Pollution Corridors', sub: '68 public hospitals within 15 km of top emitters', href: '/crosslinks/#pollution', dot: 'var(--pillar-crosslinks)' },
     ],
   },
@@ -91,7 +96,8 @@ const NAV_GROUPS = [
       { label: 'Australian Charities Explorer (ACNC 2024)', sub: '54,233 charities: A$14.2B donations, overseas aid & KMP pay', href: '/impact/#charities', dot: 'var(--pillar-impact)' },
       { label: 'DFAT Aid Projects Explorer (IATI XML)', sub: '989 active FY 2024–25 aid projects scored by QLAR tier & contractors', href: '/impact/#aid-projects', dot: 'var(--pillar-impact)' },
       { label: 'Australian Aid vs Health (A$/QLAR)', sub: 'Interactive DFAT reallocation & moral-weight calculator', href: '/dispatches/australia-aid-vs-health-qlar/', dot: 'var(--pillar-impact)' },
-      { label: 'Cross-Dataset Investigations Hub', sub: 'All 4 live Australian public-data cross-joins', href: '/crosslinks/', dot: 'var(--pillar-crosslinks)' },
+      { label: 'Cross-Dataset Investigations Hub', sub: 'All 7 live Australian public-data cross-joins', href: '/crosslinks/', dot: 'var(--pillar-crosslinks)' },
+      { label: 'Council Squeeze Index (409 LGAs)', sub: 'Medicare Bulk Billing × NDIS × Victoria Pokies cross-join', href: '/crosslinks/#squeeze', dot: 'var(--pillar-crosslinks)' },
     ],
   },
   {
@@ -173,7 +179,7 @@ function renderPage({ title, description, canonicalPath, navKey, body, script = 
   <link rel="preload" href="/fonts/source-serif-4-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/libre-franklin-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles/fonts.css">
-  <link rel="stylesheet" href="/styles/almanac.css?v=26">
+  <link rel="stylesheet" href="/styles/almanac.css?v=27">
   ${extraHead}
   <script>
     (function () {
@@ -269,8 +275,8 @@ ${body}
   </footer>
 
   ${extraBodyEnd}
-  <script type="module" src="/js/core.js?v=26"></script>
-  ${script ? `<script type="module" src="/js/${script}?v=26"></script>` : ''}
+  <script type="module" src="/js/core.js?v=27"></script>
+  ${script ? `<script type="module" src="/js/${script}?v=27"></script>` : ''}
 </body>
 </html>
 `;
@@ -435,10 +441,30 @@ const HOME_BODY = `
 
       <div class="section-rule-head">
         <h2>Original Data Dispatches</h2>
-        <a href="/dispatches/" style="color:var(--ink);font-weight:600;text-decoration:none;">All 14 Investigations &rarr;</a>
+        <a href="/dispatches/" style="color:var(--ink);font-weight:600;text-decoration:none;">All 17 Investigations &rarr;</a>
       </div>
 
       <section class="desk-trio dispatch-front-trio" aria-label="Featured Open Record Dispatches">
+        <article class="desk-col">
+          <a href="/dispatches/australia-schools-pollution-segregation-2026/" class="plate-wrap" aria-label="Read 245,612 Australian Schoolchildren Within 10 km of a Top-300 Polluter">
+            <img class="plate-img" src="/assets/desk-environment.jpg?v=2" alt="Woodcut editorial illustration of industrial smokestacks and mine strata" loading="lazy">
+          </a>
+          <span class="kicker" style="color:var(--pillar-environment)">Dispatch 17 · ACARA 2026 (9,784 Schools) × NPI</span>
+          <h3><a href="/dispatches/australia-schools-pollution-segregation-2026/">245,612 Australian Schoolchildren Within 10 km of a Top-300 Polluter — a 5.6× National Divide</a></h3>
+          <p>Scaling nationwide across all 4.21M students exposes Mount Isa &amp; Port Pirie lead zones, a 5.6× ICSEA pollution gap, and public schools teaching 79.2% of disadvantaged kids.</p>
+          <div class="desk-foot"><span>6 min read · 9,784 schools</span><strong>Read dispatch &rarr;</strong></div>
+        </article>
+
+        <article class="desk-col">
+          <a href="/dispatches/pbs-drug-spending-qlar-fy26/" class="plate-wrap" aria-label="Read Australia's A$14.17 Billion PBS Drug Bill">
+            <img class="plate-img" src="/assets/desk-health.jpg?v=2" alt="Woodcut editorial illustration of an Australian public hospital clock tower and waiting room" loading="lazy">
+          </a>
+          <span class="kicker" style="color:var(--pillar-health)">Dispatch 16 · PBS Microdata (FY 2025–26) × QLAR</span>
+          <h3><a href="/dispatches/pbs-drug-spending-qlar-fy26/">Australia’s A$14.17B PBS Drug Bill: 334M Scripts, +28% ADHD Surge &amp; 86 Drugs Taking 25%</a></h3>
+          <p>Auditing 399,848 PBS records reveals Dupilumab (A$511M) outspends all Australian global basic health aid, ADHD scripts hit 6.75M, and Tafamidis costs A$10,012/script.</p>
+          <div class="desk-foot"><span>6 min read · 334M scripts</span><strong>Read dispatch &rarr;</strong></div>
+        </article>
+
         <article class="desk-col">
           <a href="/dispatches/dfat-aid-projects-iati-audit/" class="plate-wrap" aria-label="Read Inside Australia's A$5.03 Billion Foreign Aid Budget">
             <img class="plate-img" src="/assets/desk-impact.jpg?v=2" alt="Woodcut editorial illustration of four figures ascending toward a sunlit replacement horizon" loading="lazy">
@@ -448,35 +474,15 @@ const HOME_BODY = `
           <p>Auditing all 989 active FY 2024–25 DFAT projects shows Canberra’s admin (A$311.5M) and in-Australia scholarships (A$283.8M) outspend direct life-saving health nearly 2 to 1.</p>
           <div class="desk-foot"><span>7 min read · 989 projects</span><strong>Read dispatch &rarr;</strong></div>
         </article>
-
-        <article class="desk-col">
-          <a href="/dispatches/ndis-plan-budgets-thin-markets/" class="plate-wrap" aria-label="Read The A$68.9 Billion NDIS Ledger">
-            <img class="plate-img" src="/assets/desk-health.jpg?v=2" alt="Woodcut editorial illustration of an Australian public hospital clock tower and waiting room" loading="lazy">
-          </a>
-          <span class="kicker" style="color:var(--pillar-health)">Dispatch 12 · NDIS Quarterly Data (Sep 2026)</span>
-          <h3><a href="/dispatches/ndis-plan-budgets-thin-markets/">The A$68.9B NDIS Ledger: 792,304 Participants, 40.6% Under 15 &amp; a 29-Point Remote Chasm</a></h3>
-          <p>Fresh September 2026 NDIA data reveal A$17.9B in unspent plan commitments, a 53% vs 82% remote-to-metro utilisation gap, and outer suburbs doubling in five years.</p>
-          <div class="desk-foot"><span>6 min read · 426 councils</span><strong>Read dispatch &rarr;</strong></div>
-        </article>
-
-        <article class="desk-col">
-          <a href="/dispatches/victoria-pokies-losses-venues/" class="plate-wrap" aria-label="Read A$8.62 Million a Day: Inside Victoria's Pokies Extraction Map">
-            <img class="plate-img" src="/assets/desk-cost.jpg?v=2" alt="Woodcut editorial illustration of bank vaults, power pylons, and household cost scales" loading="lazy">
-          </a>
-          <span class="kicker" style="color:var(--pillar-cost)">Dispatch 13 · VGCCC Pokies Register (483 Venues)</span>
-          <h3><a href="/dispatches/victoria-pokies-losses-venues/">A$8.62 Million a Day: Inside Victoria’s A$3.15B Pub &amp; Club Pokies Extraction Map</a></h3>
-          <p>Auditing all 483 Victorian pokies venues shows commercial pubs take 68% more per machine than clubs — and working-class Brimbank (A$175.9M) loses 14× affluent Bayside.</p>
-          <div class="desk-foot"><span>5 min read · 483 venues</span><strong>Read dispatch &rarr;</strong></div>
-        </article>
       </section>
 
       <div class="note-strip" style="margin-top:-0.4rem;margin-bottom:2.1rem;display:flex;flex-wrap:wrap;gap:0.55rem 1.4rem;align-items:center;">
         <strong>More Dispatches:</strong>
+        <a href="/dispatches/council-squeeze-two-speed-australia/">15 · Two-Speed Council Squeeze (409 LGAs)</a>
         <a href="/dispatches/federal-mp-expenses-ipea-fy26/">14 · A$175.1M MP Expenses (IPEA)</a>
+        <a href="/dispatches/victoria-pokies-losses-venues/">13 · Victoria A$3.15B Pokies Map</a>
+        <a href="/dispatches/ndis-plan-budgets-thin-markets/">12 · A$68.9B NDIS &amp; 29pp Gap</a>
         <a href="/dispatches/accountability-triangle-donors-contracts-tax/">10 · Donors × Contracts × A$0 Tax</a>
-        <a href="/dispatches/medicare-bulk-billing-one-year/">09 · Bulk Billing 1-Yr Audit</a>
-        <a href="/dispatches/nsw-schools-industrial-pollution/">08 · 42,564 NSW Kids Near Polluters</a>
-        <a href="/dispatches/australia-charity-tax-subsidy/">07 · A$3.68B Charity Tax Subsidy</a>
       </div>
 
       <div class="section-rule-head">
@@ -1201,6 +1207,7 @@ const HEALTH_BODY = `
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-procedures" data-tab="procedures">2. Elective Surgery by Procedure</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-bulk-billing" data-tab="bulk-billing">3. GP Bulk Billing by Council (506)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-ndis" data-tab="ndis">4. NDIS Budgets &amp; Thin Markets (Sep 2026)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-pbs" data-tab="pbs">5. PBS Drug Spending (FY 2025–26)</button>
       </div>
 
       <div id="health-status" class="desk-status"></div>
@@ -1350,6 +1357,51 @@ const HEALTH_BODY = `
           <table class="almanac-table" id="ndis-table">
             <thead id="ndis-thead"></thead>
             <tbody id="ndis-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-pbs" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>Official PBS Date of Supply Microdata (FY 2025–26 · 334.2M Prescriptions):</strong> Published taxpayer expenditure (list price prior to confidential SPA manufacturer rebates) across Australia’s top subsidised medicines and WHO ATC classes. Read <a href="/dispatches/pbs-drug-spending-qlar-fy26/">Dispatch 16 &rarr;</a>
+        </div>
+        <section class="stat-ledger" style="margin-top:0.85rem;margin-bottom:1.15rem;" aria-label="PBS FY 2025-26 headline metrics">
+          <div class="stat-cell">
+            <div class="stat-k">Taxpayer Spend (List)</div>
+            <div class="stat-v is-accent" id="kpi-pbs-govt">—</div>
+            <div class="stat-sub" id="kpi-pbs-govt-sub">Loading PBS FY 2025–26…</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Total Prescriptions</div>
+            <div class="stat-v" id="kpi-pbs-scripts">—</div>
+            <div class="stat-sub" id="kpi-pbs-scripts-sub">Dispensed across Australia</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">≥A$3k/Script Share</div>
+            <div class="stat-v is-bad" id="kpi-pbs-high">—</div>
+            <div class="stat-sub" id="kpi-pbs-high-sub">Ultra-high-cost specialty drugs</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">ADHD Scripts (FY26)</div>
+            <div class="stat-v is-bad" id="kpi-pbs-adhd">—</div>
+            <div class="stat-sub" id="kpi-pbs-adhd-sub">1-year dispensing surge</div>
+          </div>
+        </section>
+        <div class="view-toggle-bar" role="group" aria-label="PBS explorer view">
+          <span class="view-toggle-lbl">View:</span>
+          <button type="button" class="ctl-btn" data-pbs-view="drugs" aria-pressed="true">Top 250 PBS Drugs</button>
+          <button type="button" class="ctl-btn" data-pbs-view="surgers" aria-pressed="false">Fastest YoY Surgers</button>
+          <button type="button" class="ctl-btn" data-pbs-view="atc" aria-pressed="false">WHO ATC Classes (15)</button>
+          <span class="view-toggle-hint">Source: Dept. of Health PBS Date of Supply (pbs.gov.au)</span>
+        </div>
+        <div class="controls-bar">
+          <input class="ctl-input" id="pbs-search" type="search" placeholder="Search medicine, brand, or ATC class (e.g. Ozempic, Dupilumab, Vyvanse)…">
+          <span class="ctl-count" id="pbs-count">Loading…</span>
+        </div>
+        <div class="table-wrap">
+          <table class="almanac-table" id="pbs-table">
+            <thead id="pbs-thead"></thead>
+            <tbody id="pbs-tbody"></tbody>
           </table>
         </div>
       </section>
@@ -2964,6 +3016,224 @@ function renderDispatchEmbed(kind, id) {
     </figure>`;
   }
 
+  if (kind === 'chart' && id === 'squeeze-double-deserts') {
+    const rows = [
+      { name: 'Moora (WA · Wheat Belt)', bb: 66.4, u: 56, score: 83.5, col: '#96281B' },
+      { name: 'Queanbeyan-Palerang (NSW)', bb: 59.3, u: 68, score: 66.3, col: '#96281B' },
+      { name: 'Mansfield (VIC)', bb: 61.6, u: 68, score: 62.1, col: '#B84B28' },
+      { name: 'Lower Eyre Peninsula (SA)', bb: 73.5, u: 62, score: 55.7, col: '#B84B28' },
+      { name: 'Clarence (TAS · 1,824 NDIS)', bb: 62.8, u: 70, score: 55.0, col: '#B84B28' },
+      { name: 'Central Highlands (QLD)', bb: 68.6, u: 67, score: 52.0, col: '#C47D2C' },
+      { name: 'Isaac (QLD)', bb: 67.0, u: 70, score: 47.4, col: '#C47D2C' },
+      { name: 'Barossa (SA · 1,019 NDIS)', bb: 74.9, u: 69, score: 35.7, col: '#C47D2C' },
+    ];
+    const W = 960, rowH = 36, padL = 230, padR = 310, padT = 16, padB = 26;
+    const H = padT + rows.length * rowH + padB;
+    const x = (v) => padL + (v / 90) * (W - padL - padR);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Regional Double Access Deserts combining low GP bulk billing and thin NDIS utilisation">`;
+    for (const t of [0, 25, 50, 75]) {
+      const xt = x(t).toFixed(1);
+      svg += `<line x1="${xt}" y1="${padT - 4}" x2="${xt}" y2="${H - padB}" stroke="var(--rule)" stroke-dasharray="${t === 0 ? 'none' : '2 3'}"/>`;
+      svg += `<text x="${xt}" y="${H - 8}" text-anchor="middle" font-family="var(--font-meta)" font-size="10" fill="var(--ink-muted)">Score ${t}</text>`;
+    }
+    rows.forEach((r, i) => {
+      const ym = padT + i * rowH + rowH / 2;
+      svg += `<text x="${padL - 12}" y="${(ym + 4).toFixed(1)}" text-anchor="end" font-family="var(--font-ui)" font-size="10.8" font-weight="${i <= 1 || i === 4 ? '700' : '500'}" fill="var(--ink)">${r.name}</text>`;
+      svg += `<rect x="${padL}" y="${(ym - 8.5).toFixed(1)}" width="${Math.max(8, x(r.score) - padL).toFixed(1)}" height="17" fill="${r.col}" fill-opacity="0.9"/>`;
+      svg += `<text x="${(x(r.score) + 8).toFixed(1)}" y="${(ym + 4).toFixed(1)}" font-family="var(--font-meta)" font-size="10" font-weight="700" fill="${r.col}">${r.score.toFixed(1)} <tspan fill="var(--ink-muted)" font-weight="400">· GP BB ${r.bb}% · NDIS util ${r.u}%</tspan></text>`;
+    });
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">Australia’s Regional Double Access Deserts: Low GP Bulk Billing + Thin NDIS Markets</h3>
+        <p class="figure-sub">Composite access-shortfall score (0–100) across councils simultaneously below 75% GP bulk billing (AIHW Oct 2026) and ≤71% NDIS plan utilisation (NDIA Sep 2026).</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Source: AIHW Medicare (Oct 2026) × NDIA NDIS (Sep 2026)</span><span><a href="/crosslinks/#squeeze">Inspect all 409 joined councils &rarr;</a></span></div>
+    </figure>`;
+  }
+
+  if (kind === 'chart' && id === 'squeeze-outer-corridors') {
+    const rows = [
+      { name: 'Melton (VIC)', grw: 103.7, note: '8,805 NDIS · A$95.7M pokies (A$183k/EGM)', col: '#96281B' },
+      { name: 'Wyndham (VIC)', grw: 80.3, note: '10,648 NDIS · A$132.4M pokies', col: '#96281B' },
+      { name: 'Casey (VIC)', grw: 72.8, note: '12,166 NDIS · A$166.6M pokies (#2 VIC)', col: '#B84B28' },
+      { name: 'Whittlesea (VIC)', grw: 71.4, note: '7,756 NDIS · A$144.3M (A$209k/EGM #1)', col: '#B84B28' },
+      { name: 'Hume (VIC)', grw: 62.2, note: '9,943 NDIS · A$147.9M pokies (#3 VIC)', col: '#C47D2C' },
+      { name: 'Logan (QLD)', grw: 98.4, note: '14,663 NDIS · 90.1% GP bulk billing', col: '#1F4E79' },
+      { name: 'Camden (NSW)', grw: 88.5, note: '4,455 NDIS · 95.0% GP bulk billing', col: '#1F4E79' },
+      { name: 'Wanneroo (WA)', grw: 83.9, note: '6,434 NDIS · 73.1% GP bulk billing', col: '#2D608C' },
+    ];
+    const W = 960, rowH = 36, padL = 175, padR = 340, padT = 16, padB = 26;
+    const H = padT + rows.length * rowH + padB;
+    const x = (v) => padL + (v / 115) * (W - padL - padR);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Outer-suburban growth corridors combining rapid 5-year NDIS surges with heavy pokies extraction">`;
+    for (const t of [0, 25, 50, 75, 100]) {
+      const xt = x(t).toFixed(1);
+      svg += `<line x1="${xt}" y1="${padT - 4}" x2="${xt}" y2="${H - padB}" stroke="var(--rule)" stroke-dasharray="${t === 0 ? 'none' : '2 3'}"/>`;
+      svg += `<text x="${xt}" y="${H - 8}" text-anchor="middle" font-family="var(--font-meta)" font-size="10" fill="var(--ink-muted)">+${t}%</text>`;
+    }
+    rows.forEach((r, i) => {
+      const ym = padT + i * rowH + rowH / 2;
+      svg += `<text x="${padL - 12}" y="${(ym + 4).toFixed(1)}" text-anchor="end" font-family="var(--font-ui)" font-size="10.8" font-weight="${i <= 2 || i === 5 ? '700' : '500'}" fill="var(--ink)">${r.name}</text>`;
+      svg += `<rect x="${padL}" y="${(ym - 8.5).toFixed(1)}" width="${Math.max(8, x(r.grw) - padL).toFixed(1)}" height="17" fill="${r.col}" fill-opacity="0.9"/>`;
+      svg += `<text x="${(x(r.grw) + 8).toFixed(1)}" y="${(ym + 4).toFixed(1)}" font-family="var(--font-meta)" font-size="10" font-weight="700" fill="${r.col}">+${r.grw.toFixed(1)}% <tspan fill="var(--ink-muted)" font-weight="400">· ${r.note}</tspan></text>`;
+    });
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">The Outer-Suburban Squeeze: NDIS 5-Year Surge (+62% to +104%) Overlapping Victorian Pokies Belts</h3>
+        <p class="figure-sub">Across 69 triple-joined Victorian councils, pokies losses per machine correlate positively with 5-year NDIS growth (Spearman ρ = +0.353).</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Source: NDIA 20-Quarter LGA Panel (Dec 21–Sep 26) × VGCCC (FY 24–25)</span><span><a href="/crosslinks/#squeeze">Filter VIC triple-joined councils &rarr;</a></span></div>
+    </figure>`;
+  }
+
+  if (kind === 'chart' && id === 'pbs-top-drugs') {
+    const rows = [
+      { name: 'Dupilumab (Dupixent · Eczema/Asthma)', val: 510.9, note: '295k scripts · A$1,733/script', col: '#96281B' },
+      { name: 'Semaglutide (Ozempic · GLP-1 T2D)', val: 395.9, note: '3.25M scripts · A$122/script', col: '#B84B28' },
+      { name: 'Aflibercept (Eylea · Eye Injection)', val: 361.5, note: '483k scripts · A$749/script', col: '#C47D2C' },
+      { name: 'Upadacitinib (Rinvoq · Autoimmune)', val: 360.3, note: '246k scripts · A$1,462/script', col: '#C47D2C' },
+      { name: 'Apixaban (Eliquis · Blood Thinner)', val: 305.9, note: '4.68M scripts · A$65/script', col: '#1F4E79' },
+      { name: 'Daratumumab (Darzalex · Myeloma)', val: 265.2, note: '38k scripts · A$7,022/script', col: '#7A6855' },
+      { name: 'Denosumab (Prolia · Osteoporosis)', val: 250.4, note: '1.30M scripts · A$192/script', col: '#3B6E9C' },
+      { name: 'Tafamidis (Vyndaqel · Amyloidosis)', val: 243.4, note: '24k scripts · A$10,012/script', col: '#96281B' },
+      { name: 'Benchmark: All AU Basic Health Aid', val: 296.5, note: 'DFAT vaccines+malaria+TB+HIV', col: '#1F6B4E' },
+    ];
+    const W = 960, rowH = 36, padL = 260, padR = 300, padT = 16, padB = 26;
+    const H = padT + rows.length * rowH + padB;
+    const x = (v) => padL + (v / 550) * (W - padL - padR);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Top taxpayer-funded PBS drugs in FY 2025-26 compared with Australia's global basic health aid budget">`;
+    for (const t of [0, 150, 300, 450]) {
+      const xt = x(t).toFixed(1);
+      svg += `<line x1="${xt}" y1="${padT - 4}" x2="${xt}" y2="${H - padB}" stroke="var(--rule)" stroke-dasharray="${t === 0 ? 'none' : '2 3'}"/>`;
+      svg += `<text x="${xt}" y="${H - 8}" text-anchor="middle" font-family="var(--font-meta)" font-size="10" fill="var(--ink-muted)">A$${t}M</text>`;
+    }
+    rows.forEach((r, i) => {
+      const ym = padT + i * rowH + rowH / 2;
+      svg += `<text x="${padL - 12}" y="${(ym + 4).toFixed(1)}" text-anchor="end" font-family="var(--font-ui)" font-size="10.8" font-weight="${i <= 1 || i >= 7 ? '700' : '500'}" fill="var(--ink)">${r.name}</text>`;
+      svg += `<rect x="${padL}" y="${(ym - 8.5).toFixed(1)}" width="${Math.max(8, x(r.val) - padL).toFixed(1)}" height="17" fill="${r.col}" fill-opacity="0.9"/>`;
+      svg += `<text x="${(x(r.val) + 8).toFixed(1)}" y="${(ym + 4).toFixed(1)}" font-family="var(--font-meta)" font-size="10" font-weight="700" fill="${r.col}">A$${r.val.toFixed(1)}M <tspan fill="var(--ink-muted)" font-weight="400">· ${r.note}</tspan></text>`;
+    });
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">Australia’s Top PBS Taxpayer-Funded Drugs (FY 2025–26, Published List Price)</h3>
+        <p class="figure-sub">Government contribution prior to confidential SPA manufacturer rebates. Australia’s #1 eczema/asthma biologic (Dupilumab, A$510.9M) exceeds all Australian direct basic health foreign aid (A$296.5M).</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Source: Dept. of Health PBS Date of Supply (FY 2025–26) &amp; DFAT IATI</span><span><a href="/health/#pbs">Search top 250 PBS drugs &rarr;</a></span></div>
+    </figure>`;
+  }
+
+  if (kind === 'chart' && id === 'pbs-surgers-adhd') {
+    const rows = [
+      { name: 'Dupilumab (Dupixent)', val: 100.2, note: '+24.4% YoY → A$510.9M', col: '#96281B' },
+      { name: 'Tafamidis (Vyndaqel)', val: 100.1, note: '+69.9% YoY → A$243.4M', col: '#96281B' },
+      { name: 'Daratumumab (Darzalex)', val: 75.1, note: '+39.5% YoY → A$265.2M', col: '#B84B28' },
+      { name: 'Upadacitinib (Rinvoq)', val: 73.2, note: '+25.5% YoY → A$360.3M', col: '#B84B28' },
+      { name: 'Faricimab (Vabysmo)', val: 65.0, note: '+49.8% YoY → A$195.5M', col: '#C47D2C' },
+      { name: 'Bimekizumab (Bimzelx)', val: 64.4, note: '+112.1% YoY → A$121.9M', col: '#C47D2C' },
+      { name: 'Semaglutide (Ozempic)', val: 54.4, note: '+15.9% YoY → A$395.9M (3.25M)', col: '#1F4E79' },
+      { name: 'Progesterone + Estradiol (HRT)', val: 49.1, note: '+658.2% YoY → 1.19M scripts', col: '#1F6B4E' },
+    ];
+    const W = 960, rowH = 36, padL = 225, padR = 305, padT = 16, padB = 26;
+    const H = padT + rows.length * rowH + padB;
+    const x = (v) => padL + (v / 110) * (W - padL - padR);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Fastest 1-year dollar increases in PBS published taxpayer spending from FY 2024-25 to FY 2025-26">`;
+    for (const t of [0, 25, 50, 75, 100]) {
+      const xt = x(t).toFixed(1);
+      svg += `<line x1="${xt}" y1="${padT - 4}" x2="${xt}" y2="${H - padB}" stroke="var(--rule)" stroke-dasharray="${t === 0 ? 'none' : '2 3'}"/>`;
+      svg += `<text x="${xt}" y="${H - 8}" text-anchor="middle" font-family="var(--font-meta)" font-size="10" fill="var(--ink-muted)">+A$${t}M</text>`;
+    }
+    rows.forEach((r, i) => {
+      const ym = padT + i * rowH + rowH / 2;
+      svg += `<text x="${padL - 12}" y="${(ym + 4).toFixed(1)}" text-anchor="end" font-family="var(--font-ui)" font-size="10.8" font-weight="${i <= 1 || i === 7 ? '700' : '500'}" fill="var(--ink)">${r.name}</text>`;
+      svg += `<rect x="${padL}" y="${(ym - 8.5).toFixed(1)}" width="${Math.max(8, x(r.val) - padL).toFixed(1)}" height="17" fill="${r.col}" fill-opacity="0.9"/>`;
+      svg += `<text x="${(x(r.val) + 8).toFixed(1)}" y="${(ym + 4).toFixed(1)}" font-family="var(--font-meta)" font-size="10" font-weight="700" fill="${r.col}">+A$${r.val.toFixed(1)}M <tspan fill="var(--ink-muted)" font-weight="400">· ${r.note}</tspan></text>`;
+    });
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">Fastest Single-Year Dollar Surges on the PBS (FY 2024–25 &rarr; FY 2025–26)</h3>
+        <p class="figure-sub">One-year increase in published PBS government cost. Separately, combined ADHD stimulant scripts (Vyvanse, Methylphenidate, Dexamfetamine) jumped +27.8% to 6.75 million prescriptions.</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Source: PBS Date of Supply Microdata (FY 2024–25 vs FY 2025–26)</span><span><a href="/health/#pbs">Explore fastest PBS surgers &rarr;</a></span></div>
+    </figure>`;
+  }
+
+  if (kind === 'chart' && id === 'national-schools-icsea-gap') {
+    const rows = [
+      { name: 'ICSEA <900 (Most Disadvantaged)', pct: 11.47, note: '23,854 students · 108 schools (5.6×)', col: '#96281B' },
+      { name: 'ICSEA 900–999 (Below Average)', pct: 8.82, note: '101,876 students · 279 schools (4.3×)', col: '#B84B28' },
+      { name: 'ICSEA 1000–1099 (Above Average)', pct: 5.44, note: '98,826 students · 200 schools (2.7×)', col: '#C47D2C' },
+      { name: 'ICSEA 1100+ (Most Advantaged)', pct: 2.05, note: '21,054 students · 29 schools (1.0×)', col: '#1F6B4E' },
+    ];
+    const W = 960, rowH = 44, padL = 250, padR = 320, padT = 16, padB = 26;
+    const H = padT + rows.length * rowH + padB;
+    const x = (v) => padL + (v / 13) * (W - padL - padR);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Share of Australian schoolchildren within 10 km of a Top-300 industrial polluter by ICSEA band showing a 5.6x gap">`;
+    for (const t of [0, 3, 6, 9, 12]) {
+      const xt = x(t).toFixed(1);
+      svg += `<line x1="${xt}" y1="${padT - 4}" x2="${xt}" y2="${H - padB}" stroke="var(--rule)" stroke-dasharray="${t === 0 ? 'none' : '2 3'}"/>`;
+      svg += `<text x="${xt}" y="${H - 8}" text-anchor="middle" font-family="var(--font-meta)" font-size="10" fill="var(--ink-muted)">${t}%</text>`;
+    }
+    rows.forEach((r, i) => {
+      const ym = padT + i * rowH + rowH / 2;
+      svg += `<text x="${padL - 12}" y="${(ym + 4).toFixed(1)}" text-anchor="end" font-family="var(--font-ui)" font-size="11.2" font-weight="${i === 0 || i === 3 ? '700' : '500'}" fill="var(--ink)">${r.name}</text>`;
+      svg += `<rect x="${padL}" y="${(ym - 10).toFixed(1)}" width="${Math.max(8, x(r.pct) - padL).toFixed(1)}" height="20" fill="${r.col}" fill-opacity="0.9"/>`;
+      svg += `<text x="${(x(r.pct) + 8).toFixed(1)}" y="${(ym + 4).toFixed(1)}" font-family="var(--font-meta)" font-size="10.2" font-weight="700" fill="${r.col}">${r.pct.toFixed(2)}% <tspan fill="var(--ink-muted)" font-weight="400">· ${r.note}</tspan></text>`;
+    });
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">The 5.6× National Classroom Pollution Gradient (All 9,784 Australian Schools, 2026)</h3>
+        <p class="figure-sub">Share of students attending Government, Catholic, and Independent schools within 10 km of a Top-300 NPI industrial facility by school ICSEA band (4.21 million students).</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Source: ACARA School Profile &amp; Location (2026) × NPI Top-300 (2024/25)</span><span><a href="/crosslinks/#schools-national">Search all 619 exposed schools &rarr;</a></span></div>
+    </figure>`;
+  }
+
+  if (kind === 'chart' && id === 'national-schools-segregation') {
+    const rows = [
+      { name: 'Government (ICSEA 1011 · 12.8/FTE)', all: 62.6, bot: 79.2, top: 50.4, ind: 80.6, col: '#1F4E79' },
+      { name: 'Catholic (ICSEA 1057 · 13.4/FTE)', all: 18.7, bot: 12.1, top: 19.5, ind: 11.4, col: '#C47D2C' },
+      { name: 'Independent (ICSEA 1094 · 11.6/FTE)', all: 18.6, bot: 8.7, top: 30.1, ind: 8.0, col: '#96281B' },
+    ];
+    const W = 960, rowH = 66, padL = 250, padR = 135, padT = 34, padB = 26;
+    const H = padT + rows.length * rowH + padB;
+    const x = (v) => padL + (v / 90) * (W - padL - padR);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Australian 2026 school sector shares of total students, Bottom-SEA students, Top-SEA students, and Indigenous students">`;
+    svg += `<rect x="${padL}" y="10" width="11" height="10" fill="#1F4E79"/><text x="${padL + 16}" y="19" font-family="var(--font-meta)" font-size="10" font-weight="600" fill="var(--ink)">Bottom-SEA Quarter Share</text>`;
+    svg += `<rect x="${padL + 190}" y="10" width="11" height="10" fill="#C47D2C"/><text x="${padL + 206}" y="19" font-family="var(--font-meta)" font-size="10" font-weight="600" fill="var(--ink)">All Students Share</text>`;
+    svg += `<rect x="${padL + 345}" y="10" width="11" height="10" fill="#1F6B4E"/><text x="${padL + 361}" y="19" font-family="var(--font-meta)" font-size="10" font-weight="600" fill="var(--ink)">Top-SEA Quarter Share</text>`;
+    for (const t of [0, 20, 40, 60, 80]) {
+      const xt = x(t).toFixed(1);
+      svg += `<line x1="${xt}" y1="${padT - 4}" x2="${xt}" y2="${H - padB}" stroke="var(--rule)" stroke-dasharray="${t === 0 ? 'none' : '2 3'}"/>`;
+      svg += `<text x="${xt}" y="${H - 8}" text-anchor="middle" font-family="var(--font-meta)" font-size="10" fill="var(--ink-muted)">${t}%</text>`;
+    }
+    rows.forEach((r, i) => {
+      const y0 = padT + i * rowH + 10;
+      svg += `<text x="${padL - 12}" y="${(y0 + 24).toFixed(1)}" text-anchor="end" font-family="var(--font-ui)" font-size="10.8" font-weight="700" fill="var(--ink)">${r.name}</text>`;
+      svg += `<rect x="${padL}" y="${y0}" width="${(x(r.bot) - padL).toFixed(1)}" height="12" fill="#1F4E79" fill-opacity="0.9"/><text x="${(x(r.bot) + 6).toFixed(1)}" y="${y0 + 10}" font-family="var(--font-meta)" font-size="9.5" font-weight="700" fill="#1F4E79">${r.bot}% Bot-SEA (${r.ind}% Indig)</text>`;
+      svg += `<rect x="${padL}" y="${y0 + 15}" width="${(x(r.all) - padL).toFixed(1)}" height="12" fill="#C47D2C" fill-opacity="0.85"/><text x="${(x(r.all) + 6).toFixed(1)}" y="${y0 + 25}" font-family="var(--font-meta)" font-size="9.5" fill="var(--ink-muted)">${r.all}% All Students</text>`;
+      svg += `<rect x="${padL}" y="${y0 + 30}" width="${(x(r.top) - padL).toFixed(1)}" height="12" fill="#1F6B4E" fill-opacity="0.9"/><text x="${(x(r.top) + 6).toFixed(1)}" y="${y0 + 40}" font-family="var(--font-meta)" font-size="9.5" font-weight="700" fill="#1F6B4E">${r.top}% Top-SEA</text>`;
+    });
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">Australia’s 2026 School Segregation Ledger (4.21 Million Students Across 9,784 Schools)</h3>
+        <p class="figure-sub">Government schools teach 62.6% of all students but 79.2% of Bottom-SEA-Quartile and 80.6% of Indigenous students; Independent schools teach 18.6% of students but 30.1% of Top-SEA-Quartile students (at 11.6 kids/FTE teacher).</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Source: ACARA National School Profile (2026)</span><span><a href="/crosslinks/#schools-national">Explore national schools data &rarr;</a></span></div>
+    </figure>`;
+  }
+
   return '';
 }
 
@@ -3058,6 +3328,9 @@ function mdToHtml(md) {
 function buildDispatches() {
   if (!fs.existsSync(DISPATCHES_DIR)) return [];
   const preferredOrder = [
+    'australia-schools-pollution-segregation-2026.md',
+    'pbs-drug-spending-qlar-fy26.md',
+    'council-squeeze-two-speed-australia.md',
     'federal-mp-expenses-ipea-fy26.md',
     'victoria-pokies-losses-venues.md',
     'ndis-plan-budgets-thin-markets.md',
@@ -3372,6 +3645,8 @@ const CROSSLINKS_BODY = `
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-sec" data-tab="secrecy">3. FOI Secrecy × Blowouts</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-ato" data-tab="tax">4. ATO Corporate Tax (2024–25)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-schools" data-tab="schools">5. NSW Schools × Pollution (127)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-squeeze" data-tab="squeeze">6. Council Squeeze (409 LGAs)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-schools-national" data-tab="schools-national">7. All-Australia Schools 2026 (619)</button>
       </div>
 
       <div id="cl-status" class="desk-status"></div>
@@ -3523,6 +3798,118 @@ const CROSSLINKS_BODY = `
               </tr>
             </thead>
             <tbody id="cl-sch-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-squeeze" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>Multi-Agency Council Cross-Join (409 Australian Councils):</strong> Links AIHW Medicare GP Bulk Billing (Oct 2026) × NDIA NDIS 5-Year Growth &amp; Service District Utilisation (Sep 2026) × VGCCC Victoria Pokies Losses (FY 2024–25). Read <a href="/dispatches/council-squeeze-two-speed-australia/">Dispatch 15 &rarr;</a>
+        </div>
+        <section class="stat-ledger" style="margin-top:0.85rem;margin-bottom:1.15rem;" aria-label="Council Squeeze headline metrics">
+          <div class="stat-cell">
+            <div class="stat-k">Joined Councils</div>
+            <div class="stat-v is-accent" id="kpi-sq-n">—</div>
+            <div class="stat-sub" id="kpi-sq-n-sub">Loading 409-council join…</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Double Access Deserts</div>
+            <div class="stat-v is-bad" id="kpi-sq-des">—</div>
+            <div class="stat-sub" id="kpi-sq-des-sub">Low GP BB + low NDIS util</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">High-Growth Corridors</div>
+            <div class="stat-v" id="kpi-sq-grw">—</div>
+            <div class="stat-sub" id="kpi-sq-grw-sub">Outer suburbs surging +65–125%</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">VIC Pokies × NDIS</div>
+            <div class="stat-v is-bad" id="kpi-sq-rho">—</div>
+            <div class="stat-sub" id="kpi-sq-rho-sub">Spearman rank correlation</div>
+          </div>
+        </section>
+        <div class="view-toggle-bar" role="group" aria-label="Council squeeze filter">
+          <span class="view-toggle-lbl">Filter:</span>
+          <button type="button" class="ctl-btn" data-sq-mode="all" aria-pressed="true">All 409 Joined Councils</button>
+          <button type="button" class="ctl-btn" data-sq-mode="deserts" aria-pressed="false">Double Access Deserts (10)</button>
+          <button type="button" class="ctl-btn" data-sq-mode="growth" aria-pressed="false">High-Growth Corridors (36)</button>
+          <button type="button" class="ctl-btn" data-sq-mode="vic" aria-pressed="false">VIC Triple-Joined w/ Pokies (69)</button>
+        </div>
+        <div class="controls-bar">
+          <input class="ctl-input" id="cl-sq-search" type="search" placeholder="Search council, state, or district (e.g. Melton, Queanbeyan, Brimbank, Clarence)…">
+          <span class="ctl-count" id="cl-sq-count">Loading…</span>
+        </div>
+        <div class="table-wrap">
+          <table class="almanac-table" id="cl-sq-table">
+            <thead>
+              <tr>
+                <th data-sort="lga" data-default-dir="asc" data-tip="Local Government Area, state, empirical squeeze regime, and NDIS Service District.">Council, State &amp; Squeeze Regime</th>
+                <th class="num" data-sort="bb_rate_pct" data-default-dir="asc" data-tip="AIHW GP Bulk Billing rate (Oct 2026).">GP Bulk Bill</th>
+                <th class="num" data-sort="ndis_util_pct" data-default-dir="asc" data-tip="NDIS plan budget utilisation % for this council's Service District (Sep 2026).">NDIS Util %</th>
+                <th class="num" data-sort="ndis_growth_5yr_pct" data-tip="5-year NDIS participant growth (Dec 2021 to Sep 2026).">NDIS 5y Grw</th>
+                <th class="num" data-sort="ndis_participants" data-tip="Active NDIS participants as at 30 Sep 2026.">NDIS People</th>
+                <th class="num" data-sort="pokies_loss_aud" data-tip="VGCCC FY 2024–25 pub &amp; club pokies losses (Victoria councils only).">VIC Pokies</th>
+              </tr>
+            </thead>
+            <tbody id="cl-sq-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-schools-national" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>ACARA 2026 All-Australia Schools (9,784 Schools · 4.21M Students) × NPI Top-300 Polluters:</strong> <strong>245,612 students across 619 schools</strong> sit within 10 km of a Top-300 emitter (5.6× national ICSEA gap). Read <a href="/dispatches/australia-schools-pollution-segregation-2026/">Dispatch 17 &rarr;</a>
+        </div>
+        <section class="stat-ledger" style="margin-top:0.85rem;margin-bottom:1.15rem;" aria-label="All-Australia Schools 2026 headline metrics">
+          <div class="stat-cell">
+            <div class="stat-k">Students Within 10 km</div>
+            <div class="stat-v is-bad" id="kpi-ns-exp">—</div>
+            <div class="stat-sub" id="kpi-ns-exp-sub">Loading ACARA 2026 join…</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">National ICSEA Gap</div>
+            <div class="stat-v is-bad" id="kpi-ns-gap">—</div>
+            <div class="stat-sub" id="kpi-ns-gap-sub">Disadvantaged vs advantaged rate</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Public Equity Load</div>
+            <div class="stat-v is-accent" id="kpi-ns-gov">—</div>
+            <div class="stat-sub" id="kpi-ns-gov-sub">Bottom-SEA share in Gov schools</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">National Universe</div>
+            <div class="stat-v" id="kpi-ns-tot">—</div>
+            <div class="stat-sub" id="kpi-ns-tot-sub">All AU schools audited</div>
+          </div>
+        </section>
+        <div class="controls-bar">
+          <input class="ctl-input" id="cl-ns-search" type="search" placeholder="Search school, suburb, state, or polluter (e.g. Mount Isa, Port Pirie, Morwell, Collie)…">
+          <select class="ctl-select" id="cl-ns-state" aria-label="Filter by state">
+            <option value="ALL">All states</option>
+            <option value="NSW">NSW</option><option value="VIC">VIC</option><option value="QLD">QLD</option>
+            <option value="SA">SA</option><option value="WA">WA</option><option value="NT">NT</option><option value="TAS">TAS</option>
+          </select>
+          <select class="ctl-select" id="cl-ns-sector" aria-label="Filter by school sector">
+            <option value="ALL">All sectors</option>
+            <option value="Government">Government</option>
+            <option value="Catholic">Catholic</option>
+            <option value="Independent">Independent</option>
+          </select>
+          <span class="ctl-count" id="cl-ns-count">Loading…</span>
+        </div>
+        <div class="table-wrap">
+          <table class="almanac-table" id="cl-ns-table">
+            <thead>
+              <tr>
+                <th data-sort="name" data-default-dir="asc" data-tip="ACARA 2026 school, sector, suburb, LGA, and nearest Top-300 NPI facility.">School, Sector &amp; Nearest Polluter</th>
+                <th class="num" data-sort="enrol" data-tip="Total 2026 student enrolments (ACARA).">Students</th>
+                <th class="num" data-sort="icsea" data-default-dir="asc" data-tip="ACARA 2026 ICSEA score (1,000 = Australian average; lower = greater disadvantage).">ICSEA</th>
+                <th class="num" data-sort="nearest_km" data-default-dir="asc" data-tip="Haversine distance to the nearest Top-300 industrial polluter.">Nearest</th>
+                <th class="num" data-sort="pm25_10km_t" data-tip="Combined annual PM2.5 (tonnes) emitted within 10 km.">PM2.5 (10km)</th>
+                <th class="num" data-sort="lead_10km_kg" data-tip="Combined annual Lead (Pb) emitted within 10 km.">Lead (10km)</th>
+              </tr>
+            </thead>
+            <tbody id="cl-ns-tbody"></tbody>
           </table>
         </div>
       </section>

@@ -844,5 +844,168 @@ async function bootNdis() {
   }
 }
 
+let pbsData = null;
+const pbsState = {
+  view: 'drugs',
+  search: '',
+  sortKey: 'govt_aud',
+  sortDir: 'desc',
+};
+
+const PBS_VIEWS = {
+  drugs: {
+    unit: 'PBS medicines',
+    defaultSort: 'govt_aud',
+    cols: [
+      { key: 'drug', label: 'Medicine, Brand Note & ATC Class', dir: 'asc', tip: 'Official PBS generic drug name, brand context, and WHO ATC therapeutic class (FY 2025–26).' },
+      { key: 'govt_aud', label: 'Taxpayer Cost', num: true, tip: 'Published PBS Government Contribution (FY 2025–26 list price prior to confidential SPA rebates).' },
+      { key: 'yoy_govt_pct', label: 'YoY %', num: true, tip: 'Year-on-year percentage change in published government cost vs FY 2024–25.' },
+      { key: 'scripts', label: 'Scripts', num: true, tip: 'Total subsidised prescriptions dispensed during FY 2025–26.' },
+      { key: 'govt_per_script', label: 'Govt / Script', num: true, tip: 'Average published taxpayer cost per prescription.' },
+    ],
+  },
+  surgers: {
+    unit: 'fastest dollar surgers',
+    defaultSort: 'yoy_govt_aud',
+    cols: [
+      { key: 'drug', label: 'Medicine & Clinical Use', dir: 'asc', tip: 'Medicines with the largest absolute dollar increase in published PBS taxpayer outlays from FY 2024–25 to FY 2025–26.' },
+      { key: 'yoy_govt_aud', label: '+YoY Dollar Jump', num: true, tip: 'One-year increase in published taxpayer spending (FY 2025–26 minus FY 2024–25).' },
+      { key: 'yoy_govt_pct', label: 'YoY %', num: true, tip: 'One-year percentage growth rate.' },
+      { key: 'govt_aud', label: 'FY 2025–26 Total', num: true, tip: 'Total FY 2025–26 published government cost.' },
+      { key: 'scripts', label: 'Scripts', num: true, tip: 'Total FY 2025–26 prescriptions dispensed.' },
+    ],
+  },
+  atc: {
+    unit: 'WHO ATC therapeutic classes',
+    defaultSort: 'govt_aud',
+    cols: [
+      { key: 'name', label: 'WHO ATC Therapeutic Class', dir: 'asc', tip: 'Anatomical Therapeutic Chemical Level-1 drug category.' },
+      { key: 'govt_aud', label: 'Taxpayer Cost', num: true, tip: 'Published FY 2025–26 PBS government contribution across all medicines in this class.' },
+      { key: 'share_pct', label: 'Share of PBS', num: true, tip: 'Percentage of Australia’s A$14.17B published PBS taxpayer spend.' },
+      { key: 'scripts', label: 'Total Scripts', num: true, tip: 'Total prescriptions dispensed in FY 2025–26.' },
+      { key: 'avg_per_script', label: 'Avg / Script', num: true, tip: 'Average published taxpayer cost per script across this class.' },
+    ],
+  },
+};
+
+function renderPbs() {
+  const thead = document.getElementById('pbs-thead');
+  const tbody = document.getElementById('pbs-tbody');
+  if (!thead || !tbody) return;
+  if (!pbsData) {
+    tbody.innerHTML = '<tr><td colspan="5" style="color:var(--ink-muted)">Loading PBS FY 2025–26 Date of Supply dataset…</td></tr>';
+    return;
+  }
+
+  const cfg = PBS_VIEWS[pbsState.view] || PBS_VIEWS.drugs;
+  let raw = [];
+  if (pbsState.view === 'drugs') raw = pbsData.top_drugs || [];
+  else if (pbsState.view === 'surgers') raw = pbsData.fastest_surgers || [];
+  else raw = pbsData.atc_classes || [];
+
+  const q = pbsState.search.trim().toLowerCase();
+  const filtered = q
+    ? raw.filter((r) => `${r.drug || ''} ${r.note || ''} ${r.atc || ''} ${r.atc_group || ''} ${r.name || ''}`.toLowerCase().includes(q))
+    : raw;
+  const rows = sortBy(filtered, pbsState.sortKey, pbsState.sortDir);
+  setText('pbs-count', `Showing ${fmtInt(rows.length)} of ${fmtInt(raw.length)} ${cfg.unit}`);
+
+  thead.innerHTML = `<tr>${cfg.cols
+    .map((c) => {
+      const isActive = pbsState.sortKey === c.key;
+      const arrow = isActive ? (pbsState.sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+      const sortAttr = isActive ? ` aria-sort="${pbsState.sortDir === 'asc' ? 'ascending' : 'descending'}"` : '';
+      return `<th class="${c.num ? 'num ' : ''}is-sortable" data-pbs-sort="${esc(c.key)}" data-default-dir="${c.dir || 'desc'}" data-tip="${esc(c.tip)}"${sortAttr}>${esc(c.label)}${arrow}</th>`;
+    })
+    .join('')}</tr>`;
+
+  thead.querySelectorAll('th[data-pbs-sort]').forEach((th) => {
+    th.addEventListener('click', () => {
+      const k = th.dataset.pbsSort;
+      if (pbsState.sortKey === k) pbsState.sortDir = pbsState.sortDir === 'asc' ? 'desc' : 'asc';
+      else {
+        pbsState.sortKey = k;
+        pbsState.sortDir = th.dataset.defaultDir || 'desc';
+      }
+      renderPbs();
+    });
+  });
+
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="${cfg.cols.length}" style="color:var(--ink-muted)">No matching PBS medicines found.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = rows
+    .map((r) => {
+      if (pbsState.view === 'atc') {
+        return `<tr>
+          <td><span class="cell-primary">${esc(r.name)}</span><span class="cell-sub">ATC Class ${esc(r.code)} · Patient co-pays ${fmtAud(r.pat_aud)}</span></td>
+          <td class="num cell-mono"><strong>${fmtAud(r.govt_aud)}</strong></td>
+          <td class="num cell-mono">${fmtPct(r.share_pct, 1)}</td>
+          <td class="num cell-mono">${fmtInt(r.scripts)}</td>
+          <td class="num cell-mono">${fmtAud(r.avg_per_script)}</td>
+        </tr>`;
+      }
+      const yTxt = r.yoy_govt_pct != null ? `${r.yoy_govt_pct >= 0 ? '+' : ''}${fmtDec(r.yoy_govt_pct, 1)}%` : '—';
+      const yCls = r.yoy_govt_pct >= 25 ? 'color:var(--bad);font-weight:700' : '';
+      const sub = [r.note, r.atc ? `ATC ${r.atc}` : '', r.atc_group].filter(Boolean).join(' · ');
+      if (pbsState.view === 'surgers') {
+        return `<tr>
+          <td><span class="cell-primary">${esc(r.drug)}</span><span class="cell-sub">${esc(sub)}</span></td>
+          <td class="num cell-mono" style="color:var(--bad)"><strong>+${fmtAud(r.yoy_govt_aud)}</strong></td>
+          <td class="num cell-mono" style="${yCls}">${yTxt}</td>
+          <td class="num cell-mono">${fmtAud(r.govt_aud)}</td>
+          <td class="num cell-mono">${fmtInt(r.scripts)}</td>
+        </tr>`;
+      }
+      return `<tr>
+        <td><span class="cell-primary">${esc(r.drug)}</span><span class="cell-sub">${esc(sub)}</span></td>
+        <td class="num cell-mono"><strong>${fmtAud(r.govt_aud)}</strong></td>
+        <td class="num cell-mono" style="${yCls}">${yTxt}</td>
+        <td class="num cell-mono">${fmtInt(r.scripts)}</td>
+        <td class="num cell-mono" style="${r.govt_per_script >= 3000 ? 'color:var(--bad);font-weight:700' : ''}">${fmtAud(r.govt_per_script)}</td>
+      </tr>`;
+    })
+    .join('');
+}
+
+async function bootPbs() {
+  document.querySelectorAll('[data-pbs-view]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nv = btn.dataset.pbsView;
+      if (!PBS_VIEWS[nv]) return;
+      pbsState.view = nv;
+      pbsState.sortKey = PBS_VIEWS[nv].defaultSort;
+      pbsState.sortDir = 'desc';
+      document.querySelectorAll('[data-pbs-view]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderPbs();
+    });
+  });
+  document.getElementById('pbs-search')?.addEventListener('input', (e) => {
+    pbsState.search = e.target.value;
+    renderPbs();
+  });
+
+  try {
+    pbsData = await fetchJson('aushealth/pbs_drugs.json');
+    const s = pbsData.summary || {};
+    setText('kpi-pbs-govt', fmtAud(s.govt_cost_aud));
+    setText('kpi-pbs-govt-sub', `+${fmtDec(s.yoy_govt_pct, 1)}% YoY · +${fmtAud(s.patient_contrib_aud)} patient co-pays`);
+    setText('kpi-pbs-scripts', `${fmtDec(s.total_scripts / 1e6, 1)}M`);
+    setText('kpi-pbs-scripts-sub', `Across ${fmtInt(s.unique_drugs)} drugs (avg A$${fmtDec(s.avg_govt_per_script, 2)}/script)`);
+    setText('kpi-pbs-high', fmtPct(s.ultra_high_cost_share_pct, 1));
+    setText('kpi-pbs-high-sub', `${fmtInt(s.ultra_high_cost_drugs_n)} drugs ≥A$3k/script take ${fmtAud(s.ultra_high_cost_aud)}`);
+    setText('kpi-pbs-adhd', `${fmtDec(s.adhd_scripts / 1e6, 2)}M`);
+    setText('kpi-pbs-adhd-sub', `ADHD scripts (+${fmtDec(s.adhd_yoy_scripts_pct, 1)}% YoY) · Semaglutide ${fmtDec(s.semaglutide_scripts / 1e6, 2)}M`);
+    renderPbs();
+  } catch (err) {
+    const tbody = document.getElementById('pbs-tbody');
+    if (tbody) tbody.innerHTML = `<tr><td colspan="5">Failed to load PBS dataset: ${esc(err.message)}</td></tr>`;
+    setText('pbs-count', 'Unavailable');
+  }
+}
+
 boot();
 bootNdis();
+bootPbs();
