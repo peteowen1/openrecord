@@ -22,6 +22,7 @@ const NAV_GROUPS = [
     activeKeys: ['dispatches'],
     items: [
       { label: 'All Dispatches & Investigations', sub: 'Original Australian data journalism & maps', href: '/dispatches/', dot: 'var(--accent)' },
+      { label: 'A$55k vs A$135: Australian Aid vs Health (QLAR)', sub: 'Measuring A$203.5B health & A$5.21B aid on one yardstick', href: '/dispatches/australia-aid-vs-health-qlar/', dot: 'var(--pillar-impact)' },
       { label: "Australia's Hidden Industrial Death Toll", sub: '~920 premature deaths/yr & 2025–2040 coal closures', href: '/dispatches/industrial-pollution-deaths/', dot: 'var(--pillar-environment)' },
       { label: 'The Bond Divide: NSW Rents & Bond Claims', sub: '+50% 5-yr rent surge & 11× postcode bond-loss gap', href: '/dispatches/nsw-rent-surge-bond-claims/', dot: 'var(--pillar-housing)' },
       { label: '68 Public Hospitals Near Polluters', sub: 'Hospitals × NPI emissions × ATO corporate tax', href: '/dispatches/hospitals-pollution-corridors/', dot: 'var(--pillar-crosslinks)' },
@@ -73,6 +74,7 @@ const NAV_GROUPS = [
     items: [
       { label: 'Cost of Living (Banking & Energy)', sub: 'Ad-free CDR mortgages, savings cliffs & AEMO power', href: '/cost/', dot: 'var(--pillar-cost)' },
       { label: 'QLAR Global & Australian Impact Ledger', sub: '43 issues scored on Important × Neglected × Tractable', href: '/impact/', dot: 'var(--pillar-impact)' },
+      { label: 'Australian Aid vs Health (A$/QLAR)', sub: 'Interactive DFAT reallocation & moral-weight calculator', href: '/dispatches/australia-aid-vs-health-qlar/', dot: 'var(--pillar-impact)' },
       { label: 'Cross-Dataset Investigations Hub', sub: 'All 4 live Australian public-data cross-joins', href: '/crosslinks/', dot: 'var(--pillar-crosslinks)' },
     ],
   },
@@ -155,7 +157,7 @@ function renderPage({ title, description, canonicalPath, navKey, body, script = 
   <link rel="preload" href="/fonts/source-serif-4-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/libre-franklin-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles/fonts.css">
-  <link rel="stylesheet" href="/styles/almanac.css?v=19">
+  <link rel="stylesheet" href="/styles/almanac.css?v=20">
   ${extraHead}
   <script>
     (function () {
@@ -251,8 +253,8 @@ ${body}
   </footer>
 
   ${extraBodyEnd}
-  <script type="module" src="/js/core.js?v=19"></script>
-  ${script ? `<script type="module" src="/js/${script}?v=19"></script>` : ''}
+  <script type="module" src="/js/core.js?v=20"></script>
+  ${script ? `<script type="module" src="/js/${script}?v=20"></script>` : ''}
 </body>
 </html>
 `;
@@ -417,7 +419,7 @@ const HOME_BODY = `
 
       <div class="section-rule-head">
         <h2>Original Data Dispatches</h2>
-        <a href="/dispatches/" style="color:var(--ink);font-weight:600;text-decoration:none;">All 4 Investigations &rarr;</a>
+        <a href="/dispatches/" style="color:var(--ink);font-weight:600;text-decoration:none;">All 5 Investigations &rarr;</a>
       </div>
 
       <section class="desk-trio dispatch-front-trio" aria-label="Featured Open Record Dispatches">
@@ -1919,6 +1921,108 @@ function renderDispatchEmbed(kind, id) {
     </figure>`;
   }
 
+  if (kind === 'chart' && id === 'aus-qlar-ladder') {
+    const rows = [
+      { lbl: 'AU Life Saving Drugs (LSDP)', val: 350000, tag: '~A$350,000 / QLAR', grp: 'dom' },
+      { lbl: 'AU PBS Specialty Drugs (PBAC)', val: 55000, tag: '~A$55,000 / QLAR', grp: 'dom' },
+      { lbl: 'AU Public Hospitals (Marginal)', val: 22000, tag: '~A$22,000 / QLAR', grp: 'dom' },
+      { lbl: 'DFAT Bilateral Contractors / Infra', val: 5500, tag: '~A$5,500 / QLAR', grp: 'dfat' },
+      { lbl: 'Current DFAT Aid (Blended Est.)', val: 2400, tag: '~A$2,400 / QLAR', grp: 'dfat' },
+      { lbl: 'DFAT Health Security (A$648M)', val: 380, tag: '~A$380 / QLAR', grp: 'dfat' },
+      { lbl: 'Pacific Cyclone Insurance (#52)', val: 320, tag: '~A$320 / QLAR', grp: 'ea' },
+      { lbl: 'Zero-Dose Child Vaccines (Gavi)', val: 165, tag: '~A$165 / QLAR', grp: 'ea' },
+      { lbl: 'Malaria Control (AMF / PNG)', val: 135, tag: '~A$135 / QLAR', grp: 'ea' },
+      { lbl: 'Cataract Surgery (Fred Hollows)', val: 95, tag: '~A$95 / QLAR', grp: 'ea' },
+      { lbl: 'Lead Paint & Battery Abatement', val: 80, tag: '~A$80 / QLAR', grp: 'ea' },
+    ];
+    const W = 920, rowH = 33, padL = 240, padR = 148, padT = 30, padB = 30;
+    const H = padT + rows.length * rowH + padB;
+    const minLog = Math.log10(30);
+    const maxLog = Math.log10(600000);
+    const x = (v) => padL + ((Math.log10(v) - minLog) / (maxLog - minLog)) * (W - padL - padR);
+    const cols = { dom: '#1F4E79', dfat: '#C26619', ea: '#1A5C44' };
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Logarithmic comparison of Australian dollars per QLAR across domestic health, current DFAT foreign aid, and top global health interventions">`;
+    for (const t of [100, 1000, 10000, 100000]) {
+      const xt = x(t).toFixed(1);
+      svg += `<line x1="${xt}" y1="${padT - 8}" x2="${xt}" y2="${H - padB}" stroke="var(--rule)" stroke-dasharray="2 3"/>`;
+      svg += `<text x="${xt}" y="${H - 10}" text-anchor="middle" font-family="var(--font-meta)" font-size="10" fill="var(--ink-muted)">A$${t >= 1000 ? `${t / 1000}k` : t}</text>`;
+    }
+    svg += `<text x="${padL}" y="14" font-family="var(--font-meta)" font-size="9.5" font-weight="700" fill="#1A5C44">&#9632; Top Global / Indo-Pacific Health</text>`;
+    svg += `<text x="${padL + 225}" y="14" font-family="var(--font-meta)" font-size="9.5" font-weight="700" fill="#C26619">&#9632; Current DFAT Aid</text>`;
+    svg += `<text x="${padL + 375}" y="14" font-family="var(--font-meta)" font-size="9.5" font-weight="700" fill="#1F4E79">&#9632; Domestic Australian Health</text>`;
+    rows.forEach((r, i) => {
+      const ym = padT + i * rowH + rowH / 2;
+      const bw = Math.max(8, x(r.val) - padL);
+      const col = cols[r.grp];
+      svg += `<text x="${padL - 12}" y="${(ym + 4).toFixed(1)}" text-anchor="end" font-family="var(--font-ui)" font-size="11" font-weight="${r.grp === 'ea' ? '700' : '500'}" fill="var(--ink)">${r.lbl}</text>`;
+      svg += `<rect x="${padL}" y="${(ym - 9).toFixed(1)}" width="${bw.toFixed(1)}" height="18" fill="${col}" fill-opacity="0.88"/>`;
+      svg += `<text x="${(x(r.val) + 8).toFixed(1)}" y="${(ym + 4).toFixed(1)}" font-family="var(--font-meta)" font-size="10.2" font-weight="700" fill="${col}">${r.tag}</text>`;
+    });
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">The 400-Fold Gap: Indicative Cost per Life-Year Gained (A$ / QLAR, Log Scale)</h3>
+        <p class="figure-sub">Each grid step multiplies cost by <strong>10×</strong>. Shorter green bars mean more life-years saved per Australian dollar. Note: domestic healthcare provides universal social insurance and DFAT bilateral aid serves strategic diplomacy alongside welfare.</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Sources: AIHW 2024–25 · PBAC literature · DFAT 2026–27 ODA · GiveWell &amp; impactverse models</span><span>Logarithmic X-axis (A$30 → A$600k)</span></div>
+    </figure>`;
+  }
+
+  if (kind === 'chart' && id === 'aus-aid-simulator') {
+    return `<figure class="figure-block dispatch-figure aid-sim-card" data-dispatch-chart="aus-aid-simulator">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">Interactive Simulator: Reallocate Australia's Foreign Aid &amp; Set Your Own Domestic Priority Weight</h3>
+        <p class="figure-sub">Adjust how much of DFAT's existing A$5.21B budget goes into verified high-impact Indo-Pacific &amp; global health (~A$145/QLAR), test lifting ODA/GNI from 0.17%, and choose how much higher you weight an Australian life-year.</p>
+      </figcaption>
+      <div class="aid-sim-controls">
+        <div class="aid-sim-slider">
+          <label for="sim-realloc"><strong>1. Shift Inside Existing A$5.21B DFAT Budget:</strong> <span id="sim-realloc-val" class="aid-sim-badge">10% (A$521M/yr)</span></label>
+          <input type="range" id="sim-realloc" class="ql-range" min="0" max="25" step="1" value="10">
+          <small>Moves funds from general bilateral/contractor lines (~A$4,500/QLAR) into evidence-first global &amp; Indo-Pacific health (~A$145/QLAR), keeping 75–100% of Pacific diplomacy untouched.</small>
+        </div>
+        <div class="aid-sim-slider">
+          <label for="sim-gni"><strong>2. Total Australian ODA (% of GNI):</strong> <span id="sim-gni-val" class="aid-sim-badge">0.17% (Current A$5.21B)</span></label>
+          <input type="range" id="sim-gni" class="ql-range" min="17" max="35" step="1" value="17">
+          <small>Australia currently sits at 0.17% of GNI (24th of 33 OECD DAC donors). Lifting to 0.25% adds ~A$2.45B/yr (~A$3.10/wk per taxpayer).</small>
+        </div>
+        <div class="aid-sim-weights">
+          <span class="view-toggle-lbl" style="display:block;margin-bottom:0.35rem;">3. Your Domestic Priority Weight (How many overseas QLARs equal 1 Australian QLAR?):</span>
+          <div class="ql-btn-row" role="group" aria-label="Domestic priority moral weight">
+            <button type="button" class="ctl-btn" data-au-weight="1" aria-pressed="false">1× Equal Global</button>
+            <button type="button" class="ctl-btn" data-au-weight="5" aria-pressed="false">5× AU Priority</button>
+            <button type="button" class="ctl-btn" data-au-weight="10" aria-pressed="true">10× AU Priority</button>
+            <button type="button" class="ctl-btn" data-au-weight="50" aria-pressed="false">50× AU Priority</button>
+            <button type="button" class="ctl-btn" data-au-weight="100" aria-pressed="false">100× AU Priority</button>
+          </div>
+        </div>
+      </div>
+      <div class="stat-ledger aid-sim-out">
+        <div class="stat-cell">
+          <div class="stat-k">Extra QLARs Gained / Yr</div>
+          <div class="stat-v is-good" id="sim-out-qlars">—</div>
+          <div class="stat-sub" id="sim-out-qlars-sub">Healthy life-years restored/saved</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-k">Approx. Lives Saved / Yr</div>
+          <div class="stat-v is-accent" id="sim-out-lives">—</div>
+          <div class="stat-sub">Equivalent premature deaths averted (~35 QLARs/death)</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-k">PBS Cost For Same QLARs</div>
+          <div class="stat-v is-bad" id="sim-out-pbs">—</div>
+          <div class="stat-sub">At PBAC ~A$55,000/QLAR benchmark</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-k">Extra Cost / Taxpayer</div>
+          <div class="stat-v" id="sim-out-tax">A$0 / wk</div>
+          <div class="stat-sub" id="sim-out-tax-sub">Zero budget increase via reallocation</div>
+        </div>
+      </div>
+      <div class="note-strip" id="sim-verdict" style="margin-top:0.85rem;margin-bottom:0;">Calculating moral-weight verdict…</div>
+    </figure>`;
+  }
+
   return '';
 }
 
@@ -2013,8 +2117,9 @@ function mdToHtml(md) {
 function buildDispatches() {
   if (!fs.existsSync(DISPATCHES_DIR)) return [];
   const preferredOrder = [
-    'industrial-pollution-deaths.md',
+    'australia-aid-vs-health-qlar.md',
     'nsw-rent-surge-bond-claims.md',
+    'industrial-pollution-deaths.md',
     'hospitals-pollution-corridors.md',
     'nsw-housing-hospital-crunch.md',
   ];
@@ -2105,7 +2210,7 @@ function buildDispatches() {
       </div>`;
 
     const needsMap = /\{\{map:[a-z0-9-]+\}\}/.test(d.body);
-    const needsLiveChart = /\{\{chart:nsw-crunch-scatter\}\}/.test(d.body);
+    const needsLiveChart = /\{\{chart:(nsw-crunch-scatter|aus-aid-simulator)\}\}/.test(d.body);
     writeOut(
       `dispatches/${d.slug}/index.html`,
       renderPage({

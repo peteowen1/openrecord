@@ -2490,6 +2490,51 @@ input.ql-range[type="range"]:focus-visible { outline: 2px solid var(--accent); o
 @media (max-width: 720px) {
   .dispatch-leaflet-host { height: 370px; }
 }
+.aid-sim-card {
+  padding: 1.15rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--rule-strong);
+}
+.aid-sim-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.4rem;
+  margin-top: 0.75rem;
+  margin-bottom: 1rem;
+}
+.aid-sim-weights {
+  grid-column: 1 / -1;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--rule);
+}
+.aid-sim-slider label {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  margin-bottom: 0.35rem;
+}
+.aid-sim-slider small {
+  display: block;
+  font-size: 0.73rem;
+  line-height: 1.4;
+  color: var(--ink-muted);
+  margin-top: 0.25rem;
+}
+.aid-sim-badge {
+  font-family: var(--font-meta);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+.aid-sim-out {
+  background: var(--bg);
+}
+@media (max-width: 760px) {
+  .aid-sim-controls { grid-template-columns: 1fr; }
+}
 .dispatch-cta-band {
   max-inline-size: 44rem;
   margin: 2.2rem auto 0;
