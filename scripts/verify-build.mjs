@@ -25,6 +25,7 @@ const expectedPages = [
   'index.html',
   'dispatches/index.html',
   'dispatches/industrial-pollution-deaths/index.html',
+  'dispatches/nsw-rent-surge-bond-claims/index.html',
   'dispatches/hospitals-pollution-corridors/index.html',
   'dispatches/nsw-housing-hospital-crunch/index.html',
   'foi/index.html',
