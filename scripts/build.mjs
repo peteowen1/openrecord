@@ -22,6 +22,7 @@ const NAV_GROUPS = [
     activeKeys: ['dispatches'],
     items: [
       { label: 'All Dispatches & Investigations', sub: 'Original Australian data journalism & maps', href: '/dispatches/', dot: 'var(--accent)' },
+      { label: 'One Year of Universal GP Bulk Billing (506 LGAs)', sub: '+9M visits, +A$1.41B incentives (A$157/visit) & 49pp gap', href: '/dispatches/medicare-bulk-billing-one-year/', dot: 'var(--pillar-health)' },
       { label: '42,564 NSW Schoolchildren Near Polluters', sub: '2,210 public schools × NPI emitters (4.5× ICSEA gap)', href: '/dispatches/nsw-schools-industrial-pollution/', dot: 'var(--pillar-environment)' },
       { label: 'The A$3.68B Charity Tax Subsidy (ATO 2023–24)', sub: 'Top 6% capture 52% of rebates · 147 charities take A$1.82B franking', href: '/dispatches/australia-charity-tax-subsidy/', dot: 'var(--pillar-impact)' },
       { label: 'Where Australia’s A$14.2B in Charity Donations Go', sub: '54,233 ACNC charities, A$330B assets & 0.06% to EA/AMF', href: '/dispatches/australia-charity-giving-acnc/', dot: 'var(--pillar-impact)' },
@@ -51,6 +52,7 @@ const NAV_GROUPS = [
     activeKeys: ['housing', 'health'],
     items: [
       { label: 'Public Hospital Wait Finder', sub: '18 AIHW metrics across 663 Australian public hospitals', href: '/health/', dot: 'var(--pillar-health)' },
+      { label: 'GP Bulk Billing by Council (506 LGAs)', sub: 'AIHW monthly rates (1984–Oct 2026) & Nov 2025 reform jump', href: '/health/#bulk-billing', dot: 'var(--pillar-health)' },
       { label: 'Housing Supply & NSW Council Backlogs', sub: 'National 1.2M Accord pace & 128 NSW councils', href: '/housing/', dot: 'var(--pillar-housing)' },
       { label: 'Signed Rents & Bond Disputes (NSW & VIC)', sub: 'Real lodged leases (2021–2026) & landlord bond claims', href: '/housing/#rents', dot: 'var(--pillar-housing)' },
       { label: 'NSW Housing × Hospital Crunch', sub: 'Live 13-LHD scatter plot (Spearman ρ = −0.52)', href: '/crosslinks/#crunch', dot: 'var(--pillar-crosslinks)' },
@@ -162,7 +164,7 @@ function renderPage({ title, description, canonicalPath, navKey, body, script = 
   <link rel="preload" href="/fonts/source-serif-4-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/libre-franklin-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles/fonts.css">
-  <link rel="stylesheet" href="/styles/almanac.css?v=23">
+  <link rel="stylesheet" href="/styles/almanac.css?v=24">
   ${extraHead}
   <script>
     (function () {
@@ -258,8 +260,8 @@ ${body}
   </footer>
 
   ${extraBodyEnd}
-  <script type="module" src="/js/core.js?v=23"></script>
-  ${script ? `<script type="module" src="/js/${script}?v=23"></script>` : ''}
+  <script type="module" src="/js/core.js?v=24"></script>
+  ${script ? `<script type="module" src="/js/${script}?v=24"></script>` : ''}
 </body>
 </html>
 `;
@@ -424,40 +426,48 @@ const HOME_BODY = `
 
       <div class="section-rule-head">
         <h2>Original Data Dispatches</h2>
-        <a href="/dispatches/" style="color:var(--ink);font-weight:600;text-decoration:none;">All 6 Investigations &rarr;</a>
+        <a href="/dispatches/" style="color:var(--ink);font-weight:600;text-decoration:none;">All 9 Investigations &rarr;</a>
       </div>
 
       <section class="desk-trio dispatch-front-trio" aria-label="Featured Open Record Dispatches">
         <article class="desk-col">
-          <a href="/dispatches/industrial-pollution-deaths/" class="plate-wrap" aria-label="Read Australia's Hidden Industrial Death Toll">
+          <a href="/dispatches/medicare-bulk-billing-one-year/" class="plate-wrap" aria-label="Read One Year of Universal Bulk Billing">
+            <img class="plate-img" src="/assets/desk-health.jpg?v=2" alt="Woodcut editorial illustration of an Australian public hospital clock tower and waiting room" loading="lazy">
+          </a>
+          <span class="kicker" style="color:var(--pillar-health)">Dispatch 09 · Medicare Bulk Billing (506 LGAs)</span>
+          <h3><a href="/dispatches/medicare-bulk-billing-one-year/">One Year of Universal Bulk Billing: +9M Visits, +A$1.41B — and a 49-Point Divide</a></h3>
+          <p>513 months of AIHW data (1984–Oct 2026) track the November 2025 reform: working-age rates jumped +8.9 pp at A$157/added visit, while ACT &amp; inner suburbs barely moved.</p>
+          <div class="desk-foot"><span>6 min read · 506 councils</span><strong>Read dispatch &rarr;</strong></div>
+        </article>
+
+        <article class="desk-col">
+          <a href="/dispatches/australia-charity-tax-subsidy/" class="plate-wrap" aria-label="Read The A$3.68 Billion Charity Tax Subsidy">
+            <img class="plate-img" src="/assets/desk-impact.jpg?v=2" alt="Woodcut editorial illustration of four figures ascending toward a sunlit replacement horizon" loading="lazy">
+          </a>
+          <span class="kicker" style="color:var(--pillar-impact)">Dispatch 07 · ATO Tax Expenditures × Charities</span>
+          <h3><a href="/dispatches/australia-charity-tax-subsidy/">The A$3.68 Billion Charity Tax Subsidy</a></h3>
+          <p>6.1% of taxpayers capture 52.4% of personal gift rebates, 147 mega-charities collect A$1.82B in cash franking refunds, and wealthy family foundations send 1.3% abroad.</p>
+          <div class="desk-foot"><span>6 min read · ATO 2023–24</span><strong>Read dispatch &rarr;</strong></div>
+        </article>
+
+        <article class="desk-col">
+          <a href="/dispatches/nsw-schools-industrial-pollution/" class="plate-wrap" aria-label="Read 42,564 NSW Public Schoolchildren Near Industrial Polluters">
             <img class="plate-img" src="/assets/desk-environment.jpg?v=2" alt="Woodcut editorial illustration of industrial smokestacks and mine strata" loading="lazy">
           </a>
-          <span class="kicker" style="color:var(--pillar-environment)">Dispatch 01 · Environment &amp; Health</span>
-          <h3><a href="/dispatches/industrial-pollution-deaths/">Australia's Hidden Industrial Death Toll (~920/yr)</a></h3>
-          <p>Joining 2,098 NPI air emitters with 27.19M Australians reveals why 72% of industrial air-pollution deaths come from 23 coal stations — and how closing Eraring &amp; Loy Yang cuts the toll in half.</p>
-          <div class="desk-foot"><span>6 min read · Live map</span><strong>Read dispatch &rarr;</strong></div>
-        </article>
-
-        <article class="desk-col">
-          <a href="/dispatches/hospitals-pollution-corridors/" class="plate-wrap" aria-label="Read 68 Public Hospitals Inside Industrial Pollution Corridors">
-            <img class="plate-img" src="/assets/desk-crosslinks.jpg" alt="Woodcut editorial illustration linking hospital clocktower and industrial smokestacks" loading="lazy">
-          </a>
-          <span class="kicker" style="color:var(--pillar-crosslinks)">Dispatch 02 · Hospitals × Pollution × Tax</span>
-          <h3><a href="/dispatches/hospitals-pollution-corridors/">Downwind of the Smokestack: 68 Public Hospitals Near Major Polluters</a></h3>
-          <p>From Mount Isa's 92.7 tonnes of lead 1.1 km from the hospital door to Latrobe Regional and Wollongong — paired with 2024–25 ATO corporate tax returns.</p>
-          <div class="desk-foot"><span>5 min read · Spatial join</span><strong>Read dispatch &rarr;</strong></div>
-        </article>
-
-        <article class="desk-col">
-          <a href="/dispatches/nsw-housing-hospital-crunch/" class="plate-wrap" aria-label="Read Building Into the Bottleneck">
-            <img class="plate-img" src="/assets/desk-health.jpg?v=2" alt="Woodcut editorial illustration of a public hospital clock tower and waiting queue" loading="lazy">
-          </a>
-          <span class="kicker" style="color:var(--pillar-health)">Dispatch 03 · Housing × Hospitals</span>
-          <h3><a href="/dispatches/nsw-housing-hospital-crunch/">Building Into the Bottleneck: NSW's Housing Pipeline vs Broken EDs</a></h3>
-          <p>Across all 13 NSW Local Health Districts (ρ = −0.52), the fastest-growing dwelling corridors land directly on hospitals already stuck at 31–37% ED 4-hour throughput.</p>
-          <div class="desk-foot"><span>5 min read · 13-LHD data</span><strong>Read dispatch &rarr;</strong></div>
+          <span class="kicker" style="color:var(--pillar-environment)">Dispatch 08 · Schools × Industrial Pollution</span>
+          <h3><a href="/dispatches/nsw-schools-industrial-pollution/">42,564 NSW Schoolchildren Attend School Within 10 km of a Top-300 Polluter</a></h3>
+          <p>Joining all 2,210 NSW public schools against 2024–25 NPI emissions reveals a 4.5× socio-economic exposure gap across Port Kembla, Tomago, Eraring, and Muswellbrook.</p>
+          <div class="desk-foot"><span>5 min read · 2,210 schools</span><strong>Read dispatch &rarr;</strong></div>
         </article>
       </section>
+
+      <div class="note-strip" style="margin-top:-0.4rem;margin-bottom:2.1rem;display:flex;flex-wrap:wrap;gap:0.55rem 1.4rem;align-items:center;">
+        <strong>More Dispatches:</strong>
+        <a href="/dispatches/australia-charity-giving-acnc/">06 · Where A$14.2B in Charity Donations Go</a>
+        <a href="/dispatches/australia-aid-vs-health-qlar/">05 · A$55k vs A$135: Aid vs Health (QLAR)</a>
+        <a href="/dispatches/nsw-rent-surge-bond-claims/">04 · The Bond Divide (1.03M Leases)</a>
+        <a href="/dispatches/industrial-pollution-deaths/">01 · Industrial Death Toll (~920/yr)</a>
+      </div>
 
       <div class="section-rule-head">
         <h2>Accountability &amp; Public Institutions</h2>
@@ -1121,6 +1131,7 @@ const HEALTH_BODY = `
       <div class="desk-tabs" id="health-tabs" role="tablist">
         <button class="desk-tab" role="tab" aria-selected="true" aria-controls="panel-hospitals" data-tab="hospitals">1. Hospital Explorer (663)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-procedures" data-tab="procedures">2. Elective Surgery by Procedure</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-bulk-billing" data-tab="bulk-billing">3. GP Bulk Billing by Council (506)</button>
       </div>
 
       <div id="health-status" class="desk-status"></div>
@@ -1169,6 +1180,61 @@ const HEALTH_BODY = `
               </tr>
             </thead>
             <tbody id="proc-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-bulk-billing" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>AIHW Medicare GP Bulk Billing (506 Australian Councils · through Oct 2026):</strong> Track every Local Government Area's bulk-billing rate one year after the November 2025 universal bulk-billing expansion (+5.8 pp nationally to <strong>83.6%</strong>; +8.9 pp for ages 16–64; +A$1.41B in extra incentives). Read <a href="/dispatches/medicare-bulk-billing-one-year/">Dispatch 09 &rarr;</a>
+        </div>
+        <section class="stat-ledger" style="margin-top:0.85rem;margin-bottom:1.15rem;" aria-label="Medicare bulk billing headline metrics">
+          <div class="stat-cell">
+            <div class="stat-k">National GP Rate</div>
+            <div class="stat-v is-accent" id="kpi-bb-rate">—</div>
+            <div class="stat-sub" id="kpi-bb-rate-sub">Loading AIHW monthly data…</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Working-Age (16–64)</div>
+            <div class="stat-v is-good" id="kpi-bb-adult">—</div>
+            <div class="stat-sub" id="kpi-bb-adult-sub">Post-Nov 2025 rebound</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Added Incentive Spend</div>
+            <div class="stat-v is-bad" id="kpi-bb-inc">—</div>
+            <div class="stat-sub" id="kpi-bb-inc-sub">Extra 12m cost vs prior year</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Extra Cost / Added Visit</div>
+            <div class="stat-v" id="kpi-bb-marg">—</div>
+            <div class="stat-sub" id="kpi-bb-marg-sub">Inframarginal subsidy ratio</div>
+          </div>
+        </section>
+        <div class="view-toggle-bar" role="group" aria-label="Bulk billing quick filter">
+          <span class="view-toggle-lbl">Filter:</span>
+          <button type="button" class="ctl-btn" data-bb-mode="all" aria-pressed="true">All Councils (506)</button>
+          <button type="button" class="ctl-btn" data-bb-mode="deserts" aria-pressed="false">Major Deserts (&lt;65%)</button>
+          <button type="button" class="ctl-btn" data-bb-mode="jumpers" aria-pressed="false">Biggest Jumpers (+10 pp)</button>
+          <span class="view-toggle-hint">Source: AIHW Monthly Medicare Data (Oct 2026)</span>
+        </div>
+        <div class="controls-bar">
+          <input class="ctl-input" id="bb-search" type="search" placeholder="Search council / LGA or state (e.g. Subiaco, Bendigo, Fairfield, Darwin)…">
+          <select class="ctl-select" id="bb-state" aria-label="Filter by state"><option value="">All states</option></select>
+          <span class="ctl-count" id="bb-count">Loading…</span>
+        </div>
+        <div class="table-wrap">
+          <table class="almanac-table" id="bb-table">
+            <thead>
+              <tr>
+                <th data-sort="lga" data-default-dir="asc" data-tip="Australian Local Government Area (council) and state/territory.">Council (LGA) &amp; State</th>
+                <th class="num" data-sort="rate_latest_pct" data-default-dir="asc" data-tip="Share of all GP attendances bulk billed in October 2026 (service date).">Oct 2026 %</th>
+                <th class="num" data-sort="rate_oct25_pct" data-default-dir="asc" data-tip="Share of GP attendances bulk billed in October 2025 (final month before the Nov 2025 expansion).">Oct 2025 %</th>
+                <th class="num" data-sort="delta_12m_pp" data-tip="12-month percentage-point change from October 2025 to October 2026.">12m Jump</th>
+                <th class="num" data-sort="rate_16_64_pct" data-default-dir="asc" data-tip="Working-age adult (16–64) GP bulk-billing rate in October 2026.">Ages 16–64</th>
+                <th class="num" data-sort="bb_services_12m" data-tip="Total bulk-billed GP attendances delivered over the 12 months Nov 2025–Oct 2026.">12m BB Visits</th>
+              </tr>
+            </thead>
+            <tbody id="bb-tbody"></tbody>
           </table>
         </div>
       </section>
@@ -2262,6 +2328,95 @@ function renderDispatchEmbed(kind, id) {
     </figure>`;
   }
 
+  if (kind === 'chart' && id === 'medicare-bb-states') {
+    const rows = [
+      { st: 'ACT', pre: 51.4, cur: 56.7, pk: 69.7, delta: '+5.3 pp', a16: '50.2%' },
+      { st: 'WA', pre: 69.7, cur: 75.7, pk: 87.2, delta: '+6.0 pp', a16: '66.2%' },
+      { st: 'Tas', pre: 72.8, cur: 80.8, pk: 79.7, delta: '+8.0 pp', a16: '74.6%' },
+      { st: 'Qld', pre: 75.7, cur: 81.7, pk: 88.1, delta: '+6.0 pp', a16: '75.7%' },
+      { st: 'SA', pre: 75.0, cur: 82.1, pk: 87.9, delta: '+7.1 pp', a16: '75.7%' },
+      { st: 'Australia', pre: 77.8, cur: 83.6, pk: 88.8, delta: '+5.8 pp', a16: '78.7%', hi: true },
+      { st: 'Vic', pre: 79.3, cur: 85.4, pk: 89.1, delta: '+6.1 pp', a16: '81.7%' },
+      { st: 'NSW', pre: 82.2, cur: 87.0, pk: 90.9, delta: '+4.8 pp', a16: '83.8%' },
+      { st: 'NT', pre: 78.7, cur: 90.7, pk: 91.2, delta: '+12.0 pp', a16: '89.1%' },
+    ];
+    const W = 900, rowH = 34, padL = 110, padR = 175, padT = 36, padB = 26;
+    const H = padT + rows.length * rowH + padB;
+    const x = (v) => padL + ((v - 45) / 52) * (W - padL - padR);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Australian state GP bulk-billing rates in October 2025 vs October 2026 and June 2021 peak">`;
+    // Legend
+    svg += `<circle cx="${padL + 6}" cy="15" r="5" fill="#9A9080"/>`;
+    svg += `<text x="${padL + 16}" y="19" font-family="var(--font-meta)" font-size="10" fill="var(--ink-soft)">Oct 2025 (Pre-Reform)</text>`;
+    svg += `<circle cx="${padL + 172}" cy="15" r="6" fill="#1A5C44"/>`;
+    svg += `<text x="${padL + 183}" y="19" font-family="var(--font-meta)" font-size="10" font-weight="700" fill="var(--ink)">Oct 2026 (Month 12)</text>`;
+    svg += `<line x1="${padL + 332}" y1="9" x2="${padL + 332}" y2="21" stroke="#96281B" stroke-width="2"/>`;
+    svg += `<text x="${padL + 340}" y="19" font-family="var(--font-meta)" font-size="10" fill="#96281B">Jun 2021 Peak</text>`;
+    for (const t of [50, 60, 70, 80, 90]) {
+      const xt = x(t).toFixed(1);
+      svg += `<line x1="${xt}" y1="${padT - 4}" x2="${xt}" y2="${H - padB}" stroke="var(--rule)" stroke-dasharray="2 3"/>`;
+      svg += `<text x="${xt}" y="${H - 8}" text-anchor="middle" font-family="var(--font-meta)" font-size="10" fill="var(--ink-muted)">${t}%</text>`;
+    }
+    rows.forEach((r, i) => {
+      const ym = padT + i * rowH + rowH / 2;
+      if (r.hi) svg += `<rect x="${padL}" y="${(ym - 14).toFixed(1)}" width="${W - padL - padR}" height="28" fill="var(--accent)" fill-opacity="0.06"/>`;
+      svg += `<text x="${padL - 12}" y="${(ym + 4).toFixed(1)}" text-anchor="end" font-family="var(--font-ui)" font-size="11.5" font-weight="${r.hi || r.st === 'ACT' || r.st === 'NT' ? '700' : '500'}" fill="var(--ink)">${r.st}</text>`;
+      svg += `<line x1="${x(r.pre).toFixed(1)}" y1="${ym.toFixed(1)}" x2="${x(r.cur).toFixed(1)}" y2="${ym.toFixed(1)}" stroke="${r.st === 'ACT' ? '#96281B' : '#1A5C44'}" stroke-width="3.5" stroke-opacity="0.85"/>`;
+      svg += `<circle cx="${x(r.pre).toFixed(1)}" cy="${ym.toFixed(1)}" r="4.5" fill="#9A9080"/>`;
+      svg += `<circle cx="${x(r.cur).toFixed(1)}" cy="${ym.toFixed(1)}" r="5.5" fill="${r.st === 'ACT' ? '#96281B' : '#1A5C44'}"/>`;
+      svg += `<line x1="${x(r.pk).toFixed(1)}" y1="${(ym - 7).toFixed(1)}" x2="${x(r.pk).toFixed(1)}" y2="${(ym + 7).toFixed(1)}" stroke="#96281B" stroke-width="2" stroke-opacity="0.75"/>`;
+      const lblX = Math.max(x(r.cur), x(r.pk)) + 10;
+      svg += `<text x="${lblX.toFixed(1)}" y="${(ym + 4).toFixed(1)}" font-family="var(--font-meta)" font-size="10.2" font-weight="700" fill="${r.st === 'ACT' ? '#96281B' : '#1A5C44'}">${r.cur.toFixed(1)}% <tspan fill="var(--ink-muted)" font-weight="400">(${r.delta} · 16–64: ${r.a16})</tspan></text>`;
+    });
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">Every State Rebounded After November 2025 — Yet ACT Remains Stuck at 56.7%</h3>
+        <p class="figure-sub">GP bulk-billing rate in October 2025 (grey dot) vs October 2026 (solid dot) against each jurisdiction's June 2021 peak (red tick). Tasmania is the only state to surpass its 2021 peak.</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Source: AIHW Monthly Medicare Bulk Billing Data (Table 2, Oct 2026)</span><span>NT jumped +12.0 pp to 90.7%</span></div>
+    </figure>`;
+  }
+
+  if (kind === 'chart' && id === 'medicare-bb-lgas') {
+    const rows = [
+      { lbl: 'Subiaco (WA)', val: 50.3, note: '+1.5 pp · 16–64: 40.9%', col: '#96281B' },
+      { lbl: 'Mosman Park (WA)', val: 51.2, note: '+2.2 pp · 16–64: 41.6%', col: '#96281B' },
+      { lbl: 'Mosman (NSW)', val: 54.0, note: '+4.4 pp · 16–64: 50.2%', col: '#96281B' },
+      { lbl: 'Woollahra (NSW)', val: 57.4, note: '+4.3 pp · 16–64: 51.7%', col: '#B84B28' },
+      { lbl: 'Queanbeyan-Palerang (NSW)', val: 59.3, note: '+5.0 pp · 16–64: 51.1%', col: '#B84B28' },
+      { lbl: 'Mount Isa (Qld) — Big Jumper', val: 85.4, note: '+16.9 pp since Oct 2025', col: '#1F4E79' },
+      { lbl: 'Kalgoorlie-Boulder (WA) — #1 Jump', val: 88.8, note: '+18.1 pp since Oct 2025', col: '#1F4E79' },
+      { lbl: 'Greater Bendigo (Vic) — Big Jump', val: 91.8, note: '+14.7 pp since Oct 2025', col: '#1F4E79' },
+      { lbl: 'Blacktown (NSW)', val: 97.9, note: '+2.2 pp · Westmead ED 32%', col: '#1A5C44' },
+      { lbl: 'Fairfield (NSW) — #1 Highest', val: 99.0, note: '+1.7 pp · 16–64: 98.6%', col: '#1A5C44' },
+    ];
+    const W = 920, rowH = 33, padL = 245, padR = 205, padT = 16, padB = 26;
+    const H = padT + rows.length * rowH + padB;
+    const x = (v) => padL + (v / 100) * (W - padL - padR);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Lowest, biggest-jumping, and highest Australian Local Government Areas by GP bulk-billing rate in October 2026">`;
+    for (const t of [0, 25, 50, 75, 100]) {
+      const xt = x(t).toFixed(1);
+      svg += `<line x1="${xt}" y1="${padT - 4}" x2="${xt}" y2="${H - padB}" stroke="var(--rule)" stroke-dasharray="${t === 0 ? 'none' : '2 3'}"/>`;
+      svg += `<text x="${xt}" y="${H - 8}" text-anchor="middle" font-family="var(--font-meta)" font-size="10" fill="var(--ink-muted)">${t}%</text>`;
+    }
+    rows.forEach((r, i) => {
+      const ym = padT + i * rowH + rowH / 2;
+      svg += `<text x="${padL - 12}" y="${(ym + 4).toFixed(1)}" text-anchor="end" font-family="var(--font-ui)" font-size="10.8" font-weight="${i === 0 || i === 6 || i === 9 ? '700' : '500'}" fill="var(--ink)">${r.lbl}</text>`;
+      svg += `<rect x="${padL}" y="${(ym - 8.5).toFixed(1)}" width="${Math.max(8, x(r.val) - padL).toFixed(1)}" height="17" fill="${r.col}" fill-opacity="0.88"/>`;
+      svg += `<text x="${(x(r.val) + 8).toFixed(1)}" y="${(ym + 4).toFixed(1)}" font-family="var(--font-meta)" font-size="10" font-weight="700" fill="${r.col}">${r.val.toFixed(1)}% <tspan fill="var(--ink-muted)" font-weight="400">(${r.note})</tspan></text>`;
+    });
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">A 49-Point Divide Across Australia's 506 Councils — Lowest, Biggest Jumpers, and Highest</h3>
+        <p class="figure-sub">October 2026 GP bulk-billing rates for major LGAs (≥20,000 annual bulk-billed visits). Red = persistent bulk-billing deserts; blue = biggest regional post-reform jumpers; green = near-universal outer-metro councils.</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Source: AIHW Monthly Medicare Bulk Billing Data (Table 3, Oct 2026)</span><span><a href="/health/#bulk-billing">Look up your council &rarr;</a></span></div>
+    </figure>`;
+  }
+
   return '';
 }
 
@@ -2356,6 +2511,7 @@ function mdToHtml(md) {
 function buildDispatches() {
   if (!fs.existsSync(DISPATCHES_DIR)) return [];
   const preferredOrder = [
+    'medicare-bulk-billing-one-year.md',
     'nsw-schools-industrial-pollution.md',
     'australia-charity-tax-subsidy.md',
     'australia-charity-giving-acnc.md',
