@@ -1,5 +1,5 @@
-/* Open Record — Desk 07: Global & Australian Impact Ledger (QLAR) */
-import { esc, setText, initTabs } from './core.js';
+/* Open Record — Desk 07: Global & Australian Impact Ledger (QLAR) & ACNC Charities */
+import { esc, setText, initTabs, fetchJson, fmtInt, fmtAud, fmtPct, sortBy } from './core.js';
 
 const CAT_COLORS = {
   'Neglected Suffering': '#96281B',
@@ -508,9 +508,175 @@ function wireControls() {
   initTabs(document, () => {
     document.getElementById('qlar-tooltip')?.classList.remove('is-on');
   });
+
+  document.querySelectorAll('[data-acnc-view]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nextView = btn.dataset.acncView;
+      if (!ACNC_VIEWS[nextView]) return;
+      acncState.view = nextView;
+      acncState.sortKey = ACNC_VIEWS[nextView].defaultSort;
+      acncState.sortDir = 'desc';
+      document.querySelectorAll('[data-acnc-view]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderAcnc();
+    });
+  });
+
+  document.getElementById('acnc-search')?.addEventListener('input', (e) => {
+    acncState.search = e.target.value;
+    renderAcnc();
+  });
+}
+
+let ACNC = null;
+const acncState = {
+  view: 'donations',
+  search: '',
+  sortKey: 'donations',
+  sortDir: 'desc',
+};
+
+const ACNC_VIEWS = {
+  donations: {
+    listKey: 'top_by_donations',
+    defaultSort: 'donations',
+    cols: [
+      { key: 'name', label: 'Charity & Sector', dir: 'asc', tip: 'Official ACNC registered charity name, ABN, sector, and state (2024 AIS).' },
+      { key: 'donations', label: 'Donations', num: true, tip: 'Public donations and bequests reported in the 2024 ACNC Annual Information Statement.' },
+      { key: 'revenue', label: 'Total Revenue', num: true, tip: 'Total annual revenue including government grants, fees, investments, and donations.' },
+      { key: 'grants_os', label: 'Overseas Grants', num: true, tip: 'Grants and donations distributed outside Australia. Charities operating direct overseas programs (e.g. Fred Hollows) book spend under operating expenses rather than grants.' },
+      { key: 'net_assets', label: 'Net Assets', num: true, tip: 'Net balance-sheet assets (total assets minus liabilities) at FY2024 close.' },
+    ],
+  },
+  overseas: {
+    listKey: 'top_overseas',
+    defaultSort: 'grants_os',
+    cols: [
+      { key: 'name', label: 'Charity & Sector', dir: 'asc', tip: 'Registered charity distributing grants and donations outside Australia (ACNC 2024 AIS).' },
+      { key: 'grants_os', label: 'Overseas Grants', num: true, tip: 'Annual grants and donations sent outside Australia in FY2024.' },
+      { key: 'os_share_pct', label: '% of Exp', num: true, tip: 'Overseas grants as a share of total annual expenses.' },
+      { key: 'donations', label: 'Donations', num: true, tip: 'Public donations and bequests received in FY2024.' },
+      { key: 'expenses', label: 'Total Expenses', num: true, tip: 'Total annual expenses reported in FY2024.' },
+    ],
+  },
+  assets: {
+    listKey: 'top_by_assets',
+    defaultSort: 'net_assets',
+    cols: [
+      { key: 'name', label: 'Charity & Sector', dir: 'asc', tip: 'Registered charity ranked by FY2024 net balance-sheet assets.' },
+      { key: 'net_assets', label: 'Net Assets', num: true, tip: 'Net balance-sheet assets (total assets minus liabilities) at FY2024 close.' },
+      { key: 'donations', label: 'Donations', num: true, tip: 'Public donations and bequests received in FY2024.' },
+      { key: 'revenue', label: 'Total Revenue', num: true, tip: 'Total annual revenue in FY2024.' },
+      { key: 'gov_rev', label: 'Gov Funding', num: true, tip: 'Direct Australian government grants and funding reported in FY2024.' },
+    ],
+  },
+  kmp: {
+    listKey: 'top_by_kmp',
+    defaultSort: 'kmp_paid',
+    cols: [
+      { key: 'name', label: 'Charity & Sector', dir: 'asc', tip: 'Large charity reporting Key Management Personnel (executive) remuneration in FY2024 (screened for cents-as-dollars reporting typos).' },
+      { key: 'kmp_paid', label: 'Total KMP Pay', num: true, tip: 'Total remuneration paid to Key Management Personnel (executives) in FY2024.' },
+      { key: 'kmp_n', label: 'KMP Count', num: true, tip: 'Number of paid Key Management Personnel reported by the charity.' },
+      { key: 'kmp_avg', label: 'Avg / KMP', num: true, tip: 'Average annual remuneration per Key Management Person (Total KMP Pay divided by KMP Count).' },
+      { key: 'revenue', label: 'Total Revenue', num: true, tip: 'Total annual charity revenue in FY2024 for scale context.' },
+    ],
+  },
+};
+
+function fmtAcncCell(r, key) {
+  if (key === 'grants_os') {
+    if ((!r.grants_os || r.grants_os <= 0) && r.intl_prog) {
+      return `<span style="color:var(--ink-muted)" data-tip="Operates overseas programs directly — international spending is recorded under operating expenses rather than external grants.">Direct intl.</span>`;
+    }
+    return r.grants_os > 0 ? `<strong style="color:var(--good)">${fmtAud(r.grants_os)}</strong>` : '<span style="color:var(--ink-muted)">A$0</span>';
+  }
+  if (key === 'os_share_pct') return r.os_share_pct != null ? fmtPct(r.os_share_pct, 1) : '—';
+  if (key === 'kmp_n') return r.kmp_n != null ? fmtInt(r.kmp_n) : '—';
+  if (key === 'kmp_avg') return r.kmp_avg != null ? fmtAud(r.kmp_avg) : '—';
+  if (key === 'donations' || key === 'net_assets' || key === 'kmp_paid') {
+    return `<strong>${fmtAud(r[key])}</strong>`;
+  }
+  return fmtAud(r[key]);
+}
+
+function renderAcnc() {
+  const thead = document.getElementById('acnc-thead');
+  const tbody = document.getElementById('acnc-tbody');
+  if (!thead || !tbody || !ACNC) return;
+
+  const cfg = ACNC_VIEWS[acncState.view] || ACNC_VIEWS.donations;
+  const raw = ACNC[cfg.listKey] || [];
+  const q = acncState.search.trim().toLowerCase();
+  const filtered = q
+    ? raw.filter((r) => `${r.name} ${r.abn} ${r.sector} ${r.state}`.toLowerCase().includes(q))
+    : raw;
+  const rows = sortBy(filtered, acncState.sortKey, acncState.sortDir);
+
+  setText('acnc-count', `Showing ${fmtInt(rows.length)} of ${fmtInt(raw.length)} charities`);
+
+  thead.innerHTML = `<tr>${cfg.cols
+    .map((c) => {
+      const isActive = acncState.sortKey === c.key;
+      const arrow = isActive ? (acncState.sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+      const sortAttr = isActive ? ` aria-sort="${acncState.sortDir === 'asc' ? 'ascending' : 'descending'}"` : '';
+      return `<th class="${c.num ? 'num ' : ''}is-sortable" data-acnc-sort="${esc(c.key)}" data-default-dir="${c.dir || 'desc'}" data-tip="${esc(c.tip)}"${sortAttr}>${esc(c.label)}${arrow}</th>`;
+    })
+    .join('')}</tr>`;
+
+  thead.querySelectorAll('th[data-acnc-sort]').forEach((th) => {
+    th.addEventListener('click', () => {
+      const k = th.dataset.acncSort;
+      if (acncState.sortKey === k) {
+        acncState.sortDir = acncState.sortDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        acncState.sortKey = k;
+        acncState.sortDir = th.dataset.defaultDir || 'desc';
+      }
+      renderAcnc();
+    });
+  });
+
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="${cfg.cols.length}" style="color:var(--ink-muted)">No charities match “${esc(acncState.search)}” in this view.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = rows
+    .map((r) => {
+      const subParts = [r.sector, r.state, r.size, r.abn ? `ABN ${r.abn}` : ''].filter(Boolean);
+      const cells = cfg.cols.slice(1).map((c) => `<td class="num cell-mono">${fmtAcncCell(r, c.key)}</td>`).join('');
+      return `<tr>
+        <td>
+          <span class="cell-primary">${esc(r.name)}</span>
+          <span class="cell-sub">${esc(subParts.join(' · '))}</span>
+        </td>
+        ${cells}
+      </tr>`;
+    })
+    .join('');
+}
+
+async function loadAcnc() {
+  try {
+    ACNC = await fetchJson('ausspend/acnc_charities_index.json');
+    const s = ACNC.summary || {};
+    setText('kpi-acnc-n', fmtInt(s.charities_reporting));
+    setText('kpi-acnc-n-sub', `${fmtAud(s.total_revenue_aud)} revenue · ${fmtAud(s.gov_revenue_aud)} from gov`);
+    setText('kpi-acnc-don', fmtAud(s.donations_aud));
+    setText('kpi-acnc-don-sub', `Public donations & bequests (${ACNC.ais_year || '2024'})`);
+    setText('kpi-acnc-os', fmtAud(s.grants_os_aud));
+    setText('kpi-acnc-os-sub', `${fmtPct(s.grants_os_pct_of_donations, 1)} of donations · ${fmtInt(s.charities_with_os_grants)} charities`);
+    setText('kpi-acnc-net', fmtAud(s.net_assets_aud));
+    setText('kpi-acnc-net-sub', `${fmtAud(s.total_assets_aud)} gross assets · ${fmtAud(s.kmp_paid_total_aud)} KMP pay`);
+    renderAcnc();
+  } catch (err) {
+    const tbody = document.getElementById('acnc-tbody');
+    if (tbody) tbody.innerHTML = `<tr><td colspan="5">Failed to load ACNC 2024 dataset: ${esc(err.message)}</td></tr>`;
+    setText('acnc-count', 'Unavailable');
+  }
 }
 
 async function boot() {
+  loadAcnc();
   try {
     const res = await fetch('/assets/qlar_causes_v1.json');
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
