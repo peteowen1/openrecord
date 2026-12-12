@@ -23,6 +23,7 @@ const NAV_GROUPS = [
     items: [
       { label: 'All Dispatches & Investigations', sub: 'Original Australian data journalism & maps', href: '/dispatches/', dot: 'var(--accent)' },
       { label: "Australia's Hidden Industrial Death Toll", sub: '~920 premature deaths/yr & 2025–2040 coal closures', href: '/dispatches/industrial-pollution-deaths/', dot: 'var(--pillar-environment)' },
+      { label: 'The Bond Divide: NSW Rents & Bond Claims', sub: '+50% 5-yr rent surge & 11× postcode bond-loss gap', href: '/dispatches/nsw-rent-surge-bond-claims/', dot: 'var(--pillar-housing)' },
       { label: '68 Public Hospitals Near Polluters', sub: 'Hospitals × NPI emissions × ATO corporate tax', href: '/dispatches/hospitals-pollution-corridors/', dot: 'var(--pillar-crosslinks)' },
       { label: 'NSW Housing Boom × Broken EDs', sub: '13-LHD dwelling pipeline vs 31–37% ED throughput', href: '/dispatches/nsw-housing-hospital-crunch/', dot: 'var(--pillar-health)' },
     ],
@@ -47,6 +48,7 @@ const NAV_GROUPS = [
     items: [
       { label: 'Public Hospital Wait Finder', sub: '18 AIHW metrics across 663 Australian public hospitals', href: '/health/', dot: 'var(--pillar-health)' },
       { label: 'Housing Supply & NSW Council Backlogs', sub: 'National 1.2M Accord pace & 128 NSW councils', href: '/housing/', dot: 'var(--pillar-housing)' },
+      { label: 'Signed Rents & Bond Disputes (NSW & VIC)', sub: 'Real lodged leases (2021–2026) & landlord bond claims', href: '/housing/#rents', dot: 'var(--pillar-housing)' },
       { label: 'NSW Housing × Hospital Crunch', sub: 'Live 13-LHD scatter plot (Spearman ρ = −0.52)', href: '/crosslinks/#crunch', dot: 'var(--pillar-crosslinks)' },
     ],
   },
@@ -153,7 +155,7 @@ function renderPage({ title, description, canonicalPath, navKey, body, script = 
   <link rel="preload" href="/fonts/source-serif-4-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/libre-franklin-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles/fonts.css">
-  <link rel="stylesheet" href="/styles/almanac.css?v=17">
+  <link rel="stylesheet" href="/styles/almanac.css?v=19">
   ${extraHead}
   <script>
     (function () {
@@ -249,8 +251,8 @@ ${body}
   </footer>
 
   ${extraBodyEnd}
-  <script type="module" src="/js/core.js?v=17"></script>
-  ${script ? `<script type="module" src="/js/${script}?v=17"></script>` : ''}
+  <script type="module" src="/js/core.js?v=19"></script>
+  ${script ? `<script type="module" src="/js/${script}?v=19"></script>` : ''}
 </body>
 </html>
 `;
@@ -415,7 +417,7 @@ const HOME_BODY = `
 
       <div class="section-rule-head">
         <h2>Original Data Dispatches</h2>
-        <a href="/dispatches/" style="color:var(--ink);font-weight:600;text-decoration:none;">All 3 Investigations &rarr;</a>
+        <a href="/dispatches/" style="color:var(--ink);font-weight:600;text-decoration:none;">All 4 Investigations &rarr;</a>
       </div>
 
       <section class="desk-trio dispatch-front-trio" aria-label="Featured Open Record Dispatches">
@@ -800,8 +802,9 @@ const HOUSING_BODY = `
 
       <div class="desk-tabs" id="housing-tabs" role="tablist">
         <button class="desk-tab" role="tab" aria-selected="true" aria-controls="panel-abs" data-tab="national">1. National 1.2M Target (ABS)</button>
-        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-councils" data-tab="councils">2. NSW Council DA League Table (128)</button>
-        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-major" data-tab="major">3. Major NSW Projects</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-rents" data-tab="rents">2. Signed Rents &amp; Bond Disputes (NSW &amp; VIC)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-councils" data-tab="councils">3. NSW Council DA League Table (128)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-major" data-tab="major">4. Major NSW Projects</button>
       </div>
 
       <div id="housing-status" class="desk-status"></div>
@@ -831,6 +834,67 @@ const HOUSING_BODY = `
               </tr>
             </thead>
             <tbody id="states-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-rents" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>Actual signed leases — not asking prices:</strong> Built directly from official statutory rental bond registries — <strong>NSW Fair Trading</strong> (801,466 bond lodgements across 2021, 2025 &amp; Jun–Nov 2026 + 229,591 Q1–Q3 2026 bond refunds) and <strong>Homes Victoria RTBA</strong> (26 years of moving annual suburb median rents through Jun 2026).
+        </div>
+
+        <section class="stat-ledger" style="margin-top:0.85rem;margin-bottom:1.15rem;" aria-label="Signed rents headline metrics">
+          <div class="stat-cell">
+            <div class="stat-k">NSW Median Signed Rent</div>
+            <div class="stat-v is-bad" id="kpi-r-nsw">—</div>
+            <div class="stat-sub" id="kpi-r-nsw-sub">Loading NSW Fair Trading…</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Metro Melbourne Median</div>
+            <div class="stat-v is-accent" id="kpi-r-vic">—</div>
+            <div class="stat-sub" id="kpi-r-vic-sub">Loading Homes Victoria…</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">NSW Landlord Bond Claims</div>
+            <div class="stat-v" id="kpi-r-claim">—</div>
+            <div class="stat-sub" id="kpi-r-claim-sub">Share of Q1–Q3 2026 refunds with agent claim</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">NSW Median Tenancy Stay</div>
+            <div class="stat-v" id="kpi-r-stay">—</div>
+            <div class="stat-sub" id="kpi-r-stay-sub">Typical tenancy length before refund</div>
+          </div>
+        </section>
+
+        <figure class="figure-block" style="margin-bottom:1.25rem;">
+          <figcaption class="figure-head">
+            <h2 class="figure-title">26 Years of Signed Victorian Rents — Metro Melbourne vs Regional Victoria (2000–2026)</h2>
+            <p class="figure-sub">Moving annual median weekly rent (All Properties) from official Homes Victoria RTBA quarterly records — showing the flat 2019–2021 pause followed by the post-2021 surge.</p>
+          </figcaption>
+          <div class="figure-svg-wrap" id="rent-vic-chart"></div>
+          <div class="figure-foot">
+            <span>Source: Homes Victoria Rental Report (RTBA, Mar 2000 – Jun 2026)</span>
+            <span id="rent-vic-foot">146 Victorian suburbs &amp; regional towns tracked</span>
+          </div>
+        </figure>
+
+        <div class="view-toggle-bar" role="group" aria-label="Rental dataset view">
+          <span class="view-toggle-lbl">Dataset:</span>
+          <button type="button" class="ctl-btn" data-rview="nsw_rents" aria-pressed="true">NSW Signed Rents by Postcode (2021–2026)</button>
+          <button type="button" class="ctl-btn" data-rview="nsw_disputes" aria-pressed="false">NSW Landlord Bond Claims &amp; Stay</button>
+          <button type="button" class="ctl-btn" data-rview="vic_suburbs" aria-pressed="false">Victoria Suburb Rents (Jun 2026)</button>
+          <span class="view-toggle-hint">Hover any column header for definition</span>
+        </div>
+
+        <div class="controls-bar">
+          <input class="ctl-input" id="rent-search" type="search" placeholder="Search postcode, suburb, or region (e.g. 2026, Bondi, Parramatta, Docklands)…">
+          <span class="ctl-count" id="rent-count">Loading…</span>
+        </div>
+
+        <div class="table-wrap">
+          <table class="almanac-table" id="rent-table">
+            <thead id="rent-thead"></thead>
+            <tbody id="rent-tbody"></tbody>
           </table>
         </div>
       </section>
@@ -1766,6 +1830,95 @@ function renderDispatchEmbed(kind, id) {
     </figure>`;
   }
 
+  if (kind === 'chart' && id === 'nsw-bond-divide') {
+    const rows = [
+      { lbl: '2144 · Auburn', any: 62.8, full: 29.5, high: true },
+      { lbl: '2770 · Mount Druitt / Bidwill', any: 58.9, full: 36.2, high: true },
+      { lbl: '2166 · Cabramatta', any: 57.9, full: 35.4, high: true },
+      { lbl: '2199 · Yagoona', any: 57.1, full: 35.7, high: true },
+      { lbl: '2195 · Lakemba / Wiley Park', any: 55.7, full: 27.2, high: true },
+      { lbl: '2008 · Chippendale (students)', any: 55.2, full: 6.9, student: true },
+      { lbl: '2095 · Manly', any: 22.9, full: 4.2, high: false },
+      { lbl: '2088 · Mosman', any: 21.8, full: 4.1, high: false },
+      { lbl: '2066 · Lane Cove', any: 21.4, full: 3.2, high: false },
+      { lbl: '2090 · Cremorne', any: 17.5, full: 4.2, high: false },
+    ];
+    const W = 900, rowH = 34, padL = 225, padR = 165, padT = 30, padB = 26;
+    const H = padT + rows.length * rowH + padB;
+    const x = (v) => padL + (v / 70) * (W - padL - padR);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Highest and lowest NSW postcode landlord bond-claim and full-forfeiture rates in 2026">`;
+    for (const t of [0, 15, 30, 45, 60]) {
+      const xt = x(t).toFixed(1);
+      svg += `<line x1="${xt}" y1="${padT - 6}" x2="${xt}" y2="${H - padB}" stroke="var(--rule)" stroke-dasharray="${t === 0 ? 'none' : '2 3'}"/>`;
+      svg += `<text x="${xt}" y="${H - 8}" text-anchor="middle" font-family="var(--font-meta)" font-size="10" fill="var(--ink-muted)">${t}%</text>`;
+    }
+    const xAvg = x(37.5).toFixed(1);
+    svg += `<line x1="${xAvg}" y1="${padT - 8}" x2="${xAvg}" y2="${H - padB}" stroke="var(--ink)" stroke-width="1.3" stroke-dasharray="4 3" stroke-opacity="0.65"/>`;
+    svg += `<text x="${xAvg}" y="${padT - 12}" text-anchor="middle" font-family="var(--font-meta)" font-size="9.5" font-weight="700" fill="var(--ink-soft)">NSW avg: 37.5% any claim</text>`;
+    rows.forEach((r, i) => {
+      const ym = padT + i * rowH + rowH / 2;
+      const bgCol = r.high ? '#D97236' : r.student ? '#3F7A8C' : '#6A9B85';
+      const fgCol = r.high ? '#96281B' : r.student ? '#1F4E79' : '#1A5C44';
+      svg += `<text x="${padL - 12}" y="${(ym + 4).toFixed(1)}" text-anchor="end" font-family="var(--font-ui)" font-size="11" font-weight="${r.high ? '700' : '500'}" fill="var(--ink)">${r.lbl}</text>`;
+      // Outer bar = Any landlord claim
+      svg += `<rect x="${x(0).toFixed(1)}" y="${(ym - 9).toFixed(1)}" width="${(x(r.any) - x(0)).toFixed(1)}" height="18" fill="${bgCol}" fill-opacity="0.45"/>`;
+      // Inner darker bar = Taken in FULL (A$0 to tenant)
+      svg += `<rect x="${x(0).toFixed(1)}" y="${(ym - 9).toFixed(1)}" width="${(x(r.full) - x(0)).toFixed(1)}" height="18" fill="${fgCol}" fill-opacity="0.92"/>`;
+      svg += `<text x="${(x(r.any) + 8).toFixed(1)}" y="${(ym + 4).toFixed(1)}" font-family="var(--font-meta)" font-size="10.2" font-weight="600" fill="${fgCol}">${r.any.toFixed(1)}% <tspan fill="var(--ink-muted)" font-weight="400">(${r.full.toFixed(1)}% full)</tspan></text>`;
+    });
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">Two Sydneys at Lease End: Up to 36% Full Bond Forfeiture in the West vs 3–4% on the North Shore</h3>
+        <p class="figure-sub">Light bar = share of Q1–Q3 2026 refunded bonds with <em>any</em> landlord claim; dark bar = share taken <em>in full</em> (A$0 returned to tenant). Filtered to postcodes with 300+ refunds.</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Source: NSW Fair Trading Rental Bond Refunds (Q1–Q3 2026, n = 229,591)</span><span><a href="/housing/#rents">Search all 427 NSW postcodes &rarr;</a></span></div>
+    </figure>`;
+  }
+
+  if (kind === 'chart' && id === 'nsw-rent-surge') {
+    const rows = [
+      { lbl: '2133 · Croydon Park (NSW)', v21: 400, v26: 750, pct: '+87.5%', st: 'NSW' },
+      { lbl: 'CBD–St Kilda Rd (VIC)', v21: 370, v26: 680, pct: '+83.8%', st: 'VIC' },
+      { lbl: '2036 · Chifley / Eastgardens', v21: 600, v26: 1100, pct: '+83.3%', st: 'NSW' },
+      { lbl: '2195 · Lakemba / Wiley Park', v21: 300, v26: 550, pct: '+83.3%', st: 'NSW' },
+      { lbl: 'Docklands (VIC)', v21: 400, v26: 730, pct: '+82.5%', st: 'VIC' },
+      { lbl: '2032 · Daceyville / Kingsford', v21: 450, v26: 819, pct: '+82.0%', st: 'NSW' },
+      { lbl: '2008 · Chippendale / Darlington', v21: 500, v26: 880, pct: '+76.0%', st: 'NSW' },
+      { lbl: '2017 · Waterloo / Zetland', v21: 610, v26: 1050, pct: '+72.1%', st: 'NSW' },
+      { lbl: 'Morwell (Regional VIC)', v21: 250, v26: 400, pct: '+60.0%', st: 'VIC' },
+    ];
+    const W = 900, rowH = 34, padL = 225, padR = 165, padT = 26, padB = 26;
+    const H = padT + rows.length * rowH + padB;
+    const x = (v) => padL + (v / 1200) * (W - padL - padR);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="2021 versus 2026 actual signed weekly median rents in top surging NSW and Victoria suburbs">`;
+    for (const t of [0, 300, 600, 900, 1200]) {
+      const xt = x(t).toFixed(1);
+      svg += `<line x1="${xt}" y1="${padT - 6}" x2="${xt}" y2="${H - padB}" stroke="var(--rule)" stroke-dasharray="${t === 0 ? 'none' : '2 3'}"/>`;
+      svg += `<text x="${xt}" y="${H - 8}" text-anchor="middle" font-family="var(--font-meta)" font-size="10" fill="var(--ink-muted)">A$${t}</text>`;
+    }
+    rows.forEach((r, i) => {
+      const ym = padT + i * rowH + rowH / 2;
+      const col = r.st === 'NSW' ? '#96281B' : '#1F4E79';
+      svg += `<text x="${padL - 12}" y="${(ym + 4).toFixed(1)}" text-anchor="end" font-family="var(--font-ui)" font-size="11" font-weight="600" fill="var(--ink)">${r.lbl}</text>`;
+      // Dumbbell connector from 2021 to 2026
+      svg += `<line x1="${x(r.v21).toFixed(1)}" y1="${ym.toFixed(1)}" x2="${x(r.v26).toFixed(1)}" y2="${ym.toFixed(1)}" stroke="${col}" stroke-width="3.2" stroke-opacity="0.75"/>`;
+      svg += `<circle cx="${x(r.v21).toFixed(1)}" cy="${ym.toFixed(1)}" r="4.5" fill="var(--bg)" stroke="var(--ink-muted)" stroke-width="2"/>`;
+      svg += `<circle cx="${x(r.v26).toFixed(1)}" cy="${ym.toFixed(1)}" r="5.5" fill="${col}"/>`;
+      svg += `<text x="${(x(r.v26) + 10).toFixed(1)}" y="${(ym + 4).toFixed(1)}" font-family="var(--font-meta)" font-size="10.2" font-weight="700" fill="${col}">A$${r.v21} → A$${r.v26} <tspan font-weight="600">(${r.pct})</tspan></text>`;
+    });
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">The Five-Year Rent Leap: Actual Signed Weekly Medians (2021 vs 2026)</h3>
+        <p class="figure-sub">Hollow dot = 2021 baseline median weekly rent; solid dot = 2026 median signed rent (crimson = NSW Fair Trading; navy = Homes Victoria RTBA).</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Sources: NSW Fair Trading (2021 vs Jun–Nov 2026) · Homes Victoria (Jun 2021 vs Jun 2026)</span><span><a href="/housing/#rents">Explore full table &rarr;</a></span></div>
+    </figure>`;
+  }
+
   return '';
 }
 
@@ -1861,6 +2014,7 @@ function buildDispatches() {
   if (!fs.existsSync(DISPATCHES_DIR)) return [];
   const preferredOrder = [
     'industrial-pollution-deaths.md',
+    'nsw-rent-surge-bond-claims.md',
     'hospitals-pollution-corridors.md',
     'nsw-housing-hospital-crunch.md',
   ];

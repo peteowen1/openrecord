@@ -2468,11 +2468,16 @@ input.ql-range[type="range"]:focus-visible { outline: 2px solid var(--accent); o
   font-size: 1.08rem;
   margin: 0 0 0.28rem;
 }
+.figure-foot,
 .dispatch-figure .figure-foot {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 0.35rem 1.25rem;
+  font-family: var(--font-meta);
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  margin-top: 0.45rem;
 }
 .dispatch-map-bar {
   margin-top: 0.45rem;
