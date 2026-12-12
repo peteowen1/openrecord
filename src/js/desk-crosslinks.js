@@ -926,6 +926,43 @@ function renderAtlas() {
   tbody.innerHTML = rows.join('');
 }
 
+/* ── 10. BITRE AUSTRALIAN ROAD TRAUMA (OCT 2026) × SEIFA & VISION ZERO ── */
+let roadsData = null;
+const roadsState = {
+  stateFilter: 'ALL',
+  search: '',
+  sortKey: 'rate_100k',
+  sortDir: 'desc',
+};
+
+function renderRoads() {
+  const tbody = document.getElementById('cl-rd-tbody');
+  if (!tbody || !roadsData) return;
+  const q = roadsState.search.trim().toLowerCase();
+  const rows = (roadsData.lgas || []).filter((r) => {
+    if (roadsState.stateFilter !== 'ALL' && r.state !== roadsState.stateFilter) return false;
+    if (q && !`${r.lga} ${r.state} ${r.remoteness}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  const sorted = sortBy(rows, roadsState.sortKey, roadsState.sortDir);
+  setText('cl-rd-count', `Showing ${fmtInt(Math.min(200, sorted.length))} of ${fmtInt(sorted.length)} councils (5-yr BITRE window)`);
+  tbody.innerHTML = sorted
+    .slice(0, 200)
+    .map((r) => `<tr>
+      <td>
+        <span class="cell-primary">${esc(r.lga)} (${esc(r.state)})</span>
+        <span class="cell-sub">Pop ${fmtInt(r.pop)} · ${esc(r.remoteness)} · Med age ${r.med_age != null ? fmtDec(r.med_age, 0) + 'y' : '—'}</span>
+      </td>
+      <td class="num cell-mono">${r.decile ? `D${r.decile}` : '—'}</td>
+      <td class="num cell-mono" style="${r.rate_100k >= 12 ? 'color:var(--bad);font-weight:700' : r.rate_100k <= 3.2 ? 'color:var(--good);font-weight:700' : ''}"><strong>${fmtDec(r.rate_100k, 1)}</strong></td>
+      <td class="num cell-mono">${fmtInt(r.deaths_5y)}</td>
+      <td class="num cell-mono">${fmtInt(Math.round(r.yll_yr))}</td>
+      <td class="num cell-mono">${fmtPct(r.high_spd_pct, 0)}</td>
+      <td class="num cell-mono">${fmtPct(r.truck_pct, 0)}</td>
+    </tr>`)
+    .join('');
+}
+
 async function bootExtraCrosslinks() {
   document.querySelectorAll('[data-sq-mode]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -981,16 +1018,42 @@ async function bootExtraCrosslinks() {
     renderSafety();
   });
 
-  const [sq, ns, at, fv] = await Promise.all([
+  document.getElementById('cl-rd-search')?.addEventListener('input', (e) => {
+    roadsState.search = e.target.value;
+    renderRoads();
+  });
+  document.getElementById('cl-rd-state')?.addEventListener('change', (e) => {
+    roadsState.stateFilter = e.target.value;
+    renderRoads();
+  });
+  const rdTbl = document.getElementById('cl-rd-table');
+  if (rdTbl) bindSortHeaders(rdTbl, roadsState, () => renderRoads());
+
+  const [sq, ns, at, fv, rd] = await Promise.all([
     fetchJson('aushealth/council_squeeze_index.json').catch(() => null),
     fetchJson('ausenv/national_schools_2026.json').catch(() => null),
     fetchJson('aushealth/wellbeing_inequality_atlas.json').catch(() => null),
     fetchJson('aushealth/family_violence_jun2026.json').catch(() => null),
+    fetchJson('aushealth/bitre_road_deaths.json').catch(() => null),
   ]);
   squeezeData = sq;
   natSchData = ns;
   atlasData = at;
   safetyData = fv;
+  roadsData = rd;
+
+  if (rd?.summary) {
+    const s = rd.summary;
+    setText('kpi-rd-12m', fmtInt(s.deaths_12m));
+    setText('kpi-rd-12m-sub', `Trailing 12m to ${rd.period_end} (${s.au_rate_100k}/100k · ${s.yoy_pct >= 0 ? '+' : ''}${s.yoy_pct}% YoY)`);
+    setText('kpi-rd-yll', `${fmtInt(s.yll_12m_total)} yrs`);
+    setText('kpi-rd-yll-sub', `Years of Life Lost/yr (median victim age ${s.median_age_12m} · ${s.mean_yll_per_death} QLARs/death)`);
+    setText('kpi-rd-gap', `${s.seifa_q1_vs_q5_ratio}×`);
+    setText('kpi-rd-gap-sub', `SEIFA Dec 1–2 (${s.seifa_q1_rate}) vs Dec 9–10 (${s.seifa_q5_rate}/100k) · ρ = ${s.seifa_rho}`);
+    setText('kpi-rd-vz', `${fmtInt(s.lives_saved_swe)} / yr`);
+    setText('kpi-rd-vz-sub', `Lives saved at Sweden’s 3.1/100k rate (${fmtInt(s.qlars_saved_swe)} QLARs/yr)`);
+    renderRoads();
+  }
 
   if (fv?.nsw?.total && fv?.vic?.total && fv?.correlations) {
     const nt = fv.nsw.total;

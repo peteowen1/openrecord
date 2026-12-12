@@ -262,3 +262,55 @@ Within each state:
 👉 https://openrecord.au/dispatches/australia-family-violence-disadvantage-2026/
 👉 https://openrecord.au/local/
 👉 https://openrecord.au/crosslinks/#safety
+
+---
+
+## Thread 22: Australia in Global Perspective — 29 Countries, 11 Official UN/WHO/World Bank/OECD Benchmarks
+
+1/ Domestic data needs global perspective. How well is Australia *actually* doing vs the UK, US, EU & Sweden — and vs middle-income & low-income neighbours?
+
+We built a live 29-country benchmark ledger on Open Record using official UN, WHO, World Bank & 2025 OECD DAC data. 🧵
+
+2/ Where Australia shines:
+• Life expectancy: 83.9 yrs (#2 of 11 rich peers, +4.6 yrs longer than the US at 79.3y, ahead of the UK at 81.3y) — while spending 43% LESS per person on health than the US (US$7,691 vs US$13,473 PPP).
+• Cleanest ambient PM2.5 among all 11 peer democracies (5.4 µg/m³).
+
+3/ Where Australia lags comparable wealthy peers:
+• Foreign aid (2025 OECD DAC): 0.18% of GNI — 10th of 11 peers (Norway 1.03%, Sweden 0.85%, Germany 0.56%, UK 0.43%, peer avg 0.49%). Only the US (0.09%) sits lower.
+• CO₂ per capita: 14.04 t/person — >3× the UK (4.6t), France (3.8t) & Sweden (3.8t), and 50× Low-Income Countries (0.28t).
+• Road deaths: 4.9/100k — >50% worse than Sweden (3.1), UK (3.2) & Norway (2.1).
+
+4/ And just 4 km across the Torres Strait lies Papua New Guinea:
+• Health spend/person: AU US$7,691 vs PNG US$133 (58× gap)
+• Maternal mortality: AU 2.9 vs PNG 191.8 / 100k (66×)
+• Under-5 mortality: AU 3.6 vs PNG 39.4 (11×), Low-Income 64.7 (18×), Nigeria 115.6 (32×).
+
+5/ Explore all 29 countries & income groups live:
+👉 https://openrecord.au/dispatches/australia-in-global-perspective-world-bank/
+👉 https://openrecord.au/impact/#global-perspective
+
+---
+
+## Thread 23: 52,874 Years of Life Lost Every Year — Australia's Road Toll Through Oct 2026 (BITRE)
+
+1/ Australia's National Road Safety Strategy pledged to HALVE road deaths by 2030 (~550/yr).
+
+Fresh BITRE data released 7 Dec 2026 (current to Oct 2026) show 1,306 road deaths in the past 12 months — erasing 13 years of progress back to 2012. 🧵
+
+2/ Because median victim age is just 43.0 years (73% male), those 1,306 deaths wipe out 52,874 Years of Life Lost (QLARs) every single year — 40.9 QLARs per death, nearly 5× more life-years lost per death than industrial PM2.5 air pollution.
+
+3/ The Vision Zero peer gap:
+Australia's rate (4.75/100k) is far safer than the US (12.7) or PNG (12.6) — yet if Australia simply matched:
+• UK (3.2/100k): 426 lives saved/yr
+• Sweden (3.1/100k): 454 lives & 18,569 QLARs saved/yr
+• Norway (2.1/100k): 728 lives saved/yr
+
+4/ Who pays the price?
+• 63.7% of deaths happen outside Major Cities (where only ~28% live).
+• SEIFA Deciles 1–2 suffer 2.3× the fatality rate of Deciles 9–10 (6.44 vs 2.84/100k; Decile 10 at 2.12 ALREADY matches Norway!).
+• 43% happen on 100+ km/h highways; 39% are motorcyclists, pedestrians & cyclists.
+
+5/ Explore all 480+ councils, check your local road toll on our 11-register interactive Australia map, or compare any two councils side-by-side:
+👉 https://openrecord.au/dispatches/australia-road-trauma-vision-zero-2026/
+👉 https://openrecord.au/crosslinks/#roads
+👉 https://openrecord.au/local/
