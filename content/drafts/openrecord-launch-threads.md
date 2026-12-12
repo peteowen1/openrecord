@@ -186,3 +186,33 @@ The national socio-economic gap is 5.6×:
 Plus: Government schools (62.6% of kids) teach 79.2% of Bottom-SEA and 80.6% of Indigenous kids — while Independent schools (18.6% of kids, ICSEA 1094) teach 30.1% of Top-SEA kids at 11.6 students/FTE teacher.
 
 Search all 619 exposed Australian schools live: https://openrecord.au/crosslinks/#schools-national
+
+
+---
+
+## Thread 18 — 15,484 Collapsed Builders Since 2021: ASIC Dec 2026 Insolvencies × Housing Accord
+**URL:** `https://openrecord.au/dispatches/asic-construction-insolvencies-housing/` · **Live Explorer:** `https://openrecord.au/housing/#insolvencies`
+
+**Tweet 1 (Hook):**
+Fresh ASIC insolvency data released 7 December 2026:
+• 15,484 Australian construction companies have collapsed since July 2021
+• 1 in every 4 corporate failures in FY26 (3,472 of 14,153) was a construction firm — right as housing approvals sit 31,605 homes/yr short of the 240k Housing Accord target.
+• Bonus forensic catch: 547 of Aug 2026's record 1,808 spike were 1 multi-SPV construction group wind-up under a single liquidator.
+
+Explore ASIC insolvencies by industry & state live: https://openrecord.au/housing/#insolvencies
+
+---
+
+## Thread 19 — Australia's 5-Pillar Well-Being Inequality Atlas + "My Local Record" (505 Councils)
+**URL:** `https://openrecord.au/dispatches/australia-wellbeing-inequality-atlas-seifa/` · **Look up your council:** `https://openrecord.au/local/`
+
+**Tweet 1 (Hook):**
+We merged official ABS SEIFA 2021 disadvantage deciles across FIVE live Australian well-being registers — and built a free lookup tool covering 505 Australian councils.
+
+Here is how disadvantage actually shapes life in Australia (Decile 1 vs Decile 10):
+• NSW Landlord Bond Claims: 53.0% vs 26.4% (2.0× penalty, ρ = −0.62)
+• VIC Pokies Losses: A$890 vs A$291 per resident/yr (3.1× drain)
+• NDIS Inverse Care Law: 4.03% vs 2.16% need — YET 67.0% vs 74.7% plan utilisation!
+• Medicare GP Bulk Billing: 96.5% vs 68.7% (the one safety net that genuinely works progressively!)
+
+Look up your own council's Well-Being Report Card live: https://openrecord.au/local/

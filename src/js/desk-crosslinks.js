@@ -828,6 +828,35 @@ function renderNatSchools() {
     .join('');
 }
 
+/* ── 8. 5-PILLAR SEIFA WELL-BEING INEQUALITY ATLAS ── */
+let atlasData = null;
+
+function renderAtlas() {
+  const tbody = document.getElementById('cl-ineq-tbody');
+  if (!tbody || !atlasData?.deciles) return;
+  const d = atlasData.deciles;
+  const rows = [];
+  for (let i = 0; i < 10; i++) {
+    const dec = i + 1;
+    const bond = d.nsw_bonds_poa?.[i];
+    const pok = d.pokies_vic?.[i];
+    const nd = d.ndis_lga?.[i];
+    const bb = d.bulk_billing_lga?.[i];
+    const pol = d.pollution_sa2?.[i];
+    const tag = dec === 1 ? ' (Most Disadvantaged)' : dec === 10 ? ' (Most Advantaged)' : '';
+    rows.push(`<tr>
+      <td><span class="cell-primary">Decile ${dec}${tag}</span></td>
+      <td class="num cell-mono" style="${(bond?.median_bond_claim_pct || 0) >= 40 ? 'color:var(--bad);font-weight:700' : ''}">${bond?.median_bond_claim_pct != null ? fmtPct(bond.median_bond_claim_pct, 1) : '—'}</td>
+      <td class="num cell-mono" style="${(pok?.loss_per_resident || 0) >= 600 ? 'color:var(--bad);font-weight:700' : ''}">${pok?.loss_per_resident != null ? `${fmtAud(pok.loss_per_resident)}/yr` : '—'}</td>
+      <td class="num cell-mono">${nd?.ndis_rate_pct != null ? `${nd.ndis_rate_pct.toFixed(2)}%` : '—'}</td>
+      <td class="num cell-mono" style="${(nd?.avg_util_pct || 100) <= 69 ? 'color:var(--bad);font-weight:700' : ''}">${nd?.avg_util_pct != null ? fmtPct(nd.avg_util_pct, 1) : '—'}</td>
+      <td class="num cell-mono" style="${(bb?.median_bb_pct || 0) >= 92 ? 'color:var(--good);font-weight:700' : ''}">${bb?.median_bb_pct != null ? fmtPct(bb.median_bb_pct, 1) : '—'}</td>
+      <td class="num cell-mono" style="color:var(--ink-muted)">${pol?.deaths_per_100k_all != null ? `${pol.deaths_per_100k_all.toFixed(2)}/100k` : '—'}</td>
+    </tr>`);
+  }
+  tbody.innerHTML = rows.join('');
+}
+
 async function bootExtraCrosslinks() {
   document.querySelectorAll('[data-sq-mode]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -869,12 +898,27 @@ async function bootExtraCrosslinks() {
   const nsTbl = document.getElementById('cl-ns-table');
   if (nsTbl) bindSortHeaders(nsTbl, natSchState, () => renderNatSchools());
 
-  const [sq, ns] = await Promise.all([
+  const [sq, ns, at] = await Promise.all([
     fetchJson('aushealth/council_squeeze_index.json').catch(() => null),
     fetchJson('ausenv/national_schools_2026.json').catch(() => null),
+    fetchJson('aushealth/wellbeing_inequality_atlas.json').catch(() => null),
   ]);
   squeezeData = sq;
   natSchData = ns;
+  atlasData = at;
+
+  if (at?.summary) {
+    const s = at.summary;
+    setText('kpi-in-bond', `${fmtPct(s.bond_q1_claim_pct, 1)} vs ${fmtPct(s.bond_q5_claim_pct, 1)}`);
+    setText('kpi-in-bond-sub', `NSW Dec 1–2 vs Dec 9–10 bond claims (ρ = ${s.rho_bond_claim})`);
+    setText('kpi-in-pok', `${fmtAud(s.pokies_q1_per_res)} vs ${fmtAud(s.pokies_q5_per_res)}`);
+    setText('kpi-in-pok-sub', `VIC Dec 2 vs Dec 9–10 pokies/resident (${s.pokies_q1_vs_q5_ratio}×)`);
+    setText('kpi-in-ndis', `${s.ndis_q1_rate_pct}% / ${s.ndis_q1_util_pct}%`);
+    setText('kpi-in-ndis-sub', `Dec 1–2 higher need (${s.ndis_q1_vs_q5_ratio}×) yet lower util vs Dec 9–10 (${s.ndis_q5_util_pct}%)`);
+    setText('kpi-in-bb', `${fmtPct(s.bb_q1_pct, 1)} vs ${fmtPct(s.bb_q5_pct, 1)}`);
+    setText('kpi-in-bb-sub', `Medicare GP bulk billing progressive safety net (ρ = ${s.rho_bb})`);
+    renderAtlas();
+  }
 
   if (sq?.summary) {
     const s = sq.summary;

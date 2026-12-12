@@ -576,4 +576,97 @@ async function boot() {
   }
 }
 
+let asicData = null;
+const asicState = {
+  view: 'industries',
+  search: '',
+  sortKey: 'fy26',
+  sortDir: 'desc',
+};
+
+function renderAsic() {
+  const thead = document.getElementById('asic-thead');
+  const tbody = document.getElementById('asic-tbody');
+  if (!thead || !tbody) return;
+  if (!asicData) {
+    tbody.innerHTML = '<tr><td colspan="5" style="color:var(--ink-muted)">Loading ASIC Dec 2026 insolvency data…</td></tr>';
+    return;
+  }
+
+  const isInd = asicState.view === 'industries';
+  const raw = isInd ? asicData.industries || [] : asicData.states || [];
+  const q = asicState.search.trim().toLowerCase();
+  const filtered = q ? raw.filter((r) => `${r.industry || ''} ${r.state || ''}`.toLowerCase().includes(q)) : raw;
+  const rows = sortBy(filtered, asicState.sortKey, asicState.sortDir);
+  setText('asic-count', `Showing ${fmtInt(rows.length)} ${isInd ? 'industries' : 'states/territories'}`);
+
+  thead.innerHTML = isInd
+    ? `<tr>
+        <th>ANZSIC Industry Division</th>
+        <th class="num">FY 2025–26</th>
+        <th class="num">Share %</th>
+        <th class="num">FY 2026–27 YTD</th>
+        <th class="num">vs FY22</th>
+      </tr>`
+    : `<tr>
+        <th>State / Territory</th>
+        <th class="num">FY 2025–26</th>
+        <th class="num">Share %</th>
+        <th class="num">FY 2024–25</th>
+        <th class="num">FY 2026–27 YTD</th>
+      </tr>`;
+
+  tbody.innerHTML = rows
+    .map((r) =>
+      isInd
+        ? `<tr>
+            <td><span class="cell-primary" style="${r.industry === 'Construction' ? 'color:var(--bad)' : ''}">${esc(r.industry)}</span><span class="cell-sub">FY25: ${fmtInt(r.fy25)} · FY22: ${fmtInt(r.fy22)}</span></td>
+            <td class="num cell-mono"><strong>${fmtInt(r.fy26)}</strong></td>
+            <td class="num cell-mono">${fmtPct(r.share_fy26_pct, 1)}</td>
+            <td class="num cell-mono">${fmtInt(r.fy27_ytd)}</td>
+            <td class="num cell-mono" style="${(r.vs_fy22_mult || 0) >= 3 ? 'color:var(--bad);font-weight:700' : ''}">${r.vs_fy22_mult != null ? `${r.vs_fy22_mult.toFixed(2)}×` : '—'}</td>
+          </tr>`
+        : `<tr>
+            <td><span class="cell-primary">${esc(r.state)}</span></td>
+            <td class="num cell-mono"><strong>${fmtInt(r.fy26)}</strong></td>
+            <td class="num cell-mono">${fmtPct(r.share_fy26_pct, 1)}</td>
+            <td class="num cell-mono" style="color:var(--ink-muted)">${fmtInt(r.fy25)}</td>
+            <td class="num cell-mono">${fmtInt(r.fy27_ytd)}</td>
+          </tr>`
+    )
+    .join('');
+}
+
+async function bootAsic() {
+  document.querySelectorAll('[data-asic-view]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      asicState.view = btn.dataset.asicView;
+      document.querySelectorAll('[data-asic-view]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderAsic();
+    });
+  });
+  document.getElementById('asic-search')?.addEventListener('input', (e) => {
+    asicState.search = e.target.value;
+    renderAsic();
+  });
+
+  try {
+    asicData = await fetchJson('aushousing/asic_insolvencies.json');
+    const s = asicData.summary || {};
+    setText('kpi-asic-fy26', fmtInt(s.fy26_total));
+    setText('kpi-asic-fy26-sub', `${s.fy26_vs_fy22_mult}× FY22 (${fmtInt(s.fy22_total)}) · FY25 peak ${fmtInt(s.fy25_total)}`);
+    setText('kpi-asic-const', fmtInt(s.construction_since_fy22));
+    setText('kpi-asic-const-sub', `Construction firms lost since Jul 2021 (${fmtInt(s.construction_fy26)} in FY26 = ${fmtPct(s.construction_share_pct, 1)})`);
+    setText('kpi-asic-ytd', fmtInt(s.fy27_ytd_total));
+    setText('kpi-asic-ytd-sub', `Jul–22 Nov 2026 · Peak month: ${s.peak_month?.label || 'Aug 2026'} (${fmtInt(s.peak_month?.companies)})`);
+    setText('kpi-asic-hosp', fmtInt(s.hospitality_fy26));
+    setText('kpi-asic-hosp-sub', `Hospitality collapses in FY26 (${fmtPct(s.hospitality_share_pct, 1)} of all failures)`);
+    renderAsic();
+  } catch (err) {
+    const tbody = document.getElementById('asic-tbody');
+    if (tbody) tbody.innerHTML = `<tr><td colspan="5">Failed to load ASIC insolvencies feed: ${esc(err.message)}</td></tr>`;
+  }
+}
+
 boot();
+bootAsic();

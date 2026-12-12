@@ -22,6 +22,8 @@ const NAV_GROUPS = [
     activeKeys: ['dispatches'],
     items: [
       { label: 'All Dispatches & Investigations', sub: 'Original Australian data journalism & maps', href: '/dispatches/', dot: 'var(--accent)' },
+      { label: 'Australia’s 5-Pillar Well-Being Inequality Atlas', sub: 'ABS SEIFA 2021 × bonds (2×), pokies (3×), NDIS & Medicare', href: '/dispatches/australia-wellbeing-inequality-atlas-seifa/', dot: 'var(--pillar-crosslinks)' },
+      { label: '15,484 Collapsed Builders Since 2021 (ASIC Dec 2026)', sub: '1 in 4 corporate failures is construction vs 31.6k/yr housing gap', href: '/dispatches/asic-construction-insolvencies-housing/', dot: 'var(--pillar-housing)' },
       { label: '245,612 Australian Schoolchildren Near Polluters (2026)', sub: 'All 9,784 schools × NPI emitters (5.6× ICSEA gap & 79% public equity load)', href: '/dispatches/australia-schools-pollution-segregation-2026/', dot: 'var(--pillar-environment)' },
       { label: 'Australia’s A$14.17B PBS Drug Bill (334M Scripts)', sub: '86 ultra-high-cost drugs take 25% · +27.8% ADHD surge · Dupilumab A$511M', href: '/dispatches/pbs-drug-spending-qlar-fy26/', dot: 'var(--pillar-health)' },
       { label: 'Two-Speed Australia: 409 Councils Cross-Joined', sub: '10 regional Double Access Deserts & 36 outer-suburban growth belts', href: '/dispatches/council-squeeze-two-speed-australia/', dot: 'var(--pillar-crosslinks)' },
@@ -66,6 +68,7 @@ const NAV_GROUPS = [
       { label: 'PBS Drug Spending Explorer (FY 2025–26)', sub: 'A$14.17B across 334M scripts, ADHD +28% & top 250 medicines', href: '/health/#pbs', dot: 'var(--pillar-health)' },
       { label: 'Housing Supply & NSW Council Backlogs', sub: 'National 1.2M Accord pace & 128 NSW councils', href: '/housing/', dot: 'var(--pillar-housing)' },
       { label: 'Signed Rents & Bond Disputes (NSW & VIC)', sub: 'Real lodged leases (2021–2026) & landlord bond claims', href: '/housing/#rents', dot: 'var(--pillar-housing)' },
+      { label: 'ASIC Builder & Corporate Insolvencies (Dec 2026)', sub: '15,484 construction collapses since 2021 × Housing Accord gap', href: '/housing/#insolvencies', dot: 'var(--pillar-housing)' },
       { label: 'NSW Housing × Hospital Crunch', sub: 'Live 13-LHD scatter plot (Spearman ρ = −0.52)', href: '/crosslinks/#crunch', dot: 'var(--pillar-crosslinks)' },
     ],
   },
@@ -96,9 +99,16 @@ const NAV_GROUPS = [
       { label: 'Australian Charities Explorer (ACNC 2024)', sub: '54,233 charities: A$14.2B donations, overseas aid & KMP pay', href: '/impact/#charities', dot: 'var(--pillar-impact)' },
       { label: 'DFAT Aid Projects Explorer (IATI XML)', sub: '989 active FY 2024–25 aid projects scored by QLAR tier & contractors', href: '/impact/#aid-projects', dot: 'var(--pillar-impact)' },
       { label: 'Australian Aid vs Health (A$/QLAR)', sub: 'Interactive DFAT reallocation & moral-weight calculator', href: '/dispatches/australia-aid-vs-health-qlar/', dot: 'var(--pillar-impact)' },
-      { label: 'Cross-Dataset Investigations Hub', sub: 'All 7 live Australian public-data cross-joins', href: '/crosslinks/', dot: 'var(--pillar-crosslinks)' },
+      { label: 'Cross-Dataset Investigations Hub', sub: 'All 8 live Australian public-data cross-joins', href: '/crosslinks/', dot: 'var(--pillar-crosslinks)' },
+      { label: '5-Pillar SEIFA Well-Being Inequality Atlas', sub: 'Decile 1–10 curves: bonds, pokies, NDIS, Medicare & air deaths', href: '/crosslinks/#inequality', dot: 'var(--pillar-crosslinks)' },
       { label: 'Council Squeeze Index (409 LGAs)', sub: 'Medicare Bulk Billing × NDIS × Victoria Pokies cross-join', href: '/crosslinks/#squeeze', dot: 'var(--pillar-crosslinks)' },
     ],
+  },
+  {
+    key: 'local',
+    label: 'My Local',
+    href: '/local/',
+    activeKeys: ['local'],
   },
   {
     key: 'about',
@@ -179,7 +189,7 @@ function renderPage({ title, description, canonicalPath, navKey, body, script = 
   <link rel="preload" href="/fonts/source-serif-4-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/libre-franklin-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles/fonts.css">
-  <link rel="stylesheet" href="/styles/almanac.css?v=27">
+  <link rel="stylesheet" href="/styles/almanac.css?v=28">
   ${extraHead}
   <script>
     (function () {
@@ -275,8 +285,8 @@ ${body}
   </footer>
 
   ${extraBodyEnd}
-  <script type="module" src="/js/core.js?v=27"></script>
-  ${script ? `<script type="module" src="/js/${script}?v=27"></script>` : ''}
+  <script type="module" src="/js/core.js?v=28"></script>
+  ${script ? `<script type="module" src="/js/${script}?v=28"></script>` : ''}
 </body>
 </html>
 `;
@@ -439,12 +449,44 @@ const HOME_BODY = `
 
     <div class="wrap front-main" style="padding-top:0.5rem">
 
+      <div class="figure-block" style="padding:1rem 1.2rem;margin-bottom:1.75rem;display:flex;flex-wrap:wrap;gap:0.85rem 1.25rem;align-items:center;justify-content:space-between;">
+        <div style="min-width:240px;flex:1 1 320px;">
+          <div style="font-family:var(--font-meta);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--accent);font-weight:700;">My Local Record · 505 Australian Councils</div>
+          <div style="font-family:var(--font-serif);font-size:1.15rem;font-weight:700;margin-top:0.12rem;">Look up your council’s complete Well-Being Report Card</div>
+          <div style="font-size:0.84rem;color:var(--ink-muted);margin-top:0.1rem;">SEIFA Disadvantage · GP Bulk Billing · NDIS Need &amp; Utilisation · Schools Near Polluters · Pokies &amp; DA Waits</div>
+        </div>
+        <form action="/local/" method="get" style="display:flex;gap:0.45rem;flex:1 1 320px;max-width:440px;">
+          <input class="ctl-input" name="lga" type="search" placeholder="Enter council (e.g. Brimbank, Blacktown, Logan, Mount Isa)…" style="flex:1;" aria-label="Search Australian council well-being dossier">
+          <button type="submit" class="ctl-btn" aria-pressed="true" style="white-space:nowrap;">Look up &rarr;</button>
+        </form>
+      </div>
+
       <div class="section-rule-head">
         <h2>Original Data Dispatches</h2>
-        <a href="/dispatches/" style="color:var(--ink);font-weight:600;text-decoration:none;">All 17 Investigations &rarr;</a>
+        <a href="/dispatches/" style="color:var(--ink);font-weight:600;text-decoration:none;">All 19 Investigations &rarr;</a>
       </div>
 
       <section class="desk-trio dispatch-front-trio" aria-label="Featured Open Record Dispatches">
+        <article class="desk-col">
+          <a href="/dispatches/australia-wellbeing-inequality-atlas-seifa/" class="plate-wrap" aria-label="Read Australia's Five-Pillar Well-Being Inequality Atlas">
+            <img class="plate-img" src="/assets/desk-crosslinks.jpg?v=2" alt="Woodcut editorial illustration of cross-linked public datasets" loading="lazy">
+          </a>
+          <span class="kicker" style="color:var(--pillar-crosslinks)">Dispatch 19 · ABS SEIFA 2021 × 5 Well-Being Registers</span>
+          <h3><a href="/dispatches/australia-wellbeing-inequality-atlas-seifa/">Australia’s 5-Pillar Well-Being Inequality Atlas: Bonds (2×), Pokies (3×), NDIS &amp; Medicare</a></h3>
+          <p>Merging ABS disadvantage deciles across five live registers exposes a 53% vs 26% bond-claim penalty, A$890 vs A$291/resident pokies drain, and an NDIS Inverse Care Law.</p>
+          <div class="desk-foot"><span>7 min read · 505 councils</span><strong>Read dispatch &rarr;</strong></div>
+        </article>
+
+        <article class="desk-col">
+          <a href="/dispatches/asic-construction-insolvencies-housing/" class="plate-wrap" aria-label="Read 15,484 Collapsed Builders Since 2021">
+            <img class="plate-img" src="/assets/desk-housing.jpg?v=2" alt="Woodcut editorial illustration of a tower crane lifting houses over planning files" loading="lazy">
+          </a>
+          <span class="kicker" style="color:var(--pillar-housing)">Dispatch 18 · ASIC Insolvencies (Dec 2026) × Housing</span>
+          <h3><a href="/dispatches/asic-construction-insolvencies-housing/">15,484 Collapsed Builders Since 2021: Inside ASIC’s Dec 2026 Insolvency Wave</a></h3>
+          <p>1 in every 4 Australian corporate failures is a construction firm right as approvals sit 31,605 homes short of target — plus a forensic audit of the Aug 2026 spike.</p>
+          <div class="desk-foot"><span>5 min read · Dec 2026 ASIC</span><strong>Read dispatch &rarr;</strong></div>
+        </article>
+
         <article class="desk-col">
           <a href="/dispatches/australia-schools-pollution-segregation-2026/" class="plate-wrap" aria-label="Read 245,612 Australian Schoolchildren Within 10 km of a Top-300 Polluter">
             <img class="plate-img" src="/assets/desk-environment.jpg?v=2" alt="Woodcut editorial illustration of industrial smokestacks and mine strata" loading="lazy">
@@ -454,35 +496,16 @@ const HOME_BODY = `
           <p>Scaling nationwide across all 4.21M students exposes Mount Isa &amp; Port Pirie lead zones, a 5.6× ICSEA pollution gap, and public schools teaching 79.2% of disadvantaged kids.</p>
           <div class="desk-foot"><span>6 min read · 9,784 schools</span><strong>Read dispatch &rarr;</strong></div>
         </article>
-
-        <article class="desk-col">
-          <a href="/dispatches/pbs-drug-spending-qlar-fy26/" class="plate-wrap" aria-label="Read Australia's A$14.17 Billion PBS Drug Bill">
-            <img class="plate-img" src="/assets/desk-health.jpg?v=2" alt="Woodcut editorial illustration of an Australian public hospital clock tower and waiting room" loading="lazy">
-          </a>
-          <span class="kicker" style="color:var(--pillar-health)">Dispatch 16 · PBS Microdata (FY 2025–26) × QLAR</span>
-          <h3><a href="/dispatches/pbs-drug-spending-qlar-fy26/">Australia’s A$14.17B PBS Drug Bill: 334M Scripts, +28% ADHD Surge &amp; 86 Drugs Taking 25%</a></h3>
-          <p>Auditing 399,848 PBS records reveals Dupilumab (A$511M) outspends all Australian global basic health aid, ADHD scripts hit 6.75M, and Tafamidis costs A$10,012/script.</p>
-          <div class="desk-foot"><span>6 min read · 334M scripts</span><strong>Read dispatch &rarr;</strong></div>
-        </article>
-
-        <article class="desk-col">
-          <a href="/dispatches/dfat-aid-projects-iati-audit/" class="plate-wrap" aria-label="Read Inside Australia's A$5.03 Billion Foreign Aid Budget">
-            <img class="plate-img" src="/assets/desk-impact.jpg?v=2" alt="Woodcut editorial illustration of four figures ascending toward a sunlit replacement horizon" loading="lazy">
-          </a>
-          <span class="kicker" style="color:var(--pillar-impact)">Dispatch 11 · DFAT IATI XML × QLAR Audit</span>
-          <h3><a href="/dispatches/dfat-aid-projects-iati-audit/">Inside Australia’s A$5.03B Aid Budget: DFAT Admin Exceeds All Basic Health &amp; Vaccines</a></h3>
-          <p>Auditing all 989 active FY 2024–25 DFAT projects shows Canberra’s admin (A$311.5M) and in-Australia scholarships (A$283.8M) outspend direct life-saving health nearly 2 to 1.</p>
-          <div class="desk-foot"><span>7 min read · 989 projects</span><strong>Read dispatch &rarr;</strong></div>
-        </article>
       </section>
 
       <div class="note-strip" style="margin-top:-0.4rem;margin-bottom:2.1rem;display:flex;flex-wrap:wrap;gap:0.55rem 1.4rem;align-items:center;">
         <strong>More Dispatches:</strong>
-        <a href="/dispatches/council-squeeze-two-speed-australia/">15 · Two-Speed Council Squeeze (409 LGAs)</a>
-        <a href="/dispatches/federal-mp-expenses-ipea-fy26/">14 · A$175.1M MP Expenses (IPEA)</a>
-        <a href="/dispatches/victoria-pokies-losses-venues/">13 · Victoria A$3.15B Pokies Map</a>
-        <a href="/dispatches/ndis-plan-budgets-thin-markets/">12 · A$68.9B NDIS &amp; 29pp Gap</a>
-        <a href="/dispatches/accountability-triangle-donors-contracts-tax/">10 · Donors × Contracts × A$0 Tax</a>
+        <a href="/dispatches/pbs-drug-spending-qlar-fy26/">16 · A$14.17B PBS Drug Bill</a>
+        <a href="/dispatches/council-squeeze-two-speed-australia/">15 · 409-Council Squeeze</a>
+        <a href="/dispatches/federal-mp-expenses-ipea-fy26/">14 · A$175.1M MP Expenses</a>
+        <a href="/dispatches/victoria-pokies-losses-venues/">13 · Victoria A$3.15B Pokies</a>
+        <a href="/dispatches/ndis-plan-budgets-thin-markets/">12 · A$68.9B NDIS</a>
+        <a href="/dispatches/dfat-aid-projects-iati-audit/">11 · A$5.03B Foreign Aid Audit</a>
       </div>
 
       <div class="section-rule-head">
@@ -838,6 +861,7 @@ const HOUSING_BODY = `
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-rents" data-tab="rents">2. Signed Rents &amp; Bond Disputes (NSW &amp; VIC)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-councils" data-tab="councils">3. NSW Council DA League Table (128)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-major" data-tab="major">4. Major NSW Projects</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-insolvencies" data-tab="insolvencies">5. Builder &amp; Corporate Insolvencies (ASIC Dec 2026)</button>
       </div>
 
       <div id="housing-status" class="desk-status"></div>
@@ -969,6 +993,50 @@ const HOUSING_BODY = `
               </tr>
             </thead>
             <tbody id="major-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-insolvencies" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>Official ASIC Corporate Insolvency Statistics (Released 7 December 2026, through 22 Nov 2026):</strong> <strong>15,484 construction companies</strong> have entered external administration since July 2021 (1 in every 4 Australian corporate failures). Read <a href="/dispatches/asic-construction-insolvencies-housing/">Dispatch 18 &rarr;</a>
+        </div>
+        <section class="stat-ledger" style="margin-top:0.85rem;margin-bottom:1.15rem;" aria-label="ASIC insolvency headline metrics">
+          <div class="stat-cell">
+            <div class="stat-k">FY 2025–26 Total</div>
+            <div class="stat-v is-bad" id="kpi-asic-fy26">—</div>
+            <div class="stat-sub" id="kpi-asic-fy26-sub">Loading ASIC Dec 2026…</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Builders Lost (Since FY22)</div>
+            <div class="stat-v is-bad" id="kpi-asic-const">—</div>
+            <div class="stat-sub" id="kpi-asic-const-sub">Construction industry collapses</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">FY 2026–27 YTD</div>
+            <div class="stat-v is-accent" id="kpi-asic-ytd">—</div>
+            <div class="stat-sub" id="kpi-asic-ytd-sub">Jul–22 Nov 2026 (provisional)</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Hospitality (FY26)</div>
+            <div class="stat-v" id="kpi-asic-hosp">—</div>
+            <div class="stat-sub" id="kpi-asic-hosp-sub">Accommodation &amp; Food Services</div>
+          </div>
+        </section>
+        <div class="view-toggle-bar" role="group" aria-label="ASIC insolvency view">
+          <span class="view-toggle-lbl">View:</span>
+          <button type="button" class="ctl-btn" data-asic-view="industries" aria-pressed="true">By ANZSIC Industry (20)</button>
+          <button type="button" class="ctl-btn" data-asic-view="states" aria-pressed="false">By State / Territory</button>
+          <span class="view-toggle-hint">Source: ASIC Series 1 &amp; 2 (7 Dec 2026)</span>
+        </div>
+        <div class="controls-bar">
+          <input class="ctl-input" id="asic-search" type="search" placeholder="Search industry or state (e.g. Construction, Retail, NSW)…">
+          <span class="ctl-count" id="asic-count">Loading…</span>
+        </div>
+        <div class="table-wrap">
+          <table class="almanac-table" id="asic-table">
+            <thead id="asic-thead"></thead>
+            <tbody id="asic-tbody"></tbody>
           </table>
         </div>
       </section>
@@ -3234,6 +3302,163 @@ function renderDispatchEmbed(kind, id) {
     </figure>`;
   }
 
+  if (kind === 'chart' && id === 'asic-fy-wave') {
+    const rows = [
+      { fy: 'FY20 (Pre-COVID)', n: 7362, col: '#586B85' },
+      { fy: 'FY21 (JobKeeper)', n: 4235, col: '#7A8C9E' },
+      { fy: 'FY22 (Moratoria)', n: 4912, col: '#7A8C9E' },
+      { fy: 'FY23 (Rate Hikes)', n: 7942, col: '#C47D2C' },
+      { fy: 'FY24 (ATO Catch-up)', n: 11053, col: '#B84B28' },
+      { fy: 'FY25 (Record Wave)', n: 14722, col: '#96281B' },
+      { fy: 'FY26 (Sustained)', n: 14153, col: '#96281B' },
+      { fy: 'FY27 YTD (Jul–Nov 26)', n: 5337, col: '#1F4E79' },
+    ];
+    const W = 960, rowH = 36, padL = 200, padR = 230, padT = 16, padB = 26;
+    const H = padT + rows.length * rowH + padB;
+    const x = (v) => padL + (v / 16000) * (W - padL - padR);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Australian annual corporate insolvencies from FY20 to FY27 YTD showing the surge to over 14,000 per year">`;
+    for (const t of [0, 5000, 10000, 15000]) {
+      const xt = x(t).toFixed(1);
+      svg += `<line x1="${xt}" y1="${padT - 4}" x2="${xt}" y2="${H - padB}" stroke="var(--rule)" stroke-dasharray="${t === 0 ? 'none' : '2 3'}"/>`;
+      svg += `<text x="${xt}" y="${H - 8}" text-anchor="middle" font-family="var(--font-meta)" font-size="10" fill="var(--ink-muted)">${t.toLocaleString('en-AU')}</text>`;
+    }
+    rows.forEach((r, i) => {
+      const ym = padT + i * rowH + rowH / 2;
+      svg += `<text x="${padL - 12}" y="${(ym + 4).toFixed(1)}" text-anchor="end" font-family="var(--font-ui)" font-size="10.8" font-weight="${i >= 5 ? '700' : '500'}" fill="var(--ink)">${r.fy}</text>`;
+      svg += `<rect x="${padL}" y="${(ym - 8.5).toFixed(1)}" width="${Math.max(8, x(r.n) - padL).toFixed(1)}" height="17" fill="${r.col}" fill-opacity="0.9"/>`;
+      svg += `<text x="${(x(r.n) + 8).toFixed(1)}" y="${(ym + 4).toFixed(1)}" font-family="var(--font-meta)" font-size="10" font-weight="700" fill="${r.col}">${r.n.toLocaleString('en-AU')} companies</text>`;
+    });
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">Australia’s Corporate Insolvency Wave: Nearly Triple FY22 and Nearly Double Pre-COVID FY20</h3>
+        <p class="figure-sub">ASIC Series 1 (companies entering external administration for the first time, FY20–FY27 YTD through 22 Nov 2026).</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Source: ASIC Australian Insolvency Statistics (Released 7 December 2026)</span><span><a href="/housing/#insolvencies">Explore by industry &amp; state &rarr;</a></span></div>
+    </figure>`;
+  }
+
+  if (kind === 'chart' && id === 'asic-industries-fy26') {
+    const rows = [
+      { name: 'Construction (1 in 4 failures)', n: 3472, note: '24.5% · 15,484 since Jul 2021', col: '#96281B' },
+      { name: 'Accommodation & Food (Hospitality)', n: 2078, note: '14.7% · 2.82× FY22', col: '#B84B28' },
+      { name: 'Other Services', n: 1384, note: '9.8% · 1.96× FY22', col: '#C47D2C' },
+      { name: 'Retail Trade', n: 1006, note: '7.1% · 3.15× FY22', col: '#C47D2C' },
+      { name: 'Professional, Scientific & Tech', n: 993, note: '7.0% · 3.99× FY22', col: '#1F4E79' },
+      { name: 'Transport, Postal & Warehousing', n: 813, note: '5.7% · 4.15× FY22', col: '#1F4E79' },
+      { name: 'Administrative & Support Services', n: 745, note: '5.3% · 3.36× FY22', col: '#586B85' },
+      { name: 'Manufacturing', n: 667, note: '4.7% · 3.69× FY22', col: '#586B85' },
+    ];
+    const W = 960, rowH = 36, padL = 240, padR = 290, padT = 16, padB = 26;
+    const H = padT + rows.length * rowH + padB;
+    const x = (v) => padL + (v / 3700) * (W - padL - padR);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="FY 2025-26 Australian corporate insolvencies by ANZSIC industry division led by Construction">`;
+    for (const t of [0, 1000, 2000, 3000]) {
+      const xt = x(t).toFixed(1);
+      svg += `<line x1="${xt}" y1="${padT - 4}" x2="${xt}" y2="${H - padB}" stroke="var(--rule)" stroke-dasharray="${t === 0 ? 'none' : '2 3'}"/>`;
+      svg += `<text x="${xt}" y="${H - 8}" text-anchor="middle" font-family="var(--font-meta)" font-size="10" fill="var(--ink-muted)">${t.toLocaleString('en-AU')}</text>`;
+    }
+    rows.forEach((r, i) => {
+      const ym = padT + i * rowH + rowH / 2;
+      svg += `<text x="${padL - 12}" y="${(ym + 4).toFixed(1)}" text-anchor="end" font-family="var(--font-ui)" font-size="10.8" font-weight="${i <= 1 ? '700' : '500'}" fill="var(--ink)">${r.name}</text>`;
+      svg += `<rect x="${padL}" y="${(ym - 8.5).toFixed(1)}" width="${Math.max(8, x(r.n) - padL).toFixed(1)}" height="17" fill="${r.col}" fill-opacity="0.9"/>`;
+      svg += `<text x="${(x(r.n) + 8).toFixed(1)}" y="${(ym + 4).toFixed(1)}" font-family="var(--font-meta)" font-size="10" font-weight="700" fill="${r.col}">${r.n.toLocaleString('en-AU')} <tspan fill="var(--ink-muted)" font-weight="400">· ${r.note}</tspan></text>`;
+    });
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">Construction Accounts for 1 in Every 4 Australian Corporate Failures (FY 2025–26)</h3>
+        <p class="figure-sub">Companies entering external administration by ANZSIC division. Construction (3,472) and Hospitality (2,078) combined represent 39.2% of all Australian insolvencies.</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Source: ASIC Series 1 Microdata (FY 2025–26)</span><span><a href="/housing/#insolvencies">Inspect all 20 industries &rarr;</a></span></div>
+    </figure>`;
+  }
+
+  if (kind === 'chart' && id === 'seifa-private-extraction') {
+    const bonds = [53.0, 39.5, 38.1, 39.5, 35.7, 35.2, 32.0, 31.2, 29.9, 26.4];
+    const pokies = [null, 890.2, 626.3, 420.5, 421.0, 552.3, 452.5, 496.3, 490.6, 291.3];
+    const W = 960, H = 290, padL = 72, padR = 72, padT = 42, padB = 42;
+    const x = (i) => padL + (i / 9) * (W - padL - padR);
+    const yB = (v) => padT + (1 - v / 60) * (H - padT - padB);
+    const yP = (v) => padT + (1 - v / 1000) * (H - padT - padB);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="ABS SEIFA Decile 1 to Decile 10 curves for NSW landlord bond claims and Victoria per-resident pokies losses">`;
+    svg += `<rect x="${padL}" y="12" width="12" height="10" fill="#96281B"/><text x="${padL + 17}" y="21" font-family="var(--font-meta)" font-size="10.2" font-weight="700" fill="#96281B">NSW Landlord Bond Claims % (Left axis · 53.0% &rarr; 26.4%, ρ = −0.62)</text>`;
+    svg += `<rect x="${padL + 470}" y="12" width="12" height="10" fill="#1F4E79"/><text x="${padL + 487}" y="21" font-family="var(--font-meta)" font-size="10.2" font-weight="700" fill="#1F4E79">VIC Pokies A$/Resident (Right axis · A$890 &rarr; A$291)</text>`;
+    for (const t of [0, 20, 40, 60]) {
+      const yt = yB(t).toFixed(1);
+      svg += `<line x1="${padL}" y1="${yt}" x2="${W - padR}" y2="${yt}" stroke="var(--rule)" stroke-dasharray="2 3"/>`;
+      svg += `<text x="${padL - 8}" y="${(Number(yt) + 4).toFixed(1)}" text-anchor="end" font-family="var(--font-meta)" font-size="10" fill="#96281B">${t}%</text>`;
+    }
+    for (const t of [0, 300, 600, 900]) {
+      const yt = yP(t).toFixed(1);
+      svg += `<text x="${W - padR + 8}" y="${(Number(yt) + 4).toFixed(1)}" text-anchor="start" font-family="var(--font-meta)" font-size="10" fill="#1F4E79">A$${t}</text>`;
+    }
+    const bPts = bonds.map((v, i) => `${x(i).toFixed(1)},${yB(v).toFixed(1)}`).join(' ');
+    svg += `<polyline fill="none" stroke="#96281B" stroke-width="2.6" points="${bPts}"/>`;
+    const pPts = pokies.map((v, i) => (v != null ? `${x(i).toFixed(1)},${yP(v).toFixed(1)}` : null)).filter(Boolean).join(' ');
+    svg += `<polyline fill="none" stroke="#1F4E79" stroke-width="2.6" stroke-dasharray="6 3" points="${pPts}"/>`;
+    bonds.forEach((v, i) => {
+      svg += `<circle cx="${x(i).toFixed(1)}" cy="${yB(v).toFixed(1)}" r="4" fill="#96281B"/>`;
+      svg += `<text x="${x(i).toFixed(1)}" y="${H - 12}" text-anchor="middle" font-family="var(--font-meta)" font-size="10" fill="var(--ink-muted)">D${i + 1}</text>`;
+      if (i === 0 || i === 9) svg += `<text x="${x(i).toFixed(1)}" y="${(yB(v) - 8).toFixed(1)}" text-anchor="${i === 0 ? 'start' : 'end'}" font-family="var(--font-meta)" font-size="10" font-weight="700" fill="#96281B">${v}%</text>`;
+    });
+    pokies.forEach((v, i) => {
+      if (v == null) return;
+      svg += `<circle cx="${x(i).toFixed(1)}" cy="${yP(v).toFixed(1)}" r="4" fill="#1F4E79"/>`;
+      if (i === 1 || i === 9) svg += `<text x="${x(i).toFixed(1)}" y="${(yP(v) - 9).toFixed(1)}" text-anchor="${i === 1 ? 'start' : 'end'}" font-family="var(--font-meta)" font-size="10" font-weight="700" fill="#1F4E79">A$${Math.round(v)}</text>`;
+    });
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">Private-Market Extraction Gradient: Landlord Bond Claims &amp; Pokies Losses Across ABS SEIFA Deciles</h3>
+        <p class="figure-sub">D1 = Most Disadvantaged, D10 = Most Advantaged (ABS SEIFA 2021 IRSD). Both landlord bond claims (2.0×) and Victorian per-resident pokies losses (3.1×) fall steeply as community advantage rises.</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Source: ABS SEIFA 2021 × NSW Fair Trading Bonds (427 POAs) × VGCCC Pokies (70 VIC LGAs)</span><span><a href="/crosslinks/#inequality">Inspect full decile table &rarr;</a></span></div>
+    </figure>`;
+  }
+
+  if (kind === 'chart' && id === 'seifa-public-safetynet') {
+    const bb = [96.5, 93.8, 91.3, 92.3, 88.5, 87.6, 85.8, 82.8, 77.9, 68.7];
+    const util = [67.0, 71.4, 70.8, 69.8, 69.5, 71.5, 70.3, 73.4, 72.8, 74.7];
+    const W = 960, H = 290, padL = 68, padR = 68, padT = 42, padB = 42;
+    const x = (i) => padL + (i / 9) * (W - padL - padR);
+    const y = (v) => padT + (1 - (v - 60) / 42) * (H - padT - padB);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Medicare GP bulk billing versus NDIS plan utilisation across ABS SEIFA deciles">`;
+    svg += `<rect x="${padL}" y="12" width="12" height="10" fill="#1F6B4E"/><text x="${padL + 17}" y="21" font-family="var(--font-meta)" font-size="10.2" font-weight="700" fill="#1F6B4E">Medicare GP Bulk Billing (96.5% D1 &rarr; 68.7% D10)</text>`;
+    svg += `<rect x="${padL + 410}" y="12" width="12" height="10" fill="#B84B28"/><text x="${padL + 427}" y="21" font-family="var(--font-meta)" font-size="10.2" font-weight="700" fill="#B84B28">NDIS Plan Utilisation (67.0% D1 &rarr; 74.7% D10)</text>`;
+    for (const t of [60, 70, 80, 90, 100]) {
+      const yt = y(t).toFixed(1);
+      svg += `<line x1="${padL}" y1="${yt}" x2="${W - padR}" y2="${yt}" stroke="var(--rule)" stroke-dasharray="2 3"/>`;
+      svg += `<text x="${padL - 8}" y="${(Number(yt) + 4).toFixed(1)}" text-anchor="end" font-family="var(--font-meta)" font-size="10" fill="var(--ink-muted)">${t}%</text>`;
+    }
+    svg += `<polyline fill="none" stroke="#1F6B4E" stroke-width="2.6" points="${bb.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ')}"/>`;
+    svg += `<polyline fill="none" stroke="#B84B28" stroke-width="2.6" points="${util.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ')}"/>`;
+    bb.forEach((v, i) => {
+      svg += `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="4" fill="#1F6B4E"/>`;
+      svg += `<circle cx="${x(i).toFixed(1)}" cy="${y(util[i]).toFixed(1)}" r="4" fill="#B84B28"/>`;
+      svg += `<text x="${x(i).toFixed(1)}" y="${H - 12}" text-anchor="middle" font-family="var(--font-meta)" font-size="10" fill="var(--ink-muted)">D${i + 1}</text>`;
+      if (i === 0) {
+        svg += `<text x="${x(i).toFixed(1)}" y="${(y(v) - 8).toFixed(1)}" text-anchor="start" font-family="var(--font-meta)" font-size="10" font-weight="700" fill="#1F6B4E">${v}%</text>`;
+        svg += `<text x="${x(i).toFixed(1)}" y="${(y(util[i]) + 15).toFixed(1)}" text-anchor="start" font-family="var(--font-meta)" font-size="10" font-weight="700" fill="#B84B28">${util[i]}%</text>`;
+      } else if (i === 9) {
+        svg += `<text x="${x(i).toFixed(1)}" y="${(y(util[i]) - 9).toFixed(1)}" text-anchor="end" font-family="var(--font-meta)" font-size="10" font-weight="700" fill="#B84B28">${util[i]}%</text>`;
+        svg += `<text x="${x(i).toFixed(1)}" y="${(y(v) + 16).toFixed(1)}" text-anchor="end" font-family="var(--font-meta)" font-size="10" font-weight="700" fill="#1F6B4E">${v}%</text>`;
+      }
+    });
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">Two Public Safety Nets Moving in Opposite Directions: Medicare Bulk Billing vs NDIS Utilisation</h3>
+        <p class="figure-sub">Medicare GP bulk billing shields Australia’s poorest Decile 1 councils (96.5%), whereas NDIS thin markets leave Decile 1 participants spending just 67.0% of approved plans despite 1.9× higher disability need (4.03% vs 2.16% of pop).</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Source: ABS SEIFA 2021 × AIHW Medicare (Oct 2026) × NDIA NDIS (Sep 2026)</span><span><a href="/local/">Check your own council &rarr;</a></span></div>
+    </figure>`;
+  }
+
   return '';
 }
 
@@ -3328,6 +3553,8 @@ function mdToHtml(md) {
 function buildDispatches() {
   if (!fs.existsSync(DISPATCHES_DIR)) return [];
   const preferredOrder = [
+    'australia-wellbeing-inequality-atlas-seifa.md',
+    'asic-construction-insolvencies-housing.md',
     'australia-schools-pollution-segregation-2026.md',
     'pbs-drug-spending-qlar-fy26.md',
     'council-squeeze-two-speed-australia.md',
@@ -3647,6 +3874,7 @@ const CROSSLINKS_BODY = `
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-schools" data-tab="schools">5. NSW Schools × Pollution (127)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-squeeze" data-tab="squeeze">6. Council Squeeze (409 LGAs)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-schools-national" data-tab="schools-national">7. All-Australia Schools 2026 (619)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-inequality" data-tab="inequality">8. 5-Pillar SEIFA Inequality Atlas</button>
       </div>
 
       <div id="cl-status" class="desk-status"></div>
@@ -3910,6 +4138,50 @@ const CROSSLINKS_BODY = `
               </tr>
             </thead>
             <tbody id="cl-ns-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-inequality" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>Australia’s Five-Pillar Socio-Economic Well-Being Inequality Atlas (ABS SEIFA 2021 IRSD Deciles 1–10):</strong> Compare how Australia’s poorest vs most advantaged communities fare across landlord bond confiscation, Victorian per-capita pokies losses, NDIS need &amp; thin-market utilisation, Medicare GP bulk billing, and industrial air-pollution mortality. Read <a href="/dispatches/australia-wellbeing-inequality-atlas-seifa/">Dispatch 19 &rarr;</a> or <a href="/local/">look up your own council &rarr;</a>
+        </div>
+        <section class="stat-ledger" style="margin-top:0.85rem;margin-bottom:1.15rem;" aria-label="SEIFA Inequality Atlas headline metrics">
+          <div class="stat-cell">
+            <div class="stat-k">NSW Landlord Bonds</div>
+            <div class="stat-v is-bad" id="kpi-in-bond">—</div>
+            <div class="stat-sub" id="kpi-in-bond-sub">Loading SEIFA atlas…</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">VIC Pokies / Resident</div>
+            <div class="stat-v is-bad" id="kpi-in-pok">—</div>
+            <div class="stat-sub" id="kpi-in-pok-sub">Dec 1–2 vs Dec 9–10</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">NDIS Inverse Care Law</div>
+            <div class="stat-v is-bad" id="kpi-in-ndis">—</div>
+            <div class="stat-sub" id="kpi-in-ndis-sub">Higher need, lower utilisation</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Medicare Bulk Billing</div>
+            <div class="stat-v is-good" id="kpi-in-bb">—</div>
+            <div class="stat-sub" id="kpi-in-bb-sub">Progressive GP safety net</div>
+          </div>
+        </section>
+        <div class="table-wrap">
+          <table class="almanac-table">
+            <thead>
+              <tr>
+                <th data-tip="ABS SEIFA 2021 Index of Relative Socio-economic Disadvantage (IRSD) national decile (1 = most disadvantaged, 10 = most advantaged).">ABS SEIFA IRSD Decile</th>
+                <th class="num" data-tip="Median % of ending NSW leases with a landlord/agent bond claim (427 postcodes).">NSW Bond Claim %</th>
+                <th class="num" data-tip="Annual Victorian pub &amp; club pokies losses divided by Usual Resident Population (70 VIC councils).">VIC Pokies / Res</th>
+                <th class="num" data-tip="Active NDIS participants as a share of Usual Resident Population (Sep 2026).">NDIS % of Pop</th>
+                <th class="num" data-tip="Mean NDIS Service District plan budget utilisation % (Sep 2026).">NDIS Util %</th>
+                <th class="num" data-tip="Median AIHW GP Bulk Billing rate across councils in this decile (Oct 2026).">GP Bulk Bill %</th>
+                <th class="num" data-tip="Estimated annual premature deaths per 100k from long-range industrial PM2.5 plumes (SA2).">Air Deaths / 100k</th>
+              </tr>
+            </thead>
+            <tbody id="cl-ineq-tbody"></tbody>
           </table>
         </div>
       </section>
@@ -4230,6 +4502,48 @@ copyDir(path.join(SRC, 'styles'), path.join(DIST, 'styles'));
 copyDir(path.join(SRC, 'js'), path.join(DIST, 'js'));
 copyDir(path.join(SRC, 'vendor'), path.join(DIST, 'vendor'));
 
+const LOCAL_BODY = `
+    <div class="wrap desk-main">
+      <header class="ql-wip-cover theme-crosslinks">
+        <div class="ql-wip-art">
+          <img src="/assets/desk-crosslinks-banner.jpg" alt="Woodcut editorial illustration of interconnected Australian public data records" fetchpriority="high">
+        </div>
+        <div class="ql-wip-plate">
+          <h1>My Local Record — Community Well-Being Lookup</h1>
+          <p class="ql-wip-byline"><strong>Unified Local Dossier</strong> &nbsp;·&nbsp; <span id="local-total-n">505</span> Australian Councils Merged Across 6 Official Registers</p>
+          <hr class="ql-wip-rule">
+          <p class="ql-wip-dek">Type any Australian Local Government Area to inspect your community’s ABS SEIFA disadvantage rank, Medicare GP bulk billing, NDIS need &amp; thin-market utilisation, local schools near industrial polluters, Victorian pokies losses, and NSW DA backlogs in one instant report card.</p>
+          <hr class="ql-wip-rule">
+          <div class="ql-wip-foot">
+            <span class="ql-wip-sources">Sources: ABS SEIFA 2021 · AIHW Oct 2026 · NDIA Sep 2026 · ACARA 2026 × NPI · VGCCC FY25 · NSW OnlineDA</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="figure-block" style="padding:1rem 1.15rem;margin-bottom:1.15rem;">
+        <div class="controls-bar" style="margin-bottom:0.65rem;">
+          <input class="ctl-input" id="local-search" type="search" placeholder="Type any Australian council (e.g. Brimbank, Blacktown, Queanbeyan, Mount Isa, Logan, Subiaco)…" style="max-width:560px;flex:1;" aria-label="Search Australian council">
+        </div>
+        <div id="local-matches" style="margin-bottom:0.55rem;"></div>
+        <div class="view-toggle-bar" style="margin:0;">
+          <span class="view-toggle-lbl">Jump to notable communities:</span>
+          <button type="button" class="ctl-btn" data-quick-lga="Brimbank">Brimbank (VIC)</button>
+          <button type="button" class="ctl-btn" data-quick-lga="Blacktown">Blacktown (NSW)</button>
+          <button type="button" class="ctl-btn" data-quick-lga="Mount Isa">Mount Isa (QLD)</button>
+          <button type="button" class="ctl-btn" data-quick-lga="Port Pirie">Port Pirie (SA)</button>
+          <button type="button" class="ctl-btn" data-quick-lga="Queanbeyan">Queanbeyan (NSW)</button>
+          <button type="button" class="ctl-btn" data-quick-lga="Melton">Melton (VIC)</button>
+          <button type="button" class="ctl-btn" data-quick-lga="Logan">Logan (QLD)</button>
+          <button type="button" class="ctl-btn" data-quick-lga="Waverley">Waverley (NSW)</button>
+        </div>
+      </div>
+
+      <div id="local-report">
+        <div class="note-strip">Loading unified 505-council well-being dossier…</div>
+      </div>
+    </div>
+`;
+
 const PAGES = [
   {
     out: 'index.html',
@@ -4313,6 +4627,15 @@ const PAGES = [
     navKey: 'impact',
     body: IMPACT_BODY,
     script: 'desk-impact.js',
+  },
+  {
+    out: 'local/index.html',
+    canonicalPath: '/local/',
+    title: 'My Local Record — Community Well-Being Lookup',
+    description: 'Search any of Australia’s 505 councils for a unified local well-being dossier: ABS SEIFA disadvantage, Medicare GP bulk billing, NDIS need & utilisation, schools near industrial polluters, VIC pokies, and NSW DA waits.',
+    navKey: 'local',
+    body: LOCAL_BODY,
+    script: 'desk-local.js',
   },
   {
     out: 'about/index.html',
