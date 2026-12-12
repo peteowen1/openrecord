@@ -1,5 +1,5 @@
 /* Open Record — Desk 08: Live Cross-Dataset Investigations */
-import { esc, fetchJson, fmtInt, fmtDec, fmtAud, fmtPct, setText, initTabs, sortBy } from './core.js';
+import { esc, fetchJson, fmtInt, fmtDec, fmtAud, fmtPct, setText, initTabs, sortBy, bindSortHeaders } from './core.js';
 
 const LHD_COUNCILS = {
   'Western Sydney': ['Blacktown', 'Parramatta', 'Cumberland', 'The Hills Shire'],
@@ -731,4 +731,176 @@ async function boot() {
   }
 }
 
+/* ── 6. COUNCIL SQUEEZE (409 LGAs: MEDICARE BULK BILLING × NDIS × VIC POKIES) ── */
+let squeezeData = null;
+const squeezeState = {
+  mode: 'all',
+  search: '',
+  sortKey: 'desert_score',
+  sortDir: 'desc',
+};
+
+function renderSqueeze() {
+  const tbody = document.getElementById('cl-sq-tbody');
+  if (!tbody) return;
+  if (!squeezeData) {
+    tbody.innerHTML = '<tr><td colspan="6" style="color:var(--ink-muted)">Loading 409-council cross-join…</td></tr>';
+    return;
+  }
+  let rows = squeezeState.mode === 'vic' ? squeezeData.vic_triple || [] : squeezeData.councils || [];
+  if (squeezeState.mode === 'deserts') rows = rows.filter((r) => r.regime === 'Double Access Desert');
+  else if (squeezeState.mode === 'growth') rows = rows.filter((r) => r.regime === 'High-Growth Outer Corridor');
+
+  const q = squeezeState.search.trim().toLowerCase();
+  if (q) rows = rows.filter((r) => `${r.lga} ${r.state} ${r.ndis_district || ''} ${r.regime}`.toLowerCase().includes(q));
+
+  const sorted = sortBy(rows, squeezeState.sortKey, squeezeState.sortDir);
+  setText('cl-sq-count', `Showing ${fmtInt(Math.min(sorted.length, 250))} of ${fmtInt(rows.length)} joined councils`);
+
+  if (!sorted.length) {
+    tbody.innerHTML = '<tr><td colspan="6" style="color:var(--ink-muted)">No councils match this filter.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = sorted
+    .slice(0, 250)
+    .map((c) => {
+      const regCol = c.regime === 'Double Access Desert' ? '#96281B' : c.regime === 'High-Growth Outer Corridor' ? '#C47D2C' : '#586B85';
+      return `<tr>
+        <td>
+          <span class="cell-primary">${esc(c.lga)} (${esc(c.state)})</span>
+          <span class="cell-sub"><span style="color:${regCol};font-weight:600">${esc(c.regime)}</span> · ${esc(c.ndis_district || '')}</span>
+        </td>
+        <td class="num cell-mono" style="${c.bb_rate_pct < 75 ? 'color:var(--bad);font-weight:700' : ''}">${fmtPct(c.bb_rate_pct, 1)}</td>
+        <td class="num cell-mono" style="${c.ndis_util_pct != null && c.ndis_util_pct <= 70 ? 'color:var(--bad);font-weight:700' : ''}">${c.ndis_util_pct != null ? fmtPct(c.ndis_util_pct, 0) : '—'}</td>
+        <td class="num cell-mono" style="${c.ndis_growth_5yr_pct >= 70 ? 'color:var(--bad);font-weight:700' : ''}">${c.ndis_growth_5yr_pct != null ? `+${c.ndis_growth_5yr_pct.toFixed(1)}%` : '—'}</td>
+        <td class="num cell-mono">${fmtInt(c.ndis_participants)}</td>
+        <td class="num cell-mono" style="${c.pokies_loss_aud >= 90e6 ? 'color:var(--bad);font-weight:700' : 'color:var(--ink-muted)'}">${c.pokies_loss_aud ? fmtAud(c.pokies_loss_aud) : '—'}</td>
+      </tr>`;
+    })
+    .join('');
+}
+
+/* ── 7. ALL-AUSTRALIA SCHOOLS 2026 (9,784 SCHOOLS) × NPI POLLUTION & ICSEA SEGREGATION ── */
+let natSchData = null;
+const natSchState = {
+  stateFilter: 'ALL',
+  sectorFilter: 'ALL',
+  search: '',
+  sortKey: 'pm25_10km_t',
+  sortDir: 'desc',
+};
+
+function renderNatSchools() {
+  const tbody = document.getElementById('cl-ns-tbody');
+  if (!tbody) return;
+  if (!natSchData) {
+    tbody.innerHTML = '<tr><td colspan="6" style="color:var(--ink-muted)">Loading ACARA 2026 National Schools dataset…</td></tr>';
+    return;
+  }
+  let rows = natSchData.exposed_schools || [];
+  if (natSchState.stateFilter !== 'ALL') rows = rows.filter((r) => r.state === natSchState.stateFilter);
+  if (natSchState.sectorFilter !== 'ALL') rows = rows.filter((r) => r.sector === natSchState.sectorFilter);
+  const q = natSchState.search.trim().toLowerCase();
+  if (q) rows = rows.filter((r) => `${r.name} ${r.suburb} ${r.state} ${r.lga} ${r.nearest_fac} ${r.sector}`.toLowerCase().includes(q));
+
+  const sorted = sortBy(rows, natSchState.sortKey, natSchState.sortDir);
+  setText('cl-ns-count', `Showing ${fmtInt(Math.min(sorted.length, 250))} of ${fmtInt(rows.length)} exposed schools (Top 350 nationally)`);
+
+  if (!sorted.length) {
+    tbody.innerHTML = '<tr><td colspan="6" style="color:var(--ink-muted)">No exposed schools match this filter.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = sorted
+    .slice(0, 250)
+    .map((s) => `<tr>
+      <td>
+        <span class="cell-primary">${esc(s.name)} (${esc(s.state)})</span>
+        <span class="cell-sub">${esc(s.sector)} · ${esc(s.suburb)} (${esc(s.lga)}) · ${esc(s.nearest_fac)} (${s.nearest_km} km)</span>
+      </td>
+      <td class="num cell-mono">${fmtInt(s.enrol)}</td>
+      <td class="num cell-mono" style="${s.icsea != null && s.icsea < 900 ? 'color:var(--bad);font-weight:700' : ''}">${s.icsea != null ? fmtInt(s.icsea) : '—'}</td>
+      <td class="num cell-mono">${s.nearest_km != null ? `${s.nearest_km.toFixed(1)} km` : '—'}</td>
+      <td class="num cell-mono"><strong>${s.pm25_10km_t.toFixed(1)} t</strong></td>
+      <td class="num cell-mono" style="${s.lead_10km_kg >= 1000 ? 'color:var(--bad);font-weight:700' : 'color:var(--ink-muted)'}">${s.lead_10km_kg >= 1000 ? `${(s.lead_10km_kg / 1000).toFixed(1)} t Pb` : `${fmtInt(Math.round(s.lead_10km_kg))} kg`}</td>
+    </tr>`)
+    .join('');
+}
+
+async function bootExtraCrosslinks() {
+  document.querySelectorAll('[data-sq-mode]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const m = btn.dataset.sqMode;
+      squeezeState.mode = m;
+      if (m === 'growth') {
+        squeezeState.sortKey = 'ndis_growth_5yr_pct';
+        squeezeState.sortDir = 'desc';
+      } else if (m === 'vic') {
+        squeezeState.sortKey = 'pokies_loss_aud';
+        squeezeState.sortDir = 'desc';
+      } else {
+        squeezeState.sortKey = 'desert_score';
+        squeezeState.sortDir = 'desc';
+      }
+      document.querySelectorAll('[data-sq-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderSqueeze();
+    });
+  });
+  document.getElementById('cl-sq-search')?.addEventListener('input', (e) => {
+    squeezeState.search = e.target.value;
+    renderSqueeze();
+  });
+  const sqTbl = document.getElementById('cl-sq-table');
+  if (sqTbl) bindSortHeaders(sqTbl, squeezeState, () => renderSqueeze());
+
+  document.getElementById('cl-ns-search')?.addEventListener('input', (e) => {
+    natSchState.search = e.target.value;
+    renderNatSchools();
+  });
+  document.getElementById('cl-ns-state')?.addEventListener('change', (e) => {
+    natSchState.stateFilter = e.target.value;
+    renderNatSchools();
+  });
+  document.getElementById('cl-ns-sector')?.addEventListener('change', (e) => {
+    natSchState.sectorFilter = e.target.value;
+    renderNatSchools();
+  });
+  const nsTbl = document.getElementById('cl-ns-table');
+  if (nsTbl) bindSortHeaders(nsTbl, natSchState, () => renderNatSchools());
+
+  const [sq, ns] = await Promise.all([
+    fetchJson('aushealth/council_squeeze_index.json').catch(() => null),
+    fetchJson('ausenv/national_schools_2026.json').catch(() => null),
+  ]);
+  squeezeData = sq;
+  natSchData = ns;
+
+  if (sq?.summary) {
+    const s = sq.summary;
+    setText('kpi-sq-n', fmtInt(s.councils_joined));
+    setText('kpi-sq-n-sub', `${fmtInt(s.vic_triple_joined)} VIC triple-joined w/ pokies`);
+    setText('kpi-sq-des', `${fmtInt(s.double_desert_count)} LGAs`);
+    setText('kpi-sq-des-sub', `${fmtInt(s.double_desert_ndis_ppl)} NDIS ppl (<75% BB & ≤71% util)`);
+    setText('kpi-sq-grw', `${fmtInt(s.growth_corridor_count)} LGAs`);
+    setText('kpi-sq-grw-sub', `${fmtInt(s.growth_corridor_ndis_ppl)} NDIS ppl (+65–125% 5yr)`);
+    setText('kpi-sq-rho', `ρ = +${s.rho_vic_pokies_vs_ndis_growth.toFixed(2)}`);
+    setText('kpi-sq-rho-sub', `VIC pokies/EGM vs 5-yr NDIS growth`);
+    renderSqueeze();
+  }
+  if (ns?.summary) {
+    const s = ns.summary;
+    setText('kpi-ns-exp', fmtInt(s.exposed10_students));
+    setText('kpi-ns-exp-sub', `${fmtInt(s.exposed10_schools)} schools within 10 km (${fmtInt(s.exposed5_students)} within 5 km)`);
+    setText('kpi-ns-gap', `${s.icsea_exposure_ratio}×`);
+    setText('kpi-ns-gap-sub', `ICSEA <900 (${fmtPct(s.icsea_low_exposed_pct, 1)}) vs 1100+ (${fmtPct(s.icsea_high_exposed_pct, 1)})`);
+    setText('kpi-ns-gov', fmtPct(s.gov_share_bot_sea_pct, 1));
+    setText('kpi-ns-gov-sub', `Bottom-SEA & ${fmtPct(s.gov_share_indig_pct, 1)} Indigenous kids in Gov schools`);
+    setText('kpi-ns-tot', fmtInt(s.total_schools));
+    setText('kpi-ns-tot-sub', `${(s.total_students / 1e6).toFixed(2)}M Australian students (ACARA 2026)`);
+    renderNatSchools();
+  }
+}
+
 boot();
+bootExtraCrosslinks();
