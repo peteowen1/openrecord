@@ -1,8 +1,110 @@
-/* Open Record — My Local Record: Unified 505-Council Community Well-Being Dossier */
+/* Open Record — My Local Record: Unified 519-Council Community Well-Being Dossier + Interactive Map */
 import { esc, fetchJson, fmtInt, fmtDec, fmtAud, fmtPct, setText } from './core.js';
 
 let dossier = null;
 let selectedKey = null;
+
+// Interactive Australia Map handles (Leaflet)
+let localMap = null;
+let baseTileLayer = null;
+let labelTileLayer = null;
+let markersLayer = null;
+let highlightLayer = null;
+let mapMetric = 'seifa'; // 'seifa' | 'cra' | 'bb' | 'ndis_u' | 'ed' | 'fv'
+
+const ZOOM_PRESETS = {
+  all: { center: [-27.8, 134.5], zoom: 4 },
+  nsw: { center: [-33.6, 150.6], zoom: 7 },
+  vic: { center: [-37.6, 144.9], zoom: 7 },
+  qld: { center: [-26.8, 152.5], zoom: 7 },
+  sa: { center: [-34.2, 138.4], zoom: 7 },
+  wa: { center: [-31.9, 116.0], zoom: 7 },
+  tas_nt: { center: [-42.0, 146.6], zoom: 7 },
+};
+
+const METRIC_META = {
+  seifa: {
+    label: 'ABS SEIFA Disadvantage (Decile 1–10)',
+    legend: [
+      ['#96281B', 'Dec 1–2 (Most Disadv.)'],
+      ['#C85A32', 'Dec 3–4'],
+      ['#D9A441', 'Dec 5–6'],
+      ['#586B85', 'Dec 7–8'],
+      ['#1F6B4E', 'Dec 9–10 (Most Adv.)'],
+    ],
+    color: (c) => (!c.decile ? '#9A9386' : c.decile <= 2 ? '#96281B' : c.decile <= 4 ? '#C85A32' : c.decile <= 6 ? '#D9A441' : c.decile <= 8 ? '#586B85' : '#1F6B4E'),
+    valText: (c) => (c.decile ? `SEIFA Decile ${c.decile}/10 (IRSD ${fmtDec(c.irsd, 0)})` : 'SEIFA unranked'),
+  },
+  cra: {
+    label: 'DSS Rent Assistance (% of Residents, Sep 2026)',
+    legend: [
+      ['#1F6B4E', '< 4%'],
+      ['#586B85', '4–6.5%'],
+      ['#D9A441', '6.5–9%'],
+      ['#C85A32', '9–11.5%'],
+      ['#96281B', '11.5%+'],
+    ],
+    color: (c) => (c.cra_pct == null ? '#9A9386' : c.cra_pct >= 11.5 ? '#96281B' : c.cra_pct >= 9.0 ? '#C85A32' : c.cra_pct >= 6.5 ? '#D9A441' : c.cra_pct >= 4.0 ? '#586B85' : '#1F6B4E'),
+    valText: (c) => (c.cra_pct != null ? `${fmtDec(c.cra_pct, 1)}% CRA (${fmtInt(c.cra || 0)} ppl) · JS ${fmtDec(c.js_pct || 0, 1)}%` : 'DSS not mapped'),
+  },
+  bb: {
+    label: 'AIHW Medicare GP Bulk Billing (%, Oct 2026)',
+    legend: [
+      ['#96281B', '< 72%'],
+      ['#C85A32', '72–80%'],
+      ['#D9A441', '80–88%'],
+      ['#586B85', '88–94%'],
+      ['#1F6B4E', '94%+'],
+    ],
+    color: (c) => (c.bb == null ? '#9A9386' : c.bb < 72 ? '#96281B' : c.bb < 80 ? '#C85A32' : c.bb < 88 ? '#D9A441' : c.bb < 94 ? '#586B85' : '#1F6B4E'),
+    valText: (c) => (c.bb != null ? `${fmtPct(c.bb, 1)} bulk billed` : 'Not in AIHW LGA table'),
+  },
+  ndis_u: {
+    label: 'NDIS Plan Budget Utilisation (%, Sep 2026)',
+    legend: [
+      ['#96281B', '≤ 67% (Thin Market)'],
+      ['#C85A32', '68–71%'],
+      ['#D9A441', '72–74%'],
+      ['#586B85', '75–77%'],
+      ['#1F6B4E', '78%+'],
+    ],
+    color: (c) => (c.ndis_u == null ? '#9A9386' : c.ndis_u <= 67 ? '#96281B' : c.ndis_u <= 71 ? '#C85A32' : c.ndis_u <= 74 ? '#D9A441' : c.ndis_u <= 77 ? '#586B85' : '#1F6B4E'),
+    valText: (c) => (c.ndis_u != null ? `${fmtPct(c.ndis_u, 0)} util · ${fmtDec(c.ndis_pct || 0, 2)}% pop on NDIS` : 'Below NDIA LGA threshold'),
+  },
+  ed: {
+    label: 'Nearest Public Hospital ED ≤ 4h (%)',
+    legend: [
+      ['#96281B', '< 50%'],
+      ['#C85A32', '50–62%'],
+      ['#D9A441', '62–72%'],
+      ['#586B85', '72–82%'],
+      ['#1F6B4E', '82%+'],
+    ],
+    color: (c) => (c.h_ed4h == null ? '#9A9386' : c.h_ed4h < 50 ? '#96281B' : c.h_ed4h < 62 ? '#C85A32' : c.h_ed4h < 72 ? '#D9A441' : c.h_ed4h < 82 ? '#586B85' : '#1F6B4E'),
+    valText: (c) => (c.h_ed4h != null ? `${c.h_ed4h}% ED ≤4h · ${c.h_name} (${c.h_km} km)` : 'No ED hospital within 250 km'),
+  },
+  fv: {
+    label: 'Family & Domestic Violence Rate (NSW BOCSAR & VIC CSA, Within-State Tiers)',
+    legend: [
+      ['#1F6B4E', 'Low (< 0.7× state)'],
+      ['#586B85', '0.7–1.0× state'],
+      ['#D9A441', '1.0–1.5× state'],
+      ['#C85A32', '1.5–2.2× state'],
+      ['#96281B', '2.2×+ state rate'],
+    ],
+    color: (c) => {
+      if (c.fv_rate == null) return '#C9C2B6';
+      const base = c.fv_type === 'nsw_dv' ? 458.1 : 1423.5;
+      const r = c.fv_rate / base;
+      return r >= 2.2 ? '#96281B' : r >= 1.5 ? '#C85A32' : r >= 1.0 ? '#D9A441' : r >= 0.7 ? '#586B85' : '#1F6B4E';
+    },
+    valText: (c) => {
+      if (c.fv_rate == null) return 'Only NSW & VIC LGA tables loaded';
+      const lbl = c.fv_type === 'nsw_dv' ? 'NSW DV assaults/100k' : 'VIC family incidents/100k';
+      return `${fmtDec(c.fv_rate, 1)} ${lbl} (${fmtInt(c.fv_cnt)} inc)`;
+    },
+  },
+};
 
 function councilKey(c) {
   return `${c.state}|${c.lga}`;
@@ -15,12 +117,151 @@ function decileBadge(dec) {
   return `<span style="display:inline-block;padding:0.14rem 0.5rem;font-family:var(--font-meta);font-size:0.74rem;font-weight:700;color:#fff;background:${col};">Decile ${dec}/10 · ${lbl}</span>`;
 }
 
-function renderDossier(c) {
+function applyBasemap() {
+  if (!localMap || !window.L) return;
+  const L = window.L;
+  const dark = document.documentElement.dataset.theme === 'dark';
+  const baseUrl = dark
+    ? 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}'
+    : 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}';
+  const refUrl = dark
+    ? 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}'
+    : 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}';
+
+  if (baseTileLayer) localMap.removeLayer(baseTileLayer);
+  if (labelTileLayer) localMap.removeLayer(labelTileLayer);
+
+  baseTileLayer = L.tileLayer(baseUrl, { maxZoom: 14, keepBuffer: 0, attribution: 'Tiles &copy; Esri' }).addTo(localMap);
+  labelTileLayer = L.tileLayer(refUrl, { maxZoom: 14, pane: 'labelPane', opacity: 0.85, keepBuffer: 0, updateWhenZooming: false, updateWhenIdle: true }).addTo(localMap);
+}
+
+function renderMapLegend() {
+  const el = document.getElementById('local-map-legend');
+  if (!el) return;
+  const meta = METRIC_META[mapMetric];
+  const note = mapMetric === 'fv' ? '<span style="opacity:0.78"> · NSW BOCSAR criminal DV assaults &amp; VIC CSA police family incidents scored strictly within each state</span>' : '';
+  el.innerHTML = `<span class="env-leg-group"><strong>${esc(meta.label)}:</strong> ${meta.legend
+    .map(([col, lbl]) => `<span><span class="env-leg-swatch" style="background:${col}"></span>${esc(lbl)}</span>`)
+    .join('')}${note}</span>`;
+}
+
+function highlightSelectedOnMap(c, pan = false) {
+  if (!localMap || !highlightLayer || !window.L) return;
+  highlightLayer.clearLayers();
+  if (!c || c.lat == null || c.lon == null) return;
+  const L = window.L;
+  const r = Math.max(7, Math.min(14, 4.5 + Math.log10(Math.max(1000, c.pop || 5000)) * 1.4));
+  L.circleMarker([c.lat, c.lon], {
+    pane: 'highlightPane',
+    radius: r + 3.5,
+    color: '#132A4A',
+    weight: 2.6,
+    fillColor: '#132A4A',
+    fillOpacity: 0.14,
+    interactive: false,
+  }).addTo(highlightLayer);
+  if (pan) {
+    const z = Math.max(localMap.getZoom(), 7);
+    localMap.setView([c.lat, c.lon], z, { animate: false });
+  }
+}
+
+function renderMapMarkers() {
+  if (!localMap || !markersLayer || !dossier || !window.L) return;
+  const L = window.L;
+  markersLayer.clearLayers();
+  const meta = METRIC_META[mapMetric];
+
+  const sorted = [...dossier.councils]
+    .filter((c) => c.lat != null && c.lon != null)
+    .sort((a, b) => (b.pop || 0) - (a.pop || 0));
+
+  for (const c of sorted) {
+    const hasVal = mapMetric !== 'fv' || c.fv_rate != null;
+    const baseR = Math.max(4.0, Math.min(11.5, 2.2 + Math.log10(Math.max(800, c.pop || 1000)) * 1.35));
+    const col = meta.color(c);
+    const m = L.circleMarker([c.lat, c.lon], {
+      pane: 'markerPane',
+      radius: hasVal ? baseR : 3.2,
+      color: '#FAF7F0',
+      weight: hasVal ? 1.0 : 0.5,
+      fillColor: col,
+      fillOpacity: hasVal ? 0.84 : 0.26,
+    });
+    m.bindTooltip(
+      `<strong>${esc(c.lga)} (${esc(c.state)})</strong><br>${esc(meta.valText(c))}<br><span style="opacity:0.75">Pop ${fmtInt(c.pop)} · Click for 10-register report</span>`,
+      { direction: 'top', offset: [0, -4], opacity: 0.96 }
+    );
+    m.on('click', () => {
+      const inp = document.getElementById('local-search');
+      if (inp) inp.value = c.lga;
+      const matches = document.getElementById('local-matches');
+      if (matches) matches.innerHTML = '';
+      renderDossier(c, false);
+      document.getElementById('local-report')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+    m.addTo(markersLayer);
+  }
+  renderMapLegend();
+  const active = dossier.councils.find((x) => councilKey(x) === selectedKey);
+  if (active) highlightSelectedOnMap(active, false);
+}
+
+function initLocalMap() {
+  const host = document.getElementById('local-council-map');
+  if (!host || !window.L || localMap) return;
+  const L = window.L;
+  localMap = L.map(host, {
+    center: ZOOM_PRESETS.all.center,
+    zoom: ZOOM_PRESETS.all.zoom,
+    minZoom: 3,
+    maxZoom: 13,
+    scrollWheelZoom: false,
+    zoomAnimation: false,
+    fadeAnimation: false,
+    zoomControl: true,
+  });
+  if (localMap.attributionControl) localMap.attributionControl.setPrefix('Leaflet');
+
+  localMap.createPane('markerPane');
+  localMap.getPane('markerPane').style.zIndex = 415;
+  localMap.createPane('labelPane');
+  localMap.getPane('labelPane').style.zIndex = 425;
+  localMap.getPane('labelPane').style.pointerEvents = 'none';
+  localMap.createPane('highlightPane');
+  localMap.getPane('highlightPane').style.zIndex = 440;
+  localMap.getPane('highlightPane').style.pointerEvents = 'none';
+
+  applyBasemap();
+  markersLayer = L.layerGroup().addTo(localMap);
+  highlightLayer = L.layerGroup().addTo(localMap);
+
+  const obs = new MutationObserver(() => applyBasemap());
+  obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  document.querySelectorAll('[data-local-metric]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      mapMetric = btn.dataset.localMetric;
+      document.querySelectorAll('[data-local-metric]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderMapMarkers();
+    });
+  });
+
+  document.querySelectorAll('[data-local-zoom]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const p = ZOOM_PRESETS[btn.dataset.localZoom];
+      if (p) localMap.setView(p.center, p.zoom, { animate: false });
+    });
+  });
+}
+
+function renderDossier(c, panMap = false) {
   const host = document.getElementById('local-report');
   if (!host || !c) return;
   selectedKey = councilKey(c);
+  highlightSelectedOnMap(c, panMap);
 
-  // Sync URL query param (?q=...) without reloading
+  // Sync URL query param (?lga=...&state=...) without reloading
   try {
     const u = new URL(window.location.href);
     u.searchParams.set('lga', c.lga);
@@ -34,9 +275,16 @@ function renderDossier(c) {
   const pokTone = (c.pok_pc || 0) >= 600 ? 'is-bad' : (c.pok_pc || 0) > 0 ? 'is-accent' : '';
   const edTone = c.h_ed4h != null ? (c.h_ed4h < 55 ? 'is-bad' : c.h_ed4h >= 75 ? 'is-good' : 'is-accent') : '';
   const jsTone = (c.js_pct || 0) >= 6.0 ? 'is-bad' : '';
+  const fvBase = c.fv_type === 'nsw_dv' ? 458.1 : 1423.5;
+  const fvRatio = c.fv_rate != null ? c.fv_rate / fvBase : null;
+  const fvTone = fvRatio != null ? (fvRatio >= 1.5 ? 'is-bad' : fvRatio <= 0.75 ? 'is-good' : 'is-accent') : '';
 
   // Build plain-English flags for this community
   const flags = [];
+  if (c.fv_rate != null && fvRatio >= 1.5) {
+    const lbl = c.fv_type === 'nsw_dv' ? 'NSW BOCSAR DV criminal assault rate' : 'VIC CSA police-attended family violence rate';
+    flags.push(`<strong>Elevated Family Violence Pressure (Jun 2026):</strong> ${lbl} sits at <strong>${fmtDec(c.fv_rate, 1)}/100k</strong> (${fmtDec(fvRatio, 1)}× state average, ${fmtInt(c.fv_cnt)} incidents${c.fv_kids ? `, including ${fmtInt(c.fv_kids)} children aged 0–17` : ''}).`);
+  }
   if (c.bb != null && c.bb < 75 && c.ndis_u != null && c.ndis_u <= 71) {
     flags.push(`<strong>Double Access Desert:</strong> Faces both low GP bulk billing (${fmtPct(c.bb, 1)}) and thin-market NDIS plan utilisation (${fmtPct(c.ndis_u, 0)}).`);
   }
@@ -67,6 +315,39 @@ function renderDossier(c) {
     .filter((x) => x.state === c.state && councilKey(x) !== selectedKey && Math.abs((x.decile || 5) - (c.decile || 5)) <= 1)
     .sort((a, b) => Math.abs(a.pop - c.pop) - Math.abs(b.pop - c.pop))
     .slice(0, 6);
+
+  const fvCell = c.fv_rate != null
+    ? `<div class="stat-cell">
+        <div class="stat-k">${c.fv_type === 'nsw_dv' ? 'NSW DV Assaults (Jun 2026)' : 'VIC Family Violence (Jun 2026)'}</div>
+        <div class="stat-v ${fvTone}">${fmtDec(c.fv_rate, 0)} / 100k</div>
+        <div class="stat-sub">${fmtInt(c.fv_cnt)} inc · ${c.fv_type === 'nsw_dv'
+          ? `5y: ${typeof c.fv_chg === 'number' ? (c.fv_chg >= 0 ? '+' : '') + fmtDec(c.fv_chg, 1) + '%/yr' : esc(String(c.fv_chg || 'Stable'))}`
+          : `4y: ${c.fv_chg != null ? (c.fv_chg >= 0 ? '+' : '') + fmtDec(c.fv_chg, 1) + '%' : '—'}${c.fv_kids ? ` · ${fmtInt(c.fv_kids)} kids` : ''}`
+        }</div>
+      </div>`
+    : `<div class="stat-cell">
+        <div class="stat-k">SEIFA National Rank</div>
+        <div class="stat-v">Decile ${c.decile || '—'}</div>
+        <div class="stat-sub">IRSD ${fmtDec(c.irsd, 1)} · 1 = most disadvantaged, 10 = most advantaged</div>
+      </div>`;
+
+  const stateCard = c.pok_aud
+    ? `<div class="stat-cell">
+        <div class="stat-k">VIC Pokies Loss / Resident</div>
+        <div class="stat-v ${pokTone}">${fmtAud(c.pok_pc)}/yr</div>
+        <div class="stat-sub">${fmtAud(c.pok_aud)} total across ${fmtInt(c.pok_egms)} machines (FY25)</div>
+      </div>`
+    : c.da_days
+    ? `<div class="stat-cell">
+        <div class="stat-k">NSW Council DA Speed</div>
+        <div class="stat-v">${fmtInt(c.da_days)} days</div>
+        <div class="stat-sub">Median determination · ${fmtInt(c.da_bk || 0)} backlog dwellings</div>
+      </div>`
+    : `<div class="stat-cell">
+        <div class="stat-k">DSP &amp; Age Pension (DSS)</div>
+        <div class="stat-v">${c.dsp_pct != null ? `${fmtDec(c.dsp_pct, 1)}% DSP` : '—'}</div>
+        <div class="stat-sub">${c.age_pct != null ? `Age Pension: ${fmtDec(c.age_pct, 1)}% of residents (Sep 2026)` : 'DSS Sep 2026 not mapped'}</div>
+      </div>`;
 
   host.innerHTML = `
     <div class="figure-block" style="padding:1.25rem 1.35rem;margin-bottom:1.25rem;">
@@ -106,34 +387,15 @@ function renderDossier(c) {
         <div class="stat-cell">
           <div class="stat-k">Rent Assistance &amp; JobSeeker</div>
           <div class="stat-v ${jsTone}">${c.cra_pct != null ? `${fmtDec(c.cra_pct, 1)}% CRA` : '—'}</div>
-          <div class="stat-sub">${c.cra != null ? `${fmtInt(c.cra)} CRA · JobSeeker ${fmtDec(c.js_pct || 0, 1)}% (${fmtInt(c.js || 0)})` : 'DSS Sep 2026 not mapped'}</div>
+          <div class="stat-sub">${c.cra != null ? `${fmtInt(c.cra)} CRA · JS ${fmtDec(c.js_pct || 0, 1)}% · DSP ${fmtDec(c.dsp_pct || 0, 1)}%` : 'DSS Sep 2026 not mapped'}</div>
         </div>
-        <div class="stat-cell">
-          <div class="stat-k">DSP &amp; Age Pension (DSS)</div>
-          <div class="stat-v">${c.dsp_pct != null ? `${fmtDec(c.dsp_pct, 1)}% DSP` : '—'}</div>
-          <div class="stat-sub">${c.age_pct != null ? `Age Pension: ${fmtDec(c.age_pct, 1)}% of residents (Sep 2026)` : 'DSS Sep 2026 not mapped'}</div>
-        </div>
+        ${fvCell}
         <div class="stat-cell">
           <div class="stat-k">Federal MP (FY26 IPEA)</div>
           <div class="stat-v">${c.mp_aud ? fmtAud(c.mp_aud) : '—'}</div>
           <div class="stat-sub">${c.mp_n ? `${esc(c.mp_n)} (${esc(c.elec)}) · Print ${fmtAud(c.mp_pr || 0)}` : 'Electorate MP not matched'}</div>
         </div>
-        ${c.pok_aud ? `
-        <div class="stat-cell">
-          <div class="stat-k">VIC Pokies Loss / Resident</div>
-          <div class="stat-v ${pokTone}">${fmtAud(c.pok_pc)}/yr</div>
-          <div class="stat-sub">${fmtAud(c.pok_aud)} total across ${fmtInt(c.pok_egms)} machines (FY25)</div>
-        </div>` : c.da_days ? `
-        <div class="stat-cell">
-          <div class="stat-k">NSW Council DA Speed</div>
-          <div class="stat-v">${fmtInt(c.da_days)} days</div>
-          <div class="stat-sub">Median determination · ${fmtInt(c.da_bk || 0)} backlog dwellings</div>
-        </div>` : `
-        <div class="stat-cell">
-          <div class="stat-k">SEIFA National Rank</div>
-          <div class="stat-v">Decile ${c.decile || '—'}</div>
-          <div class="stat-sub">IRSD ${fmtDec(c.irsd, 1)} · 1 = most disadvantaged, 10 = most advantaged</div>
-        </div>`}
+        ${stateCard}
       </section>
 
       <div class="note-strip" style="margin-bottom:0.9rem;">
@@ -144,6 +406,7 @@ function renderDossier(c) {
         <a href="/health/">Hospitals &amp; Bulk Billing &rarr;</a>
         <a href="/health/#ndis">NDIS Thin Markets &rarr;</a>
         <a href="/cost/#welfare">DSS Welfare &amp; Rent Assistance &rarr;</a>
+        <a href="/crosslinks/#safety">NSW &amp; VIC Family Violence &rarr;</a>
         <a href="/spend/#mp-expenses">Federal MP Expenses &rarr;</a>
         <a href="/crosslinks/#schools-national">All-Australia Schools × Pollution &rarr;</a>
         ${c.state === 'VIC' ? '<a href="/cost/#pokies">Victoria Pokies Register &rarr;</a>' : ''}
@@ -154,7 +417,7 @@ function renderDossier(c) {
     ${peers.length ? `
     <div class="figure-block" style="padding:1rem 1.15rem;">
       <h3 style="font-family:var(--font-serif);font-size:1.15rem;margin:0 0 0.35rem;">Compare Similar ${esc(c.state)} Councils (Matching SEIFA Band)</h3>
-      <p style="font-size:0.86rem;color:var(--ink-muted);margin:0 0 0.75rem;">Click any peer council below to inspect its full well-being report card.</p>
+      <p style="font-size:0.86rem;color:var(--ink-muted);margin:0 0 0.75rem;">Click any peer council below to inspect its full well-being report card and pan the map.</p>
       <div class="table-wrap">
         <table class="almanac-table">
           <thead>
@@ -162,7 +425,7 @@ function renderDossier(c) {
               <th>Council (LGA)</th>
               <th class="num">SEIFA Decile</th>
               <th class="num">GP Bulk Bill</th>
-              <th class="num">NDIS % Pop</th>
+              <th class="num">Rent Assist %</th>
               <th class="num">NDIS Util</th>
               <th class="num">10km School Kids</th>
             </tr>
@@ -172,7 +435,7 @@ function renderDossier(c) {
               <td><span class="cell-primary">${esc(p.lga)}</span><span class="cell-sub">Pop ${fmtInt(p.pop)}</span></td>
               <td class="num cell-mono">${p.decile}/10</td>
               <td class="num cell-mono">${p.bb != null ? fmtPct(p.bb, 1) : '—'}</td>
-              <td class="num cell-mono">${p.ndis_pct != null ? `${fmtDec(p.ndis_pct, 2)}%` : '—'}</td>
+              <td class="num cell-mono">${p.cra_pct != null ? `${fmtDec(p.cra_pct, 1)}%` : '—'}</td>
               <td class="num cell-mono">${p.ndis_u != null ? fmtPct(p.ndis_u, 0) : '—'}</td>
               <td class="num cell-mono">${p.sch_kids ? fmtInt(p.sch_kids) : '0'}</td>
             </tr>`).join('')}
@@ -188,8 +451,8 @@ function renderDossier(c) {
       if (hit) {
         const inp = document.getElementById('local-search');
         if (inp) inp.value = hit.lga;
-        renderDossier(hit);
-        window.scrollTo({ top: 180, behavior: 'smooth' });
+        renderDossier(hit, true);
+        window.scrollTo({ top: 160, behavior: 'smooth' });
       }
     });
   });
@@ -204,10 +467,10 @@ function renderMatches(query) {
     return;
   }
   const hits = dossier.councils
-    .filter((c) => `${c.lga} ${c.state} ${c.ndis_dist || ''}`.toLowerCase().includes(q))
+    .filter((c) => `${c.lga} ${c.state} ${c.ndis_dist || ''} ${c.elec || ''}`.toLowerCase().includes(q))
     .slice(0, 12);
   if (!hits.length) {
-    list.innerHTML = `<div style="padding:0.55rem 0.75rem;color:var(--ink-muted);font-size:0.86rem;">No matching council found for “${esc(query)}”. Try a council name like Brimbank, Blacktown, Logan, Mount Isa, or Queanbeyan.</div>`;
+    list.innerHTML = `<div style="padding:0.55rem 0.75rem;color:var(--ink-muted);font-size:0.86rem;">No matching council found for “${esc(query)}”. Try Brimbank, Latrobe, Blacktown, Tamworth, Whyalla, or Mount Isa.</div>`;
     return;
   }
   list.innerHTML = hits
@@ -224,7 +487,7 @@ function renderMatches(query) {
         const inp = document.getElementById('local-search');
         if (inp) inp.value = hit.lga;
         list.innerHTML = '';
-        renderDossier(hit);
+        renderDossier(hit, true);
       }
     });
   });
@@ -232,8 +495,9 @@ function renderMatches(query) {
 
 async function boot() {
   try {
-    dossier = await fetchJson('aushealth/local_wellbeing_dossier_v2.json');
+    dossier = await fetchJson('aushealth/local_wellbeing_dossier_v3.json');
     setText('local-total-n', fmtInt(dossier.count));
+    initLocalMap();
 
     const inp = document.getElementById('local-search');
     inp?.addEventListener('input', (e) => renderMatches(e.target.value));
@@ -244,7 +508,7 @@ async function boot() {
         const hit = dossier.councils.find((c) => c.lga.toLowerCase() === q) || dossier.councils.find((c) => `${c.lga} ${c.state}`.toLowerCase().includes(q));
         if (hit) {
           document.getElementById('local-matches').innerHTML = '';
-          renderDossier(hit);
+          renderDossier(hit, true);
         }
       }
     });
@@ -256,7 +520,7 @@ async function boot() {
         if (hit) {
           if (inp) inp.value = hit.lga;
           document.getElementById('local-matches').innerHTML = '';
-          renderDossier(hit);
+          renderDossier(hit, true);
         }
       });
     });
@@ -273,9 +537,10 @@ async function boot() {
       if (inp && initial) inp.value = initial.lga;
     }
     if (!initial) {
-      initial = dossier.councils.find((c) => c.lga === 'Brimbank') || dossier.councils[0];
+      initial = dossier.councils.find((c) => c.lga.toLowerCase().includes('latrobe') && c.state === 'VIC') || dossier.councils[0];
     }
-    renderDossier(initial);
+    renderDossier(initial, false);
+    renderMapMarkers();
   } catch (err) {
     const host = document.getElementById('local-report');
     if (host) host.innerHTML = `<div class="note-strip">Failed to load Local Community Well-Being Dossier: ${esc(err.message)}</div>`;

@@ -233,3 +233,32 @@ Join that against Victoria's VGCCC pokies register:
 Pokies loss per resident correlates ρ = +0.53 with Rent Assistance % and ρ = +0.49 with JobSeeker %!
 
 Search all 547 councils & 150 federal electorates live — or look up your own council's complete 9-register Well-Being Report Card (Hospital ED, Bulk Billing, NDIS, DSS, Pollution, Pokies & Local MP): https://openrecord.au/local/
+
+---
+
+## Thread 21: The Steepest Gradient in Australia — 141,000 Family Violence Reports (NSW & VIC, YE June 2026)
+
+1/ Across 21 investigations on Open Record, nothing tracks socio-economic disadvantage as tightly as domestic & family violence.
+
+We joined Year-Ending-June-2026 NSW BOCSAR DV criminal assaults (38,844 cases) & VIC CSA police family incidents (102,653 callouts) against ABS SEIFA & DSS welfare across 198 councils. 🧵
+
+2/ First, an honest methodological rule: NSW counts *criminal DV assaults*, while Victoria counts *all police-attended family incidents*. Never compare raw rates across states.
+
+Within each state:
+• NSW DV assaults hit a 10-yr high of 38,844 (+35.1% since 2016–17; +5.0%/yr 5-yr trend).
+• VIC logged 102,653 family incidents (+13.4% in 4 yrs, easing −3.5% off FY25's peak) — including 8,643 children aged 0–17 directly recorded as Affected Family Members.
+
+3/ The socio-economic & hardship gradient is the steepest we've measured:
+• Victoria (79 LGAs): SEIFA ρ = −0.812 · DSS Rent Assistance ρ = +0.730 · JobSeeker ρ = +0.690 · Pokies/res ρ = +0.314
+• NSW (119 LGAs): DSS JobSeeker ρ = +0.778 · SEIFA ρ = −0.735 · Rent Assistance ρ = +0.720
+
+4/ The exact same towns carry stacking crises:
+• Latrobe (VIC): #1 coal-pollution hospital corridor + 3,915/100k family incidents (326 kids) + A$649/res pokies.
+• East Gippsland (VIC): 4,520/100k (+37.8% in 4 yrs).
+• Tamworth (NSW): 1,185/100k, surging +18.2%/yr for 5 yrs.
+• Blacktown (NSW, 2,673) & Casey (VIC, 6,822; 538 kids) carry the largest outer-metro raw volumes.
+
+5/ Click any of Australia's 514 mapped councils on our new interactive My Local Record map (10 merged official registers), or read Dispatch 21 in full:
+👉 https://openrecord.au/dispatches/australia-family-violence-disadvantage-2026/
+👉 https://openrecord.au/local/
+👉 https://openrecord.au/crosslinks/#safety
