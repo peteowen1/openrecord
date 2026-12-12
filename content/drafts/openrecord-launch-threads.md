@@ -314,3 +314,25 @@ Australia's rate (4.75/100k) is far safer than the US (12.7) or PNG (12.6) — y
 👉 https://openrecord.au/dispatches/australia-road-trauma-vision-zero-2026/
 👉 https://openrecord.au/crosslinks/#roads
 👉 https://openrecord.au/local/
+
+---
+
+## Thread 24: 41% of Australia's Big-Corporate Carbon Comes From A$0-Tax Companies (Exact ABN Join, FY 2024–25)
+
+1/ Australia emits 14.04 tonnes of CO₂ per person — 3.1× the UK and 50× Low-Income Countries (0.28t).
+
+We ran a deterministic 11-digit ABN join linking CER NGER 2024–25 corporate emissions (398 firms, 294.6 Mt Scope 1) against ATO 2024–25 Corporate Tax Transparency. 🧵
+
+2/ Australia's #1 and #2 biggest greenhouse emitters BOTH paid A$0 ATO corporate income tax in FY 2024–25:
+• #1 AGL Energy: 30.44 Mt Scope 1 · A$0 tax on A$13.11B income
+• #2 EnergyAustralia: 17.58 Mt Scope 1 · A$0 tax on A$7.49B income
+
+Across 261 exact-ABN matches, 99 A$0-tax firms emitted 93.3 Mt — 41.0% of all ATO-matched corporate carbon.
+
+3/ Honest accounting context: A$0 tax usually reflects legal write-downs, prior losses & coal rehabilitation provisions (not tax evasion). Meanwhile Rio Tinto paid A$5.24B, Chevron A$2.91B & Woodside A$1.06B — and Qld's Stanwell (16.2 Mt) & CS Energy (10.4 Mt) are state-owned corporations.
+
+4/ Global perspective: AGL's single-year Scope 1 carbon (30.44 Mt) equals the ENTIRE annual carbon footprint of 108.7 MILLION people in Low-Income Countries. All 398 NGER firms combined = 1.05 BILLION low-income citizens.
+
+5/ Accelerating coal retirements delivers a triple welfare dividend: ~660 Australian lives/yr saved from PM2.5 + 245k schoolchildren protected + ~100 Mt/yr global carbon eliminated. Search all 150 top emitters live:
+👉 https://openrecord.au/dispatches/australia-corporate-carbon-tax-global-footprint-2025/
+👉 https://openrecord.au/environment/#carbon

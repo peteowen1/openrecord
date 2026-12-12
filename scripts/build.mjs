@@ -22,6 +22,7 @@ const NAV_GROUPS = [
     activeKeys: ['dispatches'],
     items: [
       { label: 'All Dispatches & Investigations', sub: 'Original Australian data journalism & maps', href: '/dispatches/', dot: 'var(--accent)' },
+      { label: '41% of Big-Corporate Carbon Pays A$0 Tax (NGER FY25)', sub: 'Exact ABN join: 398 firms (294.6 Mt = 1.05B low-income ppl) × ATO', href: '/dispatches/australia-corporate-carbon-tax-global-footprint-2025/', dot: 'var(--pillar-environment)' },
       { label: '52,874 Years of Life Lost: Australian Road Trauma (Oct 2026)', sub: 'BITRE 1,306 deaths · 64% regional · Sweden rate saves 454 lives/yr', href: '/dispatches/australia-road-trauma-vision-zero-2026/', dot: 'var(--pillar-health)' },
       { label: 'Australia in Global Perspective (29 Countries, 11 Metrics)', sub: 'Beats US on health (−43% cost) · 10th/11 on aid (0.18%) · 58× PNG gap', href: '/dispatches/australia-in-global-perspective-world-bank/', dot: 'var(--pillar-impact)' },
       { label: '141k Family Violence Reports × Poverty (Jun 2026)', sub: 'NSW BOCSAR (38.8k) & VIC CSA (102.7k) × SEIFA (ρ = −0.81)', href: '/dispatches/australia-family-violence-disadvantage-2026/', dot: 'var(--pillar-crosslinks)' },
@@ -83,6 +84,7 @@ const NAV_GROUPS = [
     activeKeys: ['environment'],
     items: [
       { label: 'Interactive Industrial Mortality Map', sub: '~920 est. deaths/yr, plume reach rings & coal closures', href: '/environment/', dot: 'var(--pillar-environment)' },
+      { label: 'Corporate Carbon × ATO Tax (NGER 2024–25)', sub: '398 emitters (294.6 Mt Scope 1) matched by exact ABN to ATO tax', href: '/environment/#carbon', dot: 'var(--pillar-environment)' },
       { label: 'Pollution by Postcode (923)', sub: 'Look up PM2.5, SO₂, NOx, lead & mercury near you', href: '/environment/#postcodes', dot: 'var(--pillar-environment)' },
       { label: 'Heavy Metals & Carcinogens (Top 300)', sub: 'Facility lookup including Benzene, Arsenic & Lead', href: '/environment/#facilities', dot: 'var(--pillar-environment)' },
       { label: 'NSW Schools Inside Pollution Corridors', sub: '42,564 students across 127 schools within 10 km', href: '/crosslinks/#schools', dot: 'var(--pillar-crosslinks)' },
@@ -197,7 +199,7 @@ function renderPage({ title, description, canonicalPath, navKey, body, script = 
   <link rel="preload" href="/fonts/source-serif-4-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/libre-franklin-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles/fonts.css">
-  <link rel="stylesheet" href="/styles/almanac.css?v=31">
+  <link rel="stylesheet" href="/styles/almanac.css?v=32">
   ${extraHead}
   <script>
     (function () {
@@ -293,8 +295,8 @@ ${body}
   </footer>
 
   ${extraBodyEnd}
-  <script type="module" src="/js/core.js?v=31"></script>
-  ${script ? `<script type="module" src="/js/${script}?v=31"></script>` : ''}
+  <script type="module" src="/js/core.js?v=32"></script>
+  ${script ? `<script type="module" src="/js/${script}?v=32"></script>` : ''}
 </body>
 </html>
 `;
@@ -471,10 +473,20 @@ const HOME_BODY = `
 
       <div class="section-rule-head">
         <h2>Original Data Dispatches</h2>
-        <a href="/dispatches/" style="color:var(--ink);font-weight:600;text-decoration:none;">All 23 Investigations &rarr;</a>
+        <a href="/dispatches/" style="color:var(--ink);font-weight:600;text-decoration:none;">All 24 Investigations &rarr;</a>
       </div>
 
       <section class="desk-trio dispatch-front-trio" aria-label="Featured Open Record Dispatches">
+        <article class="desk-col">
+          <a href="/dispatches/australia-corporate-carbon-tax-global-footprint-2025/" class="plate-wrap" aria-label="Read 41% of Australia's Big-Corporate Carbon Comes From A$0-Tax Companies">
+            <img class="plate-img" src="/assets/desk-environment.jpg?v=2" alt="Woodcut editorial illustration of industrial smokestacks and mining strata transitioning to native woodland" loading="lazy">
+          </a>
+          <span class="kicker" style="color:var(--pillar-environment)">Dispatch 24 · CER NGER 2024–25 × ATO Tax × Global Climate</span>
+          <h3><a href="/dispatches/australia-corporate-carbon-tax-global-footprint-2025/">41% of Australia’s Big-Corporate Carbon Comes From A$0-Tax Firms — Equal to 1.05B Low-Income People</a></h3>
+          <p>Exact 11-digit ABN join links 398 corporate emitters (294.6 Mt Scope 1) to ATO FY25 tax — led by AGL (30.4 Mt, A$0) &amp; EnergyAustralia (17.6 Mt, A$0).</p>
+          <div class="desk-foot"><span>7 min read · 398 corps</span><strong>Read dispatch &rarr;</strong></div>
+        </article>
+
         <article class="desk-col">
           <a href="/dispatches/australia-in-global-perspective-world-bank/" class="plate-wrap" aria-label="Read Australia in Global Perspective">
             <img class="plate-img" src="/assets/desk-impact.jpg?v=2" alt="Woodcut editorial illustration of figures ascending toward a global replacement horizon" loading="lazy">
@@ -494,20 +506,11 @@ const HOME_BODY = `
           <p>1,306 deaths in the 12 months to Oct 2026 erased 13 years of progress — 64% outside major cities, 2.3× SEIFA gap, and 454 lives/yr savable at Sweden’s Vision Zero rate.</p>
           <div class="desk-foot"><span>7 min read · 480+ LGAs</span><strong>Read dispatch &rarr;</strong></div>
         </article>
-
-        <article class="desk-col">
-          <a href="/dispatches/australia-family-violence-disadvantage-2026/" class="plate-wrap" aria-label="Read The Steepest Gradient in Australia: 141,000 Domestic & Family Violence Reports">
-            <img class="plate-img" src="/assets/desk-crosslinks.jpg?v=2" alt="Woodcut editorial illustration of cross-linked public datasets" loading="lazy">
-          </a>
-          <span class="kicker" style="color:var(--pillar-crosslinks)">Dispatch 21 · NSW BOCSAR &amp; VIC CSA (Jun 2026) × SEIFA</span>
-          <h3><a href="/dispatches/australia-family-violence-disadvantage-2026/">141k Domestic &amp; Family Violence Reports Track Disadvantage Almost One-for-One (ρ = −0.81)</a></h3>
-          <p>NSW DV assaults hit a 10-year record (38,844, +35%) while Victoria logged 102,653 police family incidents (8,643 children 0–17) — tracking SEIFA &amp; DSS hardship closer than any other metric.</p>
-          <div class="desk-foot"><span>8 min read · 198 councils</span><strong>Read dispatch &rarr;</strong></div>
-        </article>
       </section>
 
       <div class="note-strip" style="margin-top:-0.4rem;margin-bottom:2.1rem;display:flex;flex-wrap:wrap;gap:0.55rem 1.4rem;align-items:center;">
         <strong>More Dispatches:</strong>
+        <a href="/dispatches/australia-family-violence-disadvantage-2026/">21 · 141k Family Violence Reports</a>
         <a href="/dispatches/dss-welfare-rent-assistance-pokies-sep2026/">20 · 1.44M Rent Assistance</a>
         <a href="/dispatches/australia-wellbeing-inequality-atlas-seifa/">19 · 5-Pillar SEIFA Atlas</a>
         <a href="/dispatches/asic-construction-insolvencies-housing/">18 · 15,484 Collapsed Builders</a>
@@ -1784,6 +1787,7 @@ const ENV_BODY = `
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-pc" data-tab="postcodes">2. By Postcode (Top 300)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-fac" data-tab="facilities">3. Industrial Facilities (300)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-nat" data-tab="national">4. National Pollutant Trends</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-carbon" data-tab="carbon">5. Corporate Carbon × Tax (NGER FY25)</button>
       </div>
 
       <div id="env-status" class="desk-status"></div>
@@ -1929,6 +1933,58 @@ const ENV_BODY = `
               </tr>
             </thead>
             <tbody id="env-national-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-carbon" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>Clean Energy Regulator NGER 2024–25 × ATO 2024–25 Corporate Tax (Exact 11-Digit ABN Join):</strong> All 398 registered Australian corporate greenhouse emitters (294.6 Mt Scope 1 CO₂-e) joined deterministically against ATO Corporate Tax Transparency. Note: A$0 tax reflects net profit/write-down accounting; Stanwell &amp; CS Energy are Queensland state-owned corporations. Read <a href="/dispatches/australia-corporate-carbon-tax-global-footprint-2025/">Dispatch 24 &rarr;</a>
+        </div>
+        <section class="stat-ledger" style="margin-top:0.85rem;margin-bottom:1.15rem;" aria-label="NGER 2024-25 Corporate Carbon headline metrics">
+          <div class="stat-cell">
+            <div class="stat-k">Total Scope 1 (NGER)</div>
+            <div class="stat-v is-bad" id="kpi-ng-s1">—</div>
+            <div class="stat-sub" id="kpi-ng-s1-sub">Loading CER NGER 2024–25…</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">A$0-Tax Carbon Share</div>
+            <div class="stat-v is-bad" id="kpi-ng-zero">—</div>
+            <div class="stat-sub" id="kpi-ng-zero-sub">Exact-ABN matched FY25</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Global Equity Scale</div>
+            <div class="stat-v is-accent" id="kpi-ng-lic">—</div>
+            <div class="stat-sub" id="kpi-ng-lic-sub">Low-Income people equiv CO₂</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">ATO Tax Paid (Matched)</div>
+            <div class="stat-v is-good" id="kpi-ng-tax">—</div>
+            <div class="stat-sub" id="kpi-ng-tax-sub">Exact ABN matches</div>
+          </div>
+        </section>
+        <div class="view-toggle-bar" role="group" aria-label="NGER filter mode">
+          <span class="view-toggle-lbl">Filter:</span>
+          <button type="button" class="ctl-btn" data-ng-mode="all" aria-pressed="true">Top 150 Corporate Emitters</button>
+          <button type="button" class="ctl-btn" data-ng-mode="zero" aria-pressed="false">A$0 ATO-Tax Emitters (80)</button>
+        </div>
+        <div class="controls-bar">
+          <input class="ctl-input" id="env-ng-search" type="search" placeholder="Search company or ABN (e.g. AGL, EnergyAustralia, Chevron, Woodside, Santos)…">
+          <span class="ctl-count" id="env-ng-count">Loading…</span>
+        </div>
+        <div class="table-wrap">
+          <table class="almanac-table" id="env-ng-table">
+            <thead>
+              <tr>
+                <th data-sort="name" data-default-dir="asc">Corporation &amp; ABN</th>
+                <th class="num" data-sort="scope1_t">Scope 1 CO₂-e</th>
+                <th class="num" data-sort="scope2_t">Scope 2</th>
+                <th class="num" data-sort="lic_pop_equiv">Low-Inc Pop Equiv</th>
+                <th class="num" data-sort="ato_income">ATO Income (FY25)</th>
+                <th class="num" data-sort="ato_tax">ATO Tax (FY25)</th>
+              </tr>
+            </thead>
+            <tbody id="env-ng-tbody"></tbody>
           </table>
         </div>
       </section>
@@ -3947,6 +4003,82 @@ function renderDispatchEmbed(kind, id) {
     </figure>`;
   }
 
+  if (kind === 'chart' && id === 'nger-top-emitters-tax') {
+    const rows = [
+      { n: 'AGL Energy', mt: 30.44, tag: 'A$0 tax on A$13.1B', col: '#96281B' },
+      { n: 'EnergyAustralia', mt: 17.58, tag: 'A$0 tax on A$7.5B', col: '#96281B' },
+      { n: 'Stanwell Corp (QLD Gov)', mt: 16.23, tag: 'State-owned coal', col: '#C47D2C' },
+      { n: 'Origin Energy', mt: 15.80, tag: 'A$199M tax on A$19.0B', col: '#586B85' },
+      { n: 'Chevron Australia', mt: 13.07, tag: 'A$2.91B tax on A$17.3B', col: '#1F6B4E' },
+      { n: 'Pioneer Sail (Alinta)', mt: 10.46, tag: 'A$151M tax on A$5.1B', col: '#586B85' },
+      { n: 'CS Energy (QLD Gov)', mt: 10.41, tag: 'State-owned coal', col: '#C47D2C' },
+      { n: 'Woodside Energy', mt: 8.18, tag: 'A$1.06B tax on A$17.6B', col: '#1F6B4E' },
+      { n: 'Rio Tinto', mt: 7.41, tag: 'A$5.24B tax on A$48.1B', col: '#1F6B4E' },
+      { n: 'NRG Victoria (Loy Yang B)', mt: 6.37, tag: 'Not in ATO >$100M', col: '#C47D2C' },
+      { n: 'INPEX Australia', mt: 6.26, tag: 'A$567M tax on A$6.4B', col: '#1F6B4E' },
+      { n: 'BlueScope Steel', mt: 6.22, tag: 'A$3.7M tax on A$6.9B', col: '#C85A32' },
+    ];
+    const W = 960, rowH = 30, padL = 205, padR = 250, padT = 18, padB = 26;
+    const H = padT + rows.length * rowH + padB;
+    const x = (v) => padL + (v / 32) * (W - padL - padR);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Australia top 12 NGER 2024-25 Scope 1 corporate greenhouse emitters coloured by exact-ABN ATO FY25 corporate tax status">`;
+    for (const t of [0, 10, 20, 30]) {
+      const xt = x(t).toFixed(1);
+      svg += `<line x1="${xt}" y1="${padT - 4}" x2="${xt}" y2="${H - padB}" stroke="var(--rule)" stroke-dasharray="${t === 0 ? 'none' : '2 3'}"/>`;
+      svg += `<text x="${xt}" y="${H - 8}" text-anchor="middle" font-family="var(--font-meta)" font-size="9.8" fill="var(--ink-muted)">${t} Mt</text>`;
+    }
+    rows.forEach((r, i) => {
+      const ym = padT + i * rowH + rowH / 2;
+      svg += `<text x="${padL - 10}" y="${(ym + 4).toFixed(1)}" text-anchor="end" font-family="var(--font-ui)" font-size="10.5" font-weight="${i <= 1 ? '700' : '500'}" fill="var(--ink)">${r.n}</text>`;
+      svg += `<rect x="${padL}" y="${(ym - 7.5).toFixed(1)}" width="${Math.max(8, x(r.mt) - padL).toFixed(1)}" height="15" fill="${r.col}" fill-opacity="0.9"/>`;
+      svg += `<text x="${(x(r.mt) + 8).toFixed(1)}" y="${(ym + 4).toFixed(1)}" font-family="var(--font-meta)" font-size="9.6" font-weight="700" fill="${r.col}">${r.mt.toFixed(1)} Mt <tspan fill="var(--ink-muted)" font-weight="400">· ${r.tag}</tspan></text>`;
+    });
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">Australia’s Top 12 Corporate Carbon Emitters (NGER FY25) &amp; Exact-ABN ATO Corporate Tax Status</h3>
+        <p class="figure-sub">Crimson = A$0 ATO income tax in FY 2024–25 (legal write-downs/losses); amber = QLD state-owned coal / not in ATO >$100M; green = major corporate taxpayers.</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Source: CER NGER 2024–25 × ATO 2024–25 Entity Tax (Exact ABN Join)</span><span><a href="/environment/#carbon">Search all 150 corporate emitters &rarr;</a></span></div>
+    </figure>`;
+  }
+
+  if (kind === 'chart' && id === 'nger-global-climate-scale') {
+    const rows = [
+      { n: 'All 398 NGER Corps (294.6 Mt)', ppl: 1052, col: '#7C1B15' },
+      { n: '99 A$0-Tax Emitters (93.3 Mt)', ppl: 333, col: '#96281B' },
+      { n: 'AGL Energy Alone (30.4 Mt)', ppl: 109, col: '#B84B28' },
+      { n: 'EnergyAustralia Alone (17.6 Mt)', ppl: 63, col: '#C85A32' },
+      { n: 'Stanwell Corp Alone (16.2 Mt)', ppl: 58, col: '#C47D2C' },
+      { n: 'Origin Energy Alone (15.8 Mt)', ppl: 56, col: '#586B85' },
+    ];
+    const W = 960, rowH = 38, padL = 240, padR = 210, padT = 18, padB = 26;
+    const H = padT + rows.length * rowH + padB;
+    const x = (v) => padL + (v / 1100) * (W - padL - padR);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Annual carbon footprint of Australian NGER corporations expressed as equivalent populations in Low-Income Countries at 0.28 tonnes CO2 per person">`;
+    for (const t of [0, 250, 500, 750, 1000]) {
+      const xt = x(t).toFixed(1);
+      svg += `<line x1="${xt}" y1="${padT - 4}" x2="${xt}" y2="${H - padB}" stroke="var(--rule)" stroke-dasharray="${t === 0 ? 'none' : '2 3'}"/>`;
+      svg += `<text x="${xt}" y="${H - 8}" text-anchor="middle" font-family="var(--font-meta)" font-size="9.8" fill="var(--ink-muted)">${t === 1000 ? '1.0B' : t + 'M'} ppl</text>`;
+    }
+    rows.forEach((r, i) => {
+      const ym = padT + i * rowH + rowH / 2;
+      svg += `<text x="${padL - 10}" y="${(ym + 4).toFixed(1)}" text-anchor="end" font-family="var(--font-ui)" font-size="10.8" font-weight="${i <= 2 ? '700' : '500'}" fill="var(--ink)">${r.n}</text>`;
+      svg += `<rect x="${padL}" y="${(ym - 9).toFixed(1)}" width="${Math.max(8, x(r.ppl) - padL).toFixed(1)}" height="18" fill="${r.col}" fill-opacity="0.9"/>`;
+      svg += `<text x="${(x(r.ppl) + 8).toFixed(1)}" y="${(ym + 4).toFixed(1)}" font-family="var(--font-meta)" font-size="10" font-weight="700" fill="${r.col}">${r.ppl >= 1000 ? '1.05 Billion' : r.ppl + ' Million'} low-inc ppl</text>`;
+    });
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">Global Perspective: How Many Low-Income Citizens’ Annual CO₂ Each Australian Emitter Equals</h3>
+        <p class="figure-sub">Dividing NGER FY 2024–25 Scope 1 CO₂-e by the Global Carbon Project’s 2025 Low-Income Countries average (0.28 tonnes/person/yr). Australia’s 398 reporting companies equal 1.05 billion people.</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Source: CER NGER 2024–25 × Global Carbon Project (2025)</span><span><a href="/impact/#global-perspective">Compare CO₂ across 29 countries &rarr;</a></span></div>
+    </figure>`;
+  }
+
   return '';
 }
 
@@ -4041,6 +4173,7 @@ function mdToHtml(md) {
 function buildDispatches() {
   if (!fs.existsSync(DISPATCHES_DIR)) return [];
   const preferredOrder = [
+    'australia-corporate-carbon-tax-global-footprint-2025.md',
     'australia-road-trauma-vision-zero-2026.md',
     'australia-in-global-perspective-world-bank.md',
     'australia-family-violence-disadvantage-2026.md',
