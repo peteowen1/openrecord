@@ -2120,6 +2120,7 @@ function buildDispatches() {
     'australia-aid-vs-health-qlar.md',
     'nsw-rent-surge-bond-claims.md',
     'industrial-pollution-deaths.md',
+    'nsw-rent-surge-bond-claims.md',
     'hospitals-pollution-corridors.md',
     'nsw-housing-hospital-crunch.md',
   ];
