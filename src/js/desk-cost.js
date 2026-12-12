@@ -344,5 +344,152 @@ async function bootPokies() {
   }
 }
 
+let dssData = null;
+const dssState = {
+  view: 'lgas',
+  search: '',
+  sortKey: 'cra',
+  sortDir: 'desc',
+};
+
+const DSS_VIEWS = {
+  lgas: {
+    unit: 'Australian councils',
+    defaultSort: 'cra',
+    cols: [
+      { key: 'lga', label: 'Council (LGA), State & SEIFA', dir: 'asc', tip: 'Official DSS Payment Recipient Demographics by LGA (September 2026).' },
+      { key: 'cra', label: 'Rent Assist', num: true, tip: 'Commonwealth Rent Assistance (CRA) recipients as at September 2026.' },
+      { key: 'cra_pct', label: 'CRA % Pop', num: true, tip: 'CRA recipients as a share of ABS Usual Resident Population.' },
+      { key: 'jobseeker', label: 'JobSeeker', num: true, tip: 'JobSeeker Payment recipients as at September 2026.' },
+      { key: 'jobseeker_pct', label: 'JS % Pop', num: true, tip: 'JobSeeker recipients as a share of Usual Resident Population.' },
+      { key: 'dsp', label: 'DSP', num: true, tip: 'Disability Support Pension (DSP) recipients as at September 2026.' },
+    ],
+  },
+  electorates: {
+    unit: 'Federal Electorates',
+    defaultSort: 'cra',
+    cols: [
+      { key: 'electorate', label: 'Federal Electorate & Sitting MP', dir: 'asc', tip: 'Commonwealth Electoral Division joined with sitting House MP FY 2025–26 IPEA expenses.' },
+      { key: 'cra', label: 'Rent Assist', num: true, tip: 'Commonwealth Rent Assistance (CRA) recipients (Sep 2026).' },
+      { key: 'jobseeker', label: 'JobSeeker', num: true, tip: 'JobSeeker Payment recipients (Sep 2026).' },
+      { key: 'dsp', label: 'DSP', num: true, tip: 'Disability Support Pension recipients (Sep 2026).' },
+      { key: 'age_pension', label: 'Age Pension', num: true, tip: 'Age Pension recipients (Sep 2026).' },
+      { key: 'mp_expenses_fy26', label: 'MP FY26 IPEA', num: true, tip: 'Total FY 2025–26 parliamentary work expenses billed by this electorate’s sitting MP.' },
+    ],
+  },
+};
+
+function renderDss() {
+  const thead = document.getElementById('dss-thead');
+  const tbody = document.getElementById('dss-tbody');
+  if (!thead || !tbody) return;
+  if (!dssData) {
+    tbody.innerHTML = '<tr><td colspan="6" style="color:var(--ink-muted)">Loading DSS September 2026 welfare register…</td></tr>';
+    return;
+  }
+
+  const cfg = DSS_VIEWS[dssState.view] || DSS_VIEWS.lgas;
+  const raw = dssState.view === 'lgas' ? dssData.lgas || [] : dssData.electorates || [];
+  const q = dssState.search.trim().toLowerCase();
+  const filtered = q
+    ? raw.filter((r) => `${r.lga || ''} ${r.electorate || ''} ${r.state || ''} ${r.mp_name || ''} ${r.mp_party || ''}`.toLowerCase().includes(q))
+    : raw;
+  const rows = sortBy(filtered, dssState.sortKey, dssState.sortDir);
+  setText('dss-count', `Showing ${fmtInt(Math.min(rows.length, 250))} of ${fmtInt(filtered.length)} ${cfg.unit}`);
+
+  thead.innerHTML = `<tr>${cfg.cols
+    .map((c) => {
+      const isActive = dssState.sortKey === c.key;
+      const arrow = isActive ? (dssState.sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+      const sortAttr = isActive ? ` aria-sort="${dssState.sortDir === 'asc' ? 'ascending' : 'descending'}"` : '';
+      return `<th class="${c.num ? 'num ' : ''}is-sortable" data-dss-sort="${esc(c.key)}" data-default-dir="${c.dir || 'desc'}" data-tip="${esc(c.tip)}"${sortAttr}>${esc(c.label)}${arrow}</th>`;
+    })
+    .join('')}</tr>`;
+
+  thead.querySelectorAll('th[data-dss-sort]').forEach((th) => {
+    th.addEventListener('click', () => {
+      const k = th.dataset.dssSort;
+      if (dssState.sortKey === k) dssState.sortDir = dssState.sortDir === 'asc' ? 'desc' : 'asc';
+      else {
+        dssState.sortKey = k;
+        dssState.sortDir = th.dataset.defaultDir || 'desc';
+      }
+      renderDss();
+    });
+  });
+
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="${cfg.cols.length}" style="color:var(--ink-muted)">No matching DSS records.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = rows
+    .slice(0, 250)
+    .map((r) => {
+      if (dssState.view === 'electorates') {
+        return `<tr>
+          <td>
+            <span class="cell-primary">${esc(r.electorate)} (${esc(r.state)})</span>
+            <span class="cell-sub">${r.mp_name ? `${esc(r.mp_name)} · ${esc(r.mp_party)}` : 'MP not matched'}</span>
+          </td>
+          <td class="num cell-mono"><strong>${fmtInt(r.cra)}</strong></td>
+          <td class="num cell-mono">${fmtInt(r.jobseeker)}</td>
+          <td class="num cell-mono">${fmtInt(r.dsp)}</td>
+          <td class="num cell-mono" style="color:var(--ink-muted)">${fmtInt(r.age_pension)}</td>
+          <td class="num cell-mono">${r.mp_expenses_fy26 ? fmtAud(r.mp_expenses_fy26) : '—'}</td>
+        </tr>`;
+      }
+      return `<tr>
+        <td>
+          <span class="cell-primary">${esc(r.lga)} (${esc(r.state)})</span>
+          <span class="cell-sub">${r.decile ? `SEIFA Decile ${r.decile}/10 · ` : ''}Pop ${r.pop ? fmtInt(r.pop) : '—'} · Age Pension ${fmtInt(r.age_pension)}</span>
+        </td>
+        <td class="num cell-mono"><strong>${fmtInt(r.cra)}</strong></td>
+        <td class="num cell-mono" style="${(r.cra_pct || 0) >= 10 ? 'color:var(--bad);font-weight:700' : ''}">${r.cra_pct != null ? `${r.cra_pct.toFixed(1)}%` : '—'}</td>
+        <td class="num cell-mono">${fmtInt(r.jobseeker)}</td>
+        <td class="num cell-mono" style="${(r.jobseeker_pct || 0) >= 6 ? 'color:var(--bad);font-weight:700' : ''}">${r.jobseeker_pct != null ? `${r.jobseeker_pct.toFixed(1)}%` : '—'}</td>
+        <td class="num cell-mono" style="color:var(--ink-muted)">${fmtInt(r.dsp)}</td>
+      </tr>`;
+    })
+    .join('');
+}
+
+async function bootDss() {
+  document.querySelectorAll('[data-dss-view]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nv = btn.dataset.dssView;
+      if (!DSS_VIEWS[nv]) return;
+      dssState.view = nv;
+      dssState.sortKey = DSS_VIEWS[nv].defaultSort;
+      dssState.sortDir = 'desc';
+      document.querySelectorAll('[data-dss-view]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderDss();
+    });
+  });
+  document.getElementById('dss-search')?.addEventListener('input', (e) => {
+    dssState.search = e.target.value;
+    renderDss();
+  });
+
+  try {
+    dssData = await fetchJson('ausspend/dss_welfare_sep2026.json');
+    const s = dssData.summary || {};
+    setText('kpi-dss-cra', `${(s.cra / 1e6).toFixed(2)}M`);
+    setText('kpi-dss-cra-sub', `+${fmtDec(s.cra_yoy_pct, 1)}% YoY · #1 LGA: ${s.top_cra_rate_lga} (${s.top_cra_rate_pct}%)`);
+    setText('kpi-dss-js', fmtInt(s.jobseeker));
+    setText('kpi-dss-js-sub', `+${fmtDec(s.jobseeker_yoy_pct, 1)}% YoY · #1 town: ${s.top_js_rate_lga} (${s.top_js_rate_pct}%)`);
+    setText('kpi-dss-dsp', fmtInt(s.dsp));
+    setText('kpi-dss-dsp-sub', `+${fmtDec(s.dsp_yoy_pct, 1)}% YoY · Age Pension ${(s.age_pension / 1e6).toFixed(2)}M`);
+    setText('kpi-dss-rho', `ρ = +${s.rho_vic_pokies_vs_cra_pct.toFixed(2)}`);
+    setText('kpi-dss-rho-sub', `VIC pokies/res vs Rent Assistance % (JobSeeker ρ = +${s.rho_vic_pokies_vs_jobseeker_pct.toFixed(2)})`);
+    renderDss();
+  } catch (err) {
+    const tbody = document.getElementById('dss-tbody');
+    if (tbody) tbody.innerHTML = `<tr><td colspan="6">Failed to load DSS welfare feed: ${esc(err.message)}</td></tr>`;
+    setText('dss-count', 'Unavailable');
+  }
+}
+
 boot();
 bootPokies();
+bootDss();

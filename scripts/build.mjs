@@ -22,6 +22,7 @@ const NAV_GROUPS = [
     activeKeys: ['dispatches'],
     items: [
       { label: 'All Dispatches & Investigations', sub: 'Original Australian data journalism & maps', href: '/dispatches/', dot: 'var(--accent)' },
+      { label: '1.44M on Rent Assistance & 926k JobSeeker (Sep 2026)', sub: 'DSS hardship × VIC pokies (ρ = +0.53) & 150 federal seats', href: '/dispatches/dss-welfare-rent-assistance-pokies-sep2026/', dot: 'var(--pillar-cost)' },
       { label: 'Australia’s 5-Pillar Well-Being Inequality Atlas', sub: 'ABS SEIFA 2021 × bonds (2×), pokies (3×), NDIS & Medicare', href: '/dispatches/australia-wellbeing-inequality-atlas-seifa/', dot: 'var(--pillar-crosslinks)' },
       { label: '15,484 Collapsed Builders Since 2021 (ASIC Dec 2026)', sub: '1 in 4 corporate failures is construction vs 31.6k/yr housing gap', href: '/dispatches/asic-construction-insolvencies-housing/', dot: 'var(--pillar-housing)' },
       { label: '245,612 Australian Schoolchildren Near Polluters (2026)', sub: 'All 9,784 schools × NPI emitters (5.6× ICSEA gap & 79% public equity load)', href: '/dispatches/australia-schools-pollution-segregation-2026/', dot: 'var(--pillar-environment)' },
@@ -95,6 +96,7 @@ const NAV_GROUPS = [
     items: [
       { label: 'Cost of Living (Banking & Energy)', sub: 'Ad-free CDR mortgages, savings cliffs & AEMO power', href: '/cost/', dot: 'var(--pillar-cost)' },
       { label: 'Victoria Pokies Register (483 Venues)', sub: 'A$3.15B annual losses across 483 pubs/clubs & 70 LGAs', href: '/cost/#pokies', dot: 'var(--pillar-cost)' },
+      { label: 'DSS Welfare & Rent Assistance (Sep 2026)', sub: '1.44M CRA & 926k JobSeeker across 547 LGAs & 150 seats', href: '/cost/#welfare', dot: 'var(--pillar-cost)' },
       { label: 'QLAR Global & Australian Impact Ledger', sub: '43 issues scored on Important × Neglected × Tractable', href: '/impact/', dot: 'var(--pillar-impact)' },
       { label: 'Australian Charities Explorer (ACNC 2024)', sub: '54,233 charities: A$14.2B donations, overseas aid & KMP pay', href: '/impact/#charities', dot: 'var(--pillar-impact)' },
       { label: 'DFAT Aid Projects Explorer (IATI XML)', sub: '989 active FY 2024–25 aid projects scored by QLAR tier & contractors', href: '/impact/#aid-projects', dot: 'var(--pillar-impact)' },
@@ -189,7 +191,7 @@ function renderPage({ title, description, canonicalPath, navKey, body, script = 
   <link rel="preload" href="/fonts/source-serif-4-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/libre-franklin-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles/fonts.css">
-  <link rel="stylesheet" href="/styles/almanac.css?v=28">
+  <link rel="stylesheet" href="/styles/almanac.css?v=29">
   ${extraHead}
   <script>
     (function () {
@@ -285,8 +287,8 @@ ${body}
   </footer>
 
   ${extraBodyEnd}
-  <script type="module" src="/js/core.js?v=28"></script>
-  ${script ? `<script type="module" src="/js/${script}?v=28"></script>` : ''}
+  <script type="module" src="/js/core.js?v=29"></script>
+  ${script ? `<script type="module" src="/js/${script}?v=29"></script>` : ''}
 </body>
 </html>
 `;
@@ -451,22 +453,32 @@ const HOME_BODY = `
 
       <div class="figure-block" style="padding:1rem 1.2rem;margin-bottom:1.75rem;display:flex;flex-wrap:wrap;gap:0.85rem 1.25rem;align-items:center;justify-content:space-between;">
         <div style="min-width:240px;flex:1 1 320px;">
-          <div style="font-family:var(--font-meta);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--accent);font-weight:700;">My Local Record · 505 Australian Councils</div>
+          <div style="font-family:var(--font-meta);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--accent);font-weight:700;">My Local Record · 519 Australian Councils · 9 Official Registers</div>
           <div style="font-family:var(--font-serif);font-size:1.15rem;font-weight:700;margin-top:0.12rem;">Look up your council’s complete Well-Being Report Card</div>
-          <div style="font-size:0.84rem;color:var(--ink-muted);margin-top:0.1rem;">SEIFA Disadvantage · GP Bulk Billing · NDIS Need &amp; Utilisation · Schools Near Polluters · Pokies &amp; DA Waits</div>
+          <div style="font-size:0.84rem;color:var(--ink-muted);margin-top:0.1rem;">Nearest Hospital ED · GP Bulk Billing · NDIS · DSS Welfare &amp; CRA · Schools Near Polluters · Federal MP</div>
         </div>
         <form action="/local/" method="get" style="display:flex;gap:0.45rem;flex:1 1 320px;max-width:440px;">
-          <input class="ctl-input" name="lga" type="search" placeholder="Enter council (e.g. Brimbank, Blacktown, Logan, Mount Isa)…" style="flex:1;" aria-label="Search Australian council well-being dossier">
+          <input class="ctl-input" name="lga" type="search" placeholder="Enter council (e.g. Brimbank, Blacktown, Whyalla, Mount Isa)…" style="flex:1;" aria-label="Search Australian council well-being dossier">
           <button type="submit" class="ctl-btn" aria-pressed="true" style="white-space:nowrap;">Look up &rarr;</button>
         </form>
       </div>
 
       <div class="section-rule-head">
         <h2>Original Data Dispatches</h2>
-        <a href="/dispatches/" style="color:var(--ink);font-weight:600;text-decoration:none;">All 19 Investigations &rarr;</a>
+        <a href="/dispatches/" style="color:var(--ink);font-weight:600;text-decoration:none;">All 20 Investigations &rarr;</a>
       </div>
 
       <section class="desk-trio dispatch-front-trio" aria-label="Featured Open Record Dispatches">
+        <article class="desk-col">
+          <a href="/dispatches/dss-welfare-rent-assistance-pokies-sep2026/" class="plate-wrap" aria-label="Read 1.44 Million on Rent Assistance, 926k on JobSeeker">
+            <img class="plate-img" src="/assets/desk-cost.jpg?v=2" alt="Woodcut editorial illustration of bank vaults, power pylons, and household cost scales" loading="lazy">
+          </a>
+          <span class="kicker" style="color:var(--pillar-cost)">Dispatch 20 · DSS Welfare (Sep 2026) × Pokies &amp; MPs</span>
+          <h3><a href="/dispatches/dss-welfare-rent-assistance-pokies-sep2026/">1.44 Million on Rent Assistance, 926k on JobSeeker: Australia’s Sep 2026 Hardship Map</a></h3>
+          <p>Fresh DSS data released 9 Dec 2026 expose a ρ = +0.53 overlap between Rent Assistance and Victorian pokies extraction — and towns where 1 in 10 residents relies on JobSeeker.</p>
+          <div class="desk-foot"><span>6 min read · 547 councils</span><strong>Read dispatch &rarr;</strong></div>
+        </article>
+
         <article class="desk-col">
           <a href="/dispatches/australia-wellbeing-inequality-atlas-seifa/" class="plate-wrap" aria-label="Read Australia's Five-Pillar Well-Being Inequality Atlas">
             <img class="plate-img" src="/assets/desk-crosslinks.jpg?v=2" alt="Woodcut editorial illustration of cross-linked public datasets" loading="lazy">
@@ -474,7 +486,7 @@ const HOME_BODY = `
           <span class="kicker" style="color:var(--pillar-crosslinks)">Dispatch 19 · ABS SEIFA 2021 × 5 Well-Being Registers</span>
           <h3><a href="/dispatches/australia-wellbeing-inequality-atlas-seifa/">Australia’s 5-Pillar Well-Being Inequality Atlas: Bonds (2×), Pokies (3×), NDIS &amp; Medicare</a></h3>
           <p>Merging ABS disadvantage deciles across five live registers exposes a 53% vs 26% bond-claim penalty, A$890 vs A$291/resident pokies drain, and an NDIS Inverse Care Law.</p>
-          <div class="desk-foot"><span>7 min read · 505 councils</span><strong>Read dispatch &rarr;</strong></div>
+          <div class="desk-foot"><span>7 min read · 519 councils</span><strong>Read dispatch &rarr;</strong></div>
         </article>
 
         <article class="desk-col">
@@ -486,24 +498,14 @@ const HOME_BODY = `
           <p>1 in every 4 Australian corporate failures is a construction firm right as approvals sit 31,605 homes short of target — plus a forensic audit of the Aug 2026 spike.</p>
           <div class="desk-foot"><span>5 min read · Dec 2026 ASIC</span><strong>Read dispatch &rarr;</strong></div>
         </article>
-
-        <article class="desk-col">
-          <a href="/dispatches/australia-schools-pollution-segregation-2026/" class="plate-wrap" aria-label="Read 245,612 Australian Schoolchildren Within 10 km of a Top-300 Polluter">
-            <img class="plate-img" src="/assets/desk-environment.jpg?v=2" alt="Woodcut editorial illustration of industrial smokestacks and mine strata" loading="lazy">
-          </a>
-          <span class="kicker" style="color:var(--pillar-environment)">Dispatch 17 · ACARA 2026 (9,784 Schools) × NPI</span>
-          <h3><a href="/dispatches/australia-schools-pollution-segregation-2026/">245,612 Australian Schoolchildren Within 10 km of a Top-300 Polluter — a 5.6× National Divide</a></h3>
-          <p>Scaling nationwide across all 4.21M students exposes Mount Isa &amp; Port Pirie lead zones, a 5.6× ICSEA pollution gap, and public schools teaching 79.2% of disadvantaged kids.</p>
-          <div class="desk-foot"><span>6 min read · 9,784 schools</span><strong>Read dispatch &rarr;</strong></div>
-        </article>
       </section>
 
       <div class="note-strip" style="margin-top:-0.4rem;margin-bottom:2.1rem;display:flex;flex-wrap:wrap;gap:0.55rem 1.4rem;align-items:center;">
         <strong>More Dispatches:</strong>
+        <a href="/dispatches/australia-schools-pollution-segregation-2026/">17 · 245k Kids Near Polluters</a>
         <a href="/dispatches/pbs-drug-spending-qlar-fy26/">16 · A$14.17B PBS Drug Bill</a>
         <a href="/dispatches/council-squeeze-two-speed-australia/">15 · 409-Council Squeeze</a>
         <a href="/dispatches/federal-mp-expenses-ipea-fy26/">14 · A$175.1M MP Expenses</a>
-        <a href="/dispatches/victoria-pokies-losses-venues/">13 · Victoria A$3.15B Pokies</a>
         <a href="/dispatches/ndis-plan-budgets-thin-markets/">12 · A$68.9B NDIS</a>
         <a href="/dispatches/dfat-aid-projects-iati-audit/">11 · A$5.03B Foreign Aid Audit</a>
       </div>
@@ -1537,6 +1539,7 @@ const COST_BODY = `
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-sav" data-tab="savings">2. Savings Bonus Cliffs (150)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-energy" data-tab="energy">3. Energy Plans, NEM &amp; Fuel</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-pokies" data-tab="pokies">4. Victoria Pokies (483 Venues)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-welfare" data-tab="welfare">5. DSS Welfare &amp; Rent Assistance (Sep 2026)</button>
       </div>
 
       <div id="cost-status" class="desk-status"></div>
@@ -1661,6 +1664,50 @@ const COST_BODY = `
           <table class="almanac-table" id="pokies-table">
             <thead id="pokies-thead"></thead>
             <tbody id="pokies-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-welfare" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>Official DSS Payment Recipient Demographics (Released 9 December 2026 · through Sep 2026):</strong> Track <strong>1.44M Commonwealth Rent Assistance</strong>, <strong>926k JobSeeker</strong>, <strong>856k DSP</strong> &amp; <strong>2.66M Age Pension</strong> recipients across all <strong>547 councils</strong> and <strong>150 federal electorates</strong> (joined with sitting MP expenses). Read <a href="/dispatches/dss-welfare-rent-assistance-pokies-sep2026/">Dispatch 20 &rarr;</a>
+        </div>
+        <section class="stat-ledger" style="margin-top:0.85rem;margin-bottom:1.15rem;" aria-label="DSS Sep 2026 headline metrics">
+          <div class="stat-cell">
+            <div class="stat-k">Rent Assistance (CRA)</div>
+            <div class="stat-v is-bad" id="kpi-dss-cra">—</div>
+            <div class="stat-sub" id="kpi-dss-cra-sub">Loading DSS Sep 2026…</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">JobSeeker Recipients</div>
+            <div class="stat-v is-accent" id="kpi-dss-js">—</div>
+            <div class="stat-sub" id="kpi-dss-js-sub">Unemployed &amp; job seekers</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Disability Pension (DSP)</div>
+            <div class="stat-v" id="kpi-dss-dsp">—</div>
+            <div class="stat-sub" id="kpi-dss-dsp-sub">DSP &amp; Age Pension</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">VIC Pokies × CRA %</div>
+            <div class="stat-v is-bad" id="kpi-dss-rho">—</div>
+            <div class="stat-sub" id="kpi-dss-rho-sub">Spearman overlap (70 VIC LGAs)</div>
+          </div>
+        </section>
+        <div class="view-toggle-bar" role="group" aria-label="DSS explorer view">
+          <span class="view-toggle-lbl">View:</span>
+          <button type="button" class="ctl-btn" data-dss-view="lgas" aria-pressed="true">547 Australian Councils (LGAs)</button>
+          <button type="button" class="ctl-btn" data-dss-view="electorates" aria-pressed="false">150 Federal Electorates × MP Expenses</button>
+          <span class="view-toggle-hint">Source: DSS Payment Demographics (9 Dec 2026)</span>
+        </div>
+        <div class="controls-bar">
+          <input class="ctl-input" id="dss-search" type="search" placeholder="Search council, electorate, state, or MP (e.g. Playford, Whyalla, Forde, Fowler)…">
+          <span class="ctl-count" id="dss-count">Loading…</span>
+        </div>
+        <div class="table-wrap">
+          <table class="almanac-table" id="dss-table">
+            <thead id="dss-thead"></thead>
+            <tbody id="dss-tbody"></tbody>
           </table>
         </div>
       </section>
@@ -3459,6 +3506,80 @@ function renderDispatchEmbed(kind, id) {
     </figure>`;
   }
 
+  if (kind === 'chart' && id === 'dss-top-cra-councils') {
+    const rows = [
+      { name: 'Brighton (TAS)', pct: 13.69, note: '2,600 CRA · Decile 1', col: '#96281B' },
+      { name: 'Nambucca Valley (NSW)', pct: 13.06, note: '2,665 CRA · 6.3% JobSeeker', col: '#96281B' },
+      { name: 'Playford (SA)', pct: 12.24, note: '12,140 CRA · 8.7% JobSeeker', col: '#96281B' },
+      { name: 'Fraser Coast (QLD)', pct: 11.35, note: '12,605 CRA · 7.4% DSP', col: '#B84B28' },
+      { name: 'Armidale (NSW)', pct: 11.12, note: '3,240 CRA · 5.2% JobSeeker', col: '#B84B28' },
+      { name: 'Kempsey (NSW)', pct: 11.06, note: '3,395 CRA · 7.8% DSP', col: '#B84B28' },
+      { name: 'Fairfield (NSW)', pct: 11.00, note: '22,930 CRA · 5.9% JobSeeker', col: '#C47D2C' },
+      { name: 'Logan (QLD)', pct: 10.67, note: '36,825 CRA · #1 raw outer-ring', col: '#C47D2C' },
+    ];
+    const W = 960, rowH = 36, padL = 215, padR = 300, padT = 16, padB = 26;
+    const H = padT + rows.length * rowH + padB;
+    const x = (v) => padL + (v / 15) * (W - padL - padR);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Highest share of residents receiving Commonwealth Rent Assistance across major Australian councils in September 2026">`;
+    for (const t of [0, 5, 10, 15]) {
+      const xt = x(t).toFixed(1);
+      svg += `<line x1="${xt}" y1="${padT - 4}" x2="${xt}" y2="${H - padB}" stroke="var(--rule)" stroke-dasharray="${t === 0 ? 'none' : '2 3'}"/>`;
+      svg += `<text x="${xt}" y="${H - 8}" text-anchor="middle" font-family="var(--font-meta)" font-size="10" fill="var(--ink-muted)">${t}%</text>`;
+    }
+    rows.forEach((r, i) => {
+      const ym = padT + i * rowH + rowH / 2;
+      svg += `<text x="${padL - 12}" y="${(ym + 4).toFixed(1)}" text-anchor="end" font-family="var(--font-ui)" font-size="10.8" font-weight="${i <= 2 || i === 7 ? '700' : '500'}" fill="var(--ink)">${r.name}</text>`;
+      svg += `<rect x="${padL}" y="${(ym - 8.5).toFixed(1)}" width="${Math.max(8, x(r.pct) - padL).toFixed(1)}" height="17" fill="${r.col}" fill-opacity="0.9"/>`;
+      svg += `<text x="${(x(r.pct) + 8).toFixed(1)}" y="${(ym + 4).toFixed(1)}" font-family="var(--font-meta)" font-size="10" font-weight="700" fill="${r.col}">${r.pct.toFixed(1)}% <tspan fill="var(--ink-muted)" font-weight="400">· ${r.note}</tspan></text>`;
+    });
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">Where Rent Stress Concentrates: Top Major Councils by Commonwealth Rent Assistance Share (Sep 2026)</h3>
+        <p class="figure-sub">CRA recipients (Sep 2026) as a percentage of Usual Resident Population across councils with ≥15,000 residents. Separately, Whyalla SA leads major towns in JobSeeker share at 9.98%.</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Source: DSS Payment Demographics (9 Dec 2026) × ABS SEIFA Population</span><span><a href="/cost/#welfare">Search all 547 councils &rarr;</a></span></div>
+    </figure>`;
+  }
+
+  if (kind === 'chart' && id === 'dss-electorates-hardship') {
+    const rows = [
+      { name: 'Forde (QLD · ALP)', cra: 20770, js: 8490, col: '#96281B' },
+      { name: 'Longman (QLD · Lib)', cra: 19790, js: 8185, col: '#1F4E79' },
+      { name: 'Spence (SA · ALP)', cra: 19710, js: 14265, col: '#96281B' },
+      { name: 'Blair (QLD · ALP)', cra: 19110, js: 9005, col: '#96281B' },
+      { name: 'Cowper (NSW · Nat)', cra: 18995, js: 8380, col: '#1F6B4E' },
+      { name: 'Fowler (NSW · Ind)', cra: 18555, js: 10665, col: '#C47D2C' },
+      { name: 'Hinkler (QLD · Nat)', cra: 17395, js: 8245, col: '#1F6B4E' },
+      { name: 'Paterson (NSW · ALP)', cra: 16235, js: 6250, col: '#96281B' },
+    ];
+    const W = 960, rowH = 36, padL = 200, padR = 290, padT = 16, padB = 26;
+    const H = padT + rows.length * rowH + padB;
+    const x = (v) => padL + (v / 22000) * (W - padL - padR);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Federal electorates with the highest numbers of Commonwealth Rent Assistance recipients in September 2026">`;
+    for (const t of [0, 5000, 10000, 15000, 20000]) {
+      const xt = x(t).toFixed(1);
+      svg += `<line x1="${xt}" y1="${padT - 4}" x2="${xt}" y2="${H - padB}" stroke="var(--rule)" stroke-dasharray="${t === 0 ? 'none' : '2 3'}"/>`;
+      svg += `<text x="${xt}" y="${H - 8}" text-anchor="middle" font-family="var(--font-meta)" font-size="10" fill="var(--ink-muted)">${(t / 1000).toFixed(0)}k</text>`;
+    }
+    rows.forEach((r, i) => {
+      const ym = padT + i * rowH + rowH / 2;
+      svg += `<text x="${padL - 12}" y="${(ym + 4).toFixed(1)}" text-anchor="end" font-family="var(--font-ui)" font-size="10.8" font-weight="${i <= 2 || i === 5 ? '700' : '500'}" fill="var(--ink)">${r.name}</text>`;
+      svg += `<rect x="${padL}" y="${(ym - 8.5).toFixed(1)}" width="${Math.max(8, x(r.cra) - padL).toFixed(1)}" height="17" fill="${r.col}" fill-opacity="0.9"/>`;
+      svg += `<text x="${(x(r.cra) + 8).toFixed(1)}" y="${(ym + 4).toFixed(1)}" font-family="var(--font-meta)" font-size="10" font-weight="700" fill="${r.col}">${r.cra.toLocaleString('en-AU')} CRA <tspan fill="var(--ink-muted)" font-weight="400">· ${r.js.toLocaleString('en-AU')} JobSeeker</tspan></text>`;
+    });
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">Federal Seats Carrying Australia’s Heaviest Rent-Assistance &amp; JobSeeker Loads (Sep 2026)</h3>
+        <p class="figure-sub">Commonwealth Rent Assistance recipients by Federal Electorate (CED), coloured by sitting party. Spence SA carries 19,710 CRA, 14,265 JobSeeker, and 12,120 DSP recipients.</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Source: DSS Electorate Demographics (Sep 2026) × IPEA FY26</span><span><a href="/cost/#welfare">Compare all 150 electorates &rarr;</a></span></div>
+    </figure>`;
+  }
+
   return '';
 }
 
@@ -3553,6 +3674,7 @@ function mdToHtml(md) {
 function buildDispatches() {
   if (!fs.existsSync(DISPATCHES_DIR)) return [];
   const preferredOrder = [
+    'dss-welfare-rent-assistance-pokies-sep2026.md',
     'australia-wellbeing-inequality-atlas-seifa.md',
     'asic-construction-insolvencies-housing.md',
     'australia-schools-pollution-segregation-2026.md',
@@ -4510,29 +4632,29 @@ const LOCAL_BODY = `
         </div>
         <div class="ql-wip-plate">
           <h1>My Local Record — Community Well-Being Lookup</h1>
-          <p class="ql-wip-byline"><strong>Unified Local Dossier</strong> &nbsp;·&nbsp; <span id="local-total-n">505</span> Australian Councils Merged Across 6 Official Registers</p>
+          <p class="ql-wip-byline"><strong>Unified Local Dossier</strong> &nbsp;·&nbsp; <span id="local-total-n">519</span> Australian Councils Merged Across 9 Official Registers</p>
           <hr class="ql-wip-rule">
-          <p class="ql-wip-dek">Type any Australian Local Government Area to inspect your community’s ABS SEIFA disadvantage rank, Medicare GP bulk billing, NDIS need &amp; thin-market utilisation, local schools near industrial polluters, Victorian pokies losses, and NSW DA backlogs in one instant report card.</p>
+          <p class="ql-wip-dek">Type any Australian Local Government Area to inspect your community’s ABS SEIFA disadvantage rank, nearest public hospital ED wait, Medicare GP bulk billing, NDIS need &amp; utilisation, DSS Rent Assistance &amp; JobSeeker, exposed schools, local federal MP expenses, Victorian pokies, and NSW DA backlogs in one instant report card.</p>
           <hr class="ql-wip-rule">
           <div class="ql-wip-foot">
-            <span class="ql-wip-sources">Sources: ABS SEIFA 2021 · AIHW Oct 2026 · NDIA Sep 2026 · ACARA 2026 × NPI · VGCCC FY25 · NSW OnlineDA</span>
+            <span class="ql-wip-sources">Sources: ABS SEIFA · AIHW Hospitals &amp; Medicare · NDIA Sep 2026 · DSS Sep 2026 · ACARA × NPI · IPEA FY26 · VGCCC · NSW OnlineDA</span>
           </div>
         </div>
       </header>
 
       <div class="figure-block" style="padding:1rem 1.15rem;margin-bottom:1.15rem;">
         <div class="controls-bar" style="margin-bottom:0.65rem;">
-          <input class="ctl-input" id="local-search" type="search" placeholder="Type any Australian council (e.g. Brimbank, Blacktown, Queanbeyan, Mount Isa, Logan, Subiaco)…" style="max-width:560px;flex:1;" aria-label="Search Australian council">
+          <input class="ctl-input" id="local-search" type="search" placeholder="Type any Australian council (e.g. Brimbank, Blacktown, Whyalla, Mount Isa, Logan, Subiaco)…" style="max-width:560px;flex:1;" aria-label="Search Australian council">
         </div>
         <div id="local-matches" style="margin-bottom:0.55rem;"></div>
         <div class="view-toggle-bar" style="margin:0;">
           <span class="view-toggle-lbl">Jump to notable communities:</span>
           <button type="button" class="ctl-btn" data-quick-lga="Brimbank">Brimbank (VIC)</button>
           <button type="button" class="ctl-btn" data-quick-lga="Blacktown">Blacktown (NSW)</button>
+          <button type="button" class="ctl-btn" data-quick-lga="Whyalla">Whyalla (SA)</button>
           <button type="button" class="ctl-btn" data-quick-lga="Mount Isa">Mount Isa (QLD)</button>
           <button type="button" class="ctl-btn" data-quick-lga="Port Pirie">Port Pirie (SA)</button>
           <button type="button" class="ctl-btn" data-quick-lga="Queanbeyan">Queanbeyan (NSW)</button>
-          <button type="button" class="ctl-btn" data-quick-lga="Melton">Melton (VIC)</button>
           <button type="button" class="ctl-btn" data-quick-lga="Logan">Logan (QLD)</button>
           <button type="button" class="ctl-btn" data-quick-lga="Waverley">Waverley (NSW)</button>
         </div>
