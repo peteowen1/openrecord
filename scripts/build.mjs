@@ -22,6 +22,7 @@ const NAV_GROUPS = [
     activeKeys: ['dispatches'],
     items: [
       { label: 'All Dispatches & Investigations', sub: 'Original Australian data journalism & maps', href: '/dispatches/', dot: 'var(--accent)' },
+      { label: 'The A$3.68B Charity Tax Subsidy (ATO 2023–24)', sub: 'Top 6% capture 52% of rebates · 147 charities take A$1.82B franking', href: '/dispatches/australia-charity-tax-subsidy/', dot: 'var(--pillar-impact)' },
       { label: 'Where Australia’s A$14.2B in Charity Donations Go', sub: '54,233 ACNC charities, A$330B assets & 0.06% to EA/AMF', href: '/dispatches/australia-charity-giving-acnc/', dot: 'var(--pillar-impact)' },
       { label: 'A$55k vs A$135: Australian Aid vs Health (QLAR)', sub: 'Measuring A$203.5B health & A$5.21B aid on one yardstick', href: '/dispatches/australia-aid-vs-health-qlar/', dot: 'var(--pillar-impact)' },
       { label: "Australia's Hidden Industrial Death Toll", sub: '~920 premature deaths/yr & 2025–2040 coal closures', href: '/dispatches/industrial-pollution-deaths/', dot: 'var(--pillar-environment)' },
@@ -159,7 +160,7 @@ function renderPage({ title, description, canonicalPath, navKey, body, script = 
   <link rel="preload" href="/fonts/source-serif-4-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/libre-franklin-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles/fonts.css">
-  <link rel="stylesheet" href="/styles/almanac.css?v=21">
+  <link rel="stylesheet" href="/styles/almanac.css?v=22">
   ${extraHead}
   <script>
     (function () {
@@ -255,8 +256,8 @@ ${body}
   </footer>
 
   ${extraBodyEnd}
-  <script type="module" src="/js/core.js?v=21"></script>
-  ${script ? `<script type="module" src="/js/${script}?v=21"></script>` : ''}
+  <script type="module" src="/js/core.js?v=22"></script>
+  ${script ? `<script type="module" src="/js/${script}?v=22"></script>` : ''}
 </body>
 </html>
 `;
@@ -2102,6 +2103,93 @@ function renderDispatchEmbed(kind, id) {
     </figure>`;
   }
 
+  if (kind === 'chart' && id === 'dgr-subsidy-brackets') {
+    const rows = [
+      { lbl: '$180,001 or more (47%)', tp: 6.1, sub: 52.4, aud: 'A$796.9M', note: 'incl. 11,933 millionaires (A$343M)', hi: true },
+      { lbl: '$120,001 – $180,000 (39%)', tp: 10.7, sub: 14.4, aud: 'A$219.8M', note: '704k claimants', hi: false },
+      { lbl: '$45,001 – $120,000 (34.5%)', tp: 45.6, sub: 28.8, aud: 'A$438.8M', note: '2.57M claimants', hi: false },
+      { lbl: '$18,201 – $45,000 (20%)', tp: 24.2, sub: 4.4, aud: 'A$66.2M', note: '782k claimants', hi: false },
+      { lbl: '$18,200 or less (0%)', tp: 13.4, sub: 0.0, aud: 'A$0*', note: 'non-taxable threshold', hi: false },
+    ];
+    const W = 920, rowH = 52, padL = 215, padR = 235, padT = 36, padB = 26;
+    const H = padT + rows.length * rowH + padB;
+    const x = (v) => padL + (v / 60) * (W - padL - padR);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Share of Australian taxpayers versus share of charitable gift tax subsidy by income bracket in 2023-24">`;
+    // Legend
+    svg += `<rect x="${padL}" y="10" width="12" height="10" fill="#B6AD9B"/>`;
+    svg += `<text x="${padL + 17}" y="19" font-family="var(--font-meta)" font-size="10" fill="var(--ink-soft)">% of all 16.38M taxpayers</text>`;
+    svg += `<rect x="${padL + 185}" y="10" width="12" height="10" fill="#96281B"/>`;
+    svg += `<text x="${padL + 202}" y="19" font-family="var(--font-meta)" font-size="10" font-weight="600" fill="var(--ink)">% of A$1.52B personal gift tax rebate</text>`;
+    for (const t of [0, 15, 30, 45, 60]) {
+      const xt = x(t).toFixed(1);
+      svg += `<line x1="${xt}" y1="${padT - 4}" x2="${xt}" y2="${H - padB}" stroke="var(--rule)" stroke-dasharray="${t === 0 ? 'none' : '2 3'}"/>`;
+      svg += `<text x="${xt}" y="${H - 8}" text-anchor="middle" font-family="var(--font-meta)" font-size="10" fill="var(--ink-muted)">${t}%</text>`;
+    }
+    rows.forEach((r, i) => {
+      const yt = padT + i * rowH + 8;
+      svg += `<text x="${padL - 12}" y="${(yt + 15).toFixed(1)}" text-anchor="end" font-family="var(--font-ui)" font-size="11.2" font-weight="${r.hi ? '700' : '500'}" fill="var(--ink)">${r.lbl}</text>`;
+      svg += `<text x="${padL - 12}" y="${(yt + 29).toFixed(1)}" text-anchor="end" font-family="var(--font-meta)" font-size="9.2" fill="var(--ink-muted)">${r.note}</text>`;
+      // Top thin bar: taxpayer share
+      const wTp = Math.max(3, x(r.tp) - padL);
+      svg += `<rect x="${padL}" y="${yt.toFixed(1)}" width="${wTp.toFixed(1)}" height="12" fill="#B6AD9B"/>`;
+      svg += `<text x="${(padL + wTp + 6).toFixed(1)}" y="${(yt + 9.5).toFixed(1)}" font-family="var(--font-meta)" font-size="9.5" fill="var(--ink-muted)">${r.tp.toFixed(1)}% of taxpayers</text>`;
+      // Bottom thick bar: subsidy share
+      const wSub = r.sub > 0 ? Math.max(4, x(r.sub) - padL) : 2;
+      const barCol = r.hi ? '#96281B' : '#1F4E79';
+      svg += `<rect x="${padL}" y="${(yt + 15).toFixed(1)}" width="${wSub.toFixed(1)}" height="15" fill="${barCol}" fill-opacity="0.9"/>`;
+      svg += `<text x="${(padL + wSub + 6).toFixed(1)}" y="${(yt + 26.5).toFixed(1)}" font-family="var(--font-meta)" font-size="10.2" font-weight="700" fill="${barCol}">${r.sub.toFixed(1)}% rebate (${r.aud})</text>`;
+    });
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">6.1% of Taxpayers Capture 52.4% of Australia's Charitable Gift Tax Rebates</h3>
+        <p class="figure-sub">Share of all individual income-tax lodgers (grey) vs share of the A$1.52B personal D9 gift tax subsidy (bars) across 2023–24 statutory brackets (including 2% Medicare levy). *Non-taxable returns counted at A$0 lower bound.</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Source: ATO Taxation Statistics 2023–24, Individuals Table 3A (data.gov.au)</span><span>4.63M claimants · A$4.31B gifts deducted</span></div>
+    </figure>`;
+  }
+
+  if (kind === 'chart' && id === 'ancillary-causes') {
+    const rows = [
+      { lbl: 'Welfare & Rights', val: 589.8, pct: '38.6%', col: '#1F4E79' },
+      { lbl: 'Multi-Purpose DGRs', val: 266.4, pct: '17.5%', col: '#586071' },
+      { lbl: 'Cultural Organisations (Arts)', val: 153.8, pct: '10.1%', col: '#C26619' },
+      { lbl: 'Health', val: 140.7, pct: '9.2%', col: '#2C6E58' },
+      { lbl: 'Specifically Listed (Legislated)', val: 110.6, pct: '7.2%', col: '#806686' },
+      { lbl: 'Environment', val: 70.3, pct: '4.6%', col: '#596A47' },
+      { lbl: 'Non-DGR / Charitable Trusts', val: 60.1, pct: '3.9%', col: '#A89B82' },
+      { lbl: 'Education', val: 52.6, pct: '3.4%', col: '#A89B82' },
+      { lbl: 'Research', val: 47.2, pct: '3.1%', col: '#A89B82' },
+      { lbl: 'International Affairs (Aid)', val: 20.5, pct: '1.34%', col: '#96281B' },
+    ];
+    const W = 900, rowH = 32, padL = 225, padR = 160, padT = 16, padB = 26;
+    const H = padT + rows.length * rowH + padB;
+    const x = (v) => padL + (v / 640) * (W - padL - padR);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Where Australian Private and Public Ancillary Funds distributed A$1.53 billion in 2023-24 by cause">`;
+    for (const t of [0, 150, 300, 450, 600]) {
+      const xt = x(t).toFixed(1);
+      svg += `<line x1="${xt}" y1="${padT - 4}" x2="${xt}" y2="${H - padB}" stroke="var(--rule)" stroke-dasharray="${t === 0 ? 'none' : '2 3'}"/>`;
+      svg += `<text x="${xt}" y="${H - 8}" text-anchor="middle" font-family="var(--font-meta)" font-size="10" fill="var(--ink-muted)">A$${t}M</text>`;
+    }
+    rows.forEach((r, i) => {
+      const ym = padT + i * rowH + rowH / 2;
+      const emph = r.lbl.includes('International') || r.lbl.includes('Cultural');
+      svg += `<text x="${padL - 12}" y="${(ym + 4).toFixed(1)}" text-anchor="end" font-family="var(--font-ui)" font-size="11" font-weight="${emph ? '700' : '500'}" fill="${r.lbl.includes('International') ? '#96281B' : 'var(--ink)'}">${r.lbl}</text>`;
+      svg += `<rect x="${padL}" y="${(ym - 8.5).toFixed(1)}" width="${Math.max(6, x(r.val) - padL).toFixed(1)}" height="17" fill="${r.col}" fill-opacity="0.9"/>`;
+      svg += `<text x="${(x(r.val) + 8).toFixed(1)}" y="${(ym + 4).toFixed(1)}" font-family="var(--font-meta)" font-size="10.2" font-weight="700" fill="${emph ? r.col : 'var(--ink)'}">A$${r.val.toFixed(1)}M <tspan fill="var(--ink-muted)" font-weight="400">(${r.pct})</tspan></text>`;
+    });
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">Where Australia's A$17.53 Billion Family &amp; Public Foundations Send Money (2023–24)</h3>
+        <p class="figure-sub">Combined Private Ancillary Fund (A$914.4M) and Public Ancillary Fund (A$612.8M) distributions across 3,714 funds. Arts &amp; culture received 7.5× more than developing-country international affairs.</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Source: ATO Taxation Statistics 2023–24, Charities Table 4A (data.gov.au)</span><span><a href="/impact/#charities">Inspect DGRs &amp; Postcodes &rarr;</a></span></div>
+    </figure>`;
+  }
+
   return '';
 }
 
@@ -2196,6 +2284,7 @@ function mdToHtml(md) {
 function buildDispatches() {
   if (!fs.existsSync(DISPATCHES_DIR)) return [];
   const preferredOrder = [
+    'australia-charity-tax-subsidy.md',
     'australia-charity-giving-acnc.md',
     'australia-aid-vs-health-qlar.md',
     'nsw-rent-surge-bond-claims.md',
@@ -2794,7 +2883,7 @@ const IMPACT_BODY = `
 
       <section id="panel-charities" class="tab-panel" role="tabpanel" hidden>
         <div class="note-strip">
-          <strong>Official ACNC 2024 Charity Register (54,233 reporting charities):</strong> Search where Australia's <strong>A$14.20B</strong> in annual charitable donations, <strong>A$2.44B</strong> in overseas grants (17.2% of donations), <strong>A$330.45B</strong> in net assets, and <strong>A$4.01B</strong> in executive (KMP) pay actually go. Read the full breakdown in <a href="/dispatches/australia-charity-giving-acnc/">Dispatch 06 &rarr;</a>
+          <strong>Official ACNC 2024 Register &amp; ATO 2023–24 Tax Subsidies:</strong> Search <strong>54,233 reporting charities</strong> (A$14.20B donations · A$2.44B overseas grants · A$330.45B net assets), all <strong>34,197 DGR tax categories</strong>, and the <strong>Top 150 postcodes by charitable tax rebates</strong>. Read <a href="/dispatches/australia-charity-giving-acnc/">Dispatch 06</a> &amp; <a href="/dispatches/australia-charity-tax-subsidy/">Dispatch 07 &rarr;</a>
         </div>
 
         <section class="stat-ledger" style="margin-top:0.85rem;margin-bottom:1.15rem;" aria-label="ACNC 2024 headline metrics">
@@ -2823,10 +2912,12 @@ const IMPACT_BODY = `
         <div class="view-toggle-bar" role="group" aria-label="ACNC charity explorer view">
           <span class="view-toggle-lbl">View:</span>
           <button type="button" class="ctl-btn" data-acnc-view="donations" aria-pressed="true">Top 200 by Donations</button>
-          <button type="button" class="ctl-btn" data-acnc-view="overseas" aria-pressed="false">Top 150 Overseas Aid Grants</button>
-          <button type="button" class="ctl-btn" data-acnc-view="assets" aria-pressed="false">Top 150 Net Assets / Endowments</button>
-          <button type="button" class="ctl-btn" data-acnc-view="kmp" aria-pressed="false">Top 150 Executive (KMP) Pay</button>
-          <span class="view-toggle-hint">Source: ACNC 2024 AIS (data.gov.au)</span>
+          <button type="button" class="ctl-btn" data-acnc-view="overseas" aria-pressed="false">Top 150 Overseas Aid</button>
+          <button type="button" class="ctl-btn" data-acnc-view="assets" aria-pressed="false">Top 150 Net Assets</button>
+          <button type="button" class="ctl-btn" data-acnc-view="kmp" aria-pressed="false">Top 150 Exec (KMP) Pay</button>
+          <button type="button" class="ctl-btn" data-acnc-view="dgr" aria-pressed="false">DGR Categories (34,197)</button>
+          <button type="button" class="ctl-btn" data-acnc-view="postcodes" aria-pressed="false">Top 150 Postcodes (Tax Rebates)</button>
+          <span class="view-toggle-hint">Sources: ACNC 2024 AIS &amp; ATO 2023–24</span>
         </div>
 
         <div class="controls-bar">
