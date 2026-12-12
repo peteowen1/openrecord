@@ -216,3 +216,20 @@ Here is how disadvantage actually shapes life in Australia (Decile 1 vs Decile 1
 • Medicare GP Bulk Billing: 96.5% vs 68.7% (the one safety net that genuinely works progressively!)
 
 Look up your own council's Well-Being Report Card live: https://openrecord.au/local/
+
+
+---
+
+## Thread 20 — 1.44M on Rent Assistance & 926k on JobSeeker (Sep 2026): Australia's Financial Hardship Map
+**URL:** `https://openrecord.au/dispatches/dss-welfare-rent-assistance-pokies-sep2026/` · **Live Explorer:** `https://openrecord.au/cost/#welfare` · **My Local Record (9 Registers):** `https://openrecord.au/local/`
+
+**Tweet 1 (Hook):**
+Fresh DSS payment demographics released 9 December 2026:
+• 1,443,705 Australians on Commonwealth Rent Assistance (+3.2% YoY)
+• 925,760 on JobSeeker (+4.2% YoY) — hitting 9.98% (1 in 10 residents!) in Whyalla SA
+• 856,480 on DSP (+3.2% YoY) & 2.66M on Age Pension
+
+Join that against Victoria's VGCCC pokies register:
+Pokies loss per resident correlates ρ = +0.53 with Rent Assistance % and ρ = +0.49 with JobSeeker %!
+
+Search all 547 councils & 150 federal electorates live — or look up your own council's complete 9-register Well-Being Report Card (Hospital ED, Bulk Billing, NDIS, DSS, Pollution, Pokies & Local MP): https://openrecord.au/local/
