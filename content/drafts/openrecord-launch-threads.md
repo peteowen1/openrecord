@@ -336,3 +336,29 @@ Across 261 exact-ABN matches, 99 A$0-tax firms emitted 93.3 Mt — 41.0% of all 
 5/ Accelerating coal retirements delivers a triple welfare dividend: ~660 Australian lives/yr saved from PM2.5 + 245k schoolchildren protected + ~100 Mt/yr global carbon eliminated. Search all 150 top emitters live:
 👉 https://openrecord.au/dispatches/australia-corporate-carbon-tax-global-footprint-2025/
 👉 https://openrecord.au/environment/#carbon
+
+---
+
+## Thread 25: The Australian Do-Good Playbook — 10 Data-Backed Ways Australia Can Save the Most Lives at Home & Worldwide
+
+1/ After 24 primary-data investigations across 19 live government feeds and 29 international benchmarks, we synthesized ONE quantitative roadmap:
+
+Where do Australian citizens, donors & policymakers hold the highest leverage to improve human welfare? 🧵
+
+2/ GLOBAL LEVERAGE (100×–400× per dollar):
+• Lift/re-target DFAT foreign aid (currently 0.18% GNI, 10th of 11 OECD peers; admin A$311.5M > basic health A$296.5M): +1.4M to +5.0M QLARs/yr.
+• Move just 1% of A$14.2B private Australian donations to proven global health (currently 0.06%): +1.05M QLARs/yr.
+
+3/ THE TRIPLE DIVIDEND (Home + World):
+• Accelerate coal retirements across Australia's top 6 power emitters: saves ~660 Australian lives/yr from PM2.5 + protects 245k schoolchildren + cuts ~100+ Mt/yr CO₂ (= ~350M low-income people's annual carbon footprint).
+
+4/ HIGHEST-LEVERAGE DOMESTIC REFORMS:
+• Swedish Vision Zero rural highways (2+1 barriers & 80–90 km/h undivided limits): saves 454 Australian lives & 18,569 QLARs/yr.
+• Modern Mount Isa & Port Pirie lead/SO₂ capture (~185t/yr airborne lead near hospitals & schools).
+• Mandatory cashless pokies limits (A$3.15B/yr in VIC, ρ = +0.53 with Rent Assistance).
+• Salaried rural NDIS teams + regional family-violence crisis housing + FOI sunlight.
+
+5/ Read the full Playbook & explore all 25 investigations + 519-council interactive map:
+👉 https://openrecord.au/dispatches/australian-do-good-playbook-qlar-2026/
+👉 https://openrecord.au/impact/#global-perspective
+👉 https://openrecord.au/local/
