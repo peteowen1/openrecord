@@ -3,6 +3,7 @@ import {
   fetchJson,
   fmtInt,
   fmtDec,
+  fmtAud,
   fmtPct,
   fmtDate,
   setText,
@@ -1318,4 +1319,73 @@ async function boot() {
   }
 }
 
+let ngerData = null;
+const ngerState = {
+  mode: 'all', // 'all' | 'zero'
+  search: '',
+  sortKey: 'scope1_t',
+  sortDir: 'desc',
+};
+
+function renderNger() {
+  const tbody = document.getElementById('env-ng-tbody');
+  if (!tbody || !ngerData) return;
+  const raw = ngerState.mode === 'zero' ? (ngerData.zero_tax_emitters || []) : (ngerData.top_emitters || []);
+  const q = ngerState.search.trim().toLowerCase();
+  const filtered = raw.filter((r) => !q || `${r.name} ${r.abn}`.toLowerCase().includes(q));
+  const sorted = sortBy(filtered, ngerState.sortKey, ngerState.sortDir);
+  setText('env-ng-count', `Showing ${fmtInt(sorted.length)} of ${fmtInt(raw.length)} NGER 2024–25 corporations`);
+  tbody.innerHTML = sorted
+    .map((r) => {
+      const hasAto = r.ato_income != null;
+      const isZero = r.zero_tax === true;
+      return `<tr>
+        <td>
+          <span class="cell-primary">${esc(r.name)}</span>
+          <span class="cell-sub">ABN ${esc(r.abn || '—')}${isZero ? ' · <strong style="color:var(--bad)">A$0 ATO Tax (FY25)</strong>' : ''}</span>
+        </td>
+        <td class="num cell-mono"><strong>${(r.scope1_t / 1e6).toFixed(2)} Mt</strong></td>
+        <td class="num cell-mono" style="color:var(--ink-muted)">${(r.scope2_t / 1e6).toFixed(2)} Mt</td>
+        <td class="num cell-mono">${(r.lic_pop_equiv / 1e6).toFixed(1)}M ppl</td>
+        <td class="num cell-mono">${hasAto ? fmtAud(r.ato_income) : '<span style="color:var(--ink-muted)">—</span>'}</td>
+        <td class="num cell-mono" style="${isZero ? 'color:var(--bad);font-weight:700' : ''}">${hasAto ? fmtAud(r.ato_tax) : '<span style="color:var(--ink-muted)">Not in ATO &gt;$100M</span>'}</td>
+      </tr>`;
+    })
+    .join('');
+}
+
+async function loadNger() {
+  try {
+    ngerData = await fetchJson('ausenv/nger_carbon_tax_2025.json');
+    const s = ngerData.summary || {};
+    setText('kpi-ng-s1', `${s.total_scope1_mt} Mt`);
+    setText('kpi-ng-s1-sub', `${fmtInt(s.corporations)} corps · Top 10 = ${s.top10_share_pct}% of Scope 1`);
+    setText('kpi-ng-zero', `${s.zero_tax_s1_mt} Mt (${s.zero_tax_share_of_matched_s1_pct}%)`);
+    setText('kpi-ng-zero-sub', `${fmtInt(s.zero_tax_corps)} exact-ABN A$0-tax firms (led by AGL & EnergyAustralia)`);
+    setText('kpi-ng-lic', `${(s.lic_pop_equiv_m / 1000).toFixed(2)}B ppl`);
+    setText('kpi-ng-lic-sub', `Low-Income Countries annual CO₂ equiv (0.28t/cap)`);
+    setText('kpi-ng-tax', `A$${s.ato_matched_tax_b}B`);
+    setText('kpi-ng-tax-sub', `ATO FY25 tax across ${fmtInt(s.ato_matched_corps)} matched corps (on A$${s.ato_matched_income_b}B)`);
+
+    document.querySelectorAll('[data-ng-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        ngerState.mode = btn.dataset.ngMode;
+        document.querySelectorAll('[data-ng-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        renderNger();
+      });
+    });
+    document.getElementById('env-ng-search')?.addEventListener('input', (e) => {
+      ngerState.search = e.target.value;
+      renderNger();
+    });
+    const tbl = document.getElementById('env-ng-table');
+    if (tbl) bindSortHeaders(tbl, ngerState, () => renderNger());
+    renderNger();
+  } catch (err) {
+    const tbody = document.getElementById('env-ng-tbody');
+    if (tbody) tbody.innerHTML = `<tr><td colspan="6">Failed to load NGER 2024–25 dataset: ${esc(err.message)}</td></tr>`;
+  }
+}
+
 boot();
+loadNger();
