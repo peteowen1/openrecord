@@ -1,8 +1,8 @@
 ---
 title: "Launch Threads for @openrecordau (X / LinkedIn)"
 date: "2026-12-12"
-desk: "Distribution · 4 Flagship Dispatches"
-description: "Data-first, non-sensational launch thread drafts for @openrecordau paired with live interactive maps and charts on openrecord.au."
+desk: "Distribution · 8 Flagship Dispatches"
+description: "Data-first, non-sensational launch thread drafts for @openrecordau paired with live interactive maps, simulators, and charts on openrecord.au."
 ---
 
 ## Thread 1 — The Bond Divide (Dispatch 04 — Highest Viral Potential!)
@@ -25,3 +25,25 @@ description: "Data-first, non-sensational launch thread drafts for @openrecordau
 ## Thread 4 — NSW Housing Boom × Broken Emergency Rooms (Dispatch 03)
 - **Post 1 (Hook + attach 13-LHD Scatter Plot):** We joined **128 NSW councils' live DA dwelling pipelines** against **AIHW public hospital ED wait times** across all 13 NSW Local Health Districts. Correlation: **Spearman ρ = −0.52**. The exact corridors queuing the most new homes sit on Australia's most jammed emergency rooms.
 - **Post 2:** Western Sydney LHD has **13,580** active dwellings in the pipeline — while Westmead Hospital runs at **31% ED ≤4h**, **17% admitted ≤4h**, and a **22.2-hour** 90th-percentile stay. The takeaway isn't "stop building homes" — it's **bind hospital bed & nursing budgets to forward DA pipelines, not 5-year-old Census counts**. Live chart: `openrecord.au/dispatches/nsw-housing-hospital-crunch/`
+
+## Thread 5 — A$55,000 vs A$135: Australian Aid vs Health on One Yardstick (Dispatch 05)
+- **Post 1 (Hook + attach A$/QLAR log-scale ladder chart):** Australia spends **A$203.5 billion/yr** on public health (AIHW 2024–25) and **A$5.21 billion/yr** on foreign aid (DFAT 2026–27 — 0.17% of GNI, 24th of 33 OECD countries). Putting both on a single healthy-life-year yardstick (QLAR) exposes a **400× gap** in what one Australian dollar can buy.
+- **Post 2:** Australia's own PBAC implicitly pays **~A$55,000 per healthy life-year** for marginal new PBS drugs. Top-evidence global health (malaria chemoprevention, bednets, zero-dose vaccines, vitamin A) costs **~A$135 per QLAR**. Even inside DFAT's existing A$5.21B budget, AusTender tracks **A$369.3M** in contractor blowouts on a handful of managing-contractor chains.
+- **Post 3 (Interactive CTA):** Don't take our moral weights — set your own. Move the domestic-vs-overseas moral weight slider (`1×` to `100×`) and test redirecting 5–20% of DFAT's existing budget (A$0 extra tax) at `openrecord.au/dispatches/australia-aid-vs-health-qlar/`.
+
+## Thread 6 — Where Australia's A$14.2B in Charity Donations Actually Goes (Dispatch 06)
+- **Post 1 (Hook + attach ACNC Donations chart):** We parsed all **54,233** reporting charities in the official **ACNC 2024 Annual Information Statement**. Australians donated **A$14.20 billion** — and charities sit on **A$330.45 billion in net assets** (A$505.5B gross). Here's where the money actually lands:
+- **Post 2:** Only **17.2% of donations (A$2.44B)** — and just **0.85% of total charity revenue (A$288.2B)** — leaves Australia as overseas grants. Meanwhile **Universities (A$80.6B)** and **Schools (A$48.2B)** hold **A$128.8B** in net assets: **38×** the entire International Aid sector (A$3.4B).
+- **Post 3:** Effective Altruism Australia (A$5.11M) + Against Malaria Foundation Australia (A$3.81M, 100% sent overseas) combined receive **A$8.92M** — **6 cents per A$100** donated in Australia. Search any charity, ABN, endowment, or executive (KMP) pay at `openrecord.au/impact/#charities` + full breakdown: `openrecord.au/dispatches/australia-charity-giving-acnc/`.
+
+## Thread 7 — The A$3.68 Billion Charity Tax Subsidy (Dispatch 07 — Prime Viral Thread!)
+- **Post 1 (Hook + attach Taxpayer vs Rebate Bracket chart):** Private giving in Australia isn't purely private. Using 5 official **ATO Taxation Statistics 2023–24** workbooks, just two direct mechanisms — personal D9 gift rebates (**A$1.52B**) + cash refundable franking credits paid to charities (**A$2.16B**) — cost the Commonwealth **A$3.68 billion/yr** (71% of our entire foreign aid budget).
+- **Post 2:** The upside-down rebate: taxpayers earning **$180k+** are **6.1%** of lodgers, yet captured **52.4% (A$796.9M)** of personal gift rebates. Just **11,933 millionaires** (`$1M+`, 0.07% of taxpayers) collected **A$343M** in rebates — almost matching all **2.57 million** middle-income claimants (`$45k–$120k`) combined (**A$438.8M**). Toorak (`3142`) alone claimed **A$73.7M** (~A$33.1M rebate).
+- **Post 3:** Meanwhile **147 mega-charities** (>A$1M refund each) took **84.0% (A$1.82B)** of all charity franking cash cheques. Out of **34,197 DGRs**, **4,739** are school building funds vs **267** developing-country relief funds (18-to-1). And Australia's **A$17.53B** family & public ancillary foundations distributed **10.1% (A$153.8M)** to arts/culture vs **1.34% (A$20.5M)** to international affairs.
+- **Post 4 (CTA):** Look up all 34,197 DGR categories & Top 150 postcodes by charitable tax rebates: `openrecord.au/dispatches/australia-charity-tax-subsidy/`
+
+## Thread 8 — 42,564 NSW Public Schoolchildren Near Major Industrial Polluters (Dispatch 08)
+- **Post 1 (Hook + attach 4.5× ICSEA Gradient chart):** We spatially joined all **2,210 NSW public schools** (exact coordinates, enrolments, ICSEA scores) against **2024/25 Top-300 NPI industrial polluters**. Result: **42,564 students across 127 public schools** attend school within **10 km** of a major industrial emitter (**9,379 within 5 km**).
+- **Post 2:** It doesn't hit equally. Schools with below-average **ICSEA (<1,000)** are **4.5× more likely** (`7.0%` vs `1.5%`) to sit within 10 km of a Top-300 polluter than advantaged schools (`1,100+`), with **3.8× higher nearby industrial PM2.5**. Median ICSEA drops **34 points** inside 5 km (`944` vs `978`).
+- **Post 3:** Six corridors carry 93% of exposed kids: **Port Kembla / BlueScope** (`15,197` students, 42.6 t Benzene), **Tomago Aluminium** (`11,176`), **Eraring & Vales Point coal** (`9,366` — 4 Lake Macquarie schools sit within 10 km of *both* stations: 58,000 t SO₂), and **Muswellbrook / Singleton coal** (`3,757`, ICSEA down to `819`, 519.6 t PM2.5).
+- **Post 4 (Honest caveat + CTA):** NPI measures annual airshed emissions, not playground µg/m³ (tall stacks vs low-level coal dust behave very differently). Look up any NSW public school across 5 / 10 / 15 km: `openrecord.au/crosslinks/#schools` & `openrecord.au/dispatches/nsw-schools-industrial-pollution/`.

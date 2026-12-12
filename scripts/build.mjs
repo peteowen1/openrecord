@@ -22,6 +22,7 @@ const NAV_GROUPS = [
     activeKeys: ['dispatches'],
     items: [
       { label: 'All Dispatches & Investigations', sub: 'Original Australian data journalism & maps', href: '/dispatches/', dot: 'var(--accent)' },
+      { label: '42,564 NSW Schoolchildren Near Polluters', sub: '2,210 public schools × NPI emitters (4.5× ICSEA gap)', href: '/dispatches/nsw-schools-industrial-pollution/', dot: 'var(--pillar-environment)' },
       { label: 'The A$3.68B Charity Tax Subsidy (ATO 2023–24)', sub: 'Top 6% capture 52% of rebates · 147 charities take A$1.82B franking', href: '/dispatches/australia-charity-tax-subsidy/', dot: 'var(--pillar-impact)' },
       { label: 'Where Australia’s A$14.2B in Charity Donations Go', sub: '54,233 ACNC charities, A$330B assets & 0.06% to EA/AMF', href: '/dispatches/australia-charity-giving-acnc/', dot: 'var(--pillar-impact)' },
       { label: 'A$55k vs A$135: Australian Aid vs Health (QLAR)', sub: 'Measuring A$203.5B health & A$5.21B aid on one yardstick', href: '/dispatches/australia-aid-vs-health-qlar/', dot: 'var(--pillar-impact)' },
@@ -64,6 +65,7 @@ const NAV_GROUPS = [
       { label: 'Interactive Industrial Mortality Map', sub: '~920 est. deaths/yr, plume reach rings & coal closures', href: '/environment/', dot: 'var(--pillar-environment)' },
       { label: 'Pollution by Postcode (923)', sub: 'Look up PM2.5, SO₂, NOx, lead & mercury near you', href: '/environment/#postcodes', dot: 'var(--pillar-environment)' },
       { label: 'Heavy Metals & Carcinogens (Top 300)', sub: 'Facility lookup including Benzene, Arsenic & Lead', href: '/environment/#facilities', dot: 'var(--pillar-environment)' },
+      { label: 'NSW Schools Inside Pollution Corridors', sub: '42,564 students across 127 schools within 10 km', href: '/crosslinks/#schools', dot: 'var(--pillar-crosslinks)' },
       { label: 'Hospitals in Pollution Corridors', sub: '68 public hospitals within 15 km of top emitters', href: '/crosslinks/#pollution', dot: 'var(--pillar-crosslinks)' },
     ],
   },
@@ -160,7 +162,7 @@ function renderPage({ title, description, canonicalPath, navKey, body, script = 
   <link rel="preload" href="/fonts/source-serif-4-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/libre-franklin-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles/fonts.css">
-  <link rel="stylesheet" href="/styles/almanac.css?v=22">
+  <link rel="stylesheet" href="/styles/almanac.css?v=23">
   ${extraHead}
   <script>
     (function () {
@@ -256,8 +258,8 @@ ${body}
   </footer>
 
   ${extraBodyEnd}
-  <script type="module" src="/js/core.js?v=22"></script>
-  ${script ? `<script type="module" src="/js/${script}?v=22"></script>` : ''}
+  <script type="module" src="/js/core.js?v=23"></script>
+  ${script ? `<script type="module" src="/js/${script}?v=23"></script>` : ''}
 </body>
 </html>
 `;
@@ -2190,6 +2192,76 @@ function renderDispatchEmbed(kind, id) {
     </figure>`;
   }
 
+  if (kind === 'chart' && id === 'schools-icsea-gradient') {
+    const rows = [
+      { lbl: '<900 (Most Disadvantaged)', n: 361, exp: 20, pct: 5.5, pm: 9.1, col: '#96281B' },
+      { lbl: '900–999 (Below Average)', n: 936, exp: 71, pct: 7.6, pm: 8.3, col: '#B84B28' },
+      { lbl: '1000–1099 (Above Average)', n: 603, exp: 29, pct: 4.8, pm: 6.2, col: '#3F7A8C' },
+      { lbl: '1100+ (Most Advantaged)', n: 259, exp: 4, pct: 1.5, pm: 2.4, col: '#1A5C44' },
+    ];
+    const W = 900, rowH = 48, padL = 225, padR = 235, padT = 18, padB = 26;
+    const H = padT + rows.length * rowH + padB;
+    const x = (v) => padL + (v / 9.0) * (W - padL - padR);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Share of NSW public schools within 10 km of a Top-300 NPI industrial polluter by ICSEA socio-educational advantage band">`;
+    for (const t of [0, 2, 4, 6, 8]) {
+      const xt = x(t).toFixed(1);
+      svg += `<line x1="${xt}" y1="${padT - 4}" x2="${xt}" y2="${H - padB}" stroke="var(--rule)" stroke-dasharray="${t === 0 ? 'none' : '2 3'}"/>`;
+      svg += `<text x="${xt}" y="${H - 8}" text-anchor="middle" font-family="var(--font-meta)" font-size="10" fill="var(--ink-muted)">${t}%</text>`;
+    }
+    rows.forEach((r, i) => {
+      const ym = padT + i * rowH + rowH / 2;
+      svg += `<text x="${padL - 12}" y="${(ym - 2).toFixed(1)}" text-anchor="end" font-family="var(--font-ui)" font-size="11.2" font-weight="${i <= 1 || i === 3 ? '700' : '500'}" fill="var(--ink)">${r.lbl}</text>`;
+      svg += `<text x="${padL - 12}" y="${(ym + 11).toFixed(1)}" text-anchor="end" font-family="var(--font-meta)" font-size="9.2" fill="var(--ink-muted)">${r.exp} of ${r.n} NSW schools</text>`;
+      svg += `<rect x="${padL}" y="${(ym - 10).toFixed(1)}" width="${Math.max(8, x(r.pct) - padL).toFixed(1)}" height="20" fill="${r.col}" fill-opacity="0.9"/>`;
+      svg += `<text x="${(x(r.pct) + 8).toFixed(1)}" y="${(ym + 4).toFixed(1)}" font-family="var(--font-meta)" font-size="10.4" font-weight="700" fill="${r.col}">${r.pct.toFixed(1)}% <tspan fill="var(--ink-muted)" font-weight="400">· avg ${r.pm.toFixed(1)} t PM2.5 within 10 km</tspan></text>`;
+    });
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">Disadvantaged NSW Public Schools Are 4.5× More Likely to Sit Near Major Industrial Polluters</h3>
+        <p class="figure-sub">Share of NSW public schools within 10 km of a Top-300 NPI emitter (bars) and mean nearby industrial PM2.5 across official ACARA ICSEA bands (7.0% below 1,000 vs 1.5% at 1,100+).</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Source: NSW Dept of Education (2,210 schools) × DCCEEW NPI 2024/25</span><span>Median ICSEA: 944 (≤5 km) vs 978 (&gt;10 km)</span></div>
+    </figure>`;
+  }
+
+  if (kind === 'chart' && id === 'schools-corridors') {
+    const rows = [
+      { lbl: 'Port Kembla / Illawarra Steel', sub: '46 schools · BlueScope (42.6 t Benzene)', val: 15197, icsea: 'ICSEA 992', col: '#96281B' },
+      { lbl: 'Newcastle / Tomago Smelter', sub: '32 schools · Tomago Aluminium (10.6k t SO₂)', val: 11176, icsea: 'ICSEA 906–965', col: '#B84B28' },
+      { lbl: 'Lake Macq & Central Coast Coal', sub: '25 schools · Eraring & Vales Pt (58k t SO₂)', val: 9366, icsea: 'ICSEA 927–952', col: '#C96D34' },
+      { lbl: 'Upper Hunter Coal Basin', sub: '11 schools · 519.6 t PM2.5 + 757 kg Lead', val: 3757, icsea: 'ICSEA 869–900', col: '#7A3E65' },
+      { lbl: 'Wingecarribee / Berrima Cement', sub: '5 schools · Berrima Cement Works', val: 2438, icsea: 'ICSEA 1,015', col: '#586071' },
+      { lbl: 'Lithgow / Mount Piper Coal', sub: '3 schools · 31.3k t SO₂ (lowest ICSEA)', val: 397, icsea: 'ICSEA 845', col: '#4A3870' },
+    ];
+    const W = 940, rowH = 44, padL = 265, padR = 195, padT = 16, padB = 26;
+    const H = padT + rows.length * rowH + padB;
+    const x = (v) => padL + (v / 16500) * (W - padL - padR);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Number of NSW public schoolchildren within 10 km of Top-300 industrial polluters by industrial corridor">`;
+    for (const t of [0, 4000, 8000, 12000, 16000]) {
+      const xt = x(t).toFixed(1);
+      svg += `<line x1="${xt}" y1="${padT - 4}" x2="${xt}" y2="${H - padB}" stroke="var(--rule)" stroke-dasharray="${t === 0 ? 'none' : '2 3'}"/>`;
+      svg += `<text x="${xt}" y="${H - 8}" text-anchor="middle" font-family="var(--font-meta)" font-size="10" fill="var(--ink-muted)">${t.toLocaleString('en-AU')}</text>`;
+    }
+    rows.forEach((r, i) => {
+      const ym = padT + i * rowH + rowH / 2;
+      svg += `<text x="${padL - 12}" y="${(ym - 2).toFixed(1)}" text-anchor="end" font-family="var(--font-ui)" font-size="11.2" font-weight="700" fill="var(--ink)">${r.lbl}</text>`;
+      svg += `<text x="${padL - 12}" y="${(ym + 11).toFixed(1)}" text-anchor="end" font-family="var(--font-meta)" font-size="9.1" fill="var(--ink-muted)">${r.sub}</text>`;
+      svg += `<rect x="${padL}" y="${(ym - 9.5).toFixed(1)}" width="${Math.max(6, x(r.val) - padL).toFixed(1)}" height="19" fill="${r.col}" fill-opacity="0.9"/>`;
+      svg += `<text x="${(x(r.val) + 8).toFixed(1)}" y="${(ym + 4).toFixed(1)}" font-family="var(--font-meta)" font-size="10.2" font-weight="700" fill="${r.col}">${r.val.toLocaleString('en-AU')} students <tspan fill="var(--ink-muted)" font-weight="400">(${r.icsea})</tspan></text>`;
+    });
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">Six Industrial Corridors Account for 93% of Exposed NSW Public Schoolchildren (≤10 km)</h3>
+        <p class="figure-sub">Enrolled FTE public-school students within 10 km of a Top-300 NPI facility, paired with each corridor's median school ICSEA and dominant pollutant source.</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Source: Open Record Spatial Join (NSW Education × NPI 2024/25)</span><span><a href="/crosslinks/#schools">Search all 230 exposed schools &rarr;</a></span></div>
+    </figure>`;
+  }
+
   return '';
 }
 
@@ -2284,6 +2356,7 @@ function mdToHtml(md) {
 function buildDispatches() {
   if (!fs.existsSync(DISPATCHES_DIR)) return [];
   const preferredOrder = [
+    'nsw-schools-industrial-pollution.md',
     'australia-charity-tax-subsidy.md',
     'australia-charity-giving-acnc.md',
     'australia-aid-vs-health-qlar.md',
@@ -2590,6 +2663,7 @@ const CROSSLINKS_BODY = `
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-poll" data-tab="pollution">2. Hospitals × Pollution</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-sec" data-tab="secrecy">3. FOI Secrecy × Blowouts</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-ato" data-tab="tax">4. ATO Corporate Tax (2024–25)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-schools" data-tab="schools">5. NSW Schools × Pollution (127)</button>
       </div>
 
       <div id="cl-status" class="desk-status"></div>
@@ -2707,6 +2781,40 @@ const CROSSLINKS_BODY = `
           <table class="almanac-table" id="cl-ato-table">
             <thead id="cl-ato-thead"></thead>
             <tbody id="cl-ato-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-schools" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>NSW Public Schools × Top-300 Industrial Polluters (2,210 schools joined):</strong> <strong>42,564 students across 127 public schools</strong> sit within 10 km of a Top-300 NPI emitter (9,379 within 5 km · 80,878 within 15 km), and below-average ICSEA schools (&lt;1,000) face <strong>4.5×</strong> the exposure rate of advantaged schools (1,100+). Read <a href="/dispatches/nsw-schools-industrial-pollution/">Dispatch 08 &rarr;</a>
+        </div>
+        <div class="view-toggle-bar" role="group" aria-label="School pollution radius">
+          <span class="view-toggle-lbl">Radius:</span>
+          <button type="button" class="ctl-btn" data-sch-radius="5" aria-pressed="false">Within 5 km (31)</button>
+          <button type="button" class="ctl-btn" data-sch-radius="10" aria-pressed="true">Within 10 km (127)</button>
+          <button type="button" class="ctl-btn" data-sch-radius="15" aria-pressed="false">Within 15 km (230)</button>
+          <span class="view-toggle-hint">NSW Education Master CSV × NPI 2024/25</span>
+        </div>
+        <div class="controls-bar">
+          <input class="ctl-input" id="cl-sch-search" type="search" placeholder="Search school, suburb, LGA, or emitter…">
+          <select class="ctl-select" id="cl-sch-lga" aria-label="Filter by LGA"><option value="">All LGAs</option></select>
+          <span class="ctl-count" id="cl-sch-count">Loading…</span>
+        </div>
+        <div class="table-wrap">
+          <table class="almanac-table" id="cl-sch-table">
+            <thead>
+              <tr>
+                <th data-sort="name" data-default-dir="asc" data-tip="NSW public school, suburb, LGA, and nearest Top-300 NPI industrial facility.">Public School &amp; Nearest Emitter</th>
+                <th class="num" data-sort="enrol" data-tip="Latest annual full-time equivalent (FTE) student enrolments.">Students</th>
+                <th class="num" data-sort="icsea" data-default-dir="asc" data-tip="ACARA Index of Community Socio-Educational Advantage (1,000 = Australian average; lower = greater disadvantage).">ICSEA</th>
+                <th class="num" data-sort="min_km" data-default-dir="asc" data-tip="Exact Haversine distance (km) to the nearest Top-300 NPI industrial facility.">Dist.</th>
+                <th class="num" data-sort="pm25" data-tip="Combined annual PM2.5 (tonnes) emitted by Top-300 NPI facilities within the active radius.">PM2.5 (t)</th>
+                <th class="num" data-sort="so2" data-tip="Combined annual Sulphur Dioxide (SO₂, tonnes) emitted within the active radius.">SO&#8322; (t)</th>
+                <th class="num" data-sort="tox" data-tip="Combined Lead (kg) and carcinogenic Benzene (kg) emitted within the active radius.">Lead / Benzene</th>
+              </tr>
+            </thead>
+            <tbody id="cl-sch-tbody"></tbody>
           </table>
         </div>
       </section>

@@ -66,13 +66,17 @@ function spearman(xs, ys) {
   return dx && dy ? num / Math.sqrt(dx * dy) : 0;
 }
 
-const feeds = { oaic: null, spend: null, housing: null, health: null, env: null, ato: null };
+const feeds = { oaic: null, spend: null, housing: null, health: null, env: null, ato: null, schools: null };
 const state = {
   radiusKm: 15,
   pollSort: { sortKey: 'pm25_t', sortDir: 'desc' },
   pollState: '',
   pollSearch: '',
   secPeriod: 'ytd',
+  schRadius: 10,
+  schLga: '',
+  schSearch: '',
+  schSort: { sortKey: 'pm25', sortDir: 'desc' },
   secSort: { sortKey: 'overrun_aud', sortDir: 'desc' },
   secSearch: '',
   crunchSort: { sortKey: 'pipeline', sortDir: 'desc' },
@@ -556,11 +560,79 @@ function bindSimpleSort(tableId, sortObj, onSort) {
   paint();
 }
 
+function renderSchools() {
+  const tbody = document.getElementById('cl-sch-tbody');
+  if (!tbody || !feeds.schools) return;
+  const r = state.schRadius;
+  const all = (feeds.schools.schools_within_15km || [])
+    .filter((s) => (r === 5 ? s.n5 > 0 : r === 10 ? s.n10 > 0 : s.n15 > 0))
+    .map((s) => {
+      const pm25 = r === 5 ? s.pm25_5 : r === 10 ? s.pm25_10 : s.pm25_15;
+      const so2 = r === 15 ? s.so2_15 : s.so2_10;
+      const lead = r === 15 ? s.lead_15 : s.lead_10;
+      const benz = r === 15 ? s.benzene_15 : s.benzene_10;
+      return { ...s, pm25, so2, lead, benz, tox: lead + benz };
+    });
+
+  const q = state.schSearch.trim().toLowerCase();
+  const filtered = all.filter((s) => {
+    if (state.schLga && s.lga !== state.schLga) return false;
+    if (q && !`${s.name} ${s.suburb} ${s.lga} ${s.postcode} ${s.nearest_facility}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  const sorted = sortBy(filtered, state.schSort.sortKey, state.schSort.sortDir);
+  const totStudents = sorted.reduce((acc, s) => acc + (s.enrol || 0), 0);
+  setText('cl-sch-count', `${fmtInt(sorted.length)} schools · ${fmtInt(totStudents)} students (≤${r} km)`);
+
+  if (!sorted.length) {
+    tbody.innerHTML = `<tr><td colspan="7" style="color:var(--ink-muted)">No NSW public schools match this filter within ${r} km.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = sorted
+    .map((s) => {
+      const toxParts = [];
+      if (s.lead > 0) toxParts.push(`${fmtInt(s.lead)} kg Pb`);
+      if (s.benz > 0) toxParts.push(`${s.benz >= 1000 ? `${fmtDec(s.benz / 1000, 1)} t` : `${fmtInt(s.benz)} kg`} Benz`);
+      const icCls = s.icsea != null && s.icsea < 950 ? 'cell-bad' : '';
+      return `<tr>
+        <td>
+          <span class="cell-primary">${esc(s.name)}</span>
+          <span class="cell-sub">${esc(s.suburb)} (${esc(s.lga)}) · ${esc(s.level)} · nearest: ${esc(s.nearest_facility)}</span>
+        </td>
+        <td class="num cell-mono">${fmtInt(s.enrol)}</td>
+        <td class="num cell-mono ${icCls}"><strong>${s.icsea != null ? fmtInt(s.icsea) : '—'}</strong></td>
+        <td class="num cell-mono">${fmtDec(s.min_km, 1)} km</td>
+        <td class="num cell-mono ${s.pm25 >= 150 ? 'cell-bad' : ''}"><strong>${fmtDec(s.pm25, 1)}</strong></td>
+        <td class="num cell-mono">${s.so2 > 0 ? fmtInt(s.so2) : '—'}</td>
+        <td class="num cell-mono">${toxParts.length ? esc(toxParts.join(' · ')) : '—'}</td>
+      </tr>`;
+    })
+    .join('');
+}
+
 async function boot() {
   initTabs(document);
   bindSimpleSort('cl-crunch-table', state.crunchSort, renderCrunch);
   bindSimpleSort('cl-poll-table', state.pollSort, renderPollution);
   bindSimpleSort('cl-sec-table', state.secSort, renderSecrecy);
+  bindSimpleSort('cl-sch-table', state.schSort, renderSchools);
+
+  document.querySelectorAll('[data-sch-radius]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.schRadius = Number(btn.dataset.schRadius);
+      document.querySelectorAll('[data-sch-radius]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderSchools();
+    });
+  });
+  document.getElementById('cl-sch-search')?.addEventListener('input', (e) => {
+    state.schSearch = e.target.value;
+    renderSchools();
+  });
+  document.getElementById('cl-sch-lga')?.addEventListener('change', (e) => {
+    state.schLga = e.target.value;
+    renderSchools();
+  });
 
   document.querySelectorAll('[data-radius]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -611,13 +683,14 @@ async function boot() {
   renderAtoHeader();
 
   try {
-    const [oaic, spend, housing, health, env, ato] = await Promise.all([
+    const [oaic, spend, housing, health, env, ato, schools] = await Promise.all([
       fetchJson('foicommons/oaic_scorecard.json'),
       fetchJson('ausspend/ausspend_index.json'),
       fetchJson('aushousing/aushousing_index.json'),
       fetchJson('aushealth/aushealth_index.json'),
       fetchJson('ausenv/ausenv_index.json'),
       fetchJson('ausspend/ato_tax_index.json'),
+      fetchJson('ausenv/nsw_schools_pollution.json').catch(() => null),
     ]);
     feeds.oaic = oaic;
     feeds.spend = spend;
@@ -625,15 +698,23 @@ async function boot() {
     feeds.health = health;
     feeds.env = env;
     feeds.ato = ato;
+    feeds.schools = schools;
 
     const states = [...new Set((health.hospitals || []).map((h) => h.state).filter(Boolean))].sort();
     const sel = document.getElementById('cl-poll-state');
     if (sel) sel.innerHTML = `<option value="">All states</option>` + states.map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
 
+    if (schools) {
+      const lgas = [...new Set((schools.schools_within_15km || []).map((s) => s.lga).filter(Boolean))].sort();
+      const lgaSel = document.getElementById('cl-sch-lga');
+      if (lgaSel) lgaSel.innerHTML = `<option value="">All LGAs</option>` + lgas.map((l) => `<option value="${esc(l)}">${esc(l)}</option>`).join('');
+    }
+
     renderCrunch();
     renderPollution();
     renderSecrecy();
     renderAto();
+    renderSchools();
 
     const f1 = document.getElementById('cl-find-1');
     if (f1) f1.innerHTML = `<strong>Western Sydney</strong> queues <strong>12,537 backlog dwellings</strong> while Westmead Hospital runs at <strong>31% ED ≤4h</strong> (22.2h 90th-percentile stay) — driving a <strong>ρ = −0.52</strong> correlation across NSW.`;
