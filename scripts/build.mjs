@@ -22,6 +22,7 @@ const NAV_GROUPS = [
     activeKeys: ['dispatches'],
     items: [
       { label: 'All Dispatches & Investigations', sub: 'Original Australian data journalism & maps', href: '/dispatches/', dot: 'var(--accent)' },
+      { label: 'The Accountability Triangle (Donors × Tax × FOI)', sub: 'A$5.98B donor-contracts, A$0-tax suppliers & 69.5% Defence FOI refusal', href: '/dispatches/accountability-triangle-donors-contracts-tax/', dot: 'var(--pillar-spend)' },
       { label: 'One Year of Universal GP Bulk Billing (506 LGAs)', sub: '+9M visits, +A$1.41B incentives (A$157/visit) & 49pp gap', href: '/dispatches/medicare-bulk-billing-one-year/', dot: 'var(--pillar-health)' },
       { label: '42,564 NSW Schoolchildren Near Polluters', sub: '2,210 public schools × NPI emitters (4.5× ICSEA gap)', href: '/dispatches/nsw-schools-industrial-pollution/', dot: 'var(--pillar-environment)' },
       { label: 'The A$3.68B Charity Tax Subsidy (ATO 2023–24)', sub: 'Top 6% capture 52% of rebates · 147 charities take A$1.82B franking', href: '/dispatches/australia-charity-tax-subsidy/', dot: 'var(--pillar-impact)' },
@@ -164,7 +165,7 @@ function renderPage({ title, description, canonicalPath, navKey, body, script = 
   <link rel="preload" href="/fonts/source-serif-4-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/libre-franklin-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles/fonts.css">
-  <link rel="stylesheet" href="/styles/almanac.css?v=24">
+  <link rel="stylesheet" href="/styles/almanac.css?v=25">
   ${extraHead}
   <script>
     (function () {
@@ -260,8 +261,8 @@ ${body}
   </footer>
 
   ${extraBodyEnd}
-  <script type="module" src="/js/core.js?v=24"></script>
-  ${script ? `<script type="module" src="/js/${script}?v=24"></script>` : ''}
+  <script type="module" src="/js/core.js?v=25"></script>
+  ${script ? `<script type="module" src="/js/${script}?v=25"></script>` : ''}
 </body>
 </html>
 `;
@@ -426,7 +427,7 @@ const HOME_BODY = `
 
       <div class="section-rule-head">
         <h2>Original Data Dispatches</h2>
-        <a href="/dispatches/" style="color:var(--ink);font-weight:600;text-decoration:none;">All 9 Investigations &rarr;</a>
+        <a href="/dispatches/" style="color:var(--ink);font-weight:600;text-decoration:none;">All 10 Investigations &rarr;</a>
       </div>
 
       <section class="desk-trio dispatch-front-trio" aria-label="Featured Open Record Dispatches">
@@ -463,6 +464,7 @@ const HOME_BODY = `
 
       <div class="note-strip" style="margin-top:-0.4rem;margin-bottom:2.1rem;display:flex;flex-wrap:wrap;gap:0.55rem 1.4rem;align-items:center;">
         <strong>More Dispatches:</strong>
+        <a href="/dispatches/accountability-triangle-donors-contracts-tax/">10 · Donors × Contracts × A$0 Tax</a>
         <a href="/dispatches/australia-charity-giving-acnc/">06 · Where A$14.2B in Charity Donations Go</a>
         <a href="/dispatches/australia-aid-vs-health-qlar/">05 · A$55k vs A$135: Aid vs Health (QLAR)</a>
         <a href="/dispatches/nsw-rent-surge-bond-claims/">04 · The Bond Divide (1.03M Leases)</a>
@@ -2417,6 +2419,88 @@ function renderDispatchEmbed(kind, id) {
     </figure>`;
   }
 
+  if (kind === 'chart' && id === 'donor-party-hedge') {
+    const rows = [
+      { name: 'Raytheon Australia', lab: 120.0, coa: 463.4, tot: 583.4 },
+      { name: 'KPMG', lab: 264.9, coa: 286.4, tot: 551.3 },
+      { name: 'Ernst & Young', lab: 316.9, coa: 49.8, tot: 366.7 },
+      { name: 'Deloitte Touche Tohmatsu', lab: 178.4, coa: 175.0, tot: 353.4 },
+      { name: 'Optus Networks', lab: 185.2, coa: 147.5, tot: 332.7 },
+      { name: 'Telstra Limited', lab: 173.1, coa: 117.6, tot: 290.6 },
+      { name: 'Built Pty Ltd', lab: 94.8, coa: 95.0, tot: 189.8 },
+      { name: 'Sparke Helmore', lab: 0.0, coa: 160.9, tot: 160.9 },
+      { name: 'Hanwha Defense AU (+A$67M ovr)', lab: 88.0, coa: 0.0, tot: 88.0 },
+    ];
+    const W = 900, rowH = 33, padL = 220, padR = 135, padT = 34, padB = 26;
+    const H = padT + rows.length * rowH + padB;
+    const x = (v) => padL + (v / 620) * (W - padL - padR);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="AEC political party receipts split between Labor and Coalition across top matched AusTender contractors">`;
+    svg += `<rect x="${padL}" y="10" width="12" height="10" fill="#B52B27"/>`;
+    svg += `<text x="${padL + 17}" y="19" font-family="var(--font-meta)" font-size="10" font-weight="600" fill="var(--ink)">Labor (A$1.70M / 53% total)</text>`;
+    svg += `<rect x="${padL + 205}" y="10" width="12" height="10" fill="#1F4E79"/>`;
+    svg += `<text x="${padL + 222}" y="19" font-family="var(--font-meta)" font-size="10" font-weight="600" fill="var(--ink)">Coalition (A$1.51M / 47% total)</text>`;
+    for (const t of [0, 150, 300, 450, 600]) {
+      const xt = x(t).toFixed(1);
+      svg += `<line x1="${xt}" y1="${padT - 4}" x2="${xt}" y2="${H - padB}" stroke="var(--rule)" stroke-dasharray="${t === 0 ? 'none' : '2 3'}"/>`;
+      svg += `<text x="${xt}" y="${H - 8}" text-anchor="middle" font-family="var(--font-meta)" font-size="10" fill="var(--ink-muted)">A$${t}k</text>`;
+    }
+    rows.forEach((r, i) => {
+      const ym = padT + i * rowH + rowH / 2;
+      const wL = x(r.lab) - padL;
+      const wC = x(r.coa) - padL;
+      svg += `<text x="${padL - 12}" y="${(ym + 4).toFixed(1)}" text-anchor="end" font-family="var(--font-ui)" font-size="10.8" font-weight="${i <= 1 || i === 8 ? '700' : '500'}" fill="var(--ink)">${r.name}</text>`;
+      if (wL > 0) svg += `<rect x="${padL}" y="${(ym - 8.5).toFixed(1)}" width="${wL.toFixed(1)}" height="17" fill="#B52B27" fill-opacity="0.9"/>`;
+      if (wC > 0) svg += `<rect x="${(padL + wL).toFixed(1)}" y="${(ym - 8.5).toFixed(1)}" width="${wC.toFixed(1)}" height="17" fill="#1F4E79" fill-opacity="0.9"/>`;
+      svg += `<text x="${(padL + wL + wC + 8).toFixed(1)}" y="${(ym + 4).toFixed(1)}" font-family="var(--font-meta)" font-size="10" font-weight="700" fill="var(--ink)">A$${r.tot.toFixed(0)}k</text>`;
+    });
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">Bipartisan Hedging: Top Federal Contractors Split A$3.21M Almost Evenly Between Labor &amp; Coalition</h3>
+        <p class="figure-sub">Disclosed AEC Transparency Register party receipts (FY 2019–20 to FY 2024–25) among the 22 AusTender suppliers matched to A$5.98B in amended Commonwealth contracts.</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Source: AEC Transparency Register × AusTender OCDS (Open Record exact-entity join)</span><span><a href="/spend/">Explore AusTender × AEC &rarr;</a></span></div>
+    </figure>`;
+  }
+
+  if (kind === 'chart' && id === 'contractors-ato-tax') {
+    const rows = [
+      { name: 'Team Global Express (AEC donor)', inc: 2987, tax: 0, note: 'A$0 tax · A$11k AEC', col: '#96281B' },
+      { name: 'NTT Australia (Home Affairs / APRA)', inc: 1472, tax: 0, note: 'A$0 tax · +A$1.0M overrun', col: '#96281B' },
+      { name: 'Fujitsu Australia (Defence)', inc: 916, tax: 0, note: 'A$0 tax · +A$4.5M overrun', col: '#96281B' },
+      { name: 'Capgemini Australia (Health)', inc: 833, tax: 0, note: 'A$0 tax · +A$4.9M overrun', col: '#96281B' },
+      { name: 'Hanwha Defense AU (AEC donor)', inc: 295, tax: 0, note: 'A$0 tax · +A$66.7M overrun · A$88k AEC', col: '#96281B' },
+      { name: 'Unisys Australia (Home Affairs)', inc: 219, tax: 0, note: 'A$0 tax · +A$5.5M overrun', col: '#B84B28' },
+      { name: 'Omni Executive (AEC donor)', inc: 102, tax: 0.02, note: 'A$18k tax (0.02%) · +A$16.0M overrun', col: '#C96D34' },
+    ];
+    const W = 920, rowH = 38, padL = 240, padR = 250, padT = 16, padB = 26;
+    const H = padT + rows.length * rowH + padB;
+    const x = (v) => padL + (v / 3200) * (W - padL - padR);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="ATO 2024-25 total income for major federal contractors paying zero or minimal Australian corporate income tax">`;
+    for (const t of [0, 750, 1500, 2250, 3000]) {
+      const xt = x(t).toFixed(1);
+      svg += `<line x1="${xt}" y1="${padT - 4}" x2="${xt}" y2="${H - padB}" stroke="var(--rule)" stroke-dasharray="${t === 0 ? 'none' : '2 3'}"/>`;
+      svg += `<text x="${xt}" y="${H - 8}" text-anchor="middle" font-family="var(--font-meta)" font-size="10" fill="var(--ink-muted)">${t === 0 ? 'A$0' : `A$${(t / 1000).toFixed(2)}B`}</text>`;
+    }
+    rows.forEach((r, i) => {
+      const ym = padT + i * rowH + rowH / 2;
+      svg += `<text x="${padL - 12}" y="${(ym + 4).toFixed(1)}" text-anchor="end" font-family="var(--font-ui)" font-size="10.8" font-weight="${r.name.includes('Hanwha') || r.name.includes('Omni') ? '700' : '500'}" fill="var(--ink)">${r.name}</text>`;
+      svg += `<rect x="${padL}" y="${(ym - 9).toFixed(1)}" width="${Math.max(8, x(r.inc) - padL).toFixed(1)}" height="18" fill="${r.col}" fill-opacity="0.88"/>`;
+      const incLbl = r.inc >= 1000 ? `A$${(r.inc / 1000).toFixed(2)}B` : `A$${r.inc}M`;
+      svg += `<text x="${(x(r.inc) + 8).toFixed(1)}" y="${(ym + 4).toFixed(1)}" font-family="var(--font-meta)" font-size="10" font-weight="700" fill="${r.col}">${incLbl} <tspan fill="var(--ink-muted)" font-weight="400">(${r.note})</tspan></text>`;
+    });
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">Zero- &amp; Ultra-Low-Tax Federal Contractors in the ATO 2024–25 Register</h3>
+        <p class="figure-sub">Total reported ATO 2024–25 income (bars) for exact-ABN-matched AusTender contractors paying A$0 (or 0.02% for Omni Executive) in federal corporate income tax. Tax is levied on net profit after deductions and capital write-offs.</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Source: ATO 2024–25 Entity Tax Information × AusTender OCDS × AEC</span><span><a href="/crosslinks/#tax">Explore all 4,298 ATO entities &rarr;</a></span></div>
+    </figure>`;
+  }
+
   return '';
 }
 
@@ -2511,6 +2595,7 @@ function mdToHtml(md) {
 function buildDispatches() {
   if (!fs.existsSync(DISPATCHES_DIR)) return [];
   const preferredOrder = [
+    'accountability-triangle-donors-contracts-tax.md',
     'medicare-bulk-billing-one-year.md',
     'nsw-schools-industrial-pollution.md',
     'australia-charity-tax-subsidy.md',
