@@ -22,6 +22,7 @@ const NAV_GROUPS = [
     activeKeys: ['dispatches'],
     items: [
       { label: 'All Dispatches & Investigations', sub: 'Original Australian data journalism & maps', href: '/dispatches/', dot: 'var(--accent)' },
+      { label: 'The Australian Do-Good Playbook (10 High-Leverage Wins)', sub: 'Synthesising all 25 dispatches: +1.4M–5M global QLARs & top AU reforms', href: '/dispatches/australian-do-good-playbook-qlar-2026/', dot: 'var(--pillar-impact)' },
       { label: '41% of Big-Corporate Carbon Pays A$0 Tax (NGER FY25)', sub: 'Exact ABN join: 398 firms (294.6 Mt = 1.05B low-income ppl) × ATO', href: '/dispatches/australia-corporate-carbon-tax-global-footprint-2025/', dot: 'var(--pillar-environment)' },
       { label: '52,874 Years of Life Lost: Australian Road Trauma (Oct 2026)', sub: 'BITRE 1,306 deaths · 64% regional · Sweden rate saves 454 lives/yr', href: '/dispatches/australia-road-trauma-vision-zero-2026/', dot: 'var(--pillar-health)' },
       { label: 'Australia in Global Perspective (29 Countries, 11 Metrics)', sub: 'Beats US on health (−43% cost) · 10th/11 on aid (0.18%) · 58× PNG gap', href: '/dispatches/australia-in-global-perspective-world-bank/', dot: 'var(--pillar-impact)' },
@@ -473,10 +474,20 @@ const HOME_BODY = `
 
       <div class="section-rule-head">
         <h2>Original Data Dispatches</h2>
-        <a href="/dispatches/" style="color:var(--ink);font-weight:600;text-decoration:none;">All 24 Investigations &rarr;</a>
+        <a href="/dispatches/" style="color:var(--ink);font-weight:600;text-decoration:none;">All 25 Investigations &rarr;</a>
       </div>
 
       <section class="desk-trio dispatch-front-trio" aria-label="Featured Open Record Dispatches">
+        <article class="desk-col">
+          <a href="/dispatches/australian-do-good-playbook-qlar-2026/" class="plate-wrap" aria-label="Read The Australian Do-Good Playbook">
+            <img class="plate-img" src="/assets/desk-impact.jpg?v=2" alt="Woodcut editorial illustration of figures ascending toward a sunlit replacement horizon" loading="lazy">
+          </a>
+          <span class="kicker" style="color:var(--pillar-impact)">Dispatch 25 · Flagship Synthesis · Home &amp; Worldwide</span>
+          <h3><a href="/dispatches/australian-do-good-playbook-qlar-2026/">The Australian Do-Good Playbook: 10 Data-Backed Ways to Save the Most Lives &amp; QLARs</a></h3>
+          <p>Synthesising 24 investigations into one quantitative roadmap — from DFAT aid &amp; 1% private giving (+1.4M–5M QLARs/yr) to Vision Zero highways, coal retirement, and pokies reform.</p>
+          <div class="desk-foot"><span>9 min read · 19 live feeds</span><strong>Read playbook &rarr;</strong></div>
+        </article>
+
         <article class="desk-col">
           <a href="/dispatches/australia-corporate-carbon-tax-global-footprint-2025/" class="plate-wrap" aria-label="Read 41% of Australia's Big-Corporate Carbon Comes From A$0-Tax Companies">
             <img class="plate-img" src="/assets/desk-environment.jpg?v=2" alt="Woodcut editorial illustration of industrial smokestacks and mining strata transitioning to native woodland" loading="lazy">
@@ -485,16 +496,6 @@ const HOME_BODY = `
           <h3><a href="/dispatches/australia-corporate-carbon-tax-global-footprint-2025/">41% of Australia’s Big-Corporate Carbon Comes From A$0-Tax Firms — Equal to 1.05B Low-Income People</a></h3>
           <p>Exact 11-digit ABN join links 398 corporate emitters (294.6 Mt Scope 1) to ATO FY25 tax — led by AGL (30.4 Mt, A$0) &amp; EnergyAustralia (17.6 Mt, A$0).</p>
           <div class="desk-foot"><span>7 min read · 398 corps</span><strong>Read dispatch &rarr;</strong></div>
-        </article>
-
-        <article class="desk-col">
-          <a href="/dispatches/australia-in-global-perspective-world-bank/" class="plate-wrap" aria-label="Read Australia in Global Perspective">
-            <img class="plate-img" src="/assets/desk-impact.jpg?v=2" alt="Woodcut editorial illustration of figures ascending toward a global replacement horizon" loading="lazy">
-          </a>
-          <span class="kicker" style="color:var(--pillar-impact)">Dispatch 22 · Global Perspective (UN / WHO / OECD 2025)</span>
-          <h3><a href="/dispatches/australia-in-global-perspective-world-bank/">Australia in Global Perspective: Where We Beat the US &amp; UK, Where We Lag, and the 58× PNG Chasm</a></h3>
-          <p>Benchmarking 29 countries across 11 indicators: Australia leads the US by +4.6 yrs at 43% lower health cost, yet ranks 10th of 11 OECD peers on foreign aid (0.18% GNI).</p>
-          <div class="desk-foot"><span>8 min read · 29 countries</span><strong>Read dispatch &rarr;</strong></div>
         </article>
 
         <article class="desk-col">
@@ -510,6 +511,7 @@ const HOME_BODY = `
 
       <div class="note-strip" style="margin-top:-0.4rem;margin-bottom:2.1rem;display:flex;flex-wrap:wrap;gap:0.55rem 1.4rem;align-items:center;">
         <strong>More Dispatches:</strong>
+        <a href="/dispatches/australia-in-global-perspective-world-bank/">22 · Australia vs World (29)</a>
         <a href="/dispatches/australia-family-violence-disadvantage-2026/">21 · 141k Family Violence Reports</a>
         <a href="/dispatches/dss-welfare-rent-assistance-pokies-sep2026/">20 · 1.44M Rent Assistance</a>
         <a href="/dispatches/australia-wellbeing-inequality-atlas-seifa/">19 · 5-Pillar SEIFA Atlas</a>
@@ -4079,6 +4081,81 @@ function renderDispatchEmbed(kind, id) {
     </figure>`;
   }
 
+  if (kind === 'chart' && id === 'playbook-qlar-ladder') {
+    const rows = [
+      { n: 'Lift AU Aid to UK 0.43% (10% to Health)', q: 5000000, lbl: '~5.0M QLARs/yr (Global)', col: '#1F6B4E' },
+      { n: 'Reallocate 10% DFAT Aid to Tier 1 Health', q: 1400000, lbl: '+1.40M QLARs/yr (A$0 extra tax)', col: '#1F6B4E' },
+      { n: 'Redirect 1% of AU Charity Giving (ACNC)', q: 1050000, lbl: '+1.05M QLARs/yr (Individual lever)', col: '#2D608C' },
+      { n: 'Retire Top 6 AU Coal Fleets (~100 Mt CO₂)', q: 250000, lbl: '7.6k AU + ~22k Bressler global deaths', col: '#132A4A' },
+      { n: 'Vision Zero Highways (Match Sweden 3.1)', q: 18569, lbl: '18,569 AU QLARs/yr (454 lives)', col: '#96281B' },
+      { n: 'Eliminate Coal PM2.5 Plumes (Domestic Only)', q: 7600, lbl: '~7,600 AU QLARs/yr (~660 lives)', col: '#C85A32' },
+    ];
+    const W = 960, rowH = 38, padL = 275, padR = 255, padT = 18, padB = 28;
+    const H = padT + rows.length * rowH + padB;
+    // Log10 scale from 10^3 (1,000) to 10^7 (10,000,000)
+    const lx = (v) => padL + ((Math.log10(Math.max(1000, v)) - 3) / 4) * (W - padL - padR);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Log-scale comparison of annual QLAR welfare upside across top Australian global and domestic policy levers">`;
+    for (const [v, t] of [[1000, '1k'], [10000, '10k'], [100000, '100k'], [1000000, '1M'], [10000000, '10M']]) {
+      const xt = lx(v).toFixed(1);
+      svg += `<line x1="${xt}" y1="${padT - 4}" x2="${xt}" y2="${H - padB}" stroke="var(--rule)" stroke-dasharray="${v === 1000 ? 'none' : '2 3'}"/>`;
+      svg += `<text x="${xt}" y="${H - 8}" text-anchor="middle" font-family="var(--font-meta)" font-size="9.6" fill="var(--ink-muted)">${t} QLAR/yr</text>`;
+    }
+    rows.forEach((r, i) => {
+      const ym = padT + i * rowH + rowH / 2;
+      svg += `<text x="${padL - 10}" y="${(ym + 4).toFixed(1)}" text-anchor="end" font-family="var(--font-ui)" font-size="10.4" font-weight="${i <= 2 ? '700' : '500'}" fill="var(--ink)">${r.n}</text>`;
+      svg += `<rect x="${padL}" y="${(ym - 9).toFixed(1)}" width="${Math.max(8, lx(r.q) - padL).toFixed(1)}" height="18" fill="${r.col}" fill-opacity="0.9"/>`;
+      svg += `<text x="${(lx(r.q) + 8).toFixed(1)}" y="${(ym + 4).toFixed(1)}" font-family="var(--font-meta)" font-size="9.5" font-weight="700" fill="${r.col}">${r.lbl}</text>`;
+    });
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">The Scale Ladder (Log Scale): Annual QLAR Potential Across Australia’s Highest-Return Levers</h3>
+        <p class="figure-sub">Logarithmic scale makes both worlds legible at once: global health &amp; aid reallocation operate 50×–300× higher per dollar, while coal retirement and Vision Zero highways lead domestic Australian impact.</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Source: Open Record Primary Pipelines (DFAT IATI, ACNC, CER NGER, NPI, BITRE)</span><span><a href="/impact/">Explore full 43-cause QLAR Ledger &rarr;</a></span></div>
+    </figure>`;
+  }
+
+  if (kind === 'chart' && id === 'playbook-influence-matrix') {
+    const pts = [
+      { n: '1% Private Giving → Global Health', x: 87, y: 84, r: 15, col: '#1F6B4E', dx: 0, dy: 28, anchor: 'middle' },
+      { n: 'DFAT 10% Aid Reallocation', x: 56, y: 90, r: 18, col: '#1F6B4E', dx: -24, dy: 4, anchor: 'end' },
+      { n: 'Coal Retirement (Triple Dividend)', x: 63, y: 70, r: 14, col: '#132A4A', dx: 20, dy: 4, anchor: 'start' },
+      { n: 'Vision Zero Rural Highways', x: 74, y: 55, r: 12, col: '#96281B', dx: 18, dy: 4, anchor: 'start' },
+      { n: 'Mandatory Pokies Pre-Commitment', x: 70, y: 40, r: 11, col: '#C85A32', dx: 16, dy: 4, anchor: 'start' },
+      { n: 'Mt Isa / Port Pirie Lead Controls', x: 58, y: 26, r: 10, col: '#C47D2C', dx: -16, dy: 4, anchor: 'end' },
+      { n: 'NDIS Thin-Market Salaried Teams', x: 42, y: 45, r: 11, col: '#586B85', dx: -16, dy: 4, anchor: 'end' },
+      { n: 'Regional DV Crisis Housing', x: 48, y: 63, r: 12, col: '#96281B', dx: -17, dy: 4, anchor: 'end' },
+      { n: 'Open APIs & FOI Sunlight', x: 83, y: 20, r: 10, col: '#2D608C', dx: 0, dy: 22, anchor: 'middle' },
+    ];
+    const W = 960, H = 385, padL = 72, padR = 45, padT = 36, padB = 50;
+    const x = (v) => padL + (v / 100) * (W - padL - padR);
+    const y = (v) => padT + ((100 - v) / 100) * (H - padT - padB);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Actionability versus welfare scale quadrant mapping Australia top 9 domestic and global levers">`;
+    svg += `<rect x="${x(50).toFixed(1)}" y="${padT}" width="${(x(100) - x(50)).toFixed(1)}" height="${(y(50) - padT).toFixed(1)}" fill="#1F6B4E" fill-opacity="0.06"/>`;
+    svg += `<line x1="${x(50).toFixed(1)}" y1="${padT}" x2="${x(50).toFixed(1)}" y2="${H - padB}" stroke="var(--rule)" stroke-dasharray="4 4"/>`;
+    svg += `<line x1="${padL}" y1="${y(50).toFixed(1)}" x2="${W - padR}" y2="${y(50).toFixed(1)}" stroke="var(--rule)" stroke-dasharray="4 4"/>`;
+    svg += `<rect x="${padL}" y="${padT}" width="${W - padL - padR}" height="${H - padT - padB}" fill="none" stroke="var(--rule-strong)"/>`;
+    svg += `<text x="${x(100).toFixed(1)}" y="${padT - 10}" text-anchor="end" font-family="var(--font-meta)" font-size="9.8" font-weight="700" fill="#1F6B4E">TOP-RIGHT QUADRANT: HIGHEST ACTIONABILITY × HIGHEST SCALE</text>`;
+    svg += `<text x="${(padL + (W - padL - padR) / 2).toFixed(1)}" y="${H - 12}" text-anchor="middle" font-family="var(--font-meta)" font-size="10" fill="var(--ink-muted)">Actionability &amp; Tractability for Australians (Individual / State / Federal) &rarr;</text>`;
+    svg += `<text x="18" y="${(padT + (H - padT - padB) / 2).toFixed(1)}" text-anchor="middle" font-family="var(--font-meta)" font-size="10" fill="var(--ink-muted)" transform="rotate(-90 18 ${(padT + (H - padT - padB) / 2).toFixed(1)})">Welfare Scale (QLARs / yr) &rarr;</text>`;
+    pts.forEach((p) => {
+      const cx = x(p.x), cy = y(p.y);
+      svg += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${p.r}" fill="${p.col}" fill-opacity="0.82" stroke="#FAF7F0" stroke-width="1.5"/>`;
+      svg += `<text x="${(cx + p.dx).toFixed(1)}" y="${(cy + p.dy).toFixed(1)}" text-anchor="${p.anchor}" font-family="var(--font-ui)" font-size="10.2" font-weight="600" fill="var(--ink)">${p.n}</text>`;
+    });
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">The Australian Influence Matrix: Actionability vs Human-Welfare Scale</h3>
+        <p class="figure-sub">Top-right sweet spot pairs immediate individual &amp; legislative tractability with the largest verified annual life-year gains.</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Source: Open Record Synthesis (25 Dispatches · 19 Automated Feeds)</span><span><a href="/local/">Inspect your local community &rarr;</a></span></div>
+    </figure>`;
+  }
+
   return '';
 }
 
@@ -4148,7 +4225,10 @@ function mdToHtml(md) {
       continue;
     }
 
-    if (trimmed.startsWith('## ')) {
+    if (trimmed === '---') {
+      flushList();
+      out.push('<hr style="border:0;border-top:1px solid var(--rule);margin:1.75rem 0;">');
+    } else if (trimmed.startsWith('## ')) {
       flushList();
       out.push(`<h2>${inline(trimmed.slice(3))}</h2>`);
     } else if (trimmed.startsWith('### ')) {
@@ -4173,6 +4253,7 @@ function mdToHtml(md) {
 function buildDispatches() {
   if (!fs.existsSync(DISPATCHES_DIR)) return [];
   const preferredOrder = [
+    'australian-do-good-playbook-qlar-2026.md',
     'australia-corporate-carbon-tax-global-footprint-2025.md',
     'australia-road-trauma-vision-zero-2026.md',
     'australia-in-global-perspective-world-bank.md',
