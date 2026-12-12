@@ -528,6 +528,7 @@ function wireControls() {
 }
 
 let ACNC = null;
+let DGR_TAX = null;
 const acncState = {
   view: 'donations',
   search: '',
@@ -537,6 +538,8 @@ const acncState = {
 
 const ACNC_VIEWS = {
   donations: {
+    source: 'acnc',
+    unit: 'charities',
     listKey: 'top_by_donations',
     defaultSort: 'donations',
     cols: [
@@ -548,6 +551,8 @@ const ACNC_VIEWS = {
     ],
   },
   overseas: {
+    source: 'acnc',
+    unit: 'charities',
     listKey: 'top_overseas',
     defaultSort: 'grants_os',
     cols: [
@@ -559,6 +564,8 @@ const ACNC_VIEWS = {
     ],
   },
   assets: {
+    source: 'acnc',
+    unit: 'charities',
     listKey: 'top_by_assets',
     defaultSort: 'net_assets',
     cols: [
@@ -570,6 +577,8 @@ const ACNC_VIEWS = {
     ],
   },
   kmp: {
+    source: 'acnc',
+    unit: 'charities',
     listKey: 'top_by_kmp',
     defaultSort: 'kmp_paid',
     cols: [
@@ -578,6 +587,28 @@ const ACNC_VIEWS = {
       { key: 'kmp_n', label: 'KMP Count', num: true, tip: 'Number of paid Key Management Personnel reported by the charity.' },
       { key: 'kmp_avg', label: 'Avg / KMP', num: true, tip: 'Average annual remuneration per Key Management Person (Total KMP Pay divided by KMP Count).' },
       { key: 'revenue', label: 'Total Revenue', num: true, tip: 'Total annual charity revenue in FY2024 for scale context.' },
+    ],
+  },
+  dgr: {
+    source: 'dgr',
+    unit: 'DGR categories',
+    defaultSort: 'count',
+    cols: [
+      { key: 'dgr_type', label: 'ATO Deductible Gift Recipient (DGR) Category', dir: 'asc', tip: 'Official ATO statutory DGR endorsement category (Taxation Statistics 2023–24, Charities Table 3).' },
+      { key: 'count', label: 'Active Entities', num: true, tip: 'Number of endorsed organisations holding active tax-deductible DGR status.' },
+      { key: 'share_pct', label: 'Share of All DGRs', num: true, tip: 'Percentage of Australia’s 34,197 active DGR entities in this statutory category.' },
+    ],
+  },
+  postcodes: {
+    source: 'postcodes',
+    unit: 'postcodes',
+    defaultSort: 'gifts_aud',
+    cols: [
+      { key: 'postcode', label: 'Postcode & Region (SA4)', dir: 'asc', tip: 'Australian postcode and ABS Statistical Area 4 ranked by total D9 charitable gift deductions claimed in 2023–24.' },
+      { key: 'gifts_aud', label: 'Total Gifts Claimed', num: true, tip: 'Total personal tax-deductible gifts and donations claimed on 2023–24 individual income tax returns.' },
+      { key: 'avg_gift_aud', label: 'Avg / Claimant', num: true, tip: 'Mean charitable gift claimed per donating taxpayer in this postcode.' },
+      { key: 'est_rebate_aud', label: 'Est. Tax Rebate', num: true, tip: 'Estimated federal income tax revenue forgone based on postcode average taxable income bracket.' },
+      { key: 'avg_income_aud', label: 'Avg Taxable Income', num: true, tip: 'Mean taxable income across all individual lodgers in this postcode (ATO 2023–24).' },
     ],
   },
 };
@@ -589,10 +620,11 @@ function fmtAcncCell(r, key) {
     }
     return r.grants_os > 0 ? `<strong style="color:var(--good)">${fmtAud(r.grants_os)}</strong>` : '<span style="color:var(--ink-muted)">A$0</span>';
   }
-  if (key === 'os_share_pct') return r.os_share_pct != null ? fmtPct(r.os_share_pct, 1) : '—';
-  if (key === 'kmp_n') return r.kmp_n != null ? fmtInt(r.kmp_n) : '—';
-  if (key === 'kmp_avg') return r.kmp_avg != null ? fmtAud(r.kmp_avg) : '—';
-  if (key === 'donations' || key === 'net_assets' || key === 'kmp_paid') {
+  if (key === 'os_share_pct' || key === 'share_pct') return r[key] != null ? fmtPct(r[key], key === 'share_pct' ? 2 : 1) : '—';
+  if (key === 'kmp_n' || key === 'count') return r[key] != null ? `<strong>${fmtInt(r[key])}</strong>` : '—';
+  if (key === 'kmp_avg' || key === 'avg_gift_aud' || key === 'avg_income_aud') return r[key] != null ? fmtAud(r[key]) : '—';
+  if (key === 'est_rebate_aud') return `<strong style="color:var(--bad)">${fmtAud(r[key])}</strong>`;
+  if (key === 'donations' || key === 'net_assets' || key === 'kmp_paid' || key === 'gifts_aud') {
     return `<strong>${fmtAud(r[key])}</strong>`;
   }
   return fmtAud(r[key]);
@@ -601,17 +633,38 @@ function fmtAcncCell(r, key) {
 function renderAcnc() {
   const thead = document.getElementById('acnc-thead');
   const tbody = document.getElementById('acnc-tbody');
-  if (!thead || !tbody || !ACNC) return;
+  if (!thead || !tbody) return;
 
   const cfg = ACNC_VIEWS[acncState.view] || ACNC_VIEWS.donations;
-  const raw = ACNC[cfg.listKey] || [];
+  let raw = [];
+  if (cfg.source === 'acnc') {
+    if (!ACNC) return;
+    raw = ACNC[cfg.listKey] || [];
+  } else if (cfg.source === 'dgr') {
+    if (!DGR_TAX) {
+      tbody.innerHTML = '<tr><td colspan="3" style="color:var(--ink-muted)">Loading ATO 2023–24 DGR categories…</td></tr>';
+      return;
+    }
+    raw = DGR_TAX.dgr?.categories || [];
+  } else if (cfg.source === 'postcodes') {
+    if (!DGR_TAX) {
+      tbody.innerHTML = '<tr><td colspan="5" style="color:var(--ink-muted)">Loading ATO 2023–24 postcode gift rebates…</td></tr>';
+      return;
+    }
+    raw = DGR_TAX.top_postcodes || [];
+  }
+
   const q = acncState.search.trim().toLowerCase();
   const filtered = q
-    ? raw.filter((r) => `${r.name} ${r.abn} ${r.sector} ${r.state}`.toLowerCase().includes(q))
+    ? raw.filter((r) => {
+        if (cfg.source === 'dgr') return `${r.dgr_type}`.toLowerCase().includes(q);
+        if (cfg.source === 'postcodes') return `${r.postcode} ${r.state} ${r.sa4}`.toLowerCase().includes(q);
+        return `${r.name} ${r.abn} ${r.sector} ${r.state}`.toLowerCase().includes(q);
+      })
     : raw;
   const rows = sortBy(filtered, acncState.sortKey, acncState.sortDir);
 
-  setText('acnc-count', `Showing ${fmtInt(rows.length)} of ${fmtInt(raw.length)} charities`);
+  setText('acnc-count', `Showing ${fmtInt(rows.length)} of ${fmtInt(raw.length)} ${cfg.unit}`);
 
   thead.innerHTML = `<tr>${cfg.cols
     .map((c) => {
@@ -636,14 +689,30 @@ function renderAcnc() {
   });
 
   if (!rows.length) {
-    tbody.innerHTML = `<tr><td colspan="${cfg.cols.length}" style="color:var(--ink-muted)">No charities match “${esc(acncState.search)}” in this view.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="${cfg.cols.length}" style="color:var(--ink-muted)">No rows match “${esc(acncState.search)}” in this view.</td></tr>`;
     return;
   }
 
   tbody.innerHTML = rows
     .map((r) => {
-      const subParts = [r.sector, r.state, r.size, r.abn ? `ABN ${r.abn}` : ''].filter(Boolean);
       const cells = cfg.cols.slice(1).map((c) => `<td class="num cell-mono">${fmtAcncCell(r, c.key)}</td>`).join('');
+      if (cfg.source === 'dgr') {
+        const isHigh = /school|developing country|ancillary|religious/i.test(r.dgr_type);
+        return `<tr>
+          <td><span class="cell-primary" style="${isHigh ? 'color:var(--accent)' : ''}">${esc(r.dgr_type)}</span></td>
+          ${cells}
+        </tr>`;
+      }
+      if (cfg.source === 'postcodes') {
+        return `<tr>
+          <td>
+            <span class="cell-primary">${esc(r.postcode)} · ${esc(r.sa4)} (${esc(r.state)})</span>
+            <span class="cell-sub">${fmtInt(r.claimants)} claimants (${fmtPct(r.claim_rate_pct, 1)} of ${fmtInt(r.taxpayers)} taxpayers) · ${fmtAud(r.gifts_per_tp_aud)} / taxpayer</span>
+          </td>
+          ${cells}
+        </tr>`;
+      }
+      const subParts = [r.sector, r.state, r.size, r.abn ? `ABN ${r.abn}` : ''].filter(Boolean);
       return `<tr>
         <td>
           <span class="cell-primary">${esc(r.name)}</span>
@@ -657,7 +726,12 @@ function renderAcnc() {
 
 async function loadAcnc() {
   try {
-    ACNC = await fetchJson('ausspend/acnc_charities_index.json');
+    const [acncData, dgrData] = await Promise.all([
+      fetchJson('ausspend/acnc_charities_index.json'),
+      fetchJson('ausspend/dgr_tax_subsidy.json').catch(() => null),
+    ]);
+    ACNC = acncData;
+    DGR_TAX = dgrData;
     const s = ACNC.summary || {};
     setText('kpi-acnc-n', fmtInt(s.charities_reporting));
     setText('kpi-acnc-n-sub', `${fmtAud(s.total_revenue_aud)} revenue · ${fmtAud(s.gov_revenue_aud)} from gov`);

@@ -24,6 +24,7 @@ execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'build.mjs')], {
 const expectedPages = [
   'index.html',
   'dispatches/index.html',
+  'dispatches/australia-charity-tax-subsidy/index.html',
   'dispatches/australia-charity-giving-acnc/index.html',
   'dispatches/australia-aid-vs-health-qlar/index.html',
   'dispatches/industrial-pollution-deaths/index.html',
