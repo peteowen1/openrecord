@@ -418,6 +418,89 @@ async function mountNswCrunchScatter(wrap) {
   wrap.innerHTML = out;
 }
 
+function mountAusAidSimulator(root) {
+  const sRealloc = root.querySelector('#sim-realloc');
+  const sGni = root.querySelector('#sim-gni');
+  const wBtns = Array.from(root.querySelectorAll('[data-au-weight]'));
+  if (!sRealloc || !sGni) return;
+
+  let auWeight = 10;
+  const BASE_ODA_M = 5209; // A$5.209B (2026-27 DFAT ODA)
+  const BASE_GNI_PCT = 0.17;
+  const AU_TAXPAYERS = 15_200_000;
+  const COST_GENERAL_DFAT = 4500; // A$/QLAR displaced bilateral contractor/general spend
+  const COST_HIGH_IMPACT = 145; // A$/QLAR verified global/Indo-Pacific health blend
+  const COST_PBS = 55000; // A$/QLAR PBAC implicit bracket
+  const COST_HOSP = 22000; // A$/QLAR marginal AU public hospitals
+
+  const update = () => {
+    const reallocPct = Number(sRealloc.value);
+    const gniPct = Number(sGni.value) / 100;
+    const extraOdaM = Math.max(0, BASE_ODA_M * (gniPct / BASE_GNI_PCT - 1));
+    const shiftedM = BASE_ODA_M * (reallocPct / 100);
+    const totalOdaB = (BASE_ODA_M + extraOdaM) / 1000;
+
+    // Net QLARs gained: shifted dollars upgrade from A$4,500/QLAR -> A$145/QLAR; new ODA funded into high-impact blend
+    const netQlarShift = (shiftedM * 1e6) * (1 / COST_HIGH_IMPACT - 1 / COST_GENERAL_DFAT);
+    const netQlarExtra = (extraOdaM * 1e6) / COST_HIGH_IMPACT;
+    const totalExtraQlar = Math.max(0, netQlarShift + netQlarExtra);
+    const equivLives = totalExtraQlar / 35;
+    const pbsEquivB = (totalExtraQlar * COST_PBS) / 1e9;
+    const weeklyPerTaxpayer = (extraOdaM * 1e6) / AU_TAXPAYERS / 52;
+
+    const rVal = root.querySelector('#sim-realloc-val');
+    if (rVal) rVal.textContent = `${reallocPct}% (A$${fmtInt(shiftedM)}M/yr)`;
+    const gVal = root.querySelector('#sim-gni-val');
+    if (gVal) gVal.textContent = `${gniPct.toFixed(2)}% (A$${totalOdaB.toFixed(2)}B/yr)`;
+
+    const outQ = root.querySelector('#sim-out-qlars');
+    if (outQ) outQ.textContent = totalExtraQlar >= 1e6 ? `${(totalExtraQlar / 1e6).toFixed(2)}M` : fmtInt(totalExtraQlar);
+    const outQs = root.querySelector('#sim-out-qlars-sub');
+    if (outQs) outQs.textContent = `~${fmtInt(netQlarShift / 1000)}k from reallocation + ${fmtInt(netQlarExtra / 1000)}k from new ODA`;
+
+    const outL = root.querySelector('#sim-out-lives');
+    if (outL) outL.textContent = `~${fmtInt(equivLives)}`;
+
+    const outP = root.querySelector('#sim-out-pbs');
+    if (outP) outP.textContent = pbsEquivB >= 1 ? `A$${pbsEquivB.toFixed(0)}B` : `A$${fmtInt(pbsEquivB * 1000)}M`;
+
+    const outT = root.querySelector('#sim-out-tax');
+    if (outT) outT.textContent = extraOdaM <= 0.1 ? 'A$0 / wk' : `A$${weeklyPerTaxpayer.toFixed(2)} / wk`;
+    const outTs = root.querySelector('#sim-out-tax-sub');
+    if (outTs) {
+      outTs.textContent =
+        extraOdaM <= 0.1
+          ? 'Zero budget increase — funded inside existing A$5.21B'
+          : `+A$${(extraOdaM / 1000).toFixed(2)}B/yr across 15.2M Australian taxpayers`;
+    }
+
+    const effGlobalCost = COST_HIGH_IMPACT * auWeight;
+    const pbsRatio = COST_PBS / effGlobalCost;
+    const hospRatio = COST_HOSP / effGlobalCost;
+    const verdict = root.querySelector('#sim-verdict');
+    if (verdict) {
+      if (pbsRatio >= 1 && hospRatio >= 1) {
+        verdict.innerHTML = `<strong>Moral-weight verdict (${auWeight}× AU priority):</strong> Even weighting an Australian life-year <strong>${auWeight}× higher</strong> than a stranger's overseas, top-evidence global health (effective cost A$${fmtInt(effGlobalCost)}/AU-eq QLAR) still beats marginal PBS drugs by <strong>${pbsRatio.toFixed(1)}×</strong> and marginal Australian public hospitals by <strong>${hospRatio.toFixed(1)}×</strong>.`;
+      } else if (pbsRatio >= 1) {
+        verdict.innerHTML = `<strong>Moral-weight verdict (${auWeight}× AU priority):</strong> At <strong>${auWeight}×</strong> domestic priority, marginal Australian public hospitals beat overseas aid — yet top-evidence global health (A$${fmtInt(effGlobalCost)}/AU-eq QLAR) still outperforms marginal PBS specialty drugs (~A$55k/QLAR) by <strong>${pbsRatio.toFixed(1)}×</strong>.`;
+      } else {
+        verdict.innerHTML = `<strong>Moral-weight verdict (${auWeight}× AU priority):</strong> At <strong>${auWeight}×</strong> domestic weighting, Australian domestic healthcare outperforms overseas aid at the margin — though reallocating inside DFAT's <em>existing</em> A$5.21B budget still multiplies overseas lives saved by ~30× at zero cost to Medicare.`;
+      }
+    }
+  };
+
+  sRealloc.addEventListener('input', update);
+  sGni.addEventListener('input', update);
+  wBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      auWeight = Number(btn.dataset.auWeight) || 10;
+      wBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      update();
+    });
+  });
+  update();
+}
+
 async function boot() {
   const mapHosts = document.querySelectorAll('[data-dispatch-map]');
   for (const host of mapHosts) {
@@ -432,12 +515,15 @@ async function boot() {
 
   const chartHosts = document.querySelectorAll('[data-dispatch-chart]');
   for (const host of chartHosts) {
-    if (host.dataset.dispatchChart === 'nsw-crunch-scatter') {
+    const id = host.dataset.dispatchChart;
+    if (id === 'nsw-crunch-scatter') {
       try {
         await mountNswCrunchScatter(host);
       } catch (err) {
         host.innerHTML = `<p style="padding:1.2rem;color:var(--bad);font-family:var(--font-meta);font-size:0.8rem;">Could not load scatter chart: ${esc(err.message)}</p>`;
       }
+    } else if (id === 'aus-aid-simulator') {
+      mountAusAidSimulator(host);
     }
   }
 }
