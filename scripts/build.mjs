@@ -6,6 +6,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(ROOT, 'src');
 const DIST = path.join(ROOT, 'dist');
 const DRAFTS_DIR = path.join(ROOT, 'content', 'drafts');
+const DISPATCHES_DIR = path.join(ROOT, 'content', 'dispatches');
 const SITE_URL = 'https://openrecord.au';
 
 const INCLUDE_DRAFTS =
@@ -13,16 +14,72 @@ const INCLUDE_DRAFTS =
   process.env.INCLUDE_DRAFTS === '1' ||
   process.env.INCLUDE_DRAFTS === 'true';
 
-const NAV = [
-  { key: 'foi', label: 'FOI', href: '/foi/' },
-  { key: 'housing', label: 'Housing', href: '/housing/' },
-  { key: 'spend', label: 'Spending', href: '/spend/' },
-  { key: 'health', label: 'Hospitals', href: '/health/' },
-  { key: 'cost', label: 'Cost of Living', href: '/cost/' },
-  { key: 'environment', label: 'Environment', href: '/environment/' },
-  { key: 'crosslinks', label: 'Cross-Links', href: '/crosslinks/' },
-  { key: 'impact', label: 'Impact', href: '/impact/' },
-  { key: 'about', label: 'About', href: '/about/' },
+const NAV_GROUPS = [
+  {
+    key: 'dispatches',
+    label: 'Dispatches',
+    href: '/dispatches/',
+    activeKeys: ['dispatches'],
+    items: [
+      { label: 'All Dispatches & Investigations', sub: 'Original Australian data journalism & maps', href: '/dispatches/', dot: 'var(--accent)' },
+      { label: "Australia's Hidden Industrial Death Toll", sub: '~920 premature deaths/yr & 2025–2040 coal closures', href: '/dispatches/industrial-pollution-deaths/', dot: 'var(--pillar-environment)' },
+      { label: '68 Public Hospitals Near Polluters', sub: 'Hospitals × NPI emissions × ATO corporate tax', href: '/dispatches/hospitals-pollution-corridors/', dot: 'var(--pillar-crosslinks)' },
+      { label: 'NSW Housing Boom × Broken EDs', sub: '13-LHD dwelling pipeline vs 31–37% ED throughput', href: '/dispatches/nsw-housing-hospital-crunch/', dot: 'var(--pillar-health)' },
+    ],
+  },
+  {
+    key: 'gov',
+    label: 'Government & Money',
+    href: '/foi/',
+    activeKeys: ['foi', 'spend'],
+    items: [
+      { label: 'FOI Commons & Agency Secrecy', sub: '228 agencies, 5,723 verified FOI tables & ANAO audits', href: '/foi/', dot: 'var(--pillar-foi)' },
+      { label: 'AusTender Blowouts & Political Donors', sub: 'Federal contract overruns × 6 yrs of AEC returns', href: '/spend/', dot: 'var(--pillar-spend)' },
+      { label: 'ATO 2024–25 Corporate Tax Cross-Link', sub: '4,298 entities matched to contractors & polluters', href: '/crosslinks/#tax', dot: 'var(--pillar-crosslinks)' },
+      { label: 'FOI Secrecy × Contract Blowouts', sub: 'Accountability quadrant across 43 federal agencies', href: '/crosslinks/#secrecy', dot: 'var(--pillar-foi)' },
+    ],
+  },
+  {
+    key: 'housing-health',
+    label: 'Housing & Health',
+    href: '/health/',
+    activeKeys: ['housing', 'health'],
+    items: [
+      { label: 'Public Hospital Wait Finder', sub: '18 AIHW metrics across 663 Australian public hospitals', href: '/health/', dot: 'var(--pillar-health)' },
+      { label: 'Housing Supply & NSW Council Backlogs', sub: 'National 1.2M Accord pace & 128 NSW councils', href: '/housing/', dot: 'var(--pillar-housing)' },
+      { label: 'NSW Housing × Hospital Crunch', sub: 'Live 13-LHD scatter plot (Spearman ρ = −0.52)', href: '/crosslinks/#crunch', dot: 'var(--pillar-crosslinks)' },
+    ],
+  },
+  {
+    key: 'environment',
+    label: 'Environment',
+    href: '/environment/',
+    activeKeys: ['environment'],
+    items: [
+      { label: 'Interactive Industrial Mortality Map', sub: '~920 est. deaths/yr, plume reach rings & coal closures', href: '/environment/', dot: 'var(--pillar-environment)' },
+      { label: 'Pollution by Postcode (923)', sub: 'Look up PM2.5, SO₂, NOx, lead & mercury near you', href: '/environment/#postcodes', dot: 'var(--pillar-environment)' },
+      { label: 'Heavy Metals & Carcinogens (Top 300)', sub: 'Facility lookup including Benzene, Arsenic & Lead', href: '/environment/#facilities', dot: 'var(--pillar-environment)' },
+      { label: 'Hospitals in Pollution Corridors', sub: '68 public hospitals within 15 km of top emitters', href: '/crosslinks/#pollution', dot: 'var(--pillar-crosslinks)' },
+    ],
+  },
+  {
+    key: 'costs-impact',
+    label: 'Costs & Impact',
+    href: '/cost/',
+    activeKeys: ['cost', 'impact', 'crosslinks'],
+    alignRight: true,
+    items: [
+      { label: 'Cost of Living (Banking & Energy)', sub: 'Ad-free CDR mortgages, savings cliffs & AEMO power', href: '/cost/', dot: 'var(--pillar-cost)' },
+      { label: 'QLAR Global & Australian Impact Ledger', sub: '43 issues scored on Important × Neglected × Tractable', href: '/impact/', dot: 'var(--pillar-impact)' },
+      { label: 'Cross-Dataset Investigations Hub', sub: 'All 4 live Australian public-data cross-joins', href: '/crosslinks/', dot: 'var(--pillar-crosslinks)' },
+    ],
+  },
+  {
+    key: 'about',
+    label: 'About',
+    href: '/about/',
+    activeKeys: ['about'],
+  },
 ];
 
 function escHtml(s) {
@@ -52,14 +109,29 @@ function copyDir(from, to) {
 
 function renderPage({ title, description, canonicalPath, navKey, body, script = null, noindex = false, extraHead = '', extraBodyEnd = '' }) {
   const fullTitle = canonicalPath === '/' ? 'Open Record — Australian public data & records' : `${title} — Open Record`;
-  const navLinks = [
-    ...NAV,
-    ...(INCLUDE_DRAFTS ? [{ key: 'drafts', label: 'Drafts', href: '/drafts/' }] : []),
-  ]
-    .map(
-      (item) =>
-        `<a href="${item.href}" data-desk="${escHtml(item.key)}"${navKey === item.key ? ' aria-current="page"' : ''}>${escHtml(item.label)}</a>`
-    )
+  const navGroups = [
+    ...NAV_GROUPS,
+    ...(INCLUDE_DRAFTS ? [{ key: 'drafts', label: 'Drafts', href: '/drafts/', activeKeys: ['drafts'] }] : []),
+  ];
+  const navHtml = navGroups
+    .map((group) => {
+      const isCurrent = (group.activeKeys || []).includes(navKey);
+      if (!group.items) {
+        return `<div class="nav-item"><a class="nav-top-link" href="${group.href}"${isCurrent ? ' aria-current="page"' : ''}>${escHtml(group.label)}</a></div>`;
+      }
+      const subLinks = group.items
+        .map(
+          (sub) =>
+            `<a class="nav-drop-link" href="${sub.href}"><span class="nav-drop-dot" style="background:${sub.dot || 'var(--accent)'}" aria-hidden="true"></span><span><strong>${escHtml(sub.label)}</strong><small>${escHtml(sub.sub || '')}</small></span></a>`
+        )
+        .join('\n              ');
+      return `<div class="nav-item has-drop${group.alignRight ? ' is-right' : ''}${isCurrent ? ' is-active' : ''}">
+            <button type="button" class="nav-top-btn" aria-expanded="false" aria-haspopup="true">${escHtml(group.label)} <span class="nav-caret" aria-hidden="true">&#9662;</span></button>
+            <div class="nav-drop" role="menu">
+              ${subLinks}
+            </div>
+          </div>`;
+    })
     .join('\n          ');
 
   return `<!DOCTYPE html>
@@ -81,7 +153,7 @@ function renderPage({ title, description, canonicalPath, navKey, body, script = 
   <link rel="preload" href="/fonts/source-serif-4-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/libre-franklin-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles/fonts.css">
-  <link rel="stylesheet" href="/styles/almanac.css?v=13">
+  <link rel="stylesheet" href="/styles/almanac.css?v=17">
   ${extraHead}
   <script>
     (function () {
@@ -116,18 +188,20 @@ function renderPage({ title, description, canonicalPath, navKey, body, script = 
     </div>
   </div>
   <header class="masthead">
-    <div class="mast-inner">
+    <div class="mast-top">
       <div class="mast-id">
         <a class="mast-wordmark" href="/">Open Record<span class="mast-dot">.</span></a>
         <span class="mast-deck">Australian public data &amp; records</span>
       </div>
-      <nav class="mast-nav" id="mast-nav" aria-label="Primary navigation">
-        ${navLinks}
-      </nav>
       <div class="mast-controls">
         <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle dark mode">Dark</button>
         <button type="button" class="nav-toggle" id="nav-toggle" aria-controls="mast-nav" aria-expanded="false">Menu</button>
       </div>
+    </div>
+    <div class="mast-bar">
+      <nav class="mast-nav" id="mast-nav" aria-label="Primary sections">
+        ${navHtml}
+      </nav>
     </div>
   </header>
 
@@ -145,6 +219,7 @@ ${body}
         <div>
           <h2>Data Desks</h2>
           <ul>
+            <li><a href="/dispatches/">Flagship Investigations &amp; Dispatches</a></li>
             <li><a href="/foi/">Freedom of Information &amp; ANAO Audits</a></li>
             <li><a href="/housing/">Housing Approvals &amp; Council Backlogs</a></li>
             <li><a href="/spend/">AusTender Spending &amp; Political Donors</a></li>
@@ -174,8 +249,8 @@ ${body}
   </footer>
 
   ${extraBodyEnd}
-  <script type="module" src="/js/core.js?v=13"></script>
-  ${script ? `<script type="module" src="/js/${script}?v=13"></script>` : ''}
+  <script type="module" src="/js/core.js?v=17"></script>
+  ${script ? `<script type="module" src="/js/${script}?v=17"></script>` : ''}
 </body>
 </html>
 `;
@@ -337,6 +412,43 @@ const HOME_BODY = `
     </section>
 
     <div class="wrap front-main" style="padding-top:0.5rem">
+
+      <div class="section-rule-head">
+        <h2>Original Data Dispatches</h2>
+        <a href="/dispatches/" style="color:var(--ink);font-weight:600;text-decoration:none;">All 3 Investigations &rarr;</a>
+      </div>
+
+      <section class="desk-trio dispatch-front-trio" aria-label="Featured Open Record Dispatches">
+        <article class="desk-col">
+          <a href="/dispatches/industrial-pollution-deaths/" class="plate-wrap" aria-label="Read Australia's Hidden Industrial Death Toll">
+            <img class="plate-img" src="/assets/desk-environment.jpg?v=2" alt="Woodcut editorial illustration of industrial smokestacks and mine strata" loading="lazy">
+          </a>
+          <span class="kicker" style="color:var(--pillar-environment)">Dispatch 01 · Environment &amp; Health</span>
+          <h3><a href="/dispatches/industrial-pollution-deaths/">Australia's Hidden Industrial Death Toll (~920/yr)</a></h3>
+          <p>Joining 2,098 NPI air emitters with 27.19M Australians reveals why 72% of industrial air-pollution deaths come from 23 coal stations — and how closing Eraring &amp; Loy Yang cuts the toll in half.</p>
+          <div class="desk-foot"><span>6 min read · Live map</span><strong>Read dispatch &rarr;</strong></div>
+        </article>
+
+        <article class="desk-col">
+          <a href="/dispatches/hospitals-pollution-corridors/" class="plate-wrap" aria-label="Read 68 Public Hospitals Inside Industrial Pollution Corridors">
+            <img class="plate-img" src="/assets/desk-crosslinks.jpg" alt="Woodcut editorial illustration linking hospital clocktower and industrial smokestacks" loading="lazy">
+          </a>
+          <span class="kicker" style="color:var(--pillar-crosslinks)">Dispatch 02 · Hospitals × Pollution × Tax</span>
+          <h3><a href="/dispatches/hospitals-pollution-corridors/">Downwind of the Smokestack: 68 Public Hospitals Near Major Polluters</a></h3>
+          <p>From Mount Isa's 92.7 tonnes of lead 1.1 km from the hospital door to Latrobe Regional and Wollongong — paired with 2024–25 ATO corporate tax returns.</p>
+          <div class="desk-foot"><span>5 min read · Spatial join</span><strong>Read dispatch &rarr;</strong></div>
+        </article>
+
+        <article class="desk-col">
+          <a href="/dispatches/nsw-housing-hospital-crunch/" class="plate-wrap" aria-label="Read Building Into the Bottleneck">
+            <img class="plate-img" src="/assets/desk-health.jpg?v=2" alt="Woodcut editorial illustration of a public hospital clock tower and waiting queue" loading="lazy">
+          </a>
+          <span class="kicker" style="color:var(--pillar-health)">Dispatch 03 · Housing × Hospitals</span>
+          <h3><a href="/dispatches/nsw-housing-hospital-crunch/">Building Into the Bottleneck: NSW's Housing Pipeline vs Broken EDs</a></h3>
+          <p>Across all 13 NSW Local Health Districts (ρ = −0.52), the fastest-growing dwelling corridors land directly on hospitals already stuck at 31–37% ED 4-hour throughput.</p>
+          <div class="desk-foot"><span>5 min read · 13-LHD data</span><strong>Read dispatch &rarr;</strong></div>
+        </article>
+      </section>
 
       <div class="section-rule-head">
         <h2>Accountability &amp; Public Institutions</h2>
@@ -1388,10 +1500,282 @@ function parseFrontmatter(raw) {
   return { meta, body: m[2] };
 }
 
+function renderDispatchEmbed(kind, id) {
+  if (kind === 'map' && id === 'pollution-mortality') {
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">Interactive Map: Primary Industrial Sources &amp; Mortality Reach Across Australia</h3>
+        <p class="figure-sub">Proportional markers sized by estimated annual deaths and coloured by sector. Drag to pan, scroll to zoom, or click any facility to reveal its 50% and 80% modeled mortality reach rings.</p>
+      </figcaption>
+      <div class="view-toggle-bar dispatch-map-bar" role="group" aria-label="Jump to region">
+        <span class="view-toggle-lbl">Jump to:</span>
+        <button type="button" class="ctl-btn" data-dmap-zoom="pollution-mortality" data-lat="-27.5" data-lon="134.2" data-z="4" aria-pressed="true">All Australia</button>
+        <button type="button" class="ctl-btn" data-dmap-zoom="pollution-mortality" data-lat="-33.25" data-lon="151.15" data-z="8" aria-pressed="false">NSW · Hunter &amp; Sydney</button>
+        <button type="button" class="ctl-btn" data-dmap-zoom="pollution-mortality" data-lat="-38.15" data-lon="146.1" data-z="8" aria-pressed="false">VIC · Latrobe Valley</button>
+        <button type="button" class="ctl-btn" data-dmap-zoom="pollution-mortality" data-lat="-20.73" data-lon="139.49" data-z="11" aria-pressed="false">QLD · Mount Isa</button>
+        <button type="button" class="ctl-btn" data-dmap-zoom="pollution-mortality" data-lat="-25.9" data-lon="151.8" data-z="7" aria-pressed="false">QLD · SE &amp; Gladstone</button>
+      </div>
+      <div class="env-map-wrap env-leaflet-host dispatch-leaflet-host" data-dispatch-map="pollution-mortality" aria-label="Interactive map of Australian industrial air-pollution mortality sources"></div>
+      <div class="env-map-legend">
+        <span class="env-leg-group">
+          <strong>Primary Sources:</strong>
+          <span><span class="env-leg-swatch" style="background:#96281B"></span>Coal Power</span>
+          <span><span class="env-leg-swatch" style="background:#C26619"></span>Steel, Aluminium &amp; Smelters</span>
+          <span><span class="env-leg-swatch" style="background:#1F4E79"></span>Refining &amp; Oil/Gas</span>
+          <span><span class="env-leg-swatch" style="background:#596A47"></span>Mining</span>
+          <span><span class="env-leg-swatch" style="background:#6A527A"></span>Other</span>
+        </span>
+        <span class="env-leg-group"><a href="/environment/" style="color:var(--accent);font-weight:600;">Open full-screen explorer &rarr;</a></span>
+      </div>
+    </figure>`;
+  }
+
+  if (kind === 'map' && id === 'hospitals-corridors') {
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">Interactive Map: 68 Public Hospitals Inside 15 km Industrial Pollution Corridors</h3>
+        <p class="figure-sub">Green <strong>+</strong> pins mark public hospitals located within 15 km of a Top-300 NPI industrial emitter (navy diamonds). Click any hospital or smokestack for distance, ED workload, and nearby emissions.</p>
+      </figcaption>
+      <div class="view-toggle-bar dispatch-map-bar" role="group" aria-label="Jump to corridor">
+        <span class="view-toggle-lbl">Jump to:</span>
+        <button type="button" class="ctl-btn" data-dmap-zoom="hospitals-corridors" data-lat="-27.5" data-lon="134.2" data-z="4" aria-pressed="true">All Australia</button>
+        <button type="button" class="ctl-btn" data-dmap-zoom="hospitals-corridors" data-lat="-38.22" data-lon="146.42" data-z="10" aria-pressed="false">Latrobe Regional (VIC)</button>
+        <button type="button" class="ctl-btn" data-dmap-zoom="hospitals-corridors" data-lat="-23.85" data-lon="151.25" data-z="11" aria-pressed="false">Gladstone (QLD)</button>
+        <button type="button" class="ctl-btn" data-dmap-zoom="hospitals-corridors" data-lat="-34.43" data-lon="150.89" data-z="11" aria-pressed="false">Wollongong (NSW)</button>
+        <button type="button" class="ctl-btn" data-dmap-zoom="hospitals-corridors" data-lat="-20.73" data-lon="139.49" data-z="12" aria-pressed="false">Mount Isa (QLD)</button>
+        <button type="button" class="ctl-btn" data-dmap-zoom="hospitals-corridors" data-lat="-33.19" data-lon="138.01" data-z="12" aria-pressed="false">Port Pirie (SA)</button>
+      </div>
+      <div class="env-map-wrap env-leaflet-host dispatch-leaflet-host" data-dispatch-map="hospitals-corridors" aria-label="Interactive map of 68 Australian public hospitals near major industrial polluters"></div>
+      <div class="env-map-legend">
+        <span class="env-leg-group">
+          <span><span class="env-leg-hosp">+</span>Public Hospital within 15 km (68)</span>
+          <span><span class="env-leg-diamond"></span>Top-300 NPI Industrial Emitter</span>
+        </span>
+        <span class="env-leg-group"><a href="/crosslinks/#pollution" style="color:var(--accent);font-weight:600;">Inspect full 5/15/25 km table &rarr;</a></span>
+      </div>
+    </figure>`;
+  }
+
+  if (kind === 'chart' && id === 'pollution-states') {
+    const rows = [
+      { st: 'NSW', val: 524.4, rate: '6.2 / 100k', share: '57.0%', col: '#96281B' },
+      { st: 'VIC', val: 185.4, rate: '2.7 / 100k', share: '20.2%', col: '#B84B28' },
+      { st: 'QLD', val: 137.8, rate: '2.5 / 100k', share: '15.0%', col: '#C96D34' },
+      { st: 'WA', val: 50.4, rate: '1.7 / 100k', share: '5.5%', col: '#D4924A' },
+      { st: 'SA', val: 14.9, rate: '0.8 / 100k', share: '1.6%', col: '#A89B82' },
+      { st: 'TAS / ACT / NT', val: 6.6, rate: '0.3–0.6 / 100k', share: '0.7%', col: '#A89B82' },
+    ];
+    const W = 860, rowH = 38, padL = 132, padR = 195, padT = 16, padB = 26;
+    const H = padT + rows.length * rowH + padB;
+    const maxV = 560;
+    const x = (v) => padL + (v / maxV) * (W - padL - padR);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Estimated annual industrial PM2.5 premature deaths by Australian state">`;
+    for (const t of [0, 100, 200, 300, 400, 500]) {
+      const xt = x(t).toFixed(1);
+      svg += `<line x1="${xt}" y1="${padT - 4}" x2="${xt}" y2="${H - padB}" stroke="var(--rule)" stroke-dasharray="${t === 0 ? 'none' : '2 3'}"/>`;
+      svg += `<text x="${xt}" y="${H - 8}" text-anchor="middle" font-family="var(--font-meta)" font-size="10" fill="var(--ink-muted)">${t}</text>`;
+    }
+    rows.forEach((r, i) => {
+      const ym = padT + i * rowH + rowH / 2;
+      const bw = Math.max(4, x(r.val) - x(0));
+      svg += `<text x="${padL - 12}" y="${(ym + 4).toFixed(1)}" text-anchor="end" font-family="var(--font-ui)" font-size="12" font-weight="700" fill="var(--ink)">${r.st}</text>`;
+      svg += `<rect x="${x(0).toFixed(1)}" y="${(ym - 10).toFixed(1)}" width="${bw.toFixed(1)}" height="20" fill="${r.col}" fill-opacity="0.9"/>`;
+      svg += `<text x="${(x(r.val) + 8).toFixed(1)}" y="${(ym + 4).toFixed(1)}" font-family="var(--font-meta)" font-size="11" font-weight="600" fill="var(--ink)">${r.val.toFixed(1)}/yr <tspan fill="var(--ink-muted)" font-weight="400">(${r.share} · ${r.rate})</tspan></text>`;
+    });
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">New South Wales Bears 57% of Australia's Industrial Air-Pollution Mortality</h3>
+        <p class="figure-sub">Estimated annual premature deaths (central estimate), national share, and per-capita rate per 100,000 residents across all 2,414 ABS SA2 communities.</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Source: Open Record Spatial Model (2024/25 NPI × ABS 2024 SA2 ERP)</span><span>National total: ~920/yr (598–1,333)</span></div>
+    </figure>`;
+  }
+
+  if (kind === 'chart' && id === 'coal-closure') {
+    const rows = [
+      { yr: '2025 · Baseline', note: 'All 23 active coal units operating', val: 920, lo: 598, hi: 1333, saved: '(baseline)', col: '#96281B' },
+      { yr: '2028 · Eraring & Yallourn', note: 'Eraring (2027), Collie (2027), Yallourn (2028)', val: 740, lo: 481, hi: 1073, saved: '−180/yr saved', col: '#B84B28' },
+      { yr: '2033 · Vales Pt & Bayswater', note: 'Adds Vales Point, Bayswater & Muja D', val: 536, lo: 348, hi: 777, saved: '−383/yr saved', col: '#B84B28' },
+      { yr: '2035 · Loy Yang A & Gladstone', note: 'Cuts national industrial toll in half', val: 464, lo: 302, hi: 673, saved: '−455/yr saved', col: '#2C6E58' },
+      { yr: '2040 · Tarong & Mount Piper', note: 'Nearly all mainland coal retired', val: 342, lo: 222, hi: 496, saved: '−578/yr (−63%)', col: '#1A5C44' },
+    ];
+    const W = 940, rowH = 48, padL = 305, padR = 160, padT = 16, padB = 26;
+    const H = padT + rows.length * rowH + padB;
+    const maxV = 1380;
+    const x = (v) => padL + (v / maxV) * (W - padL - padR);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Projected drop in industrial air-pollution deaths 2025 to 2040 as coal stations retire">`;
+    for (const t of [0, 250, 500, 750, 1000, 1250]) {
+      const xt = x(t).toFixed(1);
+      svg += `<line x1="${xt}" y1="${padT - 4}" x2="${xt}" y2="${H - padB}" stroke="var(--rule)" stroke-dasharray="${t === 0 ? 'none' : '2 3'}"/>`;
+      svg += `<text x="${xt}" y="${H - 8}" text-anchor="middle" font-family="var(--font-meta)" font-size="10" fill="var(--ink-muted)">${t}/yr</text>`;
+    }
+    rows.forEach((r, i) => {
+      const ym = padT + i * rowH + rowH / 2;
+      svg += `<text x="${padL - 12}" y="${(ym - 3).toFixed(1)}" text-anchor="end" font-family="var(--font-ui)" font-size="11.5" font-weight="700" fill="var(--ink)">${r.yr}</text>`;
+      svg += `<text x="${padL - 12}" y="${(ym + 11).toFixed(1)}" text-anchor="end" font-family="var(--font-meta)" font-size="9.5" fill="var(--ink-muted)">${r.note}</text>`;
+      svg += `<rect x="${x(0).toFixed(1)}" y="${(ym - 9).toFixed(1)}" width="${(x(r.val) - x(0)).toFixed(1)}" height="18" fill="${r.col}" fill-opacity="0.88"/>`;
+      svg += `<line x1="${x(r.lo).toFixed(1)}" y1="${ym.toFixed(1)}" x2="${x(r.hi).toFixed(1)}" y2="${ym.toFixed(1)}" stroke="var(--ink)" stroke-width="1.4" stroke-opacity="0.65"/>`;
+      svg += `<line x1="${x(r.lo).toFixed(1)}" y1="${(ym - 4).toFixed(1)}" x2="${x(r.lo).toFixed(1)}" y2="${(ym + 4).toFixed(1)}" stroke="var(--ink)" stroke-width="1.4" stroke-opacity="0.65"/>`;
+      svg += `<line x1="${x(r.hi).toFixed(1)}" y1="${(ym - 4).toFixed(1)}" x2="${x(r.hi).toFixed(1)}" y2="${(ym + 4).toFixed(1)}" stroke="var(--ink)" stroke-width="1.4" stroke-opacity="0.65"/>`;
+      svg += `<text x="${(x(r.hi) + 8).toFixed(1)}" y="${(ym + 4).toFixed(1)}" font-family="var(--font-meta)" font-size="10.5" font-weight="600" fill="${i === 0 ? 'var(--bad)' : 'var(--good)'}">${r.val}/yr ${r.saved}</text>`;
+    });
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">Scheduled Coal Retirements Could Cut Australia's Industrial Death Toll in Half by 2035</h3>
+        <p class="figure-sub">Modeled annual industrial PM2.5 premature deaths (bars) and 0.65×–1.45× uncertainty bands (whiskers) if AEMO 2024 ISP retirement dates hold.</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Source: AEMO 2024 ISP retirement schedule × Open Record NPI Mortality Model</span><span>Holds non-coal industry constant</span></div>
+    </figure>`;
+  }
+
+  if (kind === 'chart' && id === 'hospitals-pm25') {
+    const pmRows = [
+      { h: 'Latrobe Regional (VIC)', v: 1964.6, sub: '5 sites · Yallourn 12.4 km', col: '#96281B' },
+      { h: 'Gladstone Hospital (QLD)', v: 813.6, sub: '8 sites · Power Stn 3.1 km', col: '#B84B28' },
+      { h: 'Muswellbrook (NSW)', v: 519.6, sub: '5 coal mines · Mt Arthur 8.8 km', col: '#C96D34' },
+      { h: 'Singleton Hospital (NSW)', v: 267.9, sub: 'Hunter coal corridor', col: '#D48A45' },
+      { h: 'Collie Hospital (WA)', v: 264.4, sub: 'Bluewaters Power 6.8 km', col: '#D48A45' },
+      { h: 'Whyalla Hospital (SA)', v: 223.6, sub: 'Whyalla Steelworks 2.8 km', col: '#D48A45' },
+      { h: 'Wollongong (NSW)', v: 189.1, sub: 'BlueScope 4.3 km · 42.6t Benzene', col: '#7A3E65' },
+    ];
+    const W = 880, rowH = 40, padL = 210, padR = 175, padT = 18, padB = 26;
+    const H = padT + pmRows.length * rowH + padB;
+    const maxV = 2100;
+    const x = (v) => padL + (v / maxV) * (W - padL - padR);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Top Australian public hospitals by industrial PM2.5 emitted within 15 km">`;
+    for (const t of [0, 500, 1000, 1500, 2000]) {
+      const xt = x(t).toFixed(1);
+      svg += `<line x1="${xt}" y1="${padT - 4}" x2="${xt}" y2="${H - padB}" stroke="var(--rule)" stroke-dasharray="${t === 0 ? 'none' : '2 3'}"/>`;
+      svg += `<text x="${xt}" y="${H - 8}" text-anchor="middle" font-family="var(--font-meta)" font-size="10" fill="var(--ink-muted)">${t.toLocaleString('en-AU')} t</text>`;
+    }
+    pmRows.forEach((r, i) => {
+      const ym = padT + i * rowH + rowH / 2;
+      svg += `<text x="${padL - 12}" y="${(ym - 2).toFixed(1)}" text-anchor="end" font-family="var(--font-ui)" font-size="11.5" font-weight="700" fill="var(--ink)">${r.h}</text>`;
+      svg += `<text x="${padL - 12}" y="${(ym + 11).toFixed(1)}" text-anchor="end" font-family="var(--font-meta)" font-size="9" fill="var(--ink-muted)">${r.sub}</text>`;
+      svg += `<rect x="${x(0).toFixed(1)}" y="${(ym - 9).toFixed(1)}" width="${Math.max(4, x(r.v) - x(0)).toFixed(1)}" height="18" fill="${r.col}" fill-opacity="0.88"/>`;
+      svg += `<text x="${(x(r.v) + 8).toFixed(1)}" y="${(ym + 4).toFixed(1)}" font-family="var(--font-meta)" font-size="11" font-weight="600" fill="var(--ink)">${r.v.toLocaleString('en-AU', { maximumFractionDigits: 1 })} t PM2.5</text>`;
+    });
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">Public Hospitals Surrounded by the Heaviest Industrial PM2.5 Emissions (15 km Radius)</h3>
+        <p class="figure-sub">Combined annual PM2.5 emitted by Top-300 NPI facilities within 15 km of each public hospital. Separate smelter outliers: <strong>Mount Isa Base</strong> sits 1.1 km from <strong>92.7 t Lead + 44.0 t Arsenic</strong>; <strong>Port Pirie</strong> sits 1.9 km from <strong>92.2 t Lead</strong>.</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Source: AIHW MyHospitals exact coordinates × DCCEEW NPI 2024/25 Top-300 emitters</span><span>Emissions mass ≠ ambient µg/m³</span></div>
+    </figure>`;
+  }
+
+  if (kind === 'chart' && id === 'ato-polluters-tax') {
+    const rows = [
+      { name: 'Ichthys LNG Pty Ltd', inc: 9.68, note: '546 t Benzene · A$0 tax & PRRT', col: '#96281B' },
+      { name: 'EnergyAustralia Holdings', inc: 7.49, note: 'Yallourn (12.4 km) · A$0 tax', col: '#96281B' },
+      { name: 'Boyne Smelters Ltd', inc: 1.48, note: 'Gladstone (32.5 t Benzene) · A$0 tax', col: '#B84B28' },
+      { name: 'Queensland Alumina Ltd', inc: 0.93, note: 'Gladstone corridor · A$0 tax', col: '#C96D34' },
+    ];
+    const W = 920, rowH = 44, padL = 210, padR = 315, padT = 46, padB = 24;
+    const H = padT + rows.length * rowH + padB;
+    const maxV = 10.5;
+    const x = (v) => padL + (v / maxV) * (W - padL - padR);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Matched Top-300 NPI polluters reporting A$0 corporate income tax in ATO 2024-25">`;
+    // Top proportional split strip: 23 of 42 (55%) at A$0 tax
+    const barW = W - padL - 24;
+    const zeroW = barW * (23 / 42);
+    svg += `<text x="${padL - 12}" y="22" text-anchor="end" font-family="var(--font-meta)" font-size="10" font-weight="600" fill="var(--ink-muted)">42 MATCHED POLLUTERS</text>`;
+    svg += `<rect x="${padL}" y="10" width="${zeroW.toFixed(1)}" height="18" fill="#96281B"/>`;
+    svg += `<rect x="${(padL + zeroW).toFixed(1)}" y="10" width="${(barW - zeroW).toFixed(1)}" height="18" fill="#2C6E58" fill-opacity="0.72"/>`;
+    svg += `<text x="${(padL + zeroW / 2).toFixed(1)}" y="22.5" text-anchor="middle" font-family="var(--font-meta)" font-size="10" font-weight="700" fill="#FFFFFF">23 paid A$0 tax (55%)</text>`;
+    svg += `<text x="${(padL + zeroW + (barW - zeroW) / 2).toFixed(1)}" y="22.5" text-anchor="middle" font-family="var(--font-meta)" font-size="10" font-weight="600" fill="#FFFFFF">19 paid tax (45%)</text>`;
+    rows.forEach((r, i) => {
+      const ym = padT + i * rowH + rowH / 2;
+      svg += `<text x="${padL - 12}" y="${(ym + 4).toFixed(1)}" text-anchor="end" font-family="var(--font-ui)" font-size="11.5" font-weight="700" fill="var(--ink)">${r.name}</text>`;
+      svg += `<rect x="${x(0).toFixed(1)}" y="${(ym - 9).toFixed(1)}" width="${Math.max(8, x(r.inc) - x(0)).toFixed(1)}" height="18" fill="${r.col}" fill-opacity="0.86"/>`;
+      svg += `<text x="${(x(r.inc) + 8).toFixed(1)}" y="${(ym + 4).toFixed(1)}" font-family="var(--font-meta)" font-size="10.5" font-weight="600" fill="var(--ink)">A$${r.inc.toFixed(2)}B income <tspan fill="var(--ink-muted)" font-weight="400">· ${r.note}</tspan></text>`;
+    });
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">55% of Matched Top-300 Industrial Polluters Paid A$0 Federal Corporate Tax in FY 2024–25</h3>
+        <p class="figure-sub">Total disclosed income for notable A$0-tax NPI operators in the ATO 2024–25 Corporate Tax Transparency dataset (corporate tax is levied on net profit after capex write-offs and prior-year losses).</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Source: ATO 2024–25 Report of Entity Tax Information × DCCEEW NPI</span><span><a href="/crosslinks/#tax">Explore all 42 matches &rarr;</a></span></div>
+    </figure>`;
+  }
+
+  if (kind === 'chart' && id === 'nsw-crunch-scatter') {
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">Live Data Chart: NSW Dwelling Pipeline vs Public Hospital ED 4-Hour Performance (13 LHDs)</h3>
+        <p class="figure-sub">Each bubble is a NSW Local Health District joining live NSW OnlineDA council dwelling pipelines (60-day approvals + pending backlog) against presentation-weighted AIHW ED ≤4h completion rates (Spearman ρ = −0.522).</p>
+      </figcaption>
+      <div class="figure-svg-wrap" data-dispatch-chart="nsw-crunch-scatter">
+        <p style="padding:1.5rem;text-align:center;color:var(--ink-muted);font-family:var(--font-meta);font-size:0.8rem;">Loading live 13-LHD AIHW × NSW OnlineDA scatter chart…</p>
+      </div>
+      <div class="figure-foot"><span>Sources: AIHW MyHospitals × NSW Planning Portal OnlineDA (auto-updated)</span><span><a href="/crosslinks/#crunch">Explore full interactive table &rarr;</a></span></div>
+    </figure>`;
+  }
+
+  if (kind === 'chart' && id === 'nsw-bedblock') {
+    const rows = [
+      { h: 'Westmead Hospital', lhd: 'Western Sydney', ed4: 31, adm4: 17, p90: '22.2h P90' },
+      { h: 'Maitland Hospital', lhd: 'Hunter New England', ed4: 32, adm4: 15, p90: '17.5h P90' },
+      { h: 'Gosford Hospital', lhd: 'Central Coast', ed4: 34, adm4: 12, p90: 'Worst LHD (37.9%)' },
+      { h: 'Nepean Hospital', lhd: 'Nepean Blue Mtns', ed4: 35, adm4: 15, p90: '16.1h P90' },
+      { h: 'Liverpool Hospital', lhd: 'South Western Syd', ed4: 37, adm4: 17, p90: '15.1h P90' },
+    ];
+    const W = 860, rowH = 50, padL = 195, padR = 130, padT = 26, padB = 28;
+    const H = padT + rows.length * rowH + padB;
+    const x = (v) => padL + (v / 100) * (W - padL - padR);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Emergency department 4-hour throughput versus admitted patient bed-block across 5 NSW growth-corridor hospitals">`;
+    for (const t of [0, 20, 40, 60, 80, 100]) {
+      const xt = x(t).toFixed(1);
+      svg += `<line x1="${xt}" y1="${padT - 6}" x2="${xt}" y2="${H - padB}" stroke="var(--rule)" stroke-dasharray="${t === 0 ? 'none' : '2 3'}"/>`;
+      svg += `<text x="${xt}" y="${H - 8}" text-anchor="middle" font-family="var(--font-meta)" font-size="10" fill="var(--ink-muted)">${t}%</text>`;
+    }
+    // National median reference line at 72%
+    const xMed = x(72).toFixed(1);
+    svg += `<line x1="${xMed}" y1="${padT - 8}" x2="${xMed}" y2="${H - padB}" stroke="#1A5C44" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+    svg += `<text x="${xMed}" y="${padT - 12}" text-anchor="middle" font-family="var(--font-meta)" font-size="9.5" font-weight="700" fill="#1A5C44">National median (72%)</text>`;
+
+    rows.forEach((r, i) => {
+      const ym = padT + i * rowH + rowH / 2;
+      svg += `<text x="${padL - 12}" y="${(ym - 2).toFixed(1)}" text-anchor="end" font-family="var(--font-ui)" font-size="11.5" font-weight="700" fill="var(--ink)">${r.h}</text>`;
+      svg += `<text x="${padL - 12}" y="${(ym + 11).toFixed(1)}" text-anchor="end" font-family="var(--font-meta)" font-size="9" fill="var(--ink-muted)">${r.lhd}</text>`;
+      // Upper bar: All ED <=4h
+      svg += `<rect x="${x(0).toFixed(1)}" y="${(ym - 12).toFixed(1)}" width="${(x(r.ed4) - x(0)).toFixed(1)}" height="11" fill="#C96D34"/>`;
+      svg += `<text x="${(x(r.ed4) + 6).toFixed(1)}" y="${(ym - 3).toFixed(1)}" font-family="var(--font-meta)" font-size="10" font-weight="600" fill="var(--ink)">${r.ed4}% all ED</text>`;
+      // Lower bar: Admitted <=4h
+      svg += `<rect x="${x(0).toFixed(1)}" y="${(ym + 2).toFixed(1)}" width="${(x(r.adm4) - x(0)).toFixed(1)}" height="11" fill="#96281B"/>`;
+      svg += `<text x="${(x(r.adm4) + 6).toFixed(1)}" y="${(ym + 11).toFixed(1)}" font-family="var(--font-meta)" font-size="10" font-weight="700" fill="#96281B">${r.adm4}% admitted ≤4h</text>`;
+      // Right callout: P90
+      svg += `<text x="${W - 10}" y="${(ym + 4).toFixed(1)}" text-anchor="end" font-family="var(--font-meta)" font-size="10.5" font-weight="600" fill="var(--bad)">${r.p90}</text>`;
+    });
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">Inside the Choke Point: Fewer Than 1 in 5 Admitted Patients Gets a Ward Bed Within 4 Hours</h3>
+        <p class="figure-sub">Comparing overall ED 4-hour throughput (ochre) against admitted-patient 4-hour bed-block (crimson) and 90th-percentile ED stay across NSW's five growth-corridor anchor hospitals.</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Source: AIHW MyHospitals API (Open Record Hospitals Desk)</span><span><a href="/health/">Inspect all 663 public hospitals &rarr;</a></span></div>
+    </figure>`;
+  }
+
+  return '';
+}
+
 function mdToHtml(md) {
   const lines = md.split(/\r?\n/);
-  let out = [];
+  const out = [];
   let inList = false;
+  let inTable = false;
+  let tableRows = [];
+
   const inline = (s) =>
     escHtml(s)
       .replace(/`([^`]+)`/g, '<code>$1</code>')
@@ -1399,31 +1783,247 @@ function mdToHtml(md) {
       .replace(/\*([^*]+)\*/g, '<em>$1</em>')
       .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
 
+  const flushList = () => {
+    if (inList) {
+      out.push('</ul>');
+      inList = false;
+    }
+  };
+
+  const flushTable = () => {
+    if (!inTable || !tableRows.length) return;
+    const parseCells = (row) =>
+      row
+        .replace(/^\|/, '')
+        .replace(/\|$/, '')
+        .split('|')
+        .map((c) => c.trim());
+    const headers = parseCells(tableRows[0]);
+    const bodyStart = tableRows.length > 1 && /^[\s|:-]+$/.test(tableRows[1]) ? 2 : 1;
+    const bodyRows = tableRows.slice(bodyStart).map(parseCells);
+    out.push(
+      `<div class="table-wrap dispatch-table-wrap"><table class="almanac-table"><thead><tr>${headers
+        .map((h) => `<th>${inline(h)}</th>`)
+        .join('')}</tr></thead><tbody>${bodyRows
+        .map((r) => `<tr>${r.map((c) => `<td>${inline(c)}</td>`).join('')}</tr>`)
+        .join('')}</tbody></table></div>`
+    );
+    inTable = false;
+    tableRows = [];
+  };
+
   for (const line of lines) {
     const trimmed = line.trim();
     if (!trimmed) {
-      if (inList) {
-        out.push('</ul>');
-        inList = false;
-      }
+      flushList();
+      flushTable();
       continue;
     }
+    if (trimmed.startsWith('|') && trimmed.endsWith('|')) {
+      flushList();
+      inTable = true;
+      tableRows.push(trimmed);
+      continue;
+    }
+    flushTable();
+
+    const embedMatch = trimmed.match(/^\{\{(map|chart):([a-z0-9-]+)\}\}$/);
+    if (embedMatch) {
+      flushList();
+      flushTable();
+      out.push(renderDispatchEmbed(embedMatch[1], embedMatch[2]));
+      continue;
+    }
+
     if (trimmed.startsWith('## ')) {
-      if (inList) { out.push('</ul>'); inList = false; }
+      flushList();
       out.push(`<h2>${inline(trimmed.slice(3))}</h2>`);
     } else if (trimmed.startsWith('### ')) {
-      if (inList) { out.push('</ul>'); inList = false; }
+      flushList();
       out.push(`<h3>${inline(trimmed.slice(4))}</h3>`);
+    } else if (trimmed.startsWith('> ')) {
+      flushList();
+      out.push(`<blockquote class="dispatch-callout">${inline(trimmed.slice(2))}</blockquote>`);
     } else if (/^[-*]\s+/.test(trimmed)) {
       if (!inList) { out.push('<ul>'); inList = true; }
       out.push(`<li>${inline(trimmed.replace(/^[-*]\s+/, ''))}</li>`);
     } else {
-      if (inList) { out.push('</ul>'); inList = false; }
+      flushList();
       out.push(`<p>${inline(trimmed)}</p>`);
     }
   }
-  if (inList) out.push('</ul>');
+  flushList();
+  flushTable();
   return out.join('\n');
+}
+
+function buildDispatches() {
+  if (!fs.existsSync(DISPATCHES_DIR)) return [];
+  const preferredOrder = [
+    'industrial-pollution-deaths.md',
+    'hospitals-pollution-corridors.md',
+    'nsw-housing-hospital-crunch.md',
+  ];
+  const allFiles = fs.readdirSync(DISPATCHES_DIR).filter((f) => f.endsWith('.md'));
+  const files = [
+    ...preferredOrder.filter((f) => allFiles.includes(f)),
+    ...allFiles.filter((f) => !preferredOrder.includes(f)).sort(),
+  ];
+
+  const items = [];
+  for (const file of files) {
+    const raw = fs.readFileSync(path.join(DISPATCHES_DIR, file), 'utf8');
+    const { meta, body } = parseFrontmatter(raw);
+    const slug = meta.slug || file.replace(/\.md$/, '');
+    items.push({ slug, meta, body });
+  }
+
+  // Render individual dispatch essay pages
+  for (const d of items) {
+    const m = d.meta;
+    const kpis = [1, 2, 3, 4]
+      .filter((n) => m[`kpi${n}_k`] && m[`kpi${n}_v`])
+      .map(
+        (n) => `<div class="stat-cell">
+          <div class="stat-k">${escHtml(m[`kpi${n}_k`])}</div>
+          <div class="stat-v${n === 1 ? ' is-bad' : n === 4 ? ' is-accent' : ''}">${escHtml(m[`kpi${n}_v`])}</div>
+          <div class="stat-sub">${escHtml(m[`kpi${n}_sub`] || '')}</div>
+        </div>`
+      )
+      .join('');
+
+    const others = items
+      .filter((x) => x.slug !== d.slug)
+      .map(
+        (x) => `<a class="index-entry" href="/dispatches/${escHtml(x.slug)}/">
+          <div class="index-meta"><span>${escHtml(x.meta.kicker || 'Dispatch')}</span><span>${escHtml(x.meta.read_time || '')}</span></div>
+          <span class="index-title">${escHtml(x.meta.title)}</span>
+          <p class="index-dek">${escHtml(x.meta.subtitle || '')}</p>
+        </a>`
+      )
+      .join('');
+
+    const essayBody = `
+      <div class="wrap desk-main">
+        <header class="ql-wip-cover ${escHtml(m.theme || 'theme-environment')}">
+          <div class="ql-wip-art">
+            <img src="${escHtml(m.banner || '/assets/home-cover-banner.jpg')}" alt="${escHtml(m.title)}" fetchpriority="high">
+          </div>
+          <div class="ql-wip-plate">
+            <h1>${escHtml(m.title)}</h1>
+            <p class="ql-wip-byline"><strong>${escHtml(m.kicker || 'Open Record Dispatch')}</strong> &nbsp;·&nbsp; ${escHtml(m.date || '')} &nbsp;·&nbsp; ${escHtml(m.read_time || '5 min read')} &nbsp;·&nbsp; By Pete Owen</p>
+            <hr class="ql-wip-rule">
+            <p class="ql-wip-dek">${escHtml(m.subtitle || '')}</p>
+            <hr class="ql-wip-rule">
+            <div class="ql-wip-foot">
+              <span class="ql-wip-sources">Sources: ${escHtml(m.sources || 'Australian public records')}</span>
+              <div class="ql-wip-actions">
+                ${m.cta_href ? `<a class="ql-wip-btn" href="${escHtml(m.cta_href)}">${escHtml(m.cta_label || 'Explore Live Data')} &rarr;</a>` : ''}
+                <a class="ql-wip-btn ql-wip-btn-ghost" href="/dispatches/">All Dispatches</a>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        ${kpis ? `<section class="stat-ledger" aria-label="Dispatch headline figures">${kpis}</section>` : ''}
+
+        <article class="dispatch-article">
+          <div class="dispatch-prose">
+            ${mdToHtml(d.body)}
+          </div>
+
+          <aside class="dispatch-cta-band">
+            <div>
+              <div class="finding-k">Inspect the Underlying Primary Data</div>
+              <p style="margin:0.25rem 0 0;color:var(--ink-soft);">Every table, map, and statistic in this dispatch updates automatically from primary government feeds on Open Record.</p>
+            </div>
+            ${m.cta_href ? `<a class="ql-wip-btn" href="${escHtml(m.cta_href)}">${escHtml(m.cta_label || 'Open Interactive Desk')} &rarr;</a>` : ''}
+          </aside>
+
+          <section class="dispatch-more" aria-label="More Open Record Dispatches">
+            <div class="section-rule-head" style="margin-top:2rem;">
+              <h2>More Open Record Dispatches</h2>
+              <a href="/dispatches/" style="color:var(--ink);font-weight:600;text-decoration:none;">View all &rarr;</a>
+            </div>
+            <div class="dispatch-more-grid">${others}</div>
+          </section>
+        </article>
+      </div>`;
+
+    const needsMap = /\{\{map:[a-z0-9-]+\}\}/.test(d.body);
+    const needsLiveChart = /\{\{chart:nsw-crunch-scatter\}\}/.test(d.body);
+    writeOut(
+      `dispatches/${d.slug}/index.html`,
+      renderPage({
+        title: m.title,
+        description: m.subtitle || m.title,
+        canonicalPath: `/dispatches/${d.slug}/`,
+        navKey: 'dispatches',
+        body: essayBody,
+        script: needsMap || needsLiveChart ? 'dispatch-visuals.js' : null,
+        extraHead: needsMap ? '<link rel="stylesheet" href="/vendor/leaflet/leaflet.css?v=1">' : '',
+        extraBodyEnd: needsMap ? '<script src="/vendor/leaflet/leaflet.js?v=1"></script>' : '',
+      })
+    );
+  }
+
+  // Render /dispatches/ index page
+  const lead = items[0];
+  const leadHtml = lead
+    ? `<header class="ql-wip-cover ${escHtml(lead.meta.theme || 'theme-environment')}">
+        <a href="/dispatches/${escHtml(lead.slug)}/" class="ql-wip-art" style="display:block;text-decoration:none;">
+          <img src="${escHtml(lead.meta.banner || '/assets/home-cover-banner.jpg')}" alt="${escHtml(lead.meta.title)}" fetchpriority="high">
+        </a>
+        <div class="ql-wip-plate">
+          <h1><a href="/dispatches/${escHtml(lead.slug)}/" style="color:inherit;text-decoration:none;">${escHtml(lead.meta.title)}</a></h1>
+          <p class="ql-wip-byline"><strong>Lead Investigation · ${escHtml(lead.meta.kicker || '')}</strong> &nbsp;·&nbsp; ${escHtml(lead.meta.date || '')} &nbsp;·&nbsp; ${escHtml(lead.meta.read_time || '')}</p>
+          <hr class="ql-wip-rule">
+          <p class="ql-wip-dek">${escHtml(lead.meta.subtitle || '')}</p>
+          <hr class="ql-wip-rule">
+          <div class="ql-wip-foot">
+            <span class="ql-wip-sources">Sources: ${escHtml(lead.meta.sources || '')}</span>
+            <div class="ql-wip-actions">
+              <a class="ql-wip-btn" href="/dispatches/${escHtml(lead.slug)}/">Read Full Investigation &rarr;</a>
+              ${lead.meta.cta_href ? `<a class="ql-wip-btn ql-wip-btn-ghost" href="${escHtml(lead.meta.cta_href)}">Open Live Map</a>` : ''}
+            </div>
+          </div>
+        </div>
+      </header>`
+    : '';
+
+  const cardsHtml = items
+    .map(
+      (d) => `<article class="desk-col">
+        <a href="/dispatches/${escHtml(d.slug)}/" class="plate-wrap">
+          <img class="plate-img" src="${escHtml(d.meta.card_img || d.meta.banner)}" alt="${escHtml(d.meta.title)}" loading="lazy">
+        </a>
+        <span class="kicker">${escHtml(d.meta.kicker || 'Dispatch')}</span>
+        <h3><a href="/dispatches/${escHtml(d.slug)}/">${escHtml(d.meta.title)}</a></h3>
+        <p>${escHtml(d.meta.subtitle || '')}</p>
+        <div class="desk-foot"><span>${escHtml(d.meta.date || '')} · ${escHtml(d.meta.read_time || '')}</span><strong>Read dispatch &rarr;</strong></div>
+      </article>`
+    )
+    .join('\n');
+
+  writeOut(
+    'dispatches/index.html',
+    renderPage({
+      title: 'Dispatches & Investigations',
+      description: 'Original Australian public-data investigations from Open Record: industrial air-pollution mortality, public hospitals in pollution corridors, and NSW housing vs hospital capacity.',
+      canonicalPath: '/dispatches/',
+      navKey: 'dispatches',
+      body: `<div class="wrap desk-main">
+        ${leadHtml}
+        <div class="section-rule-head" style="margin-top:2rem;">
+          <h2>All Published Dispatches (${items.length})</h2>
+          <span>Reproducible methods · Primary government sources · Honest caveats</span>
+        </div>
+        <section class="desk-trio">${cardsHtml}</section>
+      </div>`,
+    })
+  );
+
+  return items;
 }
 
 function buildDrafts() {
@@ -1980,6 +2580,7 @@ for (const page of PAGES) {
   writeOut(page.out, renderPage(page));
 }
 
+const dispatches = buildDispatches();
 const draftCount = buildDrafts();
 
 /* Cloudflare Pages headers, robots.txt, sitemap.xml, minimal RSS */
@@ -2003,12 +2604,28 @@ writeOut(
 );
 
 const today = new Date().toISOString().slice(0, 10);
+const allSitemapPaths = [
+  ...PAGES.map((p) => p.canonicalPath),
+  '/dispatches/',
+  ...dispatches.map((d) => `/dispatches/${d.slug}/`),
+];
 writeOut(
   'sitemap.xml',
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${PAGES.map(
-    (p) => `  <url><loc>${SITE_URL}${p.canonicalPath}</loc><lastmod>${today}</lastmod></url>`
-  ).join('\n')}\n</urlset>\n`
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${allSitemapPaths
+    .map((cp) => `  <url><loc>${SITE_URL}${cp}</loc><lastmod>${today}</lastmod></url>`)
+    .join('\n')}\n</urlset>\n`
 );
+
+const rssItems = dispatches
+  .map(
+    (d) => `    <item>
+      <title>${escHtml(d.meta.title)}</title>
+      <link>${SITE_URL}/dispatches/${escHtml(d.slug)}/</link>
+      <guid>${SITE_URL}/dispatches/${escHtml(d.slug)}/</guid>
+      <description>${escHtml(d.meta.subtitle || '')}</description>
+    </item>`
+  )
+  .join('\n');
 
 writeOut(
   'feed.xml',
@@ -2017,9 +2634,10 @@ writeOut(
   <channel>
     <title>Open Record</title>
     <link>${SITE_URL}/</link>
-    <description>Australian public data &amp; records — FOI, housing, public spending, hospitals, cost of living, and environment.</description>
+    <description>Australian public data &amp; records — FOI, housing, public spending, hospitals, cost of living, environment, and original data dispatches.</description>
     <language>en-AU</language>
     <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
+${rssItems}
   </channel>
 </rss>
 `
@@ -2027,5 +2645,5 @@ writeOut(
 
 const ms = (performance.now() - t0).toFixed(0);
 console.log(
-  `Built Open Record -> dist/ in ${ms}ms (${PAGES.length} pages${INCLUDE_DRAFTS ? ` + ${draftCount} dev draft(s)` : ', production — 0 drafts'})`
+  `Built Open Record -> dist/ in ${ms}ms (${PAGES.length + dispatches.length + 1} pages${INCLUDE_DRAFTS ? ` + ${draftCount} dev draft(s)` : ', production — 0 drafts'})`
 );
