@@ -22,6 +22,7 @@ const NAV_GROUPS = [
     activeKeys: ['dispatches'],
     items: [
       { label: 'All Dispatches & Investigations', sub: 'Original Australian data journalism & maps', href: '/dispatches/', dot: 'var(--accent)' },
+      { label: 'Where Australia’s A$14.2B in Charity Donations Go', sub: '54,233 ACNC charities, A$330B assets & 0.06% to EA/AMF', href: '/dispatches/australia-charity-giving-acnc/', dot: 'var(--pillar-impact)' },
       { label: 'A$55k vs A$135: Australian Aid vs Health (QLAR)', sub: 'Measuring A$203.5B health & A$5.21B aid on one yardstick', href: '/dispatches/australia-aid-vs-health-qlar/', dot: 'var(--pillar-impact)' },
       { label: "Australia's Hidden Industrial Death Toll", sub: '~920 premature deaths/yr & 2025–2040 coal closures', href: '/dispatches/industrial-pollution-deaths/', dot: 'var(--pillar-environment)' },
       { label: 'The Bond Divide: NSW Rents & Bond Claims', sub: '+50% 5-yr rent surge & 11× postcode bond-loss gap', href: '/dispatches/nsw-rent-surge-bond-claims/', dot: 'var(--pillar-housing)' },
@@ -74,6 +75,7 @@ const NAV_GROUPS = [
     items: [
       { label: 'Cost of Living (Banking & Energy)', sub: 'Ad-free CDR mortgages, savings cliffs & AEMO power', href: '/cost/', dot: 'var(--pillar-cost)' },
       { label: 'QLAR Global & Australian Impact Ledger', sub: '43 issues scored on Important × Neglected × Tractable', href: '/impact/', dot: 'var(--pillar-impact)' },
+      { label: 'Australian Charities Explorer (ACNC 2024)', sub: '54,233 charities: A$14.2B donations, overseas aid & KMP pay', href: '/impact/#charities', dot: 'var(--pillar-impact)' },
       { label: 'Australian Aid vs Health (A$/QLAR)', sub: 'Interactive DFAT reallocation & moral-weight calculator', href: '/dispatches/australia-aid-vs-health-qlar/', dot: 'var(--pillar-impact)' },
       { label: 'Cross-Dataset Investigations Hub', sub: 'All 4 live Australian public-data cross-joins', href: '/crosslinks/', dot: 'var(--pillar-crosslinks)' },
     ],
@@ -157,7 +159,7 @@ function renderPage({ title, description, canonicalPath, navKey, body, script = 
   <link rel="preload" href="/fonts/source-serif-4-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/libre-franklin-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles/fonts.css">
-  <link rel="stylesheet" href="/styles/almanac.css?v=20">
+  <link rel="stylesheet" href="/styles/almanac.css?v=21">
   ${extraHead}
   <script>
     (function () {
@@ -253,8 +255,8 @@ ${body}
   </footer>
 
   ${extraBodyEnd}
-  <script type="module" src="/js/core.js?v=20"></script>
-  ${script ? `<script type="module" src="/js/${script}?v=20"></script>` : ''}
+  <script type="module" src="/js/core.js?v=21"></script>
+  ${script ? `<script type="module" src="/js/${script}?v=21"></script>` : ''}
 </body>
 </html>
 `;
@@ -419,7 +421,7 @@ const HOME_BODY = `
 
       <div class="section-rule-head">
         <h2>Original Data Dispatches</h2>
-        <a href="/dispatches/" style="color:var(--ink);font-weight:600;text-decoration:none;">All 5 Investigations &rarr;</a>
+        <a href="/dispatches/" style="color:var(--ink);font-weight:600;text-decoration:none;">All 6 Investigations &rarr;</a>
       </div>
 
       <section class="desk-trio dispatch-front-trio" aria-label="Featured Open Record Dispatches">
@@ -2023,6 +2025,83 @@ function renderDispatchEmbed(kind, id) {
     </figure>`;
   }
 
+  if (kind === 'chart' && id === 'acnc-donations-sectors') {
+    const rows = [
+      { lbl: 'Philanthropy, Trusts & Civic', val: 2.86, pct: '20.2%', col: '#586071' },
+      { lbl: 'Health & Medical Research', val: 2.49, pct: '17.5%', col: '#1F4E79' },
+      { lbl: 'International Aid & Overseas', val: 2.07, pct: '14.6%', col: '#1A5C44' },
+      { lbl: 'Social & Public Welfare', val: 2.00, pct: '14.1%', col: '#3F7A8C' },
+      { lbl: 'Religion & Faith (15,944)', val: 1.92, pct: '13.5%', col: '#806686' },
+      { lbl: 'Universities & Higher Ed', val: 0.65, pct: '4.6%', col: '#C26619' },
+      { lbl: 'Schools & Early Learning', val: 0.60, pct: '4.2%', col: '#C26619' },
+      { lbl: 'Arts, Culture & Sport', val: 0.50, pct: '3.5%', col: '#A89B82' },
+      { lbl: 'Education & Training', val: 0.42, pct: '3.0%', col: '#A89B82' },
+      { lbl: 'Environment & Conservation', val: 0.36, pct: '2.6%', col: '#596A47' },
+      { lbl: 'Animal Welfare', val: 0.32, pct: '2.3%', col: '#96281B' },
+    ];
+    const W = 900, rowH = 31, padL = 225, padR = 140, padT = 16, padB = 26;
+    const H = padT + rows.length * rowH + padB;
+    const x = (v) => padL + (v / 3.1) * (W - padL - padR);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Where Australia's A$14.20 billion in annual charitable donations goes by ACNC sector">`;
+    for (const t of [0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0]) {
+      const xt = x(t).toFixed(1);
+      svg += `<line x1="${xt}" y1="${padT - 4}" x2="${xt}" y2="${H - padB}" stroke="var(--rule)" stroke-dasharray="${t === 0 ? 'none' : '2 3'}"/>`;
+      svg += `<text x="${xt}" y="${H - 8}" text-anchor="middle" font-family="var(--font-meta)" font-size="10" fill="var(--ink-muted)">A$${t.toFixed(1)}B</text>`;
+    }
+    rows.forEach((r, i) => {
+      const ym = padT + i * rowH + rowH / 2;
+      svg += `<text x="${padL - 12}" y="${(ym + 4).toFixed(1)}" text-anchor="end" font-family="var(--font-ui)" font-size="11" font-weight="${r.lbl.includes('International') ? '700' : '500'}" fill="var(--ink)">${r.lbl}</text>`;
+      svg += `<rect x="${padL}" y="${(ym - 8.5).toFixed(1)}" width="${Math.max(6, x(r.val) - padL).toFixed(1)}" height="17" fill="${r.col}" fill-opacity="0.88"/>`;
+      svg += `<text x="${(x(r.val) + 8).toFixed(1)}" y="${(ym + 4).toFixed(1)}" font-family="var(--font-meta)" font-size="10.2" font-weight="600" fill="var(--ink)">A$${r.val.toFixed(2)}B <tspan fill="var(--ink-muted)" font-weight="400">(${r.pct})</tspan></text>`;
+    });
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">Where Australia's A$14.20 Billion in Annual Charitable Donations Goes (ACNC 2024)</h3>
+        <p class="figure-sub">Public donations and bequests across all 54,233 reporting charities. Dedicated international aid receives 14.6% (A$2.07B); Effective Altruism Australia + Against Malaria Foundation combined receive A$8.92M (0.06%).</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Source: ACNC 2024 Annual Information Statement &amp; Charity Register (data.gov.au)</span><span><a href="/impact/#charities">Explore all charities &rarr;</a></span></div>
+    </figure>`;
+  }
+
+  if (kind === 'chart' && id === 'acnc-net-assets') {
+    const rows = [
+      { lbl: 'Universities & Higher Ed (197)', val: 80.6, col: '#1F4E79' },
+      { lbl: 'Philanthropy, Trusts & Civic', val: 59.2, col: '#586071' },
+      { lbl: 'Schools & Early Learning (5,114)', val: 48.2, col: '#C26619' },
+      { lbl: 'Social & Public Welfare', val: 42.2, col: '#3F7A8C' },
+      { lbl: 'Health & Medical Research', val: 39.3, col: '#2C6E58' },
+      { lbl: 'Religion & Faith (15,944)', val: 35.8, col: '#806686' },
+      { lbl: 'Education, Arts, Env & Animals', val: 21.7, col: '#A89B82' },
+      { lbl: 'International Aid & Overseas (260)', val: 3.4, col: '#96281B' },
+    ];
+    const W = 900, rowH = 34, padL = 235, padR = 115, padT = 16, padB = 26;
+    const H = padT + rows.length * rowH + padB;
+    const x = (v) => padL + (v / 86) * (W - padL - padR);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Net assets held by Australian charity sectors in ACNC 2024 totalling A$330.45 billion">`;
+    for (const t of [0, 20, 40, 60, 80]) {
+      const xt = x(t).toFixed(1);
+      svg += `<line x1="${xt}" y1="${padT - 4}" x2="${xt}" y2="${H - padB}" stroke="var(--rule)" stroke-dasharray="${t === 0 ? 'none' : '2 3'}"/>`;
+      svg += `<text x="${xt}" y="${H - 8}" text-anchor="middle" font-family="var(--font-meta)" font-size="10" fill="var(--ink-muted)">A$${t}B</text>`;
+    }
+    rows.forEach((r, i) => {
+      const ym = padT + i * rowH + rowH / 2;
+      svg += `<text x="${padL - 12}" y="${(ym + 4).toFixed(1)}" text-anchor="end" font-family="var(--font-ui)" font-size="11" font-weight="${r.lbl.includes('International') || r.lbl.includes('Universities') ? '700' : '500'}" fill="var(--ink)">${r.lbl}</text>`;
+      svg += `<rect x="${padL}" y="${(ym - 9).toFixed(1)}" width="${Math.max(8, x(r.val) - padL).toFixed(1)}" height="18" fill="${r.col}" fill-opacity="0.88"/>`;
+      svg += `<text x="${(x(r.val) + 8).toFixed(1)}" y="${(ym + 4).toFixed(1)}" font-family="var(--font-meta)" font-size="10.5" font-weight="700" fill="${r.col}">A$${r.val.toFixed(1)}B</text>`;
+    });
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">The A$330.45 Billion Balance Sheet: Net Assets Held Across Australian Charity Sectors</h3>
+        <p class="figure-sub">Universities (A$80.6B) and private schools (A$48.2B) hold A$128.8B in combined net assets — nearly 38× the entire international aid sector (A$3.4B).</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Source: ACNC 2024 AIS (net assets/liabilities across 54,233 reporting charities)</span><span>Gross assets: A$505.45B</span></div>
+    </figure>`;
+  }
+
   return '';
 }
 
@@ -2117,10 +2196,10 @@ function mdToHtml(md) {
 function buildDispatches() {
   if (!fs.existsSync(DISPATCHES_DIR)) return [];
   const preferredOrder = [
+    'australia-charity-giving-acnc.md',
     'australia-aid-vs-health-qlar.md',
     'nsw-rent-surge-bond-claims.md',
     'industrial-pollution-deaths.md',
-    'nsw-rent-surge-bond-claims.md',
     'hospitals-pollution-corridors.md',
     'nsw-housing-hospital-crunch.md',
   ];
@@ -2666,7 +2745,8 @@ const IMPACT_BODY = `
       <div class="desk-tabs" role="tablist">
         <button class="desk-tab" role="tab" aria-selected="true" aria-controls="panel-leaderboard" data-tab="leaderboard">1. Cause Leaderboard</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-matrix" data-tab="matrix">2. INT Priority Matrix</button>
-        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-method" data-tab="method">3. Methodology &amp; Caveats</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-charities" data-tab="charities">3. Australian Charities (ACNC 2024)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-method" data-tab="method">4. Methodology &amp; Caveats</button>
       </div>
 
       <section id="panel-leaderboard" class="tab-panel" role="tabpanel">
@@ -2709,6 +2789,56 @@ const IMPACT_BODY = `
           <p class="figure-sub">Bubble area = annual QLAR lost under active weights. Reversed log X-axis puts ultra-neglected causes on the right; top-right quadrant is the donor sweet spot. Click any bubble to inspect its full breakdown.</p>
           <div class="figure-svg-wrap" id="qlar-matrix-svg"></div>
           <div class="ql-legend-row" id="qlar-cat-legend"></div>
+        </div>
+      </section>
+
+      <section id="panel-charities" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>Official ACNC 2024 Charity Register (54,233 reporting charities):</strong> Search where Australia's <strong>A$14.20B</strong> in annual charitable donations, <strong>A$2.44B</strong> in overseas grants (17.2% of donations), <strong>A$330.45B</strong> in net assets, and <strong>A$4.01B</strong> in executive (KMP) pay actually go. Read the full breakdown in <a href="/dispatches/australia-charity-giving-acnc/">Dispatch 06 &rarr;</a>
+        </div>
+
+        <section class="stat-ledger" style="margin-top:0.85rem;margin-bottom:1.15rem;" aria-label="ACNC 2024 headline metrics">
+          <div class="stat-cell">
+            <div class="stat-k">Reporting Charities</div>
+            <div class="stat-v is-accent" id="kpi-acnc-n">—</div>
+            <div class="stat-sub" id="kpi-acnc-n-sub">Loading ACNC 2024 AIS…</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Public Donations</div>
+            <div class="stat-v" id="kpi-acnc-don">—</div>
+            <div class="stat-sub" id="kpi-acnc-don-sub">Donations &amp; bequests (2024)</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Grants Sent Overseas</div>
+            <div class="stat-v is-good" id="kpi-acnc-os">—</div>
+            <div class="stat-sub" id="kpi-acnc-os-sub">Share of donations sent abroad</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Total Net Assets</div>
+            <div class="stat-v" id="kpi-acnc-net">—</div>
+            <div class="stat-sub" id="kpi-acnc-net-sub">Across all reporting charities</div>
+          </div>
+        </section>
+
+        <div class="view-toggle-bar" role="group" aria-label="ACNC charity explorer view">
+          <span class="view-toggle-lbl">View:</span>
+          <button type="button" class="ctl-btn" data-acnc-view="donations" aria-pressed="true">Top 200 by Donations</button>
+          <button type="button" class="ctl-btn" data-acnc-view="overseas" aria-pressed="false">Top 150 Overseas Aid Grants</button>
+          <button type="button" class="ctl-btn" data-acnc-view="assets" aria-pressed="false">Top 150 Net Assets / Endowments</button>
+          <button type="button" class="ctl-btn" data-acnc-view="kmp" aria-pressed="false">Top 150 Executive (KMP) Pay</button>
+          <span class="view-toggle-hint">Source: ACNC 2024 AIS (data.gov.au)</span>
+        </div>
+
+        <div class="controls-bar">
+          <input class="ctl-input" id="acnc-search" type="search" placeholder="Search charity, ABN, sector, or state…">
+          <span class="ctl-count" id="acnc-count">Loading…</span>
+        </div>
+
+        <div class="table-wrap">
+          <table class="almanac-table" id="acnc-table">
+            <thead id="acnc-thead"></thead>
+            <tbody id="acnc-tbody"></tbody>
+          </table>
         </div>
       </section>
 
