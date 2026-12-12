@@ -3,6 +3,7 @@ import { esc, fetchJson, fmtInt, fmtDec, fmtAud, fmtPct, setText } from './core.
 
 let dossier = null;
 let selectedKey = null;
+let compareKey = null;
 
 // Interactive Australia Map handles (Leaflet)
 let localMap = null;
@@ -10,7 +11,7 @@ let baseTileLayer = null;
 let labelTileLayer = null;
 let markersLayer = null;
 let highlightLayer = null;
-let mapMetric = 'seifa'; // 'seifa' | 'cra' | 'bb' | 'ndis_u' | 'ed' | 'fv'
+let mapMetric = 'seifa'; // 'seifa' | 'cra' | 'bb' | 'ndis_u' | 'ed' | 'fv' | 'rd'
 
 const ZOOM_PRESETS = {
   all: { center: [-27.8, 134.5], zoom: 4 },
@@ -103,6 +104,18 @@ const METRIC_META = {
       const lbl = c.fv_type === 'nsw_dv' ? 'NSW DV assaults/100k' : 'VIC family incidents/100k';
       return `${fmtDec(c.fv_rate, 1)} ${lbl} (${fmtInt(c.fv_cnt)} inc)`;
     },
+  },
+  rd: {
+    label: 'BITRE Road Deaths (Annualised / 100k, 5-Yr to Oct 2026)',
+    legend: [
+      ['#1F6B4E', '≤ 3.2 (UK/Sweden Vision Zero)'],
+      ['#586B85', '3.3–5.5'],
+      ['#D9A441', '5.6–9.0'],
+      ['#C85A32', '9.1–15.0'],
+      ['#96281B', '15.0+ / 100k'],
+    ],
+    color: (c) => (c.rd_rate == null ? '#C9C2B6' : c.rd_rate >= 15 ? '#96281B' : c.rd_rate >= 9.1 ? '#C85A32' : c.rd_rate >= 5.6 ? '#D9A441' : c.rd_rate >= 3.3 ? '#586B85' : '#1F6B4E'),
+    valText: (c) => (c.rd_rate != null ? `${fmtDec(c.rd_rate, 1)}/100k (${fmtInt(c.rd_5y)} deaths in 5y · ~${fmtInt(c.rd_yll)} YLL/yr)` : '0 recorded or pop <2k'),
   },
 };
 
@@ -285,6 +298,9 @@ function renderDossier(c, panMap = false) {
     const lbl = c.fv_type === 'nsw_dv' ? 'NSW BOCSAR DV criminal assault rate' : 'VIC CSA police-attended family violence rate';
     flags.push(`<strong>Elevated Family Violence Pressure (Jun 2026):</strong> ${lbl} sits at <strong>${fmtDec(c.fv_rate, 1)}/100k</strong> (${fmtDec(fvRatio, 1)}× state average, ${fmtInt(c.fv_cnt)} incidents${c.fv_kids ? `, including ${fmtInt(c.fv_kids)} children aged 0–17` : ''}).`);
   }
+  if (c.rd_rate != null && c.rd_rate >= 10) {
+    flags.push(`<strong>High Road Trauma Corridor (BITRE Oct 2026):</strong> <strong>${fmtDec(c.rd_rate, 1)} road deaths / 100k</strong> (${fmtInt(c.rd_5y)} fatalities in 5 yrs · ~${fmtInt(c.rd_yll)} Years of Life Lost/yr; ${fmtPct(c.rd_trk || 0, 0)} heavy trucks — includes highway through-traffic).`);
+  }
   if (c.bb != null && c.bb < 75 && c.ndis_u != null && c.ndis_u <= 71) {
     flags.push(`<strong>Double Access Desert:</strong> Faces both low GP bulk billing (${fmtPct(c.bb, 1)}) and thin-market NDIS plan utilisation (${fmtPct(c.ndis_u, 0)}).`);
   }
@@ -343,11 +359,41 @@ function renderDossier(c, panMap = false) {
         <div class="stat-v">${fmtInt(c.da_days)} days</div>
         <div class="stat-sub">Median determination · ${fmtInt(c.da_bk || 0)} backlog dwellings</div>
       </div>`
+    : c.rd_rate != null
+    ? `<div class="stat-cell">
+        <div class="stat-k">BITRE Road Trauma (5-Yr)</div>
+        <div class="stat-v ${c.rd_rate >= 10 ? 'is-bad' : c.rd_rate <= 3.2 ? 'is-good' : ''}">${fmtDec(c.rd_rate, 1)} / 100k</div>
+        <div class="stat-sub">${fmtInt(c.rd_5y)} deaths in 5 yrs · ~${fmtInt(c.rd_yll)} YLL/yr (UK target 3.2)</div>
+      </div>`
     : `<div class="stat-cell">
         <div class="stat-k">DSP &amp; Age Pension (DSS)</div>
         <div class="stat-v">${c.dsp_pct != null ? `${fmtDec(c.dsp_pct, 1)}% DSP` : '—'}</div>
         <div class="stat-sub">${c.age_pct != null ? `Age Pension: ${fmtDec(c.age_pct, 1)}% of residents (Sep 2026)` : 'DSS Sep 2026 not mapped'}</div>
       </div>`;
+
+  // Pick a sensible default comparison council in the same state (high vs low SEIFA contrast!)
+  const allC = dossier?.councils || [];
+  let cmp = compareKey ? allC.find((x) => councilKey(x) === compareKey) : null;
+  if (!cmp || councilKey(cmp) === selectedKey) {
+    const sameSt = allC.filter((x) => x.state === c.state && councilKey(x) !== selectedKey && (x.pop || 0) >= 15000);
+    if (sameSt.length) {
+      cmp = (c.decile || 5) <= 5
+        ? sameSt.sort((a, b) => (b.irsd || 0) - (a.irsd || 0))[0]
+        : sameSt.sort((a, b) => (a.irsd || 9999) - (b.irsd || 9999))[0];
+    }
+  }
+  const cmpRows = cmp ? [
+    ['ABS SEIFA Disadvantage', `Decile ${c.decile}/10 (${fmtDec(c.irsd, 0)})`, `Decile ${cmp.decile}/10 (${fmtDec(cmp.irsd, 0)})`],
+    ['Nearest Public Hospital ED ≤4h', c.h_ed4h != null ? `${c.h_ed4h}% (${c.h_name})` : '—', cmp.h_ed4h != null ? `${cmp.h_ed4h}% (${cmp.h_name})` : '—'],
+    ['Medicare GP Bulk Billing', c.bb != null ? fmtPct(c.bb, 1) : '—', cmp.bb != null ? fmtPct(cmp.bb, 1) : '—'],
+    ['NDIS Need & Plan Utilisation', c.ndis_pct != null ? `${fmtDec(c.ndis_pct, 2)}% pop · ${c.ndis_u != null ? fmtPct(c.ndis_u, 0) : '—'} util` : '—', cmp.ndis_pct != null ? `${fmtDec(cmp.ndis_pct, 2)}% pop · ${cmp.ndis_u != null ? fmtPct(cmp.ndis_u, 0) : '—'} util` : '—'],
+    ['DSS Rent Assistance & JobSeeker', c.cra_pct != null ? `${fmtDec(c.cra_pct, 1)}% CRA · ${fmtDec(c.js_pct || 0, 1)}% JS` : '—', cmp.cra_pct != null ? `${fmtDec(cmp.cra_pct, 1)}% CRA · ${fmtDec(cmp.js_pct || 0, 1)}% JS` : '—'],
+    ['BITRE Road Deaths (5-Yr Rate)', c.rd_rate != null ? `${fmtDec(c.rd_rate, 1)}/100k (${fmtInt(c.rd_5y)} deaths)` : '—', cmp.rd_rate != null ? `${fmtDec(cmp.rd_rate, 1)}/100k (${fmtInt(cmp.rd_5y)} deaths)` : '—'],
+    ['Family Violence (NSW/VIC Jun 26)', c.fv_rate != null ? `${fmtDec(c.fv_rate, 1)}/100k (${fmtInt(c.fv_cnt)} inc)` : '—', cmp.fv_rate != null ? `${fmtDec(cmp.fv_rate, 1)}/100k (${fmtInt(cmp.fv_cnt)} inc)` : '—'],
+    ['Schools Near Polluters (10km)', c.sch_kids ? `${fmtInt(c.sch_kids)} kids (${c.sch_exp} sch)` : '0', cmp.sch_kids ? `${fmtInt(cmp.sch_kids)} kids (${cmp.sch_exp} sch)` : '0'],
+    ['VIC Pokies Loss / Resident', c.pok_pc ? `${fmtAud(c.pok_pc)}/yr` : '—', cmp.pok_pc ? `${fmtAud(cmp.pok_pc)}/yr` : '—'],
+    ['Federal MP Expenses (FY26)', c.mp_aud ? `${fmtAud(c.mp_aud)} (${c.mp_n})` : '—', cmp.mp_aud ? `${fmtAud(cmp.mp_aud)} (${cmp.mp_n})` : '—'],
+  ] : [];
 
   host.innerHTML = `
     <div class="figure-block" style="padding:1.25rem 1.35rem;margin-bottom:1.25rem;">
@@ -406,13 +452,46 @@ function renderDossier(c, panMap = false) {
         <a href="/health/">Hospitals &amp; Bulk Billing &rarr;</a>
         <a href="/health/#ndis">NDIS Thin Markets &rarr;</a>
         <a href="/cost/#welfare">DSS Welfare &amp; Rent Assistance &rarr;</a>
+        <a href="/crosslinks/#roads">BITRE Road Trauma (${c.rd_rate != null ? `${fmtDec(c.rd_rate, 1)}/100k` : 'Map'}) &rarr;</a>
         <a href="/crosslinks/#safety">NSW &amp; VIC Family Violence &rarr;</a>
         <a href="/spend/#mp-expenses">Federal MP Expenses &rarr;</a>
-        <a href="/crosslinks/#schools-national">All-Australia Schools × Pollution &rarr;</a>
-        ${c.state === 'VIC' ? '<a href="/cost/#pokies">Victoria Pokies Register &rarr;</a>' : ''}
-        ${c.state === 'NSW' ? '<a href="/housing/">NSW DA Backlogs &amp; Rents &rarr;</a>' : ''}
+        <a href="/impact/#global-perspective">Australia vs World Perspective &rarr;</a>
       </div>
     </div>
+
+    ${cmp ? `
+    <div class="figure-block" style="padding:1rem 1.15rem;margin-bottom:1.25rem;">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.65rem;margin-bottom:0.65rem;">
+        <div>
+          <h3 style="font-family:var(--font-serif);font-size:1.18rem;margin:0;">Side-by-Side Comparison: ${esc(c.lga)} vs ${esc(cmp.lga)}</h3>
+          <div style="font-size:0.84rem;color:var(--ink-muted);">Compare all 11 official well-being registers across any two Australian councils</div>
+        </div>
+        <select class="ctl-select" id="local-compare-sel" aria-label="Choose comparison council" style="max-width:260px;">
+          ${allC.filter((x) => councilKey(x) !== selectedKey).sort((a, b) => a.lga.localeCompare(b.lga)).map((x) => `<option value="${esc(councilKey(x))}"${councilKey(x) === councilKey(cmp) ? ' selected' : ''}>${esc(x.lga)} (${esc(x.state)} · D${x.decile})</option>`).join('')}
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table class="almanac-table">
+          <thead>
+            <tr>
+              <th>Official Register / Indicator</th>
+              <th>${esc(c.lga)} (${esc(c.state)})</th>
+              <th>${esc(cmp.lga)} (${esc(cmp.state)})</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${cmpRows.map(([k, v1, v2]) => `<tr>
+              <td><span class="cell-primary">${esc(k)}</span></td>
+              <td class="cell-mono"><strong>${esc(v1)}</strong></td>
+              <td class="cell-mono">${esc(v2)}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+      <div class="note-strip" style="margin-top:0.75rem;margin-bottom:0;">
+        <strong>Global Perspective Context:</strong> Australia averages <strong>83.9 yrs</strong> life expectancy (vs US 79.3y, UK 81.3y, Indonesia 71.1y, PNG 66.1y, Low-Income 64.9y), <strong>4.75 road deaths/100k</strong> (vs UK 3.2, Sweden 3.1, PNG 12.6), and <strong>0.18% GNI</strong> foreign aid (10th of 11 OECD peers). <a href="/impact/#global-perspective">Open Full Global Perspective Ledger &rarr;</a>
+      </div>
+    </div>` : ''}
 
     ${peers.length ? `
     <div class="figure-block" style="padding:1rem 1.15rem;">
@@ -444,6 +523,11 @@ function renderDossier(c, panMap = false) {
       </div>
     </div>` : ''}
   `;
+
+  host.querySelector('#local-compare-sel')?.addEventListener('change', (e) => {
+    compareKey = e.target.value;
+    renderDossier(c, false);
+  });
 
   host.querySelectorAll('[data-pick-lga]').forEach((tr) => {
     tr.addEventListener('click', () => {
@@ -495,7 +579,7 @@ function renderMatches(query) {
 
 async function boot() {
   try {
-    dossier = await fetchJson('aushealth/local_wellbeing_dossier_v3.json');
+    dossier = await fetchJson('aushealth/local_wellbeing_dossier_v4.json');
     setText('local-total-n', fmtInt(dossier.count));
     initLocalMap();
 

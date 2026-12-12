@@ -22,6 +22,8 @@ const NAV_GROUPS = [
     activeKeys: ['dispatches'],
     items: [
       { label: 'All Dispatches & Investigations', sub: 'Original Australian data journalism & maps', href: '/dispatches/', dot: 'var(--accent)' },
+      { label: '52,874 Years of Life Lost: Australian Road Trauma (Oct 2026)', sub: 'BITRE 1,306 deaths · 64% regional · Sweden rate saves 454 lives/yr', href: '/dispatches/australia-road-trauma-vision-zero-2026/', dot: 'var(--pillar-health)' },
+      { label: 'Australia in Global Perspective (29 Countries, 11 Metrics)', sub: 'Beats US on health (−43% cost) · 10th/11 on aid (0.18%) · 58× PNG gap', href: '/dispatches/australia-in-global-perspective-world-bank/', dot: 'var(--pillar-impact)' },
       { label: '141k Family Violence Reports × Poverty (Jun 2026)', sub: 'NSW BOCSAR (38.8k) & VIC CSA (102.7k) × SEIFA (ρ = −0.81)', href: '/dispatches/australia-family-violence-disadvantage-2026/', dot: 'var(--pillar-crosslinks)' },
       { label: '1.44M on Rent Assistance & 926k JobSeeker (Sep 2026)', sub: 'DSS hardship × VIC pokies (ρ = +0.53) & 150 federal seats', href: '/dispatches/dss-welfare-rent-assistance-pokies-sep2026/', dot: 'var(--pillar-cost)' },
       { label: 'Australia’s 5-Pillar Well-Being Inequality Atlas', sub: 'ABS SEIFA 2021 × bonds (2×), pokies (3×), NDIS & Medicare', href: '/dispatches/australia-wellbeing-inequality-atlas-seifa/', dot: 'var(--pillar-crosslinks)' },
@@ -99,10 +101,12 @@ const NAV_GROUPS = [
       { label: 'Victoria Pokies Register (483 Venues)', sub: 'A$3.15B annual losses across 483 pubs/clubs & 70 LGAs', href: '/cost/#pokies', dot: 'var(--pillar-cost)' },
       { label: 'DSS Welfare & Rent Assistance (Sep 2026)', sub: '1.44M CRA & 926k JobSeeker across 547 LGAs & 150 seats', href: '/cost/#welfare', dot: 'var(--pillar-cost)' },
       { label: 'QLAR Global & Australian Impact Ledger', sub: '43 issues scored on Important × Neglected × Tractable', href: '/impact/', dot: 'var(--pillar-impact)' },
+      { label: 'Australia in Global Perspective (29 Countries)', sub: 'Compare AU vs UK, US, EU, Sweden, Indonesia, PNG & Low-Income', href: '/impact/#global-perspective', dot: 'var(--pillar-impact)' },
       { label: 'Australian Charities Explorer (ACNC 2024)', sub: '54,233 charities: A$14.2B donations, overseas aid & KMP pay', href: '/impact/#charities', dot: 'var(--pillar-impact)' },
       { label: 'DFAT Aid Projects Explorer (IATI XML)', sub: '989 active FY 2024–25 aid projects scored by QLAR tier & contractors', href: '/impact/#aid-projects', dot: 'var(--pillar-impact)' },
       { label: 'Australian Aid vs Health (A$/QLAR)', sub: 'Interactive DFAT reallocation & moral-weight calculator', href: '/dispatches/australia-aid-vs-health-qlar/', dot: 'var(--pillar-impact)' },
-      { label: 'Cross-Dataset Investigations Hub', sub: 'All 9 live Australian public-data cross-joins', href: '/crosslinks/', dot: 'var(--pillar-crosslinks)' },
+      { label: 'Cross-Dataset Investigations Hub', sub: 'All 10 live Australian public-data cross-joins', href: '/crosslinks/', dot: 'var(--pillar-crosslinks)' },
+      { label: 'Road Trauma × Vision Zero (BITRE Oct 2026)', sub: '1,306 deaths (52,874 YLL/yr) across 480+ LGAs vs UK & Sweden', href: '/crosslinks/#roads', dot: 'var(--pillar-health)' },
       { label: 'Family Violence × Disadvantage (NSW & VIC)', sub: '198 councils: BOCSAR DV assaults & VIC CSA × SEIFA (ρ = −0.81)', href: '/crosslinks/#safety', dot: 'var(--pillar-crosslinks)' },
       { label: '5-Pillar SEIFA Well-Being Inequality Atlas', sub: 'Decile 1–10 curves: bonds, pokies, NDIS, Medicare & air deaths', href: '/crosslinks/#inequality', dot: 'var(--pillar-crosslinks)' },
       { label: 'Council Squeeze Index (409 LGAs)', sub: 'Medicare Bulk Billing × NDIS × Victoria Pokies cross-join', href: '/crosslinks/#squeeze', dot: 'var(--pillar-crosslinks)' },
@@ -193,7 +197,7 @@ function renderPage({ title, description, canonicalPath, navKey, body, script = 
   <link rel="preload" href="/fonts/source-serif-4-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/libre-franklin-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles/fonts.css">
-  <link rel="stylesheet" href="/styles/almanac.css?v=30">
+  <link rel="stylesheet" href="/styles/almanac.css?v=31">
   ${extraHead}
   <script>
     (function () {
@@ -289,8 +293,8 @@ ${body}
   </footer>
 
   ${extraBodyEnd}
-  <script type="module" src="/js/core.js?v=30"></script>
-  ${script ? `<script type="module" src="/js/${script}?v=30"></script>` : ''}
+  <script type="module" src="/js/core.js?v=31"></script>
+  ${script ? `<script type="module" src="/js/${script}?v=31"></script>` : ''}
 </body>
 </html>
 `;
@@ -467,10 +471,30 @@ const HOME_BODY = `
 
       <div class="section-rule-head">
         <h2>Original Data Dispatches</h2>
-        <a href="/dispatches/" style="color:var(--ink);font-weight:600;text-decoration:none;">All 21 Investigations &rarr;</a>
+        <a href="/dispatches/" style="color:var(--ink);font-weight:600;text-decoration:none;">All 23 Investigations &rarr;</a>
       </div>
 
       <section class="desk-trio dispatch-front-trio" aria-label="Featured Open Record Dispatches">
+        <article class="desk-col">
+          <a href="/dispatches/australia-in-global-perspective-world-bank/" class="plate-wrap" aria-label="Read Australia in Global Perspective">
+            <img class="plate-img" src="/assets/desk-impact.jpg?v=2" alt="Woodcut editorial illustration of figures ascending toward a global replacement horizon" loading="lazy">
+          </a>
+          <span class="kicker" style="color:var(--pillar-impact)">Dispatch 22 · Global Perspective (UN / WHO / OECD 2025)</span>
+          <h3><a href="/dispatches/australia-in-global-perspective-world-bank/">Australia in Global Perspective: Where We Beat the US &amp; UK, Where We Lag, and the 58× PNG Chasm</a></h3>
+          <p>Benchmarking 29 countries across 11 indicators: Australia leads the US by +4.6 yrs at 43% lower health cost, yet ranks 10th of 11 OECD peers on foreign aid (0.18% GNI).</p>
+          <div class="desk-foot"><span>8 min read · 29 countries</span><strong>Read dispatch &rarr;</strong></div>
+        </article>
+
+        <article class="desk-col">
+          <a href="/dispatches/australia-road-trauma-vision-zero-2026/" class="plate-wrap" aria-label="Read 52,874 Years of Life Lost Every Year: Australian Road Trauma">
+            <img class="plate-img" src="/assets/desk-health.jpg?v=2" alt="Woodcut editorial illustration of Australian public hospitals and emergency care" loading="lazy">
+          </a>
+          <span class="kicker" style="color:var(--pillar-health)">Dispatch 23 · BITRE Road Trauma (Oct 2026) × Vision Zero</span>
+          <h3><a href="/dispatches/australia-road-trauma-vision-zero-2026/">52,874 Years of Life Lost Every Year: Australia’s Road Toll vs Sweden &amp; the UK</a></h3>
+          <p>1,306 deaths in the 12 months to Oct 2026 erased 13 years of progress — 64% outside major cities, 2.3× SEIFA gap, and 454 lives/yr savable at Sweden’s Vision Zero rate.</p>
+          <div class="desk-foot"><span>7 min read · 480+ LGAs</span><strong>Read dispatch &rarr;</strong></div>
+        </article>
+
         <article class="desk-col">
           <a href="/dispatches/australia-family-violence-disadvantage-2026/" class="plate-wrap" aria-label="Read The Steepest Gradient in Australia: 141,000 Domestic & Family Violence Reports">
             <img class="plate-img" src="/assets/desk-crosslinks.jpg?v=2" alt="Woodcut editorial illustration of cross-linked public datasets" loading="lazy">
@@ -480,30 +504,12 @@ const HOME_BODY = `
           <p>NSW DV assaults hit a 10-year record (38,844, +35%) while Victoria logged 102,653 police family incidents (8,643 children 0–17) — tracking SEIFA &amp; DSS hardship closer than any other metric.</p>
           <div class="desk-foot"><span>8 min read · 198 councils</span><strong>Read dispatch &rarr;</strong></div>
         </article>
-
-        <article class="desk-col">
-          <a href="/dispatches/dss-welfare-rent-assistance-pokies-sep2026/" class="plate-wrap" aria-label="Read 1.44 Million on Rent Assistance, 926k on JobSeeker">
-            <img class="plate-img" src="/assets/desk-cost.jpg?v=2" alt="Woodcut editorial illustration of bank vaults, power pylons, and household cost scales" loading="lazy">
-          </a>
-          <span class="kicker" style="color:var(--pillar-cost)">Dispatch 20 · DSS Welfare (Sep 2026) × Pokies &amp; MPs</span>
-          <h3><a href="/dispatches/dss-welfare-rent-assistance-pokies-sep2026/">1.44 Million on Rent Assistance, 926k on JobSeeker: Australia’s Sep 2026 Hardship Map</a></h3>
-          <p>Fresh DSS data released 9 Dec 2026 expose a ρ = +0.53 overlap between Rent Assistance and Victorian pokies extraction — and towns where 1 in 10 residents relies on JobSeeker.</p>
-          <div class="desk-foot"><span>6 min read · 547 councils</span><strong>Read dispatch &rarr;</strong></div>
-        </article>
-
-        <article class="desk-col">
-          <a href="/dispatches/australia-wellbeing-inequality-atlas-seifa/" class="plate-wrap" aria-label="Read Australia's Five-Pillar Well-Being Inequality Atlas">
-            <img class="plate-img" src="/assets/desk-housing.jpg?v=2" alt="Woodcut editorial illustration of a tower crane lifting houses over planning files" loading="lazy">
-          </a>
-          <span class="kicker" style="color:var(--pillar-crosslinks)">Dispatch 19 · ABS SEIFA 2021 × 5 Well-Being Registers</span>
-          <h3><a href="/dispatches/australia-wellbeing-inequality-atlas-seifa/">Australia’s 5-Pillar Well-Being Inequality Atlas: Bonds (2×), Pokies (3×), NDIS &amp; Medicare</a></h3>
-          <p>Merging ABS disadvantage deciles across five live registers exposes a 53% vs 26% bond-claim penalty, A$890 vs A$291/resident pokies drain, and an NDIS Inverse Care Law.</p>
-          <div class="desk-foot"><span>7 min read · 519 councils</span><strong>Read dispatch &rarr;</strong></div>
-        </article>
       </section>
 
       <div class="note-strip" style="margin-top:-0.4rem;margin-bottom:2.1rem;display:flex;flex-wrap:wrap;gap:0.55rem 1.4rem;align-items:center;">
         <strong>More Dispatches:</strong>
+        <a href="/dispatches/dss-welfare-rent-assistance-pokies-sep2026/">20 · 1.44M Rent Assistance</a>
+        <a href="/dispatches/australia-wellbeing-inequality-atlas-seifa/">19 · 5-Pillar SEIFA Atlas</a>
         <a href="/dispatches/asic-construction-insolvencies-housing/">18 · 15,484 Collapsed Builders</a>
         <a href="/dispatches/australia-schools-pollution-segregation-2026/">17 · 245k Kids Near Polluters</a>
         <a href="/dispatches/pbs-drug-spending-qlar-fy26/">16 · A$14.17B PBS Drug Bill</a>
@@ -3722,6 +3728,225 @@ function renderDispatchEmbed(kind, id) {
     </figure>`;
   }
 
+  if (kind === 'chart' && id === 'global-health-efficiency') {
+    const rows = [
+      { n: 'Japan', le: 84.7, u5: 2.4, hs: '$5.4k', col: '#1F6B4E' },
+      { n: '★ Australia', le: 83.9, u5: 3.6, hs: '$7.7k', col: '#132A4A' },
+      { n: 'Sweden', le: 83.3, u5: 2.4, hs: '$7.8k', col: '#1F6B4E' },
+      { n: 'United Kingdom', le: 81.3, u5: 4.7, hs: '$6.6k', col: '#586B85' },
+      { n: 'United States', le: 79.3, u5: 6.5, hs: '$13.5k', col: '#C47D2C' },
+      { n: 'Indonesia', le: 71.1, u5: 17.7, hs: '$0.4k', col: '#C85A32' },
+      { n: 'Papua New Guinea', le: 66.1, u5: 39.4, hs: '$0.13k', col: '#96281B' },
+      { n: 'Low-Income Avg', le: 64.9, u5: 64.7, hs: 'Low', col: '#96281B' },
+      { n: 'Nigeria', le: 54.5, u5: 115.6, hs: '$0.26k', col: '#7C1B15' },
+    ];
+    const W = 960, rowH = 34, top = 46, bot = 22;
+    const H = top + rows.length * rowH + bot;
+    const p1L = 152, p1R = 458, p2L = 548, p2R = 860;
+    const x1 = (v) => p1L + ((v - 45) / 45) * (p1R - p1L);
+    const x2 = (v) => p2L + (v / 120) * (p2R - p2L);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Life expectancy and under-5 child mortality across Australia, peer democracies, middle-income neighbours, and low-income nations">`;
+    svg += `<text x="${p1L}" y="20" font-family="var(--font-serif)" font-size="13" font-weight="700" fill="var(--ink)">Life Expectancy (Years, UN WPP)</text>`;
+    svg += `<text x="${p1L}" y="35" font-family="var(--font-meta)" font-size="9.5" fill="var(--ink-muted)">With WHO Health Spend / Capita (PPP)</text>`;
+    svg += `<text x="${p2L}" y="20" font-family="var(--font-serif)" font-size="13" font-weight="700" fill="var(--ink)">Under-5 Mortality (/1,000 Births, 2024)</text>`;
+    svg += `<text x="${p2L}" y="35" font-family="var(--font-meta)" font-size="9.5" fill="#96281B" font-weight="700">PNG 10.9× · Low-Income 18.0× · Nigeria 32.1× AU</text>`;
+    svg += `<line x1="518" y1="14" x2="518" y2="${H - 12}" stroke="var(--rule)" stroke-dasharray="3 3"/>`;
+    rows.forEach((r, i) => {
+      const ym = top + i * rowH + rowH / 2;
+      const isAus = r.n.startsWith('★');
+      svg += `<text x="${p1L - 10}" y="${(ym + 4).toFixed(1)}" text-anchor="end" font-family="var(--font-ui)" font-size="10.8" font-weight="${isAus ? '700' : '500'}" fill="${isAus ? '#132A4A' : 'var(--ink)'}">${r.n}</text>`;
+      svg += `<rect x="${p1L}" y="${(ym - 8).toFixed(1)}" width="${Math.max(8, x1(r.le) - p1L).toFixed(1)}" height="16" fill="${r.col}" fill-opacity="${isAus ? '0.95' : '0.82'}"/>`;
+      svg += `<text x="${(x1(r.le) + 6).toFixed(1)}" y="${(ym + 4).toFixed(1)}" font-family="var(--font-meta)" font-size="9.5" font-weight="700" fill="${r.col}">${r.le.toFixed(1)}y <tspan fill="var(--ink-muted)" font-weight="400">(${r.hs})</tspan></text>`;
+      svg += `<rect x="${p2L}" y="${(ym - 8).toFixed(1)}" width="${Math.max(4, x2(r.u5) - p2L).toFixed(1)}" height="16" fill="${r.u5 >= 30 ? '#96281B' : r.u5 >= 10 ? '#C85A32' : r.col}" fill-opacity="0.88"/>`;
+      svg += `<text x="${(x2(r.u5) + 6).toFixed(1)}" y="${(ym + 4).toFixed(1)}" font-family="var(--font-meta)" font-size="9.5" font-weight="700" fill="${r.u5 >= 30 ? '#96281B' : 'var(--ink)'}">${r.u5.toFixed(1)}</text>`;
+    });
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">Australia in Global Health Perspective: Longevity, Health Efficiency &amp; Child Survival</h3>
+        <p class="figure-sub">Australia lives 4.6 years longer than the United States at 43% lower per-capita health spend — yet sits 4 km from PNG, where child mortality is 11× higher and health spending is 58× lower.</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Source: UN WPP · UN IGME (2024) · WHO Health Expenditure (via OWID)</span><span><a href="/impact/#global-perspective">Explore all 29 countries &rarr;</a></span></div>
+    </figure>`;
+  }
+
+  if (kind === 'chart' && id === 'global-aid-co2-peers') {
+    const dac = [
+      { n: 'Norway', v: 1.03, col: '#1F6B4E' },
+      { n: 'Sweden', v: 0.85, col: '#1F6B4E' },
+      { n: 'Netherlands', v: 0.58, col: '#2D608C' },
+      { n: 'Germany', v: 0.56, col: '#2D608C' },
+      { n: 'United Kingdom', v: 0.43, col: '#586B85' },
+      { n: 'France', v: 0.42, col: '#586B85' },
+      { n: 'Japan', v: 0.35, col: '#586B85' },
+      { n: 'Canada', v: 0.32, col: '#586B85' },
+      { n: 'New Zealand', v: 0.27, col: '#C47D2C' },
+      { n: '★ Australia', v: 0.18, col: '#96281B' },
+      { n: 'United States', v: 0.09, col: '#96281B' },
+    ];
+    const co2 = [
+      { n: 'United States', v: 14.50, col: '#96281B' },
+      { n: '★ Australia', v: 14.04, col: '#96281B' },
+      { n: 'Canada', v: 13.64, col: '#B84B28' },
+      { n: 'China', v: 8.77, col: '#C47D2C' },
+      { n: 'Japan', v: 7.80, col: '#586B85' },
+      { n: 'Germany', v: 6.82, col: '#586B85' },
+      { n: 'United Kingdom', v: 4.60, col: '#1F6B4E' },
+      { n: 'Sweden', v: 3.75, col: '#1F6B4E' },
+      { n: 'Indonesia', v: 2.88, col: '#1F6B4E' },
+      { n: 'PNG', v: 0.81, col: '#1F6B4E' },
+      { n: 'Low-Income Avg', v: 0.28, col: '#1F6B4E' },
+    ];
+    const W = 960, rowH = 29, top = 46, bot = 22;
+    const H = top + dac.length * rowH + bot;
+    const p1L = 135, p1R = 435, p2L = 620, p2R = 900;
+    const x1 = (v) => p1L + (v / 1.1) * (p1R - p1L);
+    const x2 = (v) => p2L + (v / 15.5) * (p2R - p2L);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="2025 OECD DAC foreign aid as a share of GNI and 2025 CO2 emissions per capita comparing Australia to peer democracies and low-income nations">`;
+    svg += `<text x="${p1L}" y="20" font-family="var(--font-serif)" font-size="13" font-weight="700" fill="var(--ink)">Foreign Aid / ODA (% of GNI, 2025)</text>`;
+    svg += `<text x="${p1L}" y="35" font-family="var(--font-meta)" font-size="9.5" fill="#96281B" font-weight="700">AU 0.18% = 10th of 11 OECD peers (UN target 0.70%)</text>`;
+    const xUn = x1(0.70);
+    svg += `<line x1="${xUn.toFixed(1)}" y1="${top - 4}" x2="${xUn.toFixed(1)}" y2="${H - bot}" stroke="#1F6B4E" stroke-dasharray="3 3" stroke-opacity="0.7"/>`;
+    svg += `<text x="${xUn.toFixed(1)}" y="${H - 6}" text-anchor="middle" font-family="var(--font-meta)" font-size="9" fill="#1F6B4E">UN 0.70%</text>`;
+
+    svg += `<line x1="490" y1="14" x2="490" y2="${H - 12}" stroke="var(--rule)" stroke-dasharray="3 3"/>`;
+
+    svg += `<text x="${p2L}" y="20" font-family="var(--font-serif)" font-size="13" font-weight="700" fill="var(--ink)">CO₂ Emissions / Capita (t, 2025)</text>`;
+    svg += `<text x="${p2L}" y="35" font-family="var(--font-meta)" font-size="9.5" fill="#96281B" font-weight="700">AU 14.0t = 3.1× UK · 17× PNG · 50× Low-Income</text>`;
+
+    dac.forEach((r, i) => {
+      const ym = top + i * rowH + rowH / 2;
+      const isAus = r.n.startsWith('★');
+      svg += `<text x="${p1L - 8}" y="${(ym + 3.5).toFixed(1)}" text-anchor="end" font-family="var(--font-ui)" font-size="10.2" font-weight="${isAus ? '700' : '500'}" fill="${isAus ? '#96281B' : 'var(--ink)'}">${r.n}</text>`;
+      svg += `<rect x="${p1L}" y="${(ym - 7).toFixed(1)}" width="${Math.max(5, x1(r.v) - p1L).toFixed(1)}" height="14" fill="${r.col}" fill-opacity="${isAus ? '0.96' : '0.82'}"/>`;
+      svg += `<text x="${(x1(r.v) + 5).toFixed(1)}" y="${(ym + 3.5).toFixed(1)}" font-family="var(--font-meta)" font-size="9.3" font-weight="700" fill="${r.col}">${r.v.toFixed(2)}%</text>`;
+    });
+    co2.forEach((r, i) => {
+      const ym = top + i * rowH + rowH / 2;
+      const isAus = r.n.startsWith('★');
+      svg += `<text x="${p2L - 8}" y="${(ym + 3.5).toFixed(1)}" text-anchor="end" font-family="var(--font-ui)" font-size="10.2" font-weight="${isAus ? '700' : '500'}" fill="${isAus ? '#96281B' : 'var(--ink)'}">${r.n}</text>`;
+      svg += `<rect x="${p2L}" y="${(ym - 7).toFixed(1)}" width="${Math.max(4, x2(r.v) - p2L).toFixed(1)}" height="14" fill="${r.col}" fill-opacity="${isAus ? '0.96' : '0.82'}"/>`;
+      svg += `<text x="${(x2(r.v) + 5).toFixed(1)}" y="${(ym + 3.5).toFixed(1)}" font-family="var(--font-meta)" font-size="9.3" font-weight="700" fill="${r.col}">${r.v.toFixed(1)}t</text>`;
+    });
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">Where Australia Trails Comparable Wealthy Democracies: Foreign Aid &amp; Carbon Footprint (2025)</h3>
+        <p class="figure-sub">Australia sits near the bottom of OECD DAC peers on foreign-aid share (0.18% GNI) and near the top on per-capita CO₂ emissions (14.0 tonnes/person).</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Source: OECD DAC (2025) &amp; Global Carbon Project (2025) via OWID</span><span><a href="/impact/#aid-projects">Audit DFAT’s A$5.03B aid budget &rarr;</a></span></div>
+    </figure>`;
+  }
+
+  if (kind === 'chart' && id === 'bitre-road-trend-vision-zero') {
+    const pts = [
+      { y: '2012', v: 1300 }, { y: '2013', v: 1186 }, { y: '2014', v: 1150 }, { y: '2015', v: 1206 },
+      { y: '2016', v: 1294 }, { y: '2017', v: 1223 }, { y: '2018', v: 1135 }, { y: '2019', v: 1186 },
+      { y: '2020', v: 1097 }, { y: '2021', v: 1129 }, { y: '2022', v: 1182 }, { y: '2023', v: 1252 },
+      { y: '2024', v: 1291 }, { y: '2025', v: 1306 }, { y: 'Oct 26*', v: 1306 },
+    ];
+    const W = 960, H = 310, padL = 62, padR = 255, padT = 30, padB = 38;
+    const x = (i) => padL + (i / (pts.length - 1)) * (W - padL - padR);
+    const y = (v) => padT + ((1450 - v) / (1450 - 450)) * (H - padT - padB);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Australian annual road deaths from 2012 to October 2026 compared against Sweden Vision Zero and Australia 2030 target">`;
+    for (const t of [600, 800, 1000, 1200, 1400]) {
+      const yt = y(t).toFixed(1);
+      svg += `<line x1="${padL}" y1="${yt}" x2="${W - padR}" y2="${yt}" stroke="var(--rule)" stroke-dasharray="2 3"/>`;
+      svg += `<text x="${padL - 8}" y="${(y(t) + 3.5).toFixed(1)}" text-anchor="end" font-family="var(--font-meta)" font-size="9.8" fill="var(--ink-muted)">${t.toLocaleString('en-AU')}</text>`;
+    }
+    // Vision Zero reference lines
+    const ySwe = y(852);
+    svg += `<line x1="${padL}" y1="${ySwe.toFixed(1)}" x2="${W - padR}" y2="${ySwe.toFixed(1)}" stroke="#1F6B4E" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+    svg += `<text x="${W - padR + 8}" y="${(ySwe + 3.5).toFixed(1)}" font-family="var(--font-meta)" font-size="9.8" font-weight="700" fill="#1F6B4E">Sweden rate (3.1): ~852/yr (−454 lives)</text>`;
+
+    const yTgt = y(550);
+    svg += `<line x1="${padL}" y1="${yTgt.toFixed(1)}" x2="${W - padR}" y2="${yTgt.toFixed(1)}" stroke="#1F4E79" stroke-width="1.6" stroke-dasharray="4 4"/>`;
+    svg += `<text x="${W - padR + 8}" y="${(yTgt + 3.5).toFixed(1)}" font-family="var(--font-meta)" font-size="9.8" font-weight="700" fill="#1F4E79">AU 2030 Strategy Goal (~550/yr)</text>`;
+
+    const pathD = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${x(i).toFixed(1)},${y(p.v).toFixed(1)}`).join(' ');
+    svg += `<path d="${pathD}" fill="none" stroke="#96281B" stroke-width="2.8"/>`;
+    pts.forEach((p, i) => {
+      const cx = x(i), cy = y(p.v);
+      const hi = i === 8 || i === pts.length - 1;
+      svg += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${hi ? 4.5 : 3}" fill="${hi ? '#96281B' : '#FAF7F0'}" stroke="#96281B" stroke-width="1.8"/>`;
+      if (i % 2 === 0 || i === pts.length - 1) {
+        svg += `<text x="${cx.toFixed(1)}" y="${H - 16}" text-anchor="middle" font-family="var(--font-meta)" font-size="9.2" fill="var(--ink-muted)">${p.y}</text>`;
+      }
+      if (i === 8) svg += `<text x="${cx.toFixed(1)}" y="${(cy + 16).toFixed(1)}" text-anchor="middle" font-family="var(--font-meta)" font-size="9.5" font-weight="700" fill="var(--ink)">1,097 (2020 low)</text>`;
+      if (i === pts.length - 1) svg += `<text x="${(cx + 8).toFixed(1)}" y="${(cy + 4).toFixed(1)}" font-family="var(--font-meta)" font-size="10.2" font-weight="700" fill="#96281B">1,306 (Trailing 12m)</text>`;
+    });
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">13 Years of Road-Safety Progress Erased: Australia’s Road Toll (2012 – Oct 2026) vs Vision Zero</h3>
+        <p class="figure-sub">*Oct 26 shows trailing 12-month fatalities (Nov 2025 – Oct 2026 = 1,306; 52,874 Years of Life Lost). Matching Sweden’s 3.1/100k rate prevents 454 deaths/yr.</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Source: BITRE Australian Road Deaths Database (7 Dec 2026) &amp; WHO GHO</span><span><a href="/crosslinks/#roads">Inspect 480+ councils &rarr;</a></span></div>
+    </figure>`;
+  }
+
+  if (kind === 'chart' && id === 'bitre-road-seifa-remoteness') {
+    const dec = [
+      { d: 'D1', v: 6.56 }, { d: 'D2', v: 6.41 }, { d: 'D3', v: 7.74 }, { d: 'D4', v: 8.94 }, { d: 'D5', v: 9.42 },
+      { d: 'D6', v: 4.89 }, { d: 'D7', v: 4.88 }, { d: 'D8', v: 3.67 }, { d: 'D9', v: 3.50 }, { d: 'D10', v: 2.12 },
+    ];
+    const rem = [
+      { n: 'Major Cities (~72% pop)', pct: 36.3, d: '2,239', col: '#586B85' },
+      { n: 'Inner Regional', pct: 33.1, d: '2,042', col: '#C85A32' },
+      { n: 'Outer Regional', pct: 22.1, d: '1,362', col: '#96281B' },
+      { n: 'Remote Australia', pct: 4.6, d: '282', col: '#7C1B15' },
+      { n: 'Very Remote', pct: 3.9, d: '243', col: '#7C1B15' },
+    ];
+    const W = 960, H = 295;
+    const p1L = 56, p1R = 456, top = 54, bot = 248;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Australian road death rate by ABS SEIFA decile and 5-year fatality share by remoteness">`;
+    svg += `<text x="${p1L}" y="22" font-family="var(--font-serif)" font-size="13.2" font-weight="700" fill="var(--ink)">Road Death Rate (/100k) by SEIFA Decile</text>`;
+    svg += `<text x="${p1L}" y="38" font-family="var(--font-meta)" font-size="9.6" fill="#96281B" font-weight="700">Q1 (6.44) vs Q5 (2.84) = 2.3× gap · D10 (2.12) = Norway!</text>`;
+    for (const t of [0, 3, 6, 9]) {
+      const yy = bot - (t / 10.5) * (bot - top);
+      svg += `<line x1="${p1L}" y1="${yy.toFixed(1)}" x2="${p1R}" y2="${yy.toFixed(1)}" stroke="var(--rule)" stroke-dasharray="${t === 0 ? 'none' : '2 3'}"/>`;
+      svg += `<text x="${p1L - 8}" y="${(yy + 3.5).toFixed(1)}" text-anchor="end" font-family="var(--font-meta)" font-size="9.5" fill="var(--ink-muted)">${t}</text>`;
+    }
+    const bw = (p1R - p1L) / dec.length;
+    dec.forEach((d, i) => {
+      const bx = p1L + i * bw + 5;
+      const w = bw - 10;
+      const h = (d.v / 10.5) * (bot - top);
+      const by = bot - h;
+      const col = i <= 4 ? '#96281B' : i <= 6 ? '#D9A441' : i <= 8 ? '#586B85' : '#1F6B4E';
+      svg += `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${col}" fill-opacity="0.9"/>`;
+      svg += `<text x="${(bx + w / 2).toFixed(1)}" y="${bot + 15}" text-anchor="middle" font-family="var(--font-meta)" font-size="9.5" fill="var(--ink-muted)">${d.d}</text>`;
+      if (i === 0 || i === 4 || i === 9) {
+        svg += `<text x="${(bx + w / 2).toFixed(1)}" y="${(by - 5).toFixed(1)}" text-anchor="middle" font-family="var(--font-meta)" font-size="9.5" font-weight="700" fill="${col}">${d.v.toFixed(1)}</text>`;
+      }
+    });
+
+    svg += `<line x1="490" y1="14" x2="490" y2="${H - 12}" stroke="var(--rule)" stroke-dasharray="3 3"/>`;
+
+    const p2L = 655, p2R = 885;
+    svg += `<text x="520" y="22" font-family="var(--font-serif)" font-size="13.2" font-weight="700" fill="var(--ink)">Share of 5-Yr Fatalities by Remoteness</text>`;
+    svg += `<text x="520" y="38" font-family="var(--font-meta)" font-size="9.6" fill="#96281B" font-weight="700">63.7% occur outside Major Cities (~28% of pop)</text>`;
+    rem.forEach((r, i) => {
+      const ym = 76 + i * 36;
+      const w = (r.pct / 40) * (p2R - p2L);
+      svg += `<text x="${p2L - 10}" y="${ym + 4}" text-anchor="end" font-family="var(--font-ui)" font-size="10.2" font-weight="${i <= 2 ? '600' : '400'}" fill="var(--ink)">${r.n}</text>`;
+      svg += `<rect x="${p2L}" y="${ym - 8}" width="${Math.max(8, w).toFixed(1)}" height="16" fill="${r.col}" fill-opacity="0.9"/>`;
+      svg += `<text x="${(p2L + Math.max(8, w) + 6).toFixed(1)}" y="${ym + 4}" font-family="var(--font-meta)" font-size="9.5" font-weight="700" fill="${r.col}">${r.pct}% <tspan fill="var(--ink-muted)" font-weight="400">(${r.d})</tspan></text>`;
+    });
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">Regional Highways &amp; Disadvantaged Councils Carry the Fatal Burden (Nov 2021 – Oct 2026)</h3>
+        <p class="figure-sub">Wealthiest Decile 10 councils already match Norway’s 2.1/100k rate, while regional Deciles 3–5 run 3.7–4.4× higher — dominated by undivided 100+ km/h highways.</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Source: BITRE ARDD (Oct 2026) × ABS SEIFA 2021</span><span><a href="/local/">Check road trauma in your council &rarr;</a></span></div>
+    </figure>`;
+  }
+
   return '';
 }
 
@@ -3816,6 +4041,8 @@ function mdToHtml(md) {
 function buildDispatches() {
   if (!fs.existsSync(DISPATCHES_DIR)) return [];
   const preferredOrder = [
+    'australia-road-trauma-vision-zero-2026.md',
+    'australia-in-global-perspective-world-bank.md',
     'australia-family-violence-disadvantage-2026.md',
     'dss-welfare-rent-assistance-pokies-sep2026.md',
     'australia-wellbeing-inequality-atlas-seifa.md',
@@ -4141,6 +4368,7 @@ const CROSSLINKS_BODY = `
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-schools-national" data-tab="schools-national">7. All-Australia Schools 2026 (619)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-inequality" data-tab="inequality">8. 5-Pillar SEIFA Inequality Atlas</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-safety" data-tab="safety">9. Family Violence × Disadvantage (198)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-roads" data-tab="roads">10. Road Trauma × Vision Zero (480+)</button>
       </div>
 
       <div id="cl-status" class="desk-status"></div>
@@ -4494,6 +4722,59 @@ const CROSSLINKS_BODY = `
           </table>
         </div>
       </section>
+
+      <section id="panel-roads" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>BITRE Australian Road Deaths Database (Current to Oct 2026 · 6,168 five-year fatalities):</strong> Annualised 5-year road fatality rates per 100k residents, Years of Life Lost (QLARs), heavy-truck share, and 100+ km/h highway share across 480+ Australian councils. Note: highway through-traffic LGAs carry non-resident freight exposure. Read <a href="/dispatches/australia-road-trauma-vision-zero-2026/">Dispatch 23 &rarr;</a>
+        </div>
+        <section class="stat-ledger" style="margin-top:0.85rem;margin-bottom:1.15rem;" aria-label="BITRE road trauma headline metrics">
+          <div class="stat-cell">
+            <div class="stat-k">Trailing 12m Deaths</div>
+            <div class="stat-v is-bad" id="kpi-rd-12m">—</div>
+            <div class="stat-sub" id="kpi-rd-12m-sub">Loading BITRE ARDD…</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Annual Years of Life Lost</div>
+            <div class="stat-v is-bad" id="kpi-rd-yll">—</div>
+            <div class="stat-sub" id="kpi-rd-yll-sub">QLARs lost below 86.5y frontier</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">SEIFA Q1 vs Q5 Gap</div>
+            <div class="stat-v is-bad" id="kpi-rd-gap">—</div>
+            <div class="stat-sub" id="kpi-rd-gap-sub">Disadvantage inequality ratio</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Sweden Vision Zero Gap</div>
+            <div class="stat-v is-good" id="kpi-rd-vz">—</div>
+            <div class="stat-sub" id="kpi-rd-vz-sub">Preventable Australian lives/yr</div>
+          </div>
+        </section>
+        <div class="controls-bar">
+          <input class="ctl-input" id="cl-rd-search" type="search" placeholder="Search Australian council or remoteness (e.g. Isaac, Moira, Fraser Coast, Brisbane)…">
+          <select class="ctl-select" id="cl-rd-state" aria-label="Filter road deaths by state">
+            <option value="ALL">All states</option>
+            <option value="NSW">NSW</option><option value="VIC">VIC</option><option value="QLD">QLD</option>
+            <option value="SA">SA</option><option value="WA">WA</option><option value="NT">NT</option><option value="TAS">TAS</option><option value="ACT">ACT</option>
+          </select>
+          <span class="ctl-count" id="cl-rd-count">Loading…</span>
+        </div>
+        <div class="table-wrap">
+          <table class="almanac-table" id="cl-rd-table">
+            <thead>
+              <tr>
+                <th data-sort="lga" data-default-dir="asc">Council (LGA) &amp; Remoteness</th>
+                <th class="num" data-sort="decile" data-default-dir="asc">SEIFA</th>
+                <th class="num" data-sort="rate_100k">Rate / 100k</th>
+                <th class="num" data-sort="deaths_5y">5-Yr Deaths</th>
+                <th class="num" data-sort="yll_yr">YLL / Yr</th>
+                <th class="num" data-sort="high_spd_pct">100+ km/h</th>
+                <th class="num" data-sort="truck_pct">Heavy Truck</th>
+              </tr>
+            </thead>
+            <tbody id="cl-rd-tbody"></tbody>
+          </table>
+        </div>
+      </section>
     </div>
 `;
 
@@ -4620,7 +4901,8 @@ const IMPACT_BODY = `
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-matrix" data-tab="matrix">2. INT Priority Matrix</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-charities" data-tab="charities">3. Australian Charities (ACNC 2024)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-aid-projects" data-tab="aid-projects">4. DFAT Aid Projects (IATI)</button>
-        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-method" data-tab="method">5. Methodology &amp; Caveats</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-global-perspective" data-tab="global-perspective">5. Australia vs World (29)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-method" data-tab="method">6. Methodology &amp; Caveats</button>
       </div>
 
       <section id="panel-leaderboard" class="tab-panel" role="tabpanel">
@@ -4781,6 +5063,51 @@ const IMPACT_BODY = `
         </div>
       </section>
 
+      <section id="panel-global-perspective" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>Australia in Global Perspective (UN WPP · UN IGME 2024 · WHO · OECD DAC 2025 · World Bank 2025 · GCP 2025):</strong> Always read domestic Australian stats alongside comparable wealthy democracies (UK, US, EU, Sweden, Japan), middle-income neighbours (Indonesia, India, Brazil), and low-income &amp; aid-priority nations (PNG, Timor-Leste, Nigeria, Malawi). Read <a href="/dispatches/australia-in-global-perspective-world-bank/">Dispatch 22 &rarr;</a>
+        </div>
+        <section class="stat-ledger" style="margin-top:0.85rem;margin-bottom:1.15rem;" aria-label="Global perspective headline metrics">
+          <div class="stat-cell">
+            <div class="stat-k">Life Expectancy</div>
+            <div class="stat-v is-good" id="kpi-gb-le">—</div>
+            <div class="stat-sub" id="kpi-gb-le-sub">Loading global benchmarks…</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">AU vs PNG Health Spend</div>
+            <div class="stat-v is-bad" id="kpi-gb-hs">—</div>
+            <div class="stat-sub" id="kpi-gb-hs-sub">4 km across Torres Strait</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Foreign Aid (2025)</div>
+            <div class="stat-v is-bad" id="kpi-gb-oda">—</div>
+            <div class="stat-sub" id="kpi-gb-oda-sub">OECD DAC peer rank</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Child Mortality / 1k</div>
+            <div class="stat-v is-accent" id="kpi-gb-u5">—</div>
+            <div class="stat-sub" id="kpi-gb-u5-sub">AU vs Low-Income Countries</div>
+          </div>
+        </section>
+        <div class="view-toggle-bar" role="group" aria-label="Global peer group filter">
+          <span class="view-toggle-lbl">Compare Australia vs:</span>
+          <button type="button" class="ctl-btn" data-gb-group="ALL" aria-pressed="true">All 29 Benchmarks</button>
+          <button type="button" class="ctl-btn" data-gb-group="peer" aria-pressed="false">Rich Peers (UK, US, EU, JP)</button>
+          <button type="button" class="ctl-btn" data-gb-group="middle" aria-pressed="false">Middle-Income &amp; Neighbours</button>
+          <button type="button" class="ctl-btn" data-gb-group="low_aid" aria-pressed="false">Low-Income &amp; Aid-Priority</button>
+          <button type="button" class="ctl-btn" data-gb-group="aggregate" aria-pressed="false">World &amp; Income Groups</button>
+        </div>
+        <div class="controls-bar">
+          <span class="ctl-count" id="gb-count">Loading…</span>
+        </div>
+        <div class="table-wrap">
+          <table class="almanac-table" id="gb-table">
+            <thead id="gb-thead"></thead>
+            <tbody id="gb-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
       <section id="panel-method" class="tab-panel" role="tabpanel" hidden>
         <div class="ql-method-grid">
           <div class="ql-method-item">
@@ -4819,12 +5146,12 @@ const LOCAL_BODY = `
         </div>
         <div class="ql-wip-plate">
           <h1>My Local Record — Community Well-Being Lookup</h1>
-          <p class="ql-wip-byline"><strong>Unified Local Dossier &amp; Interactive Map</strong> &nbsp;·&nbsp; <span id="local-total-n">519</span> Australian Councils Merged Across 10 Official Registers</p>
+          <p class="ql-wip-byline"><strong>Unified Local Dossier &amp; Interactive Map</strong> &nbsp;·&nbsp; <span id="local-total-n">519</span> Australian Councils Merged Across 11 Official Registers</p>
           <hr class="ql-wip-rule">
-          <p class="ql-wip-dek">Click any council on the interactive Australia map — or search below — to inspect your community’s ABS SEIFA disadvantage rank, nearest public hospital ED wait, Medicare GP bulk billing, NDIS need &amp; utilisation, DSS Rent Assistance &amp; JobSeeker, NSW/VIC family violence, exposed schools, federal MP expenses, Victorian pokies, and NSW DA backlogs in one instant report card.</p>
+          <p class="ql-wip-dek">Click any council on the interactive Australia map — or compare any two councils side-by-side — across ABS SEIFA disadvantage, nearest hospital ED wait, GP bulk billing, NDIS, DSS Rent Assistance &amp; JobSeeker, BITRE road trauma, NSW/VIC family violence, exposed schools, federal MP expenses, VIC pokies, and NSW DA backlogs.</p>
           <hr class="ql-wip-rule">
           <div class="ql-wip-foot">
-            <span class="ql-wip-sources">Sources: ABS SEIFA · AIHW Hospitals &amp; Medicare · NDIA Sep 2026 · DSS Sep 2026 · NSW BOCSAR &amp; VIC CSA · ACARA × NPI · IPEA FY26 · VGCCC · NSW OnlineDA</span>
+            <span class="ql-wip-sources">Sources: ABS SEIFA · AIHW Hospitals &amp; Medicare · NDIA Sep 2026 · DSS Sep 2026 · BITRE Oct 2026 · NSW BOCSAR &amp; VIC CSA · ACARA × NPI · IPEA FY26 · VGCCC · NSW OnlineDA</span>
           </div>
         </div>
       </header>
@@ -4832,7 +5159,7 @@ const LOCAL_BODY = `
       <div class="figure-block" style="padding:1rem 1.15rem;margin-bottom:1.15rem;">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0.5rem;margin-bottom:0.65rem;">
           <h2 class="figure-title" style="margin:0;">Interactive Australia Well-Being Map (514 Mapped Councils)</h2>
-          <span style="font-family:var(--font-meta);font-size:0.74rem;color:var(--ink-muted);">Click any council dot to load its 10-register Report Card below</span>
+          <span style="font-family:var(--font-meta);font-size:0.74rem;color:var(--ink-muted);">Click any council dot to load its 11-register Report Card &amp; Side-by-Side Comparison below</span>
         </div>
         <div class="view-toggle-bar" style="margin-bottom:0.55rem;" role="group" aria-label="Map metric colour layer">
           <span class="view-toggle-lbl">Colour by:</span>
@@ -4841,6 +5168,7 @@ const LOCAL_BODY = `
           <button type="button" class="ctl-btn" data-local-metric="bb" aria-pressed="false">GP Bulk Billing</button>
           <button type="button" class="ctl-btn" data-local-metric="ndis_u" aria-pressed="false">NDIS Utilisation</button>
           <button type="button" class="ctl-btn" data-local-metric="ed" aria-pressed="false">Hospital ED ≤4h</button>
+          <button type="button" class="ctl-btn" data-local-metric="rd" aria-pressed="false">Road Deaths (BITRE)</button>
           <button type="button" class="ctl-btn" data-local-metric="fv" aria-pressed="false">Family Violence (NSW/VIC)</button>
         </div>
         <div class="view-toggle-bar" style="margin-bottom:0.65rem;" role="group" aria-label="Map region jump">

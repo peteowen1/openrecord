@@ -1,5 +1,5 @@
 /* Open Record — Desk 07: Global & Australian Impact Ledger (QLAR) & ACNC Charities */
-import { esc, setText, initTabs, fetchJson, fmtInt, fmtAud, fmtPct, sortBy } from './core.js';
+import { esc, setText, initTabs, fetchJson, fmtInt, fmtDec, fmtAud, fmtPct, sortBy } from './core.js';
 
 const CAT_COLORS = {
   'Neglected Suffering': '#96281B',
@@ -982,9 +982,129 @@ async function loadDfat() {
   }
 }
 
+let GLOBAL_BENCH = null;
+const gbState = {
+  group: 'ALL',
+  sortKey: 'life_exp',
+  sortDir: 'desc',
+};
+
+const GB_GROUP_LABELS = {
+  focus: 'Australia',
+  peer: 'Rich Peer',
+  middle: 'Middle-Income',
+  low_aid: 'Low-Inc / Aid',
+  aggregate: 'Global Avg',
+};
+
+const GB_COLS = [
+  { key: 'name', label: 'Country / Income Group', dir: 'asc' },
+  { key: 'life_exp', label: 'Life Exp (y)', num: true },
+  { key: 'u5_per_1k', label: 'Child Mort /1k', num: true, dir: 'asc' },
+  { key: 'health_pc', label: 'Health $/Cap', num: true },
+  { key: 'oda_gni', label: 'Aid % GNI', num: true },
+  { key: 'road_rate', label: 'Road /100k', num: true, dir: 'asc' },
+  { key: 'pm25', label: 'PM2.5 µg/m³', num: true, dir: 'asc' },
+  { key: 'co2_pc', label: 'CO₂ t/Cap', num: true, dir: 'asc' },
+];
+
+function renderGlobalBench() {
+  const thead = document.getElementById('gb-thead');
+  const tbody = document.getElementById('gb-tbody');
+  if (!thead || !tbody || !GLOBAL_BENCH) return;
+
+  const raw = (GLOBAL_BENCH.countries || []).filter((c) => {
+    if (gbState.group === 'ALL') return true;
+    return c.code === 'AUS' || c.group === gbState.group;
+  });
+
+  const sorted = [...raw].sort((a, b) => {
+    const k = gbState.sortKey;
+    const av = a[k];
+    const bv = b[k];
+    if (av == null && bv == null) return 0;
+    if (av == null) return 1;
+    if (bv == null) return -1;
+    if (typeof av === 'string') return gbState.sortDir === 'asc' ? av.localeCompare(bv) : bv.localeCompare(av);
+    return gbState.sortDir === 'asc' ? av - bv : bv - av;
+  });
+
+  setText('gb-count', `Showing ${sorted.length} countries & benchmarks (Australia pinned/highlighted)`);
+
+  thead.innerHTML = `<tr>${GB_COLS.map((c) => {
+    const active = gbState.sortKey === c.key;
+    const arrow = active ? (gbState.sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+    return `<th class="${c.num ? 'num ' : ''}is-sortable" data-gb-sort="${esc(c.key)}" data-default-dir="${c.dir || 'desc'}">${esc(c.label)}${arrow}</th>`;
+  }).join('')}</tr>`;
+
+  thead.querySelectorAll('th[data-gb-sort]').forEach((th) => {
+    th.addEventListener('click', () => {
+      const k = th.dataset.gbSort;
+      if (gbState.sortKey === k) gbState.sortDir = gbState.sortDir === 'asc' ? 'desc' : 'asc';
+      else {
+        gbState.sortKey = k;
+        gbState.sortDir = th.dataset.defaultDir || 'desc';
+      }
+      renderGlobalBench();
+    });
+  });
+
+  tbody.innerHTML = sorted
+    .map((r) => {
+      const isAus = r.code === 'AUS';
+      const rowStyle = isAus ? 'background:rgba(19,42,74,0.08);font-weight:700;' : '';
+      const grp = GB_GROUP_LABELS[r.group] || r.group;
+      const u5Bad = r.u5_per_1k != null && r.u5_per_1k >= 30;
+      const odaGood = r.oda_gni != null && r.oda_gni >= 0.5;
+      const odaLow = r.oda_gni != null && r.oda_gni <= 0.2;
+      const co2Bad = r.co2_pc != null && r.co2_pc >= 12;
+      return `<tr style="${rowStyle}">
+        <td>
+          <span class="cell-primary">${isAus ? '★ ' : ''}${esc(r.name)}</span>
+          <span class="cell-sub">${esc(grp)} · ${esc(r.region)}${r.gdp_pc ? ` · GDP US$${fmtInt(r.gdp_pc)}` : ''}</span>
+        </td>
+        <td class="num cell-mono">${r.life_exp != null ? `${fmtDec(r.life_exp, 1)}y` : '—'}</td>
+        <td class="num cell-mono" style="${u5Bad ? 'color:var(--bad);font-weight:700' : ''}">${r.u5_per_1k != null ? fmtDec(r.u5_per_1k, 1) : '—'}</td>
+        <td class="num cell-mono">${r.health_pc != null ? `US$${fmtInt(r.health_pc)}` : '—'}</td>
+        <td class="num cell-mono" style="${odaGood ? 'color:var(--good);font-weight:700' : odaLow ? 'color:var(--bad);font-weight:700' : ''}">${r.oda_gni != null ? `${fmtDec(r.oda_gni, 2)}%` : '—'}</td>
+        <td class="num cell-mono" style="${(r.road_rate || 0) >= 12 ? 'color:var(--bad)' : (r.road_rate || 99) <= 3.5 ? 'color:var(--good);font-weight:700' : ''}">${r.road_rate != null ? fmtDec(r.road_rate, 1) : '—'}</td>
+        <td class="num cell-mono" style="${(r.pm25 || 0) >= 20 ? 'color:var(--bad)' : ''}">${r.pm25 != null ? fmtDec(r.pm25, 1) : '—'}</td>
+        <td class="num cell-mono" style="${co2Bad ? 'color:var(--bad);font-weight:700' : ''}">${r.co2_pc != null ? `${fmtDec(r.co2_pc, 1)}t` : '—'}</td>
+      </tr>`;
+    })
+    .join('');
+}
+
+async function loadGlobalBench() {
+  try {
+    GLOBAL_BENCH = await fetchJson('ausspend/global_perspective_benchmarks.json');
+    const s = GLOBAL_BENCH.summary || {};
+    setText('kpi-gb-le', `${fmtDec(s.aus_life_exp, 1)}y vs ${fmtDec(s.png_life_exp, 1)}y`);
+    setText('kpi-gb-le-sub', `AU beats US (${fmtDec(s.usa_life_exp, 1)}y) & UK (${fmtDec(s.gbr_life_exp, 1)}y); +17.8y over PNG`);
+    setText('kpi-gb-hs', `${fmtDec(s.aus_vs_png_health_ratio, 0)}× gap`);
+    setText('kpi-gb-hs-sub', `AU US$${fmtInt(s.aus_health_pc)} vs PNG US$${fmtInt(s.png_health_pc)} (US: US$${fmtInt(s.usa_health_pc)})`);
+    setText('kpi-gb-oda', `${fmtDec(s.aus_oda_gni, 2)}% GNI`);
+    setText('kpi-gb-oda-sub', `10th of 11 OECD peers (avg ${fmtDec(s.peer_avg_oda_gni, 2)}% · UK ${fmtDec(s.gbr_oda_gni, 2)}% · NOR ${fmtDec(s.nor_oda_gni, 2)}%)`);
+    setText('kpi-gb-u5', `${fmtDec(s.aus_u5_1k, 1)} vs ${fmtDec(s.lic_u5_1k, 1)}`);
+    setText('kpi-gb-u5-sub', `Child deaths/1k births: AU vs Low-Income (${s.lic_vs_aus_u5_ratio}×) & PNG (${s.png_u5_1k})`);
+    document.querySelectorAll('[data-gb-group]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        gbState.group = btn.dataset.gbGroup;
+        document.querySelectorAll('[data-gb-group]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        renderGlobalBench();
+      });
+    });
+    renderGlobalBench();
+  } catch (err) {
+    const tbody = document.getElementById('gb-tbody');
+    if (tbody) tbody.innerHTML = `<tr><td colspan="8">Failed to load Global Perspective benchmarks: ${esc(err.message)}</td></tr>`;
+  }
+}
+
 async function boot() {
   loadAcnc();
   loadDfat();
+  loadGlobalBench();
   try {
     const res = await fetch('/assets/qlar_causes_v1.json');
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
