@@ -524,6 +524,136 @@ async function boot() {
       s.textContent = `Error loading AIHW MyHospitals feed: ${err.message}`;
     }
   }
+
+  loadBulkBilling();
+}
+
+let bbData = null;
+const bbState = {
+  mode: 'all',
+  stateFilter: '',
+  search: '',
+  sortKey: 'rate_latest_pct',
+  sortDir: 'asc',
+};
+
+function renderBulkBilling() {
+  const tbody = document.getElementById('bb-tbody');
+  if (!tbody || !bbData) return;
+  const all = bbData.lgas || [];
+  const q = bbState.search.trim().toLowerCase();
+  const filtered = all.filter((l) => {
+    if (bbState.stateFilter && l.state !== bbState.stateFilter) return false;
+    if (bbState.mode === 'deserts' && !((l.bb_services_12m || 0) >= 20000 && l.rate_latest_pct < 65)) return false;
+    if (bbState.mode === 'jumpers' && !((l.bb_services_12m || 0) >= 20000 && (l.delta_12m_pp || 0) >= 10)) return false;
+    if (q && !`${l.lga} ${l.state} ${l.code}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  const sorted = sortBy(filtered, bbState.sortKey, bbState.sortDir);
+  setText('bb-count', `Showing ${fmtInt(sorted.length)} of ${fmtInt(all.length)} councils`);
+
+  if (!sorted.length) {
+    tbody.innerHTML = `<tr><td colspan="6" style="color:var(--ink-muted)">No councils match this filter.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = sorted
+    .map((l) => {
+      const rateCls = l.rate_latest_pct < 65 ? 'cell-bad' : l.rate_latest_pct >= 90 ? 'cell-good' : '';
+      const dCls = l.delta_12m_pp != null ? (l.delta_12m_pp >= 10 ? 'cell-good' : l.delta_12m_pp < 2 ? 'cell-bad' : '') : '';
+      const dStr = l.delta_12m_pp != null ? `${l.delta_12m_pp >= 0 ? '+' : ''}${fmtDec(l.delta_12m_pp, 1)} pp` : '—';
+      return `<tr>
+        <td>
+          <span class="cell-primary">${esc(l.lga)}</span>
+          <span class="cell-sub">${esc(l.state)} · LGA ${esc(l.code)}${l.rate_2021_pct != null ? ` · Jun 2021 peak: ${fmtPct(l.rate_2021_pct, 1)}` : ''}</span>
+        </td>
+        <td class="num cell-mono ${rateCls}"><strong>${fmtPct(l.rate_latest_pct, 1)}</strong></td>
+        <td class="num cell-mono">${fmtPct(l.rate_oct25_pct, 1)}</td>
+        <td class="num cell-mono ${dCls}"><strong>${dStr}</strong></td>
+        <td class="num cell-mono">${fmtPct(l.rate_16_64_pct, 1)}</td>
+        <td class="num cell-mono">${fmtInt(l.bb_services_12m)}</td>
+      </tr>`;
+    })
+    .join('');
+}
+
+async function loadBulkBilling() {
+  document.querySelectorAll('[data-bb-mode]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      bbState.mode = btn.dataset.bbMode;
+      if (bbState.mode === 'jumpers') {
+        bbState.sortKey = 'delta_12m_pp';
+        bbState.sortDir = 'desc';
+      } else {
+        bbState.sortKey = 'rate_latest_pct';
+        bbState.sortDir = 'asc';
+      }
+      document.querySelectorAll('[data-bb-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderBulkBilling();
+    });
+  });
+  document.getElementById('bb-search')?.addEventListener('input', (e) => {
+    bbState.search = e.target.value;
+    renderBulkBilling();
+  });
+  document.getElementById('bb-state')?.addEventListener('change', (e) => {
+    bbState.stateFilter = e.target.value;
+    renderBulkBilling();
+  });
+
+  const table = document.getElementById('bb-table');
+  const ths = table ? Array.from(table.querySelectorAll('thead th[data-sort]')) : [];
+  const paintSort = () => {
+    ths.forEach((th) => {
+      const k = th.dataset.sort;
+      const base = th.dataset.baseLabel || th.textContent.replace(/[▲▼]\s*$/, '').trim();
+      th.dataset.baseLabel = base;
+      if (k === bbState.sortKey) {
+        th.textContent = `${base} ${bbState.sortDir === 'asc' ? '▲' : '▼'}`;
+        th.setAttribute('aria-sort', bbState.sortDir === 'asc' ? 'ascending' : 'descending');
+      } else {
+        th.textContent = base;
+        th.removeAttribute('aria-sort');
+      }
+    });
+  };
+  ths.forEach((th) => {
+    th.classList.add('is-sortable');
+    th.addEventListener('click', () => {
+      const k = th.dataset.sort;
+      if (bbState.sortKey === k) {
+        bbState.sortDir = bbState.sortDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        bbState.sortKey = k;
+        bbState.sortDir = th.dataset.defaultDir || 'desc';
+      }
+      paintSort();
+      renderBulkBilling();
+    });
+  });
+  paintSort();
+
+  try {
+    bbData = await fetchJson('aushealth/medicare_bulk_billing.json');
+    const s = bbData.summary || {};
+    setText('kpi-bb-rate', fmtPct(s.latest_rate_pct, 1));
+    setText('kpi-bb-rate-sub', `Up +${fmtDec(s.delta_12m_pp, 1)} pp vs Oct 2025 (${fmtPct(s.pre_reform_rate_pct, 1)})`);
+    setText('kpi-bb-adult', fmtPct(s.adult_16_64_latest_pct, 1));
+    setText('kpi-bb-adult-sub', `Up +${fmtDec(s.adult_16_64_delta_pp, 1)} pp vs Oct 2025 (${fmtPct(s.adult_16_64_oct25_pct, 1)})`);
+    setText('kpi-bb-inc', `+${fmtAud(s.added_incentive_12m_aud)}`);
+    setText('kpi-bb-inc-sub', `${fmtAud(s.pre_12m_incentive_aud)} → ${fmtAud(s.post_12m_incentive_aud)} (+${fmtDec(s.added_bb_services_12m / 1e6, 2)}M visits)`);
+    setText('kpi-bb-marg', `A$${fmtDec(s.incentive_per_added_bb_visit_aud, 2)}`);
+    setText('kpi-bb-marg-sub', `${fmtInt(s.lgas_tracked)} councils · ${fmtInt(s.major_lgas_under_65_pct)} major deserts (<65%)`);
+
+    const states = [...new Set((bbData.lgas || []).map((l) => l.state).filter(Boolean))].sort();
+    const sel = document.getElementById('bb-state');
+    if (sel) sel.innerHTML = `<option value="">All states</option>` + states.map((st) => `<option value="${esc(st)}">${esc(st)}</option>`).join('');
+    renderBulkBilling();
+  } catch (err) {
+    const tbody = document.getElementById('bb-tbody');
+    if (tbody) tbody.innerHTML = `<tr><td colspan="6">Failed to load AIHW Bulk Billing feed: ${esc(err.message)}</td></tr>`;
+    setText('bb-count', 'Unavailable');
+  }
 }
 
 boot();
