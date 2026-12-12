@@ -47,6 +47,7 @@ const NAV_GROUPS = [
     items: [
       { label: 'Public Hospital Wait Finder', sub: '18 AIHW metrics across 663 Australian public hospitals', href: '/health/', dot: 'var(--pillar-health)' },
       { label: 'Housing Supply & NSW Council Backlogs', sub: 'National 1.2M Accord pace & 128 NSW councils', href: '/housing/', dot: 'var(--pillar-housing)' },
+      { label: 'Signed Rents & Bond Disputes (NSW & VIC)', sub: 'Real lodged leases (2021–2026) & landlord bond claims', href: '/housing/#rents', dot: 'var(--pillar-housing)' },
       { label: 'NSW Housing × Hospital Crunch', sub: 'Live 13-LHD scatter plot (Spearman ρ = −0.52)', href: '/crosslinks/#crunch', dot: 'var(--pillar-crosslinks)' },
     ],
   },
@@ -153,7 +154,7 @@ function renderPage({ title, description, canonicalPath, navKey, body, script = 
   <link rel="preload" href="/fonts/source-serif-4-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/libre-franklin-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles/fonts.css">
-  <link rel="stylesheet" href="/styles/almanac.css?v=17">
+  <link rel="stylesheet" href="/styles/almanac.css?v=18">
   ${extraHead}
   <script>
     (function () {
@@ -249,8 +250,8 @@ ${body}
   </footer>
 
   ${extraBodyEnd}
-  <script type="module" src="/js/core.js?v=17"></script>
-  ${script ? `<script type="module" src="/js/${script}?v=17"></script>` : ''}
+  <script type="module" src="/js/core.js?v=18"></script>
+  ${script ? `<script type="module" src="/js/${script}?v=18"></script>` : ''}
 </body>
 </html>
 `;
@@ -800,8 +801,9 @@ const HOUSING_BODY = `
 
       <div class="desk-tabs" id="housing-tabs" role="tablist">
         <button class="desk-tab" role="tab" aria-selected="true" aria-controls="panel-abs" data-tab="national">1. National 1.2M Target (ABS)</button>
-        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-councils" data-tab="councils">2. NSW Council DA League Table (128)</button>
-        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-major" data-tab="major">3. Major NSW Projects</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-rents" data-tab="rents">2. Signed Rents &amp; Bond Disputes (NSW &amp; VIC)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-councils" data-tab="councils">3. NSW Council DA League Table (128)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-major" data-tab="major">4. Major NSW Projects</button>
       </div>
 
       <div id="housing-status" class="desk-status"></div>
@@ -831,6 +833,67 @@ const HOUSING_BODY = `
               </tr>
             </thead>
             <tbody id="states-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-rents" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>Actual signed leases — not asking prices:</strong> Built directly from official statutory rental bond registries — <strong>NSW Fair Trading</strong> (801,466 bond lodgements across 2021, 2025 &amp; Jun–Nov 2026 + 229,591 Q1–Q3 2026 bond refunds) and <strong>Homes Victoria RTBA</strong> (26 years of moving annual suburb median rents through Jun 2026).
+        </div>
+
+        <section class="stat-ledger" style="margin-top:0.85rem;margin-bottom:1.15rem;" aria-label="Signed rents headline metrics">
+          <div class="stat-cell">
+            <div class="stat-k">NSW Median Signed Rent</div>
+            <div class="stat-v is-bad" id="kpi-r-nsw">—</div>
+            <div class="stat-sub" id="kpi-r-nsw-sub">Loading NSW Fair Trading…</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Metro Melbourne Median</div>
+            <div class="stat-v is-accent" id="kpi-r-vic">—</div>
+            <div class="stat-sub" id="kpi-r-vic-sub">Loading Homes Victoria…</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">NSW Landlord Bond Claims</div>
+            <div class="stat-v" id="kpi-r-claim">—</div>
+            <div class="stat-sub" id="kpi-r-claim-sub">Share of Q1–Q3 2026 refunds with agent claim</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">NSW Median Tenancy Stay</div>
+            <div class="stat-v" id="kpi-r-stay">—</div>
+            <div class="stat-sub" id="kpi-r-stay-sub">Typical tenancy length before refund</div>
+          </div>
+        </section>
+
+        <figure class="figure-block" style="margin-bottom:1.25rem;">
+          <figcaption class="figure-head">
+            <h2 class="figure-title">26 Years of Signed Victorian Rents — Metro Melbourne vs Regional Victoria (2000–2026)</h2>
+            <p class="figure-sub">Moving annual median weekly rent (All Properties) from official Homes Victoria RTBA quarterly records — showing the flat 2019–2021 pause followed by the post-2021 surge.</p>
+          </figcaption>
+          <div class="figure-svg-wrap" id="rent-vic-chart"></div>
+          <div class="figure-foot">
+            <span>Source: Homes Victoria Rental Report (RTBA, Mar 2000 – Jun 2026)</span>
+            <span id="rent-vic-foot">146 Victorian suburbs &amp; regional towns tracked</span>
+          </div>
+        </figure>
+
+        <div class="view-toggle-bar" role="group" aria-label="Rental dataset view">
+          <span class="view-toggle-lbl">Dataset:</span>
+          <button type="button" class="ctl-btn" data-rview="nsw_rents" aria-pressed="true">NSW Signed Rents by Postcode (2021–2026)</button>
+          <button type="button" class="ctl-btn" data-rview="nsw_disputes" aria-pressed="false">NSW Landlord Bond Claims &amp; Stay</button>
+          <button type="button" class="ctl-btn" data-rview="vic_suburbs" aria-pressed="false">Victoria Suburb Rents (Jun 2026)</button>
+          <span class="view-toggle-hint">Hover any column header for definition</span>
+        </div>
+
+        <div class="controls-bar">
+          <input class="ctl-input" id="rent-search" type="search" placeholder="Search postcode, suburb, or region (e.g. 2026, Bondi, Parramatta, Docklands)…">
+          <span class="ctl-count" id="rent-count">Loading…</span>
+        </div>
+
+        <div class="table-wrap">
+          <table class="almanac-table" id="rent-table">
+            <thead id="rent-thead"></thead>
+            <tbody id="rent-tbody"></tbody>
           </table>
         </div>
       </section>

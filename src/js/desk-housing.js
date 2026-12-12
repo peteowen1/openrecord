@@ -2,22 +2,289 @@ import {
   esc,
   fetchJson,
   fmtInt,
+  fmtDec,
   fmtAud,
   fmtPct,
   fmtDate,
   setText,
   initTabs,
   sortBy,
-  bindSortHeaders,
 } from './core.js';
 
 let data = null;
+let rent = null;
+
 const state = {
   councilView: 'speed',
   councilSearch: '',
   councilSort: { sortKey: 'dwellings_approved', sortDir: 'desc' },
   majorSearch: '',
+  rentView: 'nsw_rents',
+  rentSearch: '',
+  rentSort: { sortKey: 'chg_5y_pct', sortDir: 'desc' },
 };
+
+const RENT_VIEWS = {
+  nsw_rents: {
+    defaultSort: { sortKey: 'chg_5y_pct', sortDir: 'desc' },
+    cols: [
+      {
+        key: 'postcode',
+        label: 'NSW Postcode & Suburbs',
+        defaultDir: 'asc',
+        tip: 'NSW postcode and localities from official NSW Fair Trading rental bond lodgements (Jun–Nov 2026 vs 2021).',
+        render: (r) => `<span class="cell-primary cell-mono">${esc(r.postcode)}</span> <span class="cell-primary">${esc(r.suburb)}</span><span class="cell-sub">${esc(r.region || 'NSW')} · ${fmtInt(r.leases_2026)} signed leases (6m)</span>`,
+      },
+      {
+        key: 'median_2026',
+        label: '2026 Median',
+        num: true,
+        tip: 'Median weekly signed rent (all dwellings) lodged with NSW Fair Trading Jun–Nov 2026.',
+        render: (r) => `<strong>A$${fmtInt(r.median_2026)}/wk</strong>`,
+      },
+      {
+        key: 'median_2021',
+        label: '2021 Base',
+        num: true,
+        tip: 'Baseline median weekly signed rent in calendar year 2021.',
+        render: (r) => (r.median_2021 != null ? `A$${fmtInt(r.median_2021)}` : '—'),
+      },
+      {
+        key: 'chg_5y_pct',
+        label: '5-Yr Surge %',
+        num: true,
+        tip: 'Percentage jump in actual median signed weekly rent from 2021 to 2026.',
+        cellClass: (r) => ((r.chg_5y_pct || 0) >= 55 ? 'cell-bad' : ''),
+        render: (r) => (r.chg_5y_pct != null ? `<strong>${r.chg_5y_pct > 0 ? '+' : ''}${fmtPct(r.chg_5y_pct, 1)}</strong>` : '—'),
+      },
+      {
+        key: 'chg_5y_aud',
+        label: '5-Yr +$/wk',
+        num: true,
+        tip: 'Weekly dollar increase in median signed rent since 2021 (multiply by 52 for annual extra rent).',
+        render: (r) => (r.chg_5y_aud != null ? `${r.chg_5y_aud > 0 ? '+' : ''}A$${fmtInt(r.chg_5y_aud)}` : '—'),
+      },
+      {
+        key: 'house_2026',
+        label: 'House / Flat',
+        num: true,
+        tip: '2026 median weekly rent split between Houses/Townhouses vs Flats/Units.',
+        render: (r) => `${r.house_2026 ? `A$${fmtInt(r.house_2026)}` : '—'} <span class="cell-sub">Flat: ${r.flat_2026 ? `A$${fmtInt(r.flat_2026)}` : '—'}</span>`,
+      },
+    ],
+  },
+  nsw_disputes: {
+    defaultSort: { sortKey: 'agent_claim_pct', sortDir: 'desc' },
+    cols: [
+      {
+        key: 'postcode',
+        label: 'NSW Postcode & Suburbs',
+        defaultDir: 'asc',
+        tip: 'NSW postcode matched to Q1–Q3 2026 Fair Trading rental bond refund records.',
+        render: (r) => `<span class="cell-primary cell-mono">${esc(r.postcode)}</span> <span class="cell-primary">${esc(r.suburb)}</span><span class="cell-sub">${esc(r.region || 'NSW')} · ${fmtInt(r.refunds_2026)} refunds</span>`,
+      },
+      {
+        key: 'agent_claim_pct',
+        label: 'Any Agent Claim %',
+        num: true,
+        tip: 'Share of refunded bonds where any dollar amount was paid to the landlord/agent (NSW statewide avg: 37.5%).',
+        cellClass: (r) => ((r.agent_claim_pct || 0) >= 48 ? 'cell-bad' : (r.agent_claim_pct || 100) <= 28 ? 'cell-good' : ''),
+        render: (r) => (r.agent_claim_pct != null ? `<strong>${fmtPct(r.agent_claim_pct, 1)}</strong>` : '—'),
+      },
+      {
+        key: 'agent_full_pct',
+        label: 'Taken In Full %',
+        num: true,
+        tip: 'Share of refunded bonds where 100% of the bond was paid to the landlord/agent and A$0 returned to the tenant.',
+        cellClass: (r) => ((r.agent_full_pct || 0) >= 20 ? 'cell-bad' : ''),
+        render: (r) => (r.agent_full_pct != null ? fmtPct(r.agent_full_pct, 1) : '—'),
+      },
+      {
+        key: 'agent_dollar_pct',
+        label: '% Bond $ Kept',
+        num: true,
+        tip: 'Total bond dollars paid to landlords/agents as a percentage of all bond dollars refunded in this postcode.',
+        render: (r) => (r.agent_dollar_pct != null ? fmtPct(r.agent_dollar_pct, 1) : '—'),
+      },
+      {
+        key: 'median_months',
+        label: 'Median Stay',
+        num: true,
+        tip: 'Median tenancy duration (months) from bond lodgement to refund.',
+        render: (r) => (r.median_months != null ? `${fmtDec(r.median_months, 1)} mo` : '—'),
+      },
+      {
+        key: 'median_2026',
+        label: '2026 Rent',
+        num: true,
+        tip: '2026 median weekly signed rent in this postcode.',
+        render: (r) => `A$${fmtInt(r.median_2026)}/wk`,
+      },
+    ],
+  },
+  vic_suburbs: {
+    defaultSort: { sortKey: 'chg_5y_pct', sortDir: 'desc' },
+    cols: [
+      {
+        key: 'suburb',
+        label: 'Victoria Suburb / Town',
+        defaultDir: 'asc',
+        tip: 'Suburb or regional town from Homes Victoria RTBA Moving Annual Median Rents (Jun 2026).',
+        render: (r) => `<span class="cell-primary">${esc(r.suburb)}</span><span class="cell-sub">${esc(r.region)} · ${fmtInt(r.count_2026)} annual lettings</span>`,
+      },
+      {
+        key: 'median_2026',
+        label: 'Jun 2026 Median',
+        num: true,
+        tip: 'Moving annual median weekly rent (All Properties) for year ending June 2026.',
+        render: (r) => `<strong>A$${fmtInt(r.median_2026)}/wk</strong>`,
+      },
+      {
+        key: 'median_2021',
+        label: 'Jun 2021',
+        num: true,
+        tip: 'Baseline moving annual median weekly rent in June 2021.',
+        render: (r) => (r.median_2021 != null ? `A$${fmtInt(r.median_2021)}` : '—'),
+      },
+      {
+        key: 'chg_5y_pct',
+        label: '5-Yr Surge %',
+        num: true,
+        tip: '5-year percentage surge from June 2021 to June 2026.',
+        cellClass: (r) => ((r.chg_5y_pct || 0) >= 50 ? 'cell-bad' : ''),
+        render: (r) => (r.chg_5y_pct != null ? `<strong>${r.chg_5y_pct > 0 ? '+' : ''}${fmtPct(r.chg_5y_pct, 1)}</strong>` : '—'),
+      },
+      {
+        key: 'chg_1y_pct',
+        label: '1-Yr YoY %',
+        num: true,
+        tip: '1-year change from June 2025 to June 2026.',
+        render: (r) => (r.chg_1y_pct != null ? `${r.chg_1y_pct > 0 ? '+' : ''}${fmtPct(r.chg_1y_pct, 1)}` : '—'),
+      },
+      {
+        key: 'house_3br_2026',
+        label: '3br House / 2br Flat',
+        num: true,
+        tip: 'Jun 2026 median weekly rent for 3-bedroom houses vs 2-bedroom flats.',
+        render: (r) => `${r.house_3br_2026 ? `A$${fmtInt(r.house_3br_2026)}` : '—'} <span class="cell-sub">2br Flat: ${r.flat_2br_2026 ? `A$${fmtInt(r.flat_2br_2026)}` : '—'}</span>`,
+      },
+    ],
+  },
+};
+
+function renderVicRentChart(history) {
+  const wrap = document.getElementById('rent-vic-chart');
+  if (!wrap || !history?.length) return;
+  const W = 880, H = 250, L = 58, R = 108, T = 22, B = 34;
+  const maxV = Math.max(...history.map((r) => r.metro_melbourne || 0), 650) * 1.1;
+  const minV = 100;
+  const x = (i) => L + (i / Math.max(1, history.length - 1)) * (W - L - R);
+  const y = (v) => T + (1 - (v - minV) / (maxV - minV)) * (H - T - B);
+
+  const ticks = [150, 300, 450, 600, 700].filter((t) => t <= maxV);
+  let out = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="26-year Victorian moving annual median rent: Metro Melbourne versus Regional Victoria 2000 to 2026">`;
+  for (const t of ticks) {
+    out += `<line x1="${L}" x2="${W - R}" y1="${y(t).toFixed(1)}" y2="${y(t).toFixed(1)}" stroke="var(--rule)" stroke-dasharray="2 3"/>`;
+    out += `<text x="${L - 8}" y="${(y(t) + 3.5).toFixed(1)}" text-anchor="end" font-family="var(--font-meta)" font-size="10" fill="var(--ink-muted)">A$${t}</text>`;
+  }
+
+  // Highlight post-2021 surge window
+  const idx21 = history.findIndex((r) => r.quarter.includes('2021'));
+  if (idx21 >= 0) {
+    out += `<rect x="${x(idx21).toFixed(1)}" y="${T}" width="${(W - R - x(idx21)).toFixed(1)}" height="${(H - T - B).toFixed(1)}" fill="var(--bad)" fill-opacity="0.06"/>`;
+    out += `<text x="${(x(idx21) + 6).toFixed(1)}" y="${T + 13}" font-family="var(--font-meta)" font-size="9.5" font-weight="600" fill="var(--bad)">2021–2026 SURGE</text>`;
+  }
+
+  const ptsMetro = history.map((r, i) => `${x(i).toFixed(1)},${y(r.metro_melbourne).toFixed(1)}`).join(' ');
+  const ptsReg = history
+    .map((r, i) => (r.regional_vic != null ? `${x(i).toFixed(1)},${y(r.regional_vic).toFixed(1)}` : null))
+    .filter(Boolean)
+    .join(' ');
+
+  out += `<polyline fill="none" stroke="var(--pillar-housing)" stroke-width="2.4" points="${ptsMetro}"/>`;
+  if (ptsReg) out += `<polyline fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 3" points="${ptsReg}"/>`;
+
+  const last = history[history.length - 1];
+  const lx = x(history.length - 1);
+  out += `<circle cx="${lx.toFixed(1)}" cy="${y(last.metro_melbourne).toFixed(1)}" r="4" fill="var(--pillar-housing)"/>`;
+  out += `<text x="${(lx + 8).toFixed(1)}" y="${(y(last.metro_melbourne) + 4).toFixed(1)}" font-family="var(--font-meta)" font-size="10.5" font-weight="700" fill="var(--pillar-housing)">Melb A$${last.metro_melbourne}/wk</text>`;
+  if (last.regional_vic != null) {
+    out += `<circle cx="${lx.toFixed(1)}" cy="${y(last.regional_vic).toFixed(1)}" r="3.5" fill="var(--accent)"/>`;
+    out += `<text x="${(lx + 8).toFixed(1)}" y="${(y(last.regional_vic) + 4).toFixed(1)}" font-family="var(--font-meta)" font-size="10.5" font-weight="700" fill="var(--accent)">Reg A$${last.regional_vic}/wk</text>`;
+  }
+
+  // X-axis milestone years
+  const milestoneYrs = ['2000', '2005', '2010', '2015', '2021', '2026'];
+  for (const yr of milestoneYrs) {
+    const idx = history.findIndex((r) => r.quarter.includes(yr));
+    if (idx >= 0) {
+      out += `<text x="${x(idx).toFixed(1)}" y="${H - 10}" text-anchor="middle" font-family="var(--font-meta)" font-size="10" fill="var(--ink-muted)">${yr}</text>`;
+    }
+  }
+  out += '</svg>';
+  wrap.innerHTML = out;
+}
+
+function renderRentHeader() {
+  const thead = document.getElementById('rent-thead');
+  if (!thead) return;
+  const spec = RENT_VIEWS[state.rentView];
+  thead.innerHTML = `<tr>${spec.cols
+    .map((c) => {
+      const active = state.rentSort.sortKey === c.key;
+      const arrow = active ? (state.rentSort.sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+      return `<th class="${c.num ? 'num ' : ''}is-sortable" data-rsort="${esc(c.key)}" data-default-dir="${c.defaultDir || 'desc'}" data-tip="${esc(c.tip)}" tabindex="0">${esc(c.label)}${arrow}</th>`;
+    })
+    .join('')}</tr>`;
+  thead.querySelectorAll('th[data-rsort]').forEach((th) => {
+    th.addEventListener('click', () => {
+      const k = th.dataset.rsort;
+      if (state.rentSort.sortKey === k) {
+        state.rentSort.sortDir = state.rentSort.sortDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        state.rentSort.sortKey = k;
+        state.rentSort.sortDir = th.dataset.defaultDir || 'desc';
+      }
+      renderRentHeader();
+      renderRentTable();
+    });
+  });
+}
+
+function renderRentTable() {
+  if (!rent) return;
+  const spec = RENT_VIEWS[state.rentView];
+  let rows =
+    state.rentView === 'vic_suburbs'
+      ? rent.vic_suburbs || []
+      : state.rentView === 'nsw_disputes'
+      ? (rent.nsw_postcodes || []).filter((r) => r.agent_claim_pct != null)
+      : rent.nsw_postcodes || [];
+
+  const q = state.rentSearch.trim().toLowerCase();
+  if (q) {
+    rows = rows.filter((r) =>
+      `${r.postcode || ''} ${r.suburb || ''} ${r.region || ''}`.toLowerCase().includes(q)
+    );
+  }
+  const sorted = sortBy(rows, state.rentSort.sortKey, state.rentSort.sortDir);
+  const unit = state.rentView === 'vic_suburbs' ? 'Victorian suburbs' : 'NSW postcodes';
+  setText('rent-count', `${fmtInt(sorted.length)} ${unit}`);
+  const tbody = document.getElementById('rent-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = sorted
+    .slice(0, 150)
+    .map(
+      (r) => `<tr>${spec.cols
+        .map((c) => {
+          const dyn = c.cellClass ? c.cellClass(r) : '';
+          const cls = [c.num ? 'num' : '', dyn].filter(Boolean).join(' ');
+          return `<td${cls ? ` class="${cls}"` : ''}>${c.render(r)}</td>`;
+        })
+        .join('')}</tr>`
+    )
+    .join('');
+}
 
 function renderAccordSvg(monthly, targetMonthly) {
   const el = document.getElementById('housing-accord-svg');
@@ -198,6 +465,23 @@ function renderMajor() {
 async function boot() {
   initTabs(document);
   renderCouncilsHeader();
+  renderRentHeader();
+
+  document.querySelectorAll('[data-rview]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const next = btn.dataset.rview;
+      if (!RENT_VIEWS[next]) return;
+      state.rentView = next;
+      state.rentSort = { ...RENT_VIEWS[next].defaultSort };
+      document.querySelectorAll('[data-rview]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderRentHeader();
+      renderRentTable();
+    });
+  });
+  document.getElementById('rent-search')?.addEventListener('input', (e) => {
+    state.rentSearch = e.target.value;
+    renderRentTable();
+  });
 
   document.querySelectorAll('[data-hview-c]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -222,7 +506,13 @@ async function boot() {
   });
 
   try {
-    data = await fetchJson('aushousing/aushousing_index.json');
+    const [hRes, rRes] = await Promise.all([
+      fetchJson('aushousing/aushousing_index.json'),
+      fetchJson('aushousing/ausrent_index.json').catch(() => null),
+    ]);
+    data = hRes;
+    rent = rRes;
+
     const acc = data.abs_national?.accord_target;
     setText('housing-updated', fmtDate(data.built_at));
     if (acc) {
@@ -253,9 +543,27 @@ async function boot() {
       f2.innerHTML = `<strong>${esc(slowest.council)}</strong> averages <strong>${fmtInt(slowest.median_days)} days</strong> median DA determination (P90: ${fmtInt(slowest.p90_days)}d across ${fmtInt(slowest.da_count)} recent DAs).`;
     }
     const f3 = document.getElementById('housing-find-3');
-    if (f3 && biggestBacklog) {
+    if (f3 && rent?.summary) {
+      const rs = rent.summary;
+      f3.innerHTML = `NSW median signed rent hit <strong>A$${fmtInt(rs.nsw_median_2026)}/wk</strong> (<strong>+${fmtPct(rs.nsw_5y_pct, 0)} / +A$${fmtInt(rs.nsw_5y_aud)}/wk</strong> since 2021), while landlords claimed part or all of <strong>${fmtPct(rs.nsw_agent_claim_pct, 1)}</strong> of refunded bonds.`;
+    } else if (f3 && biggestBacklog) {
       f3.innerHTML = `<strong>${esc(biggestBacklog.council)}</strong> holds the largest live NSW queue with <strong>${fmtInt(biggestBacklog.backlog_dwellings)} pending dwellings</strong> across ${fmtInt(biggestBacklog.backlog_das)} open DAs.`;
     }
+
+    if (rent?.summary) {
+      const rs = rent.summary;
+      setText('kpi-r-nsw', `A$${fmtInt(rs.nsw_median_2026)}/wk`);
+      setText('kpi-r-nsw-sub', `+A$${fmtInt(rs.nsw_5y_aud)}/wk (+${fmtPct(rs.nsw_5y_pct, 1)}) vs 2021 · ${fmtInt(rs.nsw_leases_2026)} leases`);
+      setText('kpi-r-vic', rs.vic_metro_median_2026 ? `A$${fmtInt(rs.vic_metro_median_2026)}/wk` : '—');
+      setText('kpi-r-vic-sub', `Regional VIC: A$${fmtInt(rs.vic_regional_median_2026)}/wk (${rs.vic_latest_quarter})`);
+      setText('kpi-r-claim', fmtPct(rs.nsw_agent_claim_pct, 1));
+      setText('kpi-r-claim-sub', `${fmtPct(rs.nsw_agent_full_pct, 1)} taken in full · ${fmtInt(rs.nsw_refunds_2026)} Q1–Q3 refunds`);
+      setText('kpi-r-stay', `${fmtDec(rs.nsw_median_months, 1)} mos`);
+      setText('kpi-r-stay-sub', `Median tenancy duration before bond refund (NSW 2026)`);
+      renderVicRentChart(rent.vic_history || []);
+      renderRentTable();
+    }
+
     renderStates();
     renderCouncils();
     renderMajor();
