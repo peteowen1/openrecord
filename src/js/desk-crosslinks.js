@@ -831,6 +831,75 @@ function renderNatSchools() {
 /* ── 8. 5-PILLAR SEIFA WELL-BEING INEQUALITY ATLAS ── */
 let atlasData = null;
 
+/* ── 9. NSW BOCSAR & VIC CSA FAMILY VIOLENCE × DISADVANTAGE & WELFARE ── */
+let safetyData = null;
+const safetyState = {
+  jurisdiction: 'nsw', // 'nsw' | 'vic'
+  search: '',
+  sortKey: 'rate',
+  sortDir: 'desc',
+};
+
+function renderSafety() {
+  const tbody = document.getElementById('cl-fv-tbody');
+  const thead = document.getElementById('cl-fv-thead');
+  if (!tbody || !thead || !safetyData) return;
+  const isNsw = safetyState.jurisdiction === 'nsw';
+  const raw = isNsw ? (safetyData.nsw?.lgas || []) : (safetyData.vic?.lgas || []);
+  const q = safetyState.search.trim().toLowerCase();
+
+  const rows = raw
+    .filter((r) => (isNsw ? r.rate_2526 != null : r.rate_2026 != null))
+    .map((r) => ({
+      lga: r.lga,
+      pop: r.pop || 0,
+      decile: r.decile || 0,
+      rate: isNsw ? r.rate_2526 : r.rate_2026,
+      cnt: isNsw ? r.count_2526 : r.count_2026,
+      trendVal: isNsw ? (typeof r.trend_5y_pa === 'number' ? r.trend_5y_pa : -999) : (r.chg_4y_pct ?? -999),
+      trendLbl: isNsw
+        ? (typeof r.trend_5y_pa === 'number' ? `${r.trend_5y_pa >= 0 ? '+' : ''}${fmtDec(r.trend_5y_pa, 1)}%/yr` : String(r.trend_5y_pa || 'Stable'))
+        : (r.chg_4y_pct != null ? `${r.chg_4y_pct >= 0 ? '+' : ''}${fmtDec(r.chg_4y_pct, 1)}%` : '—'),
+      cra_pct: r.cra_pct ?? -1,
+      js_pct: r.js_pct ?? -1,
+      extraVal: isNsw ? (r.ratio_nsw ?? 0) : (r.child_afm_2026 ?? 0),
+      extraLbl: isNsw ? `${fmtDec(r.ratio_nsw || 0, 2)}× NSW` : `${fmtInt(r.child_afm_2026 || 0)} kids`,
+      pok_pc: r.pok_pc,
+    }))
+    .filter((r) => !q || r.lga.toLowerCase().includes(q));
+
+  thead.innerHTML = `<tr>
+    <th data-sort="lga" data-default-dir="asc">Council (LGA)</th>
+    <th class="num" data-sort="decile" data-default-dir="asc">SEIFA</th>
+    <th class="num" data-sort="rate">${isNsw ? 'DV Assault / 100k' : 'Family Inc / 100k'}</th>
+    <th class="num" data-sort="cnt">Incidents (FY26)</th>
+    <th class="num" data-sort="trendVal">${isNsw ? '5-Yr Trend (p.a.)' : '4-Yr Change'}</th>
+    <th class="num" data-sort="cra_pct">Rent Assist %</th>
+    <th class="num" data-sort="extraVal">${isNsw ? 'Ratio to NSW' : 'Children 0–17'}</th>
+  </tr>`;
+  const tbl = document.getElementById('cl-fv-table');
+  if (tbl) bindSortHeaders(tbl, safetyState, () => renderSafety());
+
+  const sorted = sortBy(rows, safetyState.sortKey, safetyState.sortDir);
+  setText('cl-fv-count', `${fmtInt(sorted.length)} ${isNsw ? 'NSW' : 'VIC'} councils`);
+
+  tbody.innerHTML = sorted
+    .map((r) => {
+      const rateHot = isNsw ? r.rate >= 900 : r.rate >= 2400;
+      const trendHot = isNsw ? r.trendVal >= 8 : r.trendVal >= 20;
+      return `<tr>
+        <td><span class="cell-primary">${esc(r.lga)}</span><span class="cell-sub">Pop ${fmtInt(r.pop)}${r.pok_pc != null ? ` · Pokies ${fmtAud(r.pok_pc)}/res` : ''}</span></td>
+        <td class="num cell-mono">${r.decile ? `D${r.decile}` : '—'}</td>
+        <td class="num cell-mono" style="${rateHot ? 'color:var(--bad);font-weight:700' : ''}"><strong>${fmtDec(r.rate, 1)}</strong></td>
+        <td class="num cell-mono">${fmtInt(r.cnt)}</td>
+        <td class="num cell-mono" style="${trendHot ? 'color:var(--bad);font-weight:700' : ''}">${esc(r.trendLbl)}</td>
+        <td class="num cell-mono">${r.cra_pct >= 0 ? `${fmtDec(r.cra_pct, 1)}%` : '—'}</td>
+        <td class="num cell-mono">${esc(r.extraLbl)}</td>
+      </tr>`;
+    })
+    .join('');
+}
+
 function renderAtlas() {
   const tbody = document.getElementById('cl-ineq-tbody');
   if (!tbody || !atlasData?.deciles) return;
@@ -898,14 +967,45 @@ async function bootExtraCrosslinks() {
   const nsTbl = document.getElementById('cl-ns-table');
   if (nsTbl) bindSortHeaders(nsTbl, natSchState, () => renderNatSchools());
 
-  const [sq, ns, at] = await Promise.all([
+  document.querySelectorAll('[data-fv-state]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      safetyState.jurisdiction = btn.dataset.fvState;
+      safetyState.sortKey = 'rate';
+      safetyState.sortDir = 'desc';
+      document.querySelectorAll('[data-fv-state]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderSafety();
+    });
+  });
+  document.getElementById('cl-fv-search')?.addEventListener('input', (e) => {
+    safetyState.search = e.target.value;
+    renderSafety();
+  });
+
+  const [sq, ns, at, fv] = await Promise.all([
     fetchJson('aushealth/council_squeeze_index.json').catch(() => null),
     fetchJson('ausenv/national_schools_2026.json').catch(() => null),
     fetchJson('aushealth/wellbeing_inequality_atlas.json').catch(() => null),
+    fetchJson('aushealth/family_violence_jun2026.json').catch(() => null),
   ]);
   squeezeData = sq;
   natSchData = ns;
   atlasData = at;
+  safetyData = fv;
+
+  if (fv?.nsw?.total && fv?.vic?.total && fv?.correlations) {
+    const nt = fv.nsw.total;
+    const vt = fv.vic.total;
+    const c = fv.correlations;
+    setText('kpi-fv-nsw', fmtInt(nt.count_2526));
+    setText('kpi-fv-nsw-sub', `NSW BOCSAR DV assaults (+${nt.chg_10y_pct}% in 10 yrs · ${nt.rate_2526}/100k)`);
+    setText('kpi-fv-vic', fmtInt(vt.count_2026));
+    setText('kpi-fv-vic-sub', `VIC CSA police family incidents (+${vt.chg_4y_pct}% in 4 yrs · ${fmtInt(vt.child_afm_2026)} kids 0–17)`);
+    setText('kpi-fv-rho', `ρ = ${c.vic_seifa_rho} / ${c.nsw_seifa_rho}`);
+    setText('kpi-fv-rho-sub', `VIC & NSW correlation with ABS SEIFA disadvantage`);
+    setText('kpi-fv-dss', `ρ = +${c.nsw_js_rho} / +${c.vic_cra_rho}`);
+    setText('kpi-fv-dss-sub', `NSW JobSeeker % & VIC Rent Assistance % overlap`);
+    renderSafety();
+  }
 
   if (at?.summary) {
     const s = at.summary;

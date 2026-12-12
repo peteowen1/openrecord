@@ -130,7 +130,7 @@ code {
   border-bottom: 1px solid var(--rule-strong);
   position: sticky;
   top: 0;
-  z-index: 600;
+  z-index: 1200;
 }
 .mast-top {
   max-inline-size: var(--container-w);
@@ -2184,6 +2184,9 @@ input.ql-range[type="range"]:focus-visible { outline: 2px solid var(--accent); o
   flex: 1 1 320px;
 }
 .env-leaflet-host {
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
   height: 560px;
   min-height: 420px;
   line-height: 1.4;

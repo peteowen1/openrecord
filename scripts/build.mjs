@@ -22,6 +22,7 @@ const NAV_GROUPS = [
     activeKeys: ['dispatches'],
     items: [
       { label: 'All Dispatches & Investigations', sub: 'Original Australian data journalism & maps', href: '/dispatches/', dot: 'var(--accent)' },
+      { label: '141k Family Violence Reports × Poverty (Jun 2026)', sub: 'NSW BOCSAR (38.8k) & VIC CSA (102.7k) × SEIFA (ρ = −0.81)', href: '/dispatches/australia-family-violence-disadvantage-2026/', dot: 'var(--pillar-crosslinks)' },
       { label: '1.44M on Rent Assistance & 926k JobSeeker (Sep 2026)', sub: 'DSS hardship × VIC pokies (ρ = +0.53) & 150 federal seats', href: '/dispatches/dss-welfare-rent-assistance-pokies-sep2026/', dot: 'var(--pillar-cost)' },
       { label: 'Australia’s 5-Pillar Well-Being Inequality Atlas', sub: 'ABS SEIFA 2021 × bonds (2×), pokies (3×), NDIS & Medicare', href: '/dispatches/australia-wellbeing-inequality-atlas-seifa/', dot: 'var(--pillar-crosslinks)' },
       { label: '15,484 Collapsed Builders Since 2021 (ASIC Dec 2026)', sub: '1 in 4 corporate failures is construction vs 31.6k/yr housing gap', href: '/dispatches/asic-construction-insolvencies-housing/', dot: 'var(--pillar-housing)' },
@@ -101,7 +102,8 @@ const NAV_GROUPS = [
       { label: 'Australian Charities Explorer (ACNC 2024)', sub: '54,233 charities: A$14.2B donations, overseas aid & KMP pay', href: '/impact/#charities', dot: 'var(--pillar-impact)' },
       { label: 'DFAT Aid Projects Explorer (IATI XML)', sub: '989 active FY 2024–25 aid projects scored by QLAR tier & contractors', href: '/impact/#aid-projects', dot: 'var(--pillar-impact)' },
       { label: 'Australian Aid vs Health (A$/QLAR)', sub: 'Interactive DFAT reallocation & moral-weight calculator', href: '/dispatches/australia-aid-vs-health-qlar/', dot: 'var(--pillar-impact)' },
-      { label: 'Cross-Dataset Investigations Hub', sub: 'All 8 live Australian public-data cross-joins', href: '/crosslinks/', dot: 'var(--pillar-crosslinks)' },
+      { label: 'Cross-Dataset Investigations Hub', sub: 'All 9 live Australian public-data cross-joins', href: '/crosslinks/', dot: 'var(--pillar-crosslinks)' },
+      { label: 'Family Violence × Disadvantage (NSW & VIC)', sub: '198 councils: BOCSAR DV assaults & VIC CSA × SEIFA (ρ = −0.81)', href: '/crosslinks/#safety', dot: 'var(--pillar-crosslinks)' },
       { label: '5-Pillar SEIFA Well-Being Inequality Atlas', sub: 'Decile 1–10 curves: bonds, pokies, NDIS, Medicare & air deaths', href: '/crosslinks/#inequality', dot: 'var(--pillar-crosslinks)' },
       { label: 'Council Squeeze Index (409 LGAs)', sub: 'Medicare Bulk Billing × NDIS × Victoria Pokies cross-join', href: '/crosslinks/#squeeze', dot: 'var(--pillar-crosslinks)' },
     ],
@@ -191,7 +193,7 @@ function renderPage({ title, description, canonicalPath, navKey, body, script = 
   <link rel="preload" href="/fonts/source-serif-4-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/libre-franklin-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles/fonts.css">
-  <link rel="stylesheet" href="/styles/almanac.css?v=29">
+  <link rel="stylesheet" href="/styles/almanac.css?v=30">
   ${extraHead}
   <script>
     (function () {
@@ -287,8 +289,8 @@ ${body}
   </footer>
 
   ${extraBodyEnd}
-  <script type="module" src="/js/core.js?v=29"></script>
-  ${script ? `<script type="module" src="/js/${script}?v=29"></script>` : ''}
+  <script type="module" src="/js/core.js?v=30"></script>
+  ${script ? `<script type="module" src="/js/${script}?v=30"></script>` : ''}
 </body>
 </html>
 `;
@@ -465,10 +467,20 @@ const HOME_BODY = `
 
       <div class="section-rule-head">
         <h2>Original Data Dispatches</h2>
-        <a href="/dispatches/" style="color:var(--ink);font-weight:600;text-decoration:none;">All 20 Investigations &rarr;</a>
+        <a href="/dispatches/" style="color:var(--ink);font-weight:600;text-decoration:none;">All 21 Investigations &rarr;</a>
       </div>
 
       <section class="desk-trio dispatch-front-trio" aria-label="Featured Open Record Dispatches">
+        <article class="desk-col">
+          <a href="/dispatches/australia-family-violence-disadvantage-2026/" class="plate-wrap" aria-label="Read The Steepest Gradient in Australia: 141,000 Domestic & Family Violence Reports">
+            <img class="plate-img" src="/assets/desk-crosslinks.jpg?v=2" alt="Woodcut editorial illustration of cross-linked public datasets" loading="lazy">
+          </a>
+          <span class="kicker" style="color:var(--pillar-crosslinks)">Dispatch 21 · NSW BOCSAR &amp; VIC CSA (Jun 2026) × SEIFA</span>
+          <h3><a href="/dispatches/australia-family-violence-disadvantage-2026/">141k Domestic &amp; Family Violence Reports Track Disadvantage Almost One-for-One (ρ = −0.81)</a></h3>
+          <p>NSW DV assaults hit a 10-year record (38,844, +35%) while Victoria logged 102,653 police family incidents (8,643 children 0–17) — tracking SEIFA &amp; DSS hardship closer than any other metric.</p>
+          <div class="desk-foot"><span>8 min read · 198 councils</span><strong>Read dispatch &rarr;</strong></div>
+        </article>
+
         <article class="desk-col">
           <a href="/dispatches/dss-welfare-rent-assistance-pokies-sep2026/" class="plate-wrap" aria-label="Read 1.44 Million on Rent Assistance, 926k on JobSeeker">
             <img class="plate-img" src="/assets/desk-cost.jpg?v=2" alt="Woodcut editorial illustration of bank vaults, power pylons, and household cost scales" loading="lazy">
@@ -481,27 +493,18 @@ const HOME_BODY = `
 
         <article class="desk-col">
           <a href="/dispatches/australia-wellbeing-inequality-atlas-seifa/" class="plate-wrap" aria-label="Read Australia's Five-Pillar Well-Being Inequality Atlas">
-            <img class="plate-img" src="/assets/desk-crosslinks.jpg?v=2" alt="Woodcut editorial illustration of cross-linked public datasets" loading="lazy">
+            <img class="plate-img" src="/assets/desk-housing.jpg?v=2" alt="Woodcut editorial illustration of a tower crane lifting houses over planning files" loading="lazy">
           </a>
           <span class="kicker" style="color:var(--pillar-crosslinks)">Dispatch 19 · ABS SEIFA 2021 × 5 Well-Being Registers</span>
           <h3><a href="/dispatches/australia-wellbeing-inequality-atlas-seifa/">Australia’s 5-Pillar Well-Being Inequality Atlas: Bonds (2×), Pokies (3×), NDIS &amp; Medicare</a></h3>
           <p>Merging ABS disadvantage deciles across five live registers exposes a 53% vs 26% bond-claim penalty, A$890 vs A$291/resident pokies drain, and an NDIS Inverse Care Law.</p>
           <div class="desk-foot"><span>7 min read · 519 councils</span><strong>Read dispatch &rarr;</strong></div>
         </article>
-
-        <article class="desk-col">
-          <a href="/dispatches/asic-construction-insolvencies-housing/" class="plate-wrap" aria-label="Read 15,484 Collapsed Builders Since 2021">
-            <img class="plate-img" src="/assets/desk-housing.jpg?v=2" alt="Woodcut editorial illustration of a tower crane lifting houses over planning files" loading="lazy">
-          </a>
-          <span class="kicker" style="color:var(--pillar-housing)">Dispatch 18 · ASIC Insolvencies (Dec 2026) × Housing</span>
-          <h3><a href="/dispatches/asic-construction-insolvencies-housing/">15,484 Collapsed Builders Since 2021: Inside ASIC’s Dec 2026 Insolvency Wave</a></h3>
-          <p>1 in every 4 Australian corporate failures is a construction firm right as approvals sit 31,605 homes short of target — plus a forensic audit of the Aug 2026 spike.</p>
-          <div class="desk-foot"><span>5 min read · Dec 2026 ASIC</span><strong>Read dispatch &rarr;</strong></div>
-        </article>
       </section>
 
       <div class="note-strip" style="margin-top:-0.4rem;margin-bottom:2.1rem;display:flex;flex-wrap:wrap;gap:0.55rem 1.4rem;align-items:center;">
         <strong>More Dispatches:</strong>
+        <a href="/dispatches/asic-construction-insolvencies-housing/">18 · 15,484 Collapsed Builders</a>
         <a href="/dispatches/australia-schools-pollution-segregation-2026/">17 · 245k Kids Near Polluters</a>
         <a href="/dispatches/pbs-drug-spending-qlar-fy26/">16 · A$14.17B PBS Drug Bill</a>
         <a href="/dispatches/council-squeeze-two-speed-australia/">15 · 409-Council Squeeze</a>
@@ -3580,6 +3583,145 @@ function renderDispatchEmbed(kind, id) {
     </figure>`;
   }
 
+  if (kind === 'chart' && id === 'family-violence-trends') {
+    const nsw = [
+      { y: '17', v: 28755 }, { y: '18', v: 28727 }, { y: '19', v: 30566 }, { y: '20', v: 31888 }, { y: '21', v: 32953 },
+      { y: '22', v: 31981 }, { y: '23', v: 35087 }, { y: '24', v: 37634 }, { y: '25', v: 38345 }, { y: '26', v: 38844 },
+    ];
+    const vic = [
+      { y: '2022', v: 90536, k: 7506 }, { y: '2023', v: 93107, k: 8497 }, { y: '2024', v: 98806, k: 8962 },
+      { y: '2025', v: 106338, k: 8965 }, { y: '2026', v: 102653, k: 8643 },
+    ];
+    const W = 960, H = 300;
+    const p1L = 62, p1R = 455, p2L = 538, p2R = 930, top = 54, bot = 252;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Separate state trend panels for NSW BOCSAR domestic violence criminal assaults (2017 to 2026) and Victoria CSA police-attended family incidents (2022 to 2026)">`;
+    // Panel 1: NSW BOCSAR
+    svg += `<text x="${p1L}" y="22" font-family="var(--font-serif)" font-size="13.5" font-weight="700" fill="var(--ink)">NSW · Recorded Criminal DV Assaults (BOCSAR)</text>`;
+    svg += `<text x="${p1L}" y="38" font-family="var(--font-meta)" font-size="10" fill="#96281B" font-weight="700">+35.1% in 10 yrs (28,755 → 38,844) · +5.0%/yr 5-yr trend</text>`;
+    for (const t of [0, 15000, 30000, 45000]) {
+      const yy = bot - (t / 45000) * (bot - top);
+      svg += `<line x1="${p1L}" y1="${yy.toFixed(1)}" x2="${p1R}" y2="${yy.toFixed(1)}" stroke="var(--rule)" stroke-dasharray="${t === 0 ? 'none' : '2 3'}"/>`;
+      svg += `<text x="${p1L - 8}" y="${(yy + 3.5).toFixed(1)}" text-anchor="end" font-family="var(--font-meta)" font-size="9.5" fill="var(--ink-muted)">${t ? (t / 1000) + 'k' : '0'}</text>`;
+    }
+    const bw1 = (p1R - p1L) / nsw.length;
+    nsw.forEach((d, i) => {
+      const x = p1L + i * bw1 + 6;
+      const w = bw1 - 12;
+      const h = (d.v / 45000) * (bot - top);
+      const y = bot - h;
+      const isLast = i === nsw.length - 1;
+      svg += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${isLast ? '#96281B' : '#B86B5E'}" fill-opacity="${isLast ? '0.95' : '0.78'}"/>`;
+      svg += `<text x="${(x + w / 2).toFixed(1)}" y="${bot + 16}" text-anchor="middle" font-family="var(--font-meta)" font-size="9.5" font-weight="${isLast ? '700' : '400'}" fill="${isLast ? '#96281B' : 'var(--ink-muted)'}">FY${d.y}</text>`;
+      if (i === 0 || isLast) {
+        svg += `<text x="${(x + w / 2).toFixed(1)}" y="${(y - 5).toFixed(1)}" text-anchor="middle" font-family="var(--font-meta)" font-size="9.5" font-weight="700" fill="${isLast ? '#96281B' : 'var(--ink)'}">${(d.v / 1000).toFixed(1)}k</text>`;
+      }
+    });
+
+    // Divider
+    svg += `<line x1="490" y1="16" x2="490" y2="${H - 14}" stroke="var(--rule)" stroke-dasharray="3 3"/>`;
+
+    // Panel 2: VIC CSA
+    svg += `<text x="${p2L}" y="22" font-family="var(--font-serif)" font-size="13.5" font-weight="700" fill="var(--ink)">Victoria · Police Family Incidents (CSA)</text>`;
+    svg += `<text x="${p2L}" y="38" font-family="var(--font-meta)" font-size="10" fill="#1F4E79" font-weight="700">+13.4% in 4 yrs (90.5k → 102.7k) · 8,643 children 0–17 in 2026</text>`;
+    for (const t of [0, 40000, 80000, 120000]) {
+      const yy = bot - (t / 120000) * (bot - top);
+      svg += `<line x1="${p2L}" y1="${yy.toFixed(1)}" x2="${p2R}" y2="${yy.toFixed(1)}" stroke="var(--rule)" stroke-dasharray="${t === 0 ? 'none' : '2 3'}"/>`;
+      svg += `<text x="${p2L - 8}" y="${(yy + 3.5).toFixed(1)}" text-anchor="end" font-family="var(--font-meta)" font-size="9.5" fill="var(--ink-muted)">${t ? (t / 1000) + 'k' : '0'}</text>`;
+    }
+    const bw2 = (p2R - p2L) / vic.length;
+    vic.forEach((d, i) => {
+      const x = p2L + i * bw2 + 14;
+      const w = bw2 - 28;
+      const h = (d.v / 120000) * (bot - top);
+      const y = bot - h;
+      const isPeak = d.y === '2025';
+      const isLast = d.y === '2026';
+      svg += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${isLast ? '#1F4E79' : isPeak ? '#96281B' : '#587899'}" fill-opacity="0.88"/>`;
+      svg += `<text x="${(x + w / 2).toFixed(1)}" y="${bot + 16}" text-anchor="middle" font-family="var(--font-meta)" font-size="9.5" font-weight="${isLast ? '700' : '400'}" fill="var(--ink-muted)">YE Jun ${d.y.slice(2)}</text>`;
+      svg += `<text x="${(x + w / 2).toFixed(1)}" y="${(y - 5).toFixed(1)}" text-anchor="middle" font-family="var(--font-meta)" font-size="9.5" font-weight="700" fill="${isPeak ? '#96281B' : '#1F4E79'}">${(d.v / 1000).toFixed(1)}k</text>`;
+    });
+    svg += `<text x="${p1L}" y="${H - 8}" font-family="var(--font-meta)" font-size="9.2" fill="var(--ink-muted)">Note: Different legal definitions &amp; y-axes — NSW counts criminal assaults; VIC counts all police family callouts.</text>`;
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">Separate Scales, Same Decade-Long Climb: NSW Criminal DV Assaults vs Victoria Police Family Incidents</h3>
+        <p class="figure-sub">NSW hit a 10-year record of 38,844 domestic-violence assaults in FY 2025–26, while Victoria eased 3.5% off FY25’s peak to 102,653 police-attended incidents (75.3% female AFMs; 8,643 children 0–17).</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Source: NSW Bureau of Crime Statistics and Research &amp; Crime Statistics Agency Victoria (YE June 2026)</span><span><a href="/crosslinks/#safety">Inspect all 198 councils &rarr;</a></span></div>
+    </figure>`;
+  }
+
+  if (kind === 'chart' && id === 'family-violence-seifa') {
+    const nswDec = [
+      { d: 'D1', v: 1223.0 }, { d: 'D2', v: 768.2 }, { d: 'D3', v: 817.9 }, { d: 'D4', v: 706.4 }, { d: 'D5', v: 630.0 },
+      { d: 'D6', v: 544.8 }, { d: 'D7', v: 504.1 }, { d: 'D8', v: 362.2 }, { d: 'D9', v: 315.1 }, { d: 'D10', v: 188.5 },
+    ];
+    const vicDec = [
+      { d: 'D2', v: 1714.5 }, { d: 'D3', v: 2574.4 }, { d: 'D4', v: 2566.8 }, { d: 'D5', v: 2499.6 }, { d: 'D6', v: 2044.8 },
+      { d: 'D7', v: 1862.8 }, { d: 'D8', v: 1140.5 }, { d: 'D9', v: 1056.3 }, { d: 'D10', v: 793.2 },
+    ];
+    const W = 960, H = 310;
+    const p1L = 60, p1R = 456, p2L = 540, p2R = 934, top = 56, bot = 256;
+    const barCol = (lbl) => (['D1', 'D2', 'D3'].includes(lbl) ? '#96281B' : ['D4', 'D5'].includes(lbl) ? '#C85A32' : ['D6', 'D7'].includes(lbl) ? '#D9A441' : ['D8', 'D9'].includes(lbl) ? '#586B85' : '#1F6B4E');
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Median council domestic and family violence rates across ABS SEIFA 2021 disadvantage deciles in NSW and Victoria">`;
+    // NSW panel
+    svg += `<text x="${p1L}" y="22" font-family="var(--font-serif)" font-size="13.5" font-weight="700" fill="var(--ink)">NSW Median DV Assault Rate (/100k)</text>`;
+    svg += `<text x="${p1L}" y="38" font-family="var(--font-meta)" font-size="10" fill="#96281B" font-weight="700">119 LGAs · SEIFA ρ = −0.735 · JobSeeker ρ = +0.778</text>`;
+    for (const t of [0, 400, 800, 1200]) {
+      const yy = bot - (t / 1350) * (bot - top);
+      svg += `<line x1="${p1L}" y1="${yy.toFixed(1)}" x2="${p1R}" y2="${yy.toFixed(1)}" stroke="var(--rule)" stroke-dasharray="${t === 0 ? 'none' : '2 3'}"/>`;
+      svg += `<text x="${p1L - 8}" y="${(yy + 3.5).toFixed(1)}" text-anchor="end" font-family="var(--font-meta)" font-size="9.5" fill="var(--ink-muted)">${t}</text>`;
+    }
+    const bw1 = (p1R - p1L) / nswDec.length;
+    nswDec.forEach((d, i) => {
+      const x = p1L + i * bw1 + 5;
+      const w = bw1 - 10;
+      const h = (d.v / 1350) * (bot - top);
+      const y = bot - h;
+      const c = barCol(d.d);
+      svg += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${c}" fill-opacity="0.9"/>`;
+      svg += `<text x="${(x + w / 2).toFixed(1)}" y="${bot + 16}" text-anchor="middle" font-family="var(--font-meta)" font-size="9.5" font-weight="600" fill="var(--ink-muted)">${d.d}</text>`;
+      if (i === 0 || i === 2 || i === 9) {
+        svg += `<text x="${(x + w / 2).toFixed(1)}" y="${(y - 5).toFixed(1)}" text-anchor="middle" font-family="var(--font-meta)" font-size="9.5" font-weight="700" fill="${c}">${Math.round(d.v)}</text>`;
+      }
+    });
+
+    svg += `<line x1="490" y1="16" x2="490" y2="${H - 14}" stroke="var(--rule)" stroke-dasharray="3 3"/>`;
+
+    // VIC panel
+    svg += `<text x="${p2L}" y="22" font-family="var(--font-serif)" font-size="13.5" font-weight="700" fill="var(--ink)">Victoria Median Family Incident Rate (/100k)</text>`;
+    svg += `<text x="${p2L}" y="38" font-family="var(--font-meta)" font-size="10" fill="#96281B" font-weight="700">79 LGAs · SEIFA ρ = −0.812 · CRA ρ = +0.730 (no VIC D1 LGA)</text>`;
+    for (const t of [0, 1000, 2000, 3000]) {
+      const yy = bot - (t / 3000) * (bot - top);
+      svg += `<line x1="${p2L}" y1="${yy.toFixed(1)}" x2="${p2R}" y2="${yy.toFixed(1)}" stroke="var(--rule)" stroke-dasharray="${t === 0 ? 'none' : '2 3'}"/>`;
+      svg += `<text x="${p2L - 8}" y="${(yy + 3.5).toFixed(1)}" text-anchor="end" font-family="var(--font-meta)" font-size="9.5" fill="var(--ink-muted)">${t.toLocaleString('en-AU')}</text>`;
+    }
+    const bw2 = (p2R - p2L) / vicDec.length;
+    vicDec.forEach((d, i) => {
+      const x = p2L + i * bw2 + 6;
+      const w = bw2 - 12;
+      const h = (d.v / 3000) * (bot - top);
+      const y = bot - h;
+      const c = barCol(d.d);
+      svg += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${c}" fill-opacity="0.9"/>`;
+      svg += `<text x="${(x + w / 2).toFixed(1)}" y="${bot + 16}" text-anchor="middle" font-family="var(--font-meta)" font-size="9.5" font-weight="600" fill="var(--ink-muted)">${d.d}</text>`;
+      if (i === 0 || i === 1 || i === 8) {
+        svg += `<text x="${(x + w / 2).toFixed(1)}" y="${(y - 5).toFixed(1)}" text-anchor="middle" font-family="var(--font-meta)" font-size="9.5" font-weight="700" fill="${c}">${Math.round(d.v).toLocaleString('en-AU')}</text>`;
+      }
+    });
+    svg += `<text x="${p1L}" y="${H - 8}" font-family="var(--font-meta)" font-size="9.2" fill="var(--ink-muted)">D1 = Most Disadvantaged → D10 = Most Advantaged. VIC has 0 national D1 LGAs; metro D2 sits below regional D3–D4 towns.</text>`;
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">The Steepest Socio-Economic Gradient on Open Record: Family Violence by ABS SEIFA Decile</h3>
+        <p class="figure-sub">Median LGA rate drops 6.5× from Decile 1 to Decile 10 in NSW (1,223 → 189/100k) and 3.2× from Decile 3 to Decile 10 in Victoria (2,574 → 793/100k).</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Source: ABS SEIFA 2021 × NSW BOCSAR &amp; VIC CSA (YE June 2026)</span><span><a href="/local/">Explore interactive Australia map &rarr;</a></span></div>
+    </figure>`;
+  }
+
   return '';
 }
 
@@ -3674,6 +3816,7 @@ function mdToHtml(md) {
 function buildDispatches() {
   if (!fs.existsSync(DISPATCHES_DIR)) return [];
   const preferredOrder = [
+    'australia-family-violence-disadvantage-2026.md',
     'dss-welfare-rent-assistance-pokies-sep2026.md',
     'australia-wellbeing-inequality-atlas-seifa.md',
     'asic-construction-insolvencies-housing.md',
@@ -3997,6 +4140,7 @@ const CROSSLINKS_BODY = `
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-squeeze" data-tab="squeeze">6. Council Squeeze (409 LGAs)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-schools-national" data-tab="schools-national">7. All-Australia Schools 2026 (619)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-inequality" data-tab="inequality">8. 5-Pillar SEIFA Inequality Atlas</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-safety" data-tab="safety">9. Family Violence × Disadvantage (198)</button>
       </div>
 
       <div id="cl-status" class="desk-status"></div>
@@ -4304,6 +4448,49 @@ const CROSSLINKS_BODY = `
               </tr>
             </thead>
             <tbody id="cl-ineq-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-safety" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>Methodological rule (NSW BOCSAR vs VIC CSA, Year Ending June 2026):</strong> NSW BOCSAR records <em>criminal domestic-violence-related assaults</em>, whereas Victoria CSA records <em>all police-attended family violence incidents</em> (including non-criminal interventions). Switch cleanly between states below — raw rates are never compared across borders. Read <a href="/dispatches/australia-family-violence-disadvantage-2026/">Dispatch 21 &rarr;</a> or <a href="/local/">click any council on the interactive map &rarr;</a>
+        </div>
+        <section class="stat-ledger" style="margin-top:0.85rem;margin-bottom:1.15rem;" aria-label="Family violence headline metrics">
+          <div class="stat-cell">
+            <div class="stat-k">NSW DV Assaults (FY26)</div>
+            <div class="stat-v is-bad" id="kpi-fv-nsw">—</div>
+            <div class="stat-sub" id="kpi-fv-nsw-sub">Loading NSW BOCSAR…</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">VIC Family Incidents (FY26)</div>
+            <div class="stat-v is-bad" id="kpi-fv-vic">—</div>
+            <div class="stat-sub" id="kpi-fv-vic-sub">Loading VIC CSA…</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">SEIFA Disadvantage Link</div>
+            <div class="stat-v is-bad" id="kpi-fv-rho">—</div>
+            <div class="stat-sub" id="kpi-fv-rho-sub">Steepest correlation on Open Record</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">DSS Hardship Overlap</div>
+            <div class="stat-v is-accent" id="kpi-fv-dss">—</div>
+            <div class="stat-sub" id="kpi-fv-dss-sub">JobSeeker &amp; Rent Assistance</div>
+          </div>
+        </section>
+        <div class="view-toggle-bar" role="group" aria-label="Jurisdiction toggle">
+          <span class="view-toggle-lbl">State Register:</span>
+          <button type="button" class="ctl-btn" data-fv-state="nsw" aria-pressed="true">NSW BOCSAR · DV Assaults (119 LGAs)</button>
+          <button type="button" class="ctl-btn" data-fv-state="vic" aria-pressed="false">VIC CSA · Family Incidents &amp; Kids (79 LGAs)</button>
+        </div>
+        <div class="controls-bar">
+          <input class="ctl-input" id="cl-fv-search" type="search" placeholder="Search NSW or Victoria council (e.g. Tamworth, Blacktown, Latrobe, East Gippsland)…">
+          <span class="ctl-count" id="cl-fv-count">Loading…</span>
+        </div>
+        <div class="table-wrap">
+          <table class="almanac-table" id="cl-fv-table">
+            <thead id="cl-fv-thead"></thead>
+            <tbody id="cl-fv-tbody"></tbody>
           </table>
         </div>
       </section>
@@ -4632,36 +4819,64 @@ const LOCAL_BODY = `
         </div>
         <div class="ql-wip-plate">
           <h1>My Local Record — Community Well-Being Lookup</h1>
-          <p class="ql-wip-byline"><strong>Unified Local Dossier</strong> &nbsp;·&nbsp; <span id="local-total-n">519</span> Australian Councils Merged Across 9 Official Registers</p>
+          <p class="ql-wip-byline"><strong>Unified Local Dossier &amp; Interactive Map</strong> &nbsp;·&nbsp; <span id="local-total-n">519</span> Australian Councils Merged Across 10 Official Registers</p>
           <hr class="ql-wip-rule">
-          <p class="ql-wip-dek">Type any Australian Local Government Area to inspect your community’s ABS SEIFA disadvantage rank, nearest public hospital ED wait, Medicare GP bulk billing, NDIS need &amp; utilisation, DSS Rent Assistance &amp; JobSeeker, exposed schools, local federal MP expenses, Victorian pokies, and NSW DA backlogs in one instant report card.</p>
+          <p class="ql-wip-dek">Click any council on the interactive Australia map — or search below — to inspect your community’s ABS SEIFA disadvantage rank, nearest public hospital ED wait, Medicare GP bulk billing, NDIS need &amp; utilisation, DSS Rent Assistance &amp; JobSeeker, NSW/VIC family violence, exposed schools, federal MP expenses, Victorian pokies, and NSW DA backlogs in one instant report card.</p>
           <hr class="ql-wip-rule">
           <div class="ql-wip-foot">
-            <span class="ql-wip-sources">Sources: ABS SEIFA · AIHW Hospitals &amp; Medicare · NDIA Sep 2026 · DSS Sep 2026 · ACARA × NPI · IPEA FY26 · VGCCC · NSW OnlineDA</span>
+            <span class="ql-wip-sources">Sources: ABS SEIFA · AIHW Hospitals &amp; Medicare · NDIA Sep 2026 · DSS Sep 2026 · NSW BOCSAR &amp; VIC CSA · ACARA × NPI · IPEA FY26 · VGCCC · NSW OnlineDA</span>
           </div>
         </div>
       </header>
 
       <div class="figure-block" style="padding:1rem 1.15rem;margin-bottom:1.15rem;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0.5rem;margin-bottom:0.65rem;">
+          <h2 class="figure-title" style="margin:0;">Interactive Australia Well-Being Map (514 Mapped Councils)</h2>
+          <span style="font-family:var(--font-meta);font-size:0.74rem;color:var(--ink-muted);">Click any council dot to load its 10-register Report Card below</span>
+        </div>
+        <div class="view-toggle-bar" style="margin-bottom:0.55rem;" role="group" aria-label="Map metric colour layer">
+          <span class="view-toggle-lbl">Colour by:</span>
+          <button type="button" class="ctl-btn" data-local-metric="seifa" aria-pressed="true">SEIFA Disadvantage</button>
+          <button type="button" class="ctl-btn" data-local-metric="cra" aria-pressed="false">Rent Assistance (%)</button>
+          <button type="button" class="ctl-btn" data-local-metric="bb" aria-pressed="false">GP Bulk Billing</button>
+          <button type="button" class="ctl-btn" data-local-metric="ndis_u" aria-pressed="false">NDIS Utilisation</button>
+          <button type="button" class="ctl-btn" data-local-metric="ed" aria-pressed="false">Hospital ED ≤4h</button>
+          <button type="button" class="ctl-btn" data-local-metric="fv" aria-pressed="false">Family Violence (NSW/VIC)</button>
+        </div>
+        <div class="view-toggle-bar" style="margin-bottom:0.65rem;" role="group" aria-label="Map region jump">
+          <span class="view-toggle-lbl">Zoom to:</span>
+          <button type="button" class="ctl-btn" data-local-zoom="all">Australia</button>
+          <button type="button" class="ctl-btn" data-local-zoom="nsw">Sydney / NSW</button>
+          <button type="button" class="ctl-btn" data-local-zoom="vic">Melbourne / VIC</button>
+          <button type="button" class="ctl-btn" data-local-zoom="qld">SE QLD</button>
+          <button type="button" class="ctl-btn" data-local-zoom="sa">Adelaide / SA</button>
+          <button type="button" class="ctl-btn" data-local-zoom="wa">Perth / WA</button>
+          <button type="button" class="ctl-btn" data-local-zoom="tas_nt">Tasmania</button>
+        </div>
+        <div class="env-map-wrap env-leaflet-host" id="local-council-map" style="height:410px;" aria-label="Interactive pan-and-zoom map of 514 Australian councils coloured by community well-being indicators"></div>
+        <div class="env-map-legend" id="local-map-legend" style="margin-top:0.55rem;"></div>
+      </div>
+
+      <div class="figure-block" style="padding:1rem 1.15rem;margin-bottom:1.15rem;">
         <div class="controls-bar" style="margin-bottom:0.65rem;">
-          <input class="ctl-input" id="local-search" type="search" placeholder="Type any Australian council (e.g. Brimbank, Blacktown, Whyalla, Mount Isa, Logan, Subiaco)…" style="max-width:560px;flex:1;" aria-label="Search Australian council">
+          <input class="ctl-input" id="local-search" type="search" placeholder="Type any Australian council or electorate (e.g. Latrobe, Brimbank, Blacktown, Tamworth, Whyalla, Mount Isa)…" style="max-width:580px;flex:1;" aria-label="Search Australian council">
         </div>
         <div id="local-matches" style="margin-bottom:0.55rem;"></div>
         <div class="view-toggle-bar" style="margin:0;">
           <span class="view-toggle-lbl">Jump to notable communities:</span>
+          <button type="button" class="ctl-btn" data-quick-lga="Latrobe">Latrobe (VIC)</button>
           <button type="button" class="ctl-btn" data-quick-lga="Brimbank">Brimbank (VIC)</button>
           <button type="button" class="ctl-btn" data-quick-lga="Blacktown">Blacktown (NSW)</button>
+          <button type="button" class="ctl-btn" data-quick-lga="Tamworth">Tamworth (NSW)</button>
           <button type="button" class="ctl-btn" data-quick-lga="Whyalla">Whyalla (SA)</button>
           <button type="button" class="ctl-btn" data-quick-lga="Mount Isa">Mount Isa (QLD)</button>
-          <button type="button" class="ctl-btn" data-quick-lga="Port Pirie">Port Pirie (SA)</button>
-          <button type="button" class="ctl-btn" data-quick-lga="Queanbeyan">Queanbeyan (NSW)</button>
           <button type="button" class="ctl-btn" data-quick-lga="Logan">Logan (QLD)</button>
           <button type="button" class="ctl-btn" data-quick-lga="Waverley">Waverley (NSW)</button>
         </div>
       </div>
 
       <div id="local-report">
-        <div class="note-strip">Loading unified 505-council well-being dossier…</div>
+        <div class="note-strip">Loading unified 519-council well-being dossier…</div>
       </div>
     </div>
 `;
@@ -4753,11 +4968,13 @@ const PAGES = [
   {
     out: 'local/index.html',
     canonicalPath: '/local/',
-    title: 'My Local Record — Community Well-Being Lookup',
-    description: 'Search any of Australia’s 505 councils for a unified local well-being dossier: ABS SEIFA disadvantage, Medicare GP bulk billing, NDIS need & utilisation, schools near industrial polluters, VIC pokies, and NSW DA waits.',
+    title: 'My Local Record — Interactive Australia Council Well-Being Map & Lookup',
+    description: 'Interactive map and instant 10-register report card for 519 Australian councils: ABS SEIFA, nearest public hospital ED wait, GP bulk billing, NDIS, DSS Rent Assistance & JobSeeker, NSW/VIC family violence, exposed schools, federal MP expenses, VIC pokies, and NSW DA waits.',
     navKey: 'local',
     body: LOCAL_BODY,
     script: 'desk-local.js',
+    extraHead: '<link rel="stylesheet" href="/vendor/leaflet/leaflet.css?v=1">',
+    extraBodyEnd: '<script src="/vendor/leaflet/leaflet.js?v=1"></script>',
   },
   {
     out: 'about/index.html',
