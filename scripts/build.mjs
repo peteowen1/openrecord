@@ -22,6 +22,10 @@ const NAV_GROUPS = [
     activeKeys: ['dispatches'],
     items: [
       { label: 'All Dispatches & Investigations', sub: 'Original Australian data journalism & maps', href: '/dispatches/', dot: 'var(--accent)' },
+      { label: 'A$175.1M in Federal MP & Senator Expenses (IPEA)', sub: '155,967 FY 2025–26 claims, A$36.2M printing & 6 former PMs', href: '/dispatches/federal-mp-expenses-ipea-fy26/', dot: 'var(--pillar-spend)' },
+      { label: 'A$8.62M/Day: Victoria’s A$3.15B Pokies Map', sub: '483 pubs & clubs · Hotels +68%/EGM · Brimbank 14× Bayside', href: '/dispatches/victoria-pokies-losses-venues/', dot: 'var(--pillar-cost)' },
+      { label: 'The A$68.9B NDIS Ledger & 29pp Thin-Market Gap', sub: '792,304 participants, 40.6% under 15 & Darwin Remote 53% util', href: '/dispatches/ndis-plan-budgets-thin-markets/', dot: 'var(--pillar-health)' },
+      { label: 'Inside Australia’s A$5.03B Foreign Aid Budget (IATI)', sub: 'DFAT admin (A$311.5M) exceeds all basic health, vaccines & malaria', href: '/dispatches/dfat-aid-projects-iati-audit/', dot: 'var(--pillar-impact)' },
       { label: 'The Accountability Triangle (Donors × Tax × FOI)', sub: 'A$5.98B donor-contracts, A$0-tax suppliers & 69.5% Defence FOI refusal', href: '/dispatches/accountability-triangle-donors-contracts-tax/', dot: 'var(--pillar-spend)' },
       { label: 'One Year of Universal GP Bulk Billing (506 LGAs)', sub: '+9M visits, +A$1.41B incentives (A$157/visit) & 49pp gap', href: '/dispatches/medicare-bulk-billing-one-year/', dot: 'var(--pillar-health)' },
       { label: '42,564 NSW Schoolchildren Near Polluters', sub: '2,210 public schools × NPI emitters (4.5× ICSEA gap)', href: '/dispatches/nsw-schools-industrial-pollution/', dot: 'var(--pillar-environment)' },
@@ -42,6 +46,7 @@ const NAV_GROUPS = [
     items: [
       { label: 'FOI Commons & Agency Secrecy', sub: '228 agencies, 5,723 verified FOI tables & ANAO audits', href: '/foi/', dot: 'var(--pillar-foi)' },
       { label: 'AusTender Blowouts & Political Donors', sub: 'Federal contract overruns × 6 yrs of AEC returns', href: '/spend/', dot: 'var(--pillar-spend)' },
+      { label: 'Federal MP Expenses (IPEA FY 2025–26)', sub: 'Search all 280 MPs, Senators & former PMs (A$175.1M)', href: '/spend/#mp-expenses', dot: 'var(--pillar-spend)' },
       { label: 'ATO 2024–25 Corporate Tax Cross-Link', sub: '4,298 entities matched to contractors & polluters', href: '/crosslinks/#tax', dot: 'var(--pillar-crosslinks)' },
       { label: 'FOI Secrecy × Contract Blowouts', sub: 'Accountability quadrant across 43 federal agencies', href: '/crosslinks/#secrecy', dot: 'var(--pillar-foi)' },
     ],
@@ -54,6 +59,7 @@ const NAV_GROUPS = [
     items: [
       { label: 'Public Hospital Wait Finder', sub: '18 AIHW metrics across 663 Australian public hospitals', href: '/health/', dot: 'var(--pillar-health)' },
       { label: 'GP Bulk Billing by Council (506 LGAs)', sub: 'AIHW monthly rates (1984–Oct 2026) & Nov 2025 reform jump', href: '/health/#bulk-billing', dot: 'var(--pillar-health)' },
+      { label: 'NDIS Budgets & Thin Markets (Sep 2026)', sub: '792,304 participants across 80 districts & 426 councils', href: '/health/#ndis', dot: 'var(--pillar-health)' },
       { label: 'Housing Supply & NSW Council Backlogs', sub: 'National 1.2M Accord pace & 128 NSW councils', href: '/housing/', dot: 'var(--pillar-housing)' },
       { label: 'Signed Rents & Bond Disputes (NSW & VIC)', sub: 'Real lodged leases (2021–2026) & landlord bond claims', href: '/housing/#rents', dot: 'var(--pillar-housing)' },
       { label: 'NSW Housing × Hospital Crunch', sub: 'Live 13-LHD scatter plot (Spearman ρ = −0.52)', href: '/crosslinks/#crunch', dot: 'var(--pillar-crosslinks)' },
@@ -80,8 +86,10 @@ const NAV_GROUPS = [
     alignRight: true,
     items: [
       { label: 'Cost of Living (Banking & Energy)', sub: 'Ad-free CDR mortgages, savings cliffs & AEMO power', href: '/cost/', dot: 'var(--pillar-cost)' },
+      { label: 'Victoria Pokies Register (483 Venues)', sub: 'A$3.15B annual losses across 483 pubs/clubs & 70 LGAs', href: '/cost/#pokies', dot: 'var(--pillar-cost)' },
       { label: 'QLAR Global & Australian Impact Ledger', sub: '43 issues scored on Important × Neglected × Tractable', href: '/impact/', dot: 'var(--pillar-impact)' },
       { label: 'Australian Charities Explorer (ACNC 2024)', sub: '54,233 charities: A$14.2B donations, overseas aid & KMP pay', href: '/impact/#charities', dot: 'var(--pillar-impact)' },
+      { label: 'DFAT Aid Projects Explorer (IATI XML)', sub: '989 active FY 2024–25 aid projects scored by QLAR tier & contractors', href: '/impact/#aid-projects', dot: 'var(--pillar-impact)' },
       { label: 'Australian Aid vs Health (A$/QLAR)', sub: 'Interactive DFAT reallocation & moral-weight calculator', href: '/dispatches/australia-aid-vs-health-qlar/', dot: 'var(--pillar-impact)' },
       { label: 'Cross-Dataset Investigations Hub', sub: 'All 4 live Australian public-data cross-joins', href: '/crosslinks/', dot: 'var(--pillar-crosslinks)' },
     ],
@@ -165,7 +173,7 @@ function renderPage({ title, description, canonicalPath, navKey, body, script = 
   <link rel="preload" href="/fonts/source-serif-4-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/libre-franklin-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles/fonts.css">
-  <link rel="stylesheet" href="/styles/almanac.css?v=25">
+  <link rel="stylesheet" href="/styles/almanac.css?v=26">
   ${extraHead}
   <script>
     (function () {
@@ -261,8 +269,8 @@ ${body}
   </footer>
 
   ${extraBodyEnd}
-  <script type="module" src="/js/core.js?v=25"></script>
-  ${script ? `<script type="module" src="/js/${script}?v=25"></script>` : ''}
+  <script type="module" src="/js/core.js?v=26"></script>
+  ${script ? `<script type="module" src="/js/${script}?v=26"></script>` : ''}
 </body>
 </html>
 `;
@@ -427,48 +435,48 @@ const HOME_BODY = `
 
       <div class="section-rule-head">
         <h2>Original Data Dispatches</h2>
-        <a href="/dispatches/" style="color:var(--ink);font-weight:600;text-decoration:none;">All 10 Investigations &rarr;</a>
+        <a href="/dispatches/" style="color:var(--ink);font-weight:600;text-decoration:none;">All 14 Investigations &rarr;</a>
       </div>
 
       <section class="desk-trio dispatch-front-trio" aria-label="Featured Open Record Dispatches">
         <article class="desk-col">
-          <a href="/dispatches/medicare-bulk-billing-one-year/" class="plate-wrap" aria-label="Read One Year of Universal Bulk Billing">
-            <img class="plate-img" src="/assets/desk-health.jpg?v=2" alt="Woodcut editorial illustration of an Australian public hospital clock tower and waiting room" loading="lazy">
-          </a>
-          <span class="kicker" style="color:var(--pillar-health)">Dispatch 09 · Medicare Bulk Billing (506 LGAs)</span>
-          <h3><a href="/dispatches/medicare-bulk-billing-one-year/">One Year of Universal Bulk Billing: +9M Visits, +A$1.41B — and a 49-Point Divide</a></h3>
-          <p>513 months of AIHW data (1984–Oct 2026) track the November 2025 reform: working-age rates jumped +8.9 pp at A$157/added visit, while ACT &amp; inner suburbs barely moved.</p>
-          <div class="desk-foot"><span>6 min read · 506 councils</span><strong>Read dispatch &rarr;</strong></div>
-        </article>
-
-        <article class="desk-col">
-          <a href="/dispatches/australia-charity-tax-subsidy/" class="plate-wrap" aria-label="Read The A$3.68 Billion Charity Tax Subsidy">
+          <a href="/dispatches/dfat-aid-projects-iati-audit/" class="plate-wrap" aria-label="Read Inside Australia's A$5.03 Billion Foreign Aid Budget">
             <img class="plate-img" src="/assets/desk-impact.jpg?v=2" alt="Woodcut editorial illustration of four figures ascending toward a sunlit replacement horizon" loading="lazy">
           </a>
-          <span class="kicker" style="color:var(--pillar-impact)">Dispatch 07 · ATO Tax Expenditures × Charities</span>
-          <h3><a href="/dispatches/australia-charity-tax-subsidy/">The A$3.68 Billion Charity Tax Subsidy</a></h3>
-          <p>6.1% of taxpayers capture 52.4% of personal gift rebates, 147 mega-charities collect A$1.82B in cash franking refunds, and wealthy family foundations send 1.3% abroad.</p>
-          <div class="desk-foot"><span>6 min read · ATO 2023–24</span><strong>Read dispatch &rarr;</strong></div>
+          <span class="kicker" style="color:var(--pillar-impact)">Dispatch 11 · DFAT IATI XML × QLAR Audit</span>
+          <h3><a href="/dispatches/dfat-aid-projects-iati-audit/">Inside Australia’s A$5.03B Aid Budget: DFAT Admin Exceeds All Basic Health &amp; Vaccines</a></h3>
+          <p>Auditing all 989 active FY 2024–25 DFAT projects shows Canberra’s admin (A$311.5M) and in-Australia scholarships (A$283.8M) outspend direct life-saving health nearly 2 to 1.</p>
+          <div class="desk-foot"><span>7 min read · 989 projects</span><strong>Read dispatch &rarr;</strong></div>
         </article>
 
         <article class="desk-col">
-          <a href="/dispatches/nsw-schools-industrial-pollution/" class="plate-wrap" aria-label="Read 42,564 NSW Public Schoolchildren Near Industrial Polluters">
-            <img class="plate-img" src="/assets/desk-environment.jpg?v=2" alt="Woodcut editorial illustration of industrial smokestacks and mine strata" loading="lazy">
+          <a href="/dispatches/ndis-plan-budgets-thin-markets/" class="plate-wrap" aria-label="Read The A$68.9 Billion NDIS Ledger">
+            <img class="plate-img" src="/assets/desk-health.jpg?v=2" alt="Woodcut editorial illustration of an Australian public hospital clock tower and waiting room" loading="lazy">
           </a>
-          <span class="kicker" style="color:var(--pillar-environment)">Dispatch 08 · Schools × Industrial Pollution</span>
-          <h3><a href="/dispatches/nsw-schools-industrial-pollution/">42,564 NSW Schoolchildren Attend School Within 10 km of a Top-300 Polluter</a></h3>
-          <p>Joining all 2,210 NSW public schools against 2024–25 NPI emissions reveals a 4.5× socio-economic exposure gap across Port Kembla, Tomago, Eraring, and Muswellbrook.</p>
-          <div class="desk-foot"><span>5 min read · 2,210 schools</span><strong>Read dispatch &rarr;</strong></div>
+          <span class="kicker" style="color:var(--pillar-health)">Dispatch 12 · NDIS Quarterly Data (Sep 2026)</span>
+          <h3><a href="/dispatches/ndis-plan-budgets-thin-markets/">The A$68.9B NDIS Ledger: 792,304 Participants, 40.6% Under 15 &amp; a 29-Point Remote Chasm</a></h3>
+          <p>Fresh September 2026 NDIA data reveal A$17.9B in unspent plan commitments, a 53% vs 82% remote-to-metro utilisation gap, and outer suburbs doubling in five years.</p>
+          <div class="desk-foot"><span>6 min read · 426 councils</span><strong>Read dispatch &rarr;</strong></div>
+        </article>
+
+        <article class="desk-col">
+          <a href="/dispatches/victoria-pokies-losses-venues/" class="plate-wrap" aria-label="Read A$8.62 Million a Day: Inside Victoria's Pokies Extraction Map">
+            <img class="plate-img" src="/assets/desk-cost.jpg?v=2" alt="Woodcut editorial illustration of bank vaults, power pylons, and household cost scales" loading="lazy">
+          </a>
+          <span class="kicker" style="color:var(--pillar-cost)">Dispatch 13 · VGCCC Pokies Register (483 Venues)</span>
+          <h3><a href="/dispatches/victoria-pokies-losses-venues/">A$8.62 Million a Day: Inside Victoria’s A$3.15B Pub &amp; Club Pokies Extraction Map</a></h3>
+          <p>Auditing all 483 Victorian pokies venues shows commercial pubs take 68% more per machine than clubs — and working-class Brimbank (A$175.9M) loses 14× affluent Bayside.</p>
+          <div class="desk-foot"><span>5 min read · 483 venues</span><strong>Read dispatch &rarr;</strong></div>
         </article>
       </section>
 
       <div class="note-strip" style="margin-top:-0.4rem;margin-bottom:2.1rem;display:flex;flex-wrap:wrap;gap:0.55rem 1.4rem;align-items:center;">
         <strong>More Dispatches:</strong>
+        <a href="/dispatches/federal-mp-expenses-ipea-fy26/">14 · A$175.1M MP Expenses (IPEA)</a>
         <a href="/dispatches/accountability-triangle-donors-contracts-tax/">10 · Donors × Contracts × A$0 Tax</a>
-        <a href="/dispatches/australia-charity-giving-acnc/">06 · Where A$14.2B in Charity Donations Go</a>
-        <a href="/dispatches/australia-aid-vs-health-qlar/">05 · A$55k vs A$135: Aid vs Health (QLAR)</a>
-        <a href="/dispatches/nsw-rent-surge-bond-claims/">04 · The Bond Divide (1.03M Leases)</a>
-        <a href="/dispatches/industrial-pollution-deaths/">01 · Industrial Death Toll (~920/yr)</a>
+        <a href="/dispatches/medicare-bulk-billing-one-year/">09 · Bulk Billing 1-Yr Audit</a>
+        <a href="/dispatches/nsw-schools-industrial-pollution/">08 · 42,564 NSW Kids Near Polluters</a>
+        <a href="/dispatches/australia-charity-tax-subsidy/">07 · A$3.68B Charity Tax Subsidy</a>
       </div>
 
       <div class="section-rule-head">
@@ -1020,6 +1028,7 @@ const SPEND_BODY = `
       <div class="desk-tabs" id="spend-tabs" role="tablist">
         <button class="desk-tab" role="tab" aria-selected="true" aria-controls="panel-blowouts" data-tab="blowouts">1. Contract Cost Overruns (400)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-aec" data-tab="donors">2. AEC Donors × AusTender</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-mp-expenses" data-tab="mp-expenses">3. MP Expenses (IPEA FY 2025–26)</button>
       </div>
 
       <div id="spend-status" class="desk-status"></div>
@@ -1068,6 +1077,63 @@ const SPEND_BODY = `
               </tr>
             </thead>
             <tbody id="aec-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-mp-expenses" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>Official IPEA Parliamentary Expenditure Ledger (FY 2025–26 · 155,967 Claims):</strong> Full-year federal MP, Senator, Minister &amp; Former Prime Minister claims stitched across all four FY 2025–26 quarterly extracts. Read <a href="/dispatches/federal-mp-expenses-ipea-fy26/">Dispatch 14 &rarr;</a>
+        </div>
+        <section class="stat-ledger" style="margin-top:0.85rem;margin-bottom:1.15rem;" aria-label="IPEA FY 2025-26 headline metrics">
+          <div class="stat-cell">
+            <div class="stat-k">FY 2025–26 Total</div>
+            <div class="stat-v is-accent" id="kpi-ipea-tot">—</div>
+            <div class="stat-sub" id="kpi-ipea-tot-sub">Loading IPEA extracts…</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Printing &amp; Comms</div>
+            <div class="stat-v is-bad" id="kpi-ipea-print">—</div>
+            <div class="stat-sub" id="kpi-ipea-print-sub">Electorate mailouts &amp; flyers</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Travel &amp; Flights</div>
+            <div class="stat-v" id="kpi-ipea-trv">—</div>
+            <div class="stat-sub" id="kpi-ipea-trv-sub">Staff, flights, COMCAR, family</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Former PMs &amp; MPs</div>
+            <div class="stat-v" id="kpi-ipea-pm">—</div>
+            <div class="stat-sub" id="kpi-ipea-pm-sub">Post-office statutory bills</div>
+          </div>
+        </section>
+        <div class="view-toggle-bar" role="group" aria-label="IPEA quick filter">
+          <span class="view-toggle-lbl">View:</span>
+          <button type="button" class="ctl-btn" data-ipea-mode="all" aria-pressed="true">All 280 Offices</button>
+          <button type="button" class="ctl-btn" data-ipea-mode="printing" aria-pressed="false">Top Printing &amp; Comms</button>
+          <button type="button" class="ctl-btn" data-ipea-mode="family" aria-pressed="false">Top Family Travel</button>
+          <button type="button" class="ctl-btn" data-ipea-mode="former" aria-pressed="false">Former PMs &amp; MPs</button>
+          <span class="view-toggle-hint">Source: IPEA Q3 2025 – Q2 2026 (data.gov.au)</span>
+        </div>
+        <div class="controls-bar">
+          <input class="ctl-input" id="ipea-search" type="search" placeholder="Search MP, Senator, electorate, or state…">
+          <select class="ctl-select" id="ipea-party" aria-label="Filter by party"><option value="ALL">All parties</option></select>
+          <span class="ctl-count" id="ipea-count">Loading…</span>
+        </div>
+        <div class="table-wrap">
+          <table class="almanac-table" id="ipea-table">
+            <thead>
+              <tr>
+                <th data-sort="name" data-default-dir="asc" data-tip="Federal Parliamentarian, Senator, or Former PM, with party, electorate, and claim count.">Parliamentarian &amp; Electorate</th>
+                <th class="num" data-sort="total_aud" data-tip="Total IPEA-reported work expenses across all four quarters of FY 2025–26.">Total Spend</th>
+                <th class="num" data-sort="office_fac_aud" data-tip="Electorate/parliamentary office leases, fitouts, and facilities.">Office Fac.</th>
+                <th class="num" data-sort="printing_aud" data-tip="Taxpayer-funded printing, postage, newsletters, and communications.">Printing</th>
+                <th class="num" data-sort="emp_travel_aud" data-tip="Combined employee travel, scheduled flights, and international travel.">Travel/Air</th>
+                <th class="num" data-sort="comcar_aud" data-tip="Chauffeured COMCAR ground transport.">COMCAR</th>
+                <th class="num" data-sort="family_aud" data-tip="Combined family/nominee travel and unscheduled charter flights.">Fam/Chart</th>
+              </tr>
+            </thead>
+            <tbody id="ipea-tbody"></tbody>
           </table>
         </div>
       </section>
@@ -1134,6 +1200,7 @@ const HEALTH_BODY = `
         <button class="desk-tab" role="tab" aria-selected="true" aria-controls="panel-hospitals" data-tab="hospitals">1. Hospital Explorer (663)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-procedures" data-tab="procedures">2. Elective Surgery by Procedure</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-bulk-billing" data-tab="bulk-billing">3. GP Bulk Billing by Council (506)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-ndis" data-tab="ndis">4. NDIS Budgets &amp; Thin Markets (Sep 2026)</button>
       </div>
 
       <div id="health-status" class="desk-status"></div>
@@ -1240,6 +1307,52 @@ const HEALTH_BODY = `
           </table>
         </div>
       </section>
+
+      <section id="panel-ndis" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>Official NDIS Quarterly Open Data (30 September 2026):</strong> Explore <strong>792,304 active participants</strong>, <strong>A$68.93B</strong> in committed plans, <strong>80 Service Districts</strong> ranked by thin-market utilisation, and <strong>426 councils</strong> with 5-year growth (Dec 2021–Sep 2026). Read <a href="/dispatches/ndis-plan-budgets-thin-markets/">Dispatch 12 &rarr;</a>
+        </div>
+        <section class="stat-ledger" style="margin-top:0.85rem;margin-bottom:1.15rem;" aria-label="NDIS Sep 2026 headline metrics">
+          <div class="stat-cell">
+            <div class="stat-k">Active Participants</div>
+            <div class="stat-v is-accent" id="kpi-ndis-ppl">—</div>
+            <div class="stat-sub" id="kpi-ndis-ppl-sub">Loading NDIS Sep 2026 data…</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Committed Budgets</div>
+            <div class="stat-v" id="kpi-ndis-bud">—</div>
+            <div class="stat-sub" id="kpi-ndis-bud-sub">Annualised support plans</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Children Aged 0–14</div>
+            <div class="stat-v" id="kpi-ndis-kids">—</div>
+            <div class="stat-sub" id="kpi-ndis-kids-sub">Share of active participants</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Remote vs Metro Gap</div>
+            <div class="stat-v is-bad" id="kpi-ndis-gap">—</div>
+            <div class="stat-sub" id="kpi-ndis-gap-sub">Thin-market utilisation chasm</div>
+          </div>
+        </section>
+        <div class="view-toggle-bar" role="group" aria-label="NDIS explorer view">
+          <span class="view-toggle-lbl">View:</span>
+          <button type="button" class="ctl-btn" data-ndis-view="districts" aria-pressed="true">80 Service Districts (Thin Markets)</button>
+          <button type="button" class="ctl-btn" data-ndis-view="lgas" aria-pressed="false">426 LGAs (5-Yr Growth)</button>
+          <button type="button" class="ctl-btn" data-ndis-view="disabilities" aria-pressed="false">17 Disability Groups</button>
+          <button type="button" class="ctl-btn" data-ndis-view="ages" aria-pressed="false">9 Age Bands</button>
+          <span class="view-toggle-hint">Source: NDIA Data &amp; Insights (30 Sep 2026)</span>
+        </div>
+        <div class="controls-bar">
+          <input class="ctl-input" id="ndis-search" type="search" placeholder="Search district, council, state, or disability…">
+          <span class="ctl-count" id="ndis-count">Loading…</span>
+        </div>
+        <div class="table-wrap">
+          <table class="almanac-table" id="ndis-table">
+            <thead id="ndis-thead"></thead>
+            <tbody id="ndis-tbody"></tbody>
+          </table>
+        </div>
+      </section>
     </div>
 `;
 
@@ -1303,6 +1416,7 @@ const COST_BODY = `
         <button class="desk-tab" role="tab" aria-selected="true" aria-controls="panel-mort" data-tab="mortgages">1. Variable Mortgages (CDR)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-sav" data-tab="savings">2. Savings Bonus Cliffs (150)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-energy" data-tab="energy">3. Energy Plans, NEM &amp; Fuel</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-pokies" data-tab="pokies">4. Victoria Pokies (483 Venues)</button>
       </div>
 
       <div id="cost-status" class="desk-status"></div>
@@ -1378,6 +1492,55 @@ const COST_BODY = `
               </tr>
             </thead>
             <tbody id="eng-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-pokies" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>VGCCC Victoria Venue-Level Pokies Register (FY 2024–25 · Excl. Crown Casino):</strong> Search every licensed pub and club in Victoria (<strong>483 venues</strong>, <strong>26,258 machines</strong>, <strong>A$3.15B</strong> annual losses = <strong>A$8.62M/day</strong>) and all <strong>70 councils</strong>. Read <a href="/dispatches/victoria-pokies-losses-venues/">Dispatch 13 &rarr;</a>
+        </div>
+        <section class="stat-ledger" style="margin-top:0.85rem;margin-bottom:1.15rem;" aria-label="Victoria pokies headline metrics">
+          <div class="stat-cell">
+            <div class="stat-k">FY 2024–25 Losses</div>
+            <div class="stat-v is-bad" id="kpi-pok-tot">—</div>
+            <div class="stat-sub" id="kpi-pok-tot-sub">Loading VGCCC register…</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Avg Loss / Machine</div>
+            <div class="stat-v is-accent" id="kpi-pok-egm">—</div>
+            <div class="stat-sub" id="kpi-pok-egm-sub">Across all operating EGMs</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Commercial Pubs Share</div>
+            <div class="stat-v" id="kpi-pok-hot">—</div>
+            <div class="stat-sub" id="kpi-pok-hot-sub">Hotels vs community clubs</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">#1 Single Venue</div>
+            <div class="stat-v is-bad" id="kpi-pok-top">—</div>
+            <div class="stat-sub" id="kpi-pok-top-sub">Highest-grossing suburban pub</div>
+          </div>
+        </section>
+        <div class="view-toggle-bar" role="group" aria-label="Victoria pokies explorer view">
+          <span class="view-toggle-lbl">View:</span>
+          <button type="button" class="ctl-btn" data-pokies-view="venues" aria-pressed="true">All 483 Pubs &amp; Clubs</button>
+          <button type="button" class="ctl-btn" data-pokies-view="lgas" aria-pressed="false">70 Victorian Councils (LGAs)</button>
+          <span class="view-toggle-hint">Source: VGCCC Official EGM Expenditure (FY 2024–25)</span>
+        </div>
+        <div class="controls-bar">
+          <input class="ctl-input" id="pokies-search" type="search" placeholder="Search pub, RSL, club, or council (e.g. Brimbank, Plough, Bendigo)…">
+          <select class="ctl-select" id="pokies-type" aria-label="Filter venue type">
+            <option value="ALL">All venue types</option>
+            <option value="Hotel">Hotels (Pubs)</option>
+            <option value="Club">Clubs (RSL/Sporting)</option>
+          </select>
+          <span class="ctl-count" id="pokies-count">Loading…</span>
+        </div>
+        <div class="table-wrap">
+          <table class="almanac-table" id="pokies-table">
+            <thead id="pokies-thead"></thead>
+            <tbody id="pokies-tbody"></tbody>
           </table>
         </div>
       </section>
@@ -2501,6 +2664,306 @@ function renderDispatchEmbed(kind, id) {
     </figure>`;
   }
 
+  if (kind === 'chart' && id === 'dfat-qlar-tiers') {
+    const rows = [
+      { name: 'Gov & Civil Society (DAC 151)', val: 794.6, pct: '15.8%', col: '#C47D2C', note: 'PFM, policing, women’s rights' },
+      { name: 'Emergency Humanitarian (720–740)', val: 595.8, pct: '11.8%', col: '#2D608C', note: 'Myanmar, Rohingya, Gaza, WFP' },
+      { name: 'DFAT Donor Admin (DAC 91010)', val: 311.5, pct: '6.2%', col: '#96281B', note: 'AU-5-Departmental bureaucracy' },
+      { name: 'Direct Basic Health + HIV (122+13040)', val: 296.5, pct: '5.9%', col: '#1F6B4E', note: 'Vaccines, malaria, TB, nutrition' },
+      { name: 'Australia Awards Scholarships (43081)', val: 283.8, pct: '5.6%', col: '#B54B34', note: 'Paid largely to AU universities' },
+      { name: 'General Budget Support (51010)', val: 254.2, pct: '5.1%', col: '#7A6855', note: 'PNG loan (A$99.6M), Fiji (A$62M)' },
+      { name: 'Gavi + Global Fund Combined', val: 134.0, pct: '2.7%', col: '#1B5E3F', note: 'Gavi A$70.2M + GFATM A$63.7M' },
+      { name: 'Malaria + Nutrition + TB Combined', val: 51.4, pct: '1.0%', col: '#287D56', note: 'Malaria A$25M · TB A$14M · Nutr A$12M' },
+    ];
+    const W = 960, rowH = 38, padL = 250, padR = 325, padT = 16, padB = 26;
+    const H = padT + rows.length * rowH + padB;
+    const x = (v) => padL + (v / 850) * (W - padL - padR);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="FY 2024-25 DFAT Australian Aid spending by OECD DAC sector highlighting donor admin versus direct life-saving global health">`;
+    for (const t of [0, 200, 400, 600, 800]) {
+      const xt = x(t).toFixed(1);
+      svg += `<line x1="${xt}" y1="${padT - 4}" x2="${xt}" y2="${H - padB}" stroke="var(--rule)" stroke-dasharray="${t === 0 ? 'none' : '2 3'}"/>`;
+      svg += `<text x="${xt}" y="${H - 8}" text-anchor="middle" font-family="var(--font-meta)" font-size="10" fill="var(--ink-muted)">A$${t}M</text>`;
+    }
+    rows.forEach((r, i) => {
+      const ym = padT + i * rowH + rowH / 2;
+      const bold = i === 2 || i === 3 || i === 6;
+      svg += `<text x="${padL - 12}" y="${(ym + 4).toFixed(1)}" text-anchor="end" font-family="var(--font-ui)" font-size="10.8" font-weight="${bold ? '700' : '500'}" fill="var(--ink)">${r.name}</text>`;
+      svg += `<rect x="${padL}" y="${(ym - 9).toFixed(1)}" width="${Math.max(8, x(r.val) - padL).toFixed(1)}" height="18" fill="${r.col}" fill-opacity="0.9"/>`;
+      svg += `<text x="${(x(r.val) + 8).toFixed(1)}" y="${(ym + 4).toFixed(1)}" font-family="var(--font-meta)" font-size="10" font-weight="700" fill="${r.col}">A$${r.val.toFixed(1)}M (${r.pct}) <tspan fill="var(--ink-muted)" font-weight="400">· ${r.note}</tspan></text>`;
+    });
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">Where Australia’s A$5.03B Aid Budget Goes: DFAT Admin Outspends All Direct Basic Health &amp; Vaccines</h3>
+        <p class="figure-sub">FY 2024–25 disbursements from DFAT’s official IATI XML register by OECD DAC 5-digit sector. Direct life-saving health (DAC 122xx + 13040 = A$296.5M) trails DFAT’s own departmental admin line (A$311.5M), while Malaria, TB, and Basic Nutrition combined receive just 1.0%.</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Source: DFAT Official IATI Activity File (v2.03 XML, FY 2024–25)</span><span><a href="/impact/#aid-projects">Explore all 989 projects &rarr;</a></span></div>
+    </figure>`;
+  }
+
+  if (kind === 'chart' && id === 'dfat-channels-contractors') {
+    const rows = [
+      { name: 'Bilateral Projects (incl. Contractors)', val: 1959.7, pct: '38.9%', col: '#B84B28', note: '289 projects w/ Big Firms (A$1.78B)' },
+      { name: 'Multilateral Core & Pooled (ADB/WB/UN)', val: 1040.6, pct: '20.7%', col: '#1F4E79', note: 'ADB ADF13, World Bank IDA, UN Core' },
+      { name: 'Multilateral-Delivered Projects', val: 338.9, pct: '6.7%', col: '#3B6E9C', note: 'UNHCR, WFP, UNICEF, WHO projects' },
+      { name: 'Partner Govt Budget Support', val: 320.6, pct: '6.4%', col: '#7A6855', note: 'PNG, Fiji, Pacific treasuries' },
+      { name: 'DFAT Departmental / Donor Admin', val: 310.7, pct: '6.2%', col: '#96281B', note: 'Canberra & overseas post staffing' },
+      { name: 'NGOs & Civil Society (Core + Projects)', val: 341.6, pct: '6.8%', col: '#1F6B4E', note: 'A$275.0M projects + A$66.6M core' },
+      { name: 'AU Universities (Australia Awards)', val: 206.8, pct: '4.1%', col: '#C47D2C', note: 'E01 in-Australia scholarship tuition' },
+      { name: 'Global Vertical Funds (Gavi / GFATM)', val: 195.3, pct: '3.9%', col: '#145A3E', note: 'B022 vertical health & climate funds' },
+    ];
+    const W = 960, rowH = 38, padL = 250, padR = 325, padT = 16, padB = 26;
+    const H = padT + rows.length * rowH + padB;
+    const x = (v) => padL + (v / 2100) * (W - padL - padR);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="FY 2024-25 DFAT Australian Aid delivery channels comparing bilateral contractor projects, multilaterals, NGOs, and vertical health funds">`;
+    for (const t of [0, 500, 1000, 1500, 2000]) {
+      const xt = x(t).toFixed(1);
+      svg += `<line x1="${xt}" y1="${padT - 4}" x2="${xt}" y2="${H - padB}" stroke="var(--rule)" stroke-dasharray="${t === 0 ? 'none' : '2 3'}"/>`;
+      svg += `<text x="${xt}" y="${H - 8}" text-anchor="middle" font-family="var(--font-meta)" font-size="10" fill="var(--ink-muted)">${t === 0 ? 'A$0' : `A$${(t / 1000).toFixed(1)}B`}</text>`;
+    }
+    rows.forEach((r, i) => {
+      const ym = padT + i * rowH + rowH / 2;
+      svg += `<text x="${padL - 12}" y="${(ym + 4).toFixed(1)}" text-anchor="end" font-family="var(--font-ui)" font-size="10.8" font-weight="${i === 0 || i === 5 || i === 7 ? '700' : '500'}" fill="var(--ink)">${r.name}</text>`;
+      svg += `<rect x="${padL}" y="${(ym - 9).toFixed(1)}" width="${Math.max(8, x(r.val) - padL).toFixed(1)}" height="18" fill="${r.col}" fill-opacity="0.9"/>`;
+      const vLbl = r.val >= 1000 ? `A$${(r.val / 1000).toFixed(2)}B` : `A$${r.val.toFixed(0)}M`;
+      svg += `<text x="${(x(r.val) + 8).toFixed(1)}" y="${(ym + 4).toFixed(1)}" font-family="var(--font-meta)" font-size="10" font-weight="700" fill="${r.col}">${vLbl} (${r.pct}) <tspan fill="var(--ink-muted)" font-weight="400">· ${r.note}</tspan></text>`;
+    });
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">How Australia Delivers Aid: Commercial Managing Contractors Dominate Bilateral Flows</h3>
+        <p class="figure-sub">FY 2024–25 disbursements grouped by official OECD DAC aid-type and implementing CRS channel. Note: bilateral projects with commercial managing contractors include multi-partner budgets (not solely contractor fees).</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Source: DFAT IATI Activity File (default-aid-type &amp; CRS channel codes)</span><span><a href="/impact/#aid-projects">Inspect managing contractors &rarr;</a></span></div>
+    </figure>`;
+  }
+
+  if (kind === 'chart' && id === 'ndis-disabilities-mix') {
+    const rows = [
+      { name: 'Autism', ppl: 363.1, bud: 17.07, avg: 'A$47k', col: '#1F4E79' },
+      { name: 'Intellectual Disability', ppl: 101.6, bud: 14.33, avg: 'A$141k', col: '#96281B' },
+      { name: 'Psychosocial Disability', ppl: 66.4, bud: 8.10, avg: 'A$122k', col: '#B84B28' },
+      { name: 'Other Neurological', ppl: 27.0, bud: 5.79, avg: 'A$214k', col: '#C47D2C' },
+      { name: 'Acquired Brain Injury (ABI)', ppl: 20.7, bud: 4.53, avg: 'A$219k', col: '#7A6855' },
+      { name: 'Cerebral Palsy', ppl: 19.2, bud: 4.12, avg: 'A$215k', col: '#586B85' },
+      { name: 'Stroke & Spinal Cord Injury', ppl: 18.1, bud: 4.10, avg: 'A$226k', col: '#2D608C' },
+      { name: 'Dev Delay + Global Dev Delay', ppl: 72.8, bud: 1.75, avg: 'A$24k', col: '#1F6B4E' },
+    ];
+    const W = 960, rowH = 38, padL = 225, padR = 300, padT = 16, padB = 26;
+    const H = padT + rows.length * rowH + padB;
+    const x = (v) => padL + (v / 18) * (W - padL - padR);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="NDIS September 2026 committed plan budgets by primary disability group">`;
+    for (const t of [0, 5, 10, 15]) {
+      const xt = x(t).toFixed(1);
+      svg += `<line x1="${xt}" y1="${padT - 4}" x2="${xt}" y2="${H - padB}" stroke="var(--rule)" stroke-dasharray="${t === 0 ? 'none' : '2 3'}"/>`;
+      svg += `<text x="${xt}" y="${H - 8}" text-anchor="middle" font-family="var(--font-meta)" font-size="10" fill="var(--ink-muted)">A$${t}B</text>`;
+    }
+    rows.forEach((r, i) => {
+      const ym = padT + i * rowH + rowH / 2;
+      svg += `<text x="${padL - 12}" y="${(ym + 4).toFixed(1)}" text-anchor="end" font-family="var(--font-ui)" font-size="10.8" font-weight="${i <= 2 ? '700' : '500'}" fill="var(--ink)">${r.name}</text>`;
+      svg += `<rect x="${padL}" y="${(ym - 9).toFixed(1)}" width="${Math.max(8, x(r.bud) - padL).toFixed(1)}" height="18" fill="${r.col}" fill-opacity="0.9"/>`;
+      svg += `<text x="${(x(r.bud) + 8).toFixed(1)}" y="${(ym + 4).toFixed(1)}" font-family="var(--font-meta)" font-size="10" font-weight="700" fill="${r.col}">A$${r.bud.toFixed(2)}B <tspan fill="var(--ink-muted)" font-weight="400">· ${r.ppl.toFixed(1)}k people (avg ${r.avg})</tspan></text>`;
+    });
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">NDIS Plan Budgets by Disability (Sep 2026): High-Support Adult Disabilities vs High-Volume Child Cohorts</h3>
+        <p class="figure-sub">Annualised committed plan budgets across 792,304 active participants. Autism &amp; Developmental Delay make up 55.0% of participants (435,906) but 27.3% of total committed funding.</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Source: NDIA Quarterly Open Data (30 September 2026)</span><span><a href="/health/#ndis">Explore all 17 disabilities &rarr;</a></span></div>
+    </figure>`;
+  }
+
+  if (kind === 'chart' && id === 'ndis-thin-market-gap') {
+    const rows = [
+      { name: 'Darwin Remote (NT)', u: 53, note: 'A$28.8M unspent · 689 ppl', col: '#96281B' },
+      { name: 'Wheat Belt (WA)', u: 56, note: 'A$52.2M unspent · 1,718 ppl', col: '#96281B' },
+      { name: 'Far North SA', u: 57, note: 'A$28.3M unspent · 731 ppl', col: '#B84B28' },
+      { name: 'East Arnhem (NT)', u: 60, note: 'A$15.1M unspent · 298 ppl', col: '#B84B28' },
+      { name: 'Eyre & Western (SA)', u: 62, note: 'A$69.1M unspent · 1,998 ppl', col: '#C47D2C' },
+      { name: 'National Average (All 80 Districts)', u: 74, note: 'A$17.92B unspent · 792,304 ppl', col: '#586B85' },
+      { name: 'Southern Melbourne (VIC)', u: 79, note: '20,949 ppl · avg A$86k', col: '#1F6B4E' },
+      { name: 'Western Sydney (NSW)', u: 80, note: '28,563 ppl · avg A$91k', col: '#1F6B4E' },
+      { name: 'South Western Sydney (NSW)', u: 82, note: '37,529 ppl · +29 pp vs Darwin Remote', col: '#145A3E' },
+    ];
+    const W = 960, rowH = 36, padL = 230, padR = 290, padT = 16, padB = 26;
+    const H = padT + rows.length * rowH + padB;
+    const x = (v) => padL + (v / 95) * (W - padL - padR);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="NDIS plan budget utilisation gap across Australian Service Districts from 53% in Darwin Remote to 82% in South Western Sydney">`;
+    for (const t of [0, 25, 50, 75]) {
+      const xt = x(t).toFixed(1);
+      svg += `<line x1="${xt}" y1="${padT - 4}" x2="${xt}" y2="${H - padB}" stroke="var(--rule)" stroke-dasharray="${t === 0 ? 'none' : '2 3'}"/>`;
+      svg += `<text x="${xt}" y="${H - 8}" text-anchor="middle" font-family="var(--font-meta)" font-size="10" fill="var(--ink-muted)">${t}%</text>`;
+    }
+    rows.forEach((r, i) => {
+      const ym = padT + i * rowH + rowH / 2;
+      svg += `<text x="${padL - 12}" y="${(ym + 4).toFixed(1)}" text-anchor="end" font-family="var(--font-ui)" font-size="10.8" font-weight="${i === 0 || i === 5 || i === 8 ? '700' : '500'}" fill="var(--ink)">${r.name}</text>`;
+      svg += `<rect x="${padL}" y="${(ym - 8.5).toFixed(1)}" width="${Math.max(8, x(r.u) - padL).toFixed(1)}" height="17" fill="${r.col}" fill-opacity="0.9"/>`;
+      svg += `<text x="${(x(r.u) + 8).toFixed(1)}" y="${(ym + 4).toFixed(1)}" font-family="var(--font-meta)" font-size="10" font-weight="700" fill="${r.col}">${r.u}% <tspan fill="var(--ink-muted)" font-weight="400">· ${r.note}</tspan></text>`;
+    });
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">The 29-Point Thin-Market Chasm: Remote NDIS Districts Leave Nearly Half of Approved Plans Unspent</h3>
+        <p class="figure-sub">Plan budget utilisation rate (%) as at 30 September 2026 across lowest-utilisation remote/regional Service Districts vs highest-utilisation metro Sydney &amp; Melbourne districts.</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Source: NDIA Plan Budget Utilisation Release (30 September 2026)</span><span><a href="/health/#ndis">Search all 80 Service Districts &rarr;</a></span></div>
+    </figure>`;
+  }
+
+  if (kind === 'chart' && id === 'vic-pokies-lgas') {
+    const rows = [
+      { name: 'Brimbank (Outer West)', val: 175.9, note: '953 EGMs · A$185k/machine', col: '#96281B' },
+      { name: 'Casey (Outer SE)', val: 166.6, note: '913 EGMs · A$182k/machine', col: '#96281B' },
+      { name: 'Hume (Outer North)', val: 147.9, note: '833 EGMs · A$178k/machine', col: '#B84B28' },
+      { name: 'Whittlesea (Outer North)', val: 144.3, note: '690 EGMs · A$209k/machine (#1)', col: '#B84B28' },
+      { name: 'Greater Dandenong (SE)', val: 141.2, note: '928 EGMs · A$152k/machine', col: '#C47D2C' },
+      { name: 'Greater Geelong (Regional)', val: 140.5, note: '1,345 EGMs · 25 venues', col: '#C47D2C' },
+      { name: 'Wyndham (Outer West)', val: 132.4, note: '973 EGMs · A$136k/machine', col: '#C47D2C' },
+      { name: 'Boroondara (Inner East)', val: 19.3, note: '161 EGMs · 9.1× less than Brimbank', col: '#1F6B4E' },
+      { name: 'Bayside (Bayside)', val: 12.5, note: '138 EGMs · 14.1× less than Brimbank', col: '#145A3E' },
+    ];
+    const W = 960, rowH = 36, padL = 215, padR = 300, padT = 16, padB = 26;
+    const H = padT + rows.length * rowH + padB;
+    const x = (v) => padL + (v / 190) * (W - padL - padR);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="FY 2024-25 Victorian pokies losses by council comparing outer-suburban Brimbank and Casey with inner-east Boroondara and Bayside">`;
+    for (const t of [0, 50, 100, 150]) {
+      const xt = x(t).toFixed(1);
+      svg += `<line x1="${xt}" y1="${padT - 4}" x2="${xt}" y2="${H - padB}" stroke="var(--rule)" stroke-dasharray="${t === 0 ? 'none' : '2 3'}"/>`;
+      svg += `<text x="${xt}" y="${H - 8}" text-anchor="middle" font-family="var(--font-meta)" font-size="10" fill="var(--ink-muted)">A$${t}M</text>`;
+    }
+    rows.forEach((r, i) => {
+      const ym = padT + i * rowH + rowH / 2;
+      svg += `<text x="${padL - 12}" y="${(ym + 4).toFixed(1)}" text-anchor="end" font-family="var(--font-ui)" font-size="10.8" font-weight="${i === 0 || i === 3 || i >= 7 ? '700' : '500'}" fill="var(--ink)">${r.name}</text>`;
+      svg += `<rect x="${padL}" y="${(ym - 8.5).toFixed(1)}" width="${Math.max(8, x(r.val) - padL).toFixed(1)}" height="17" fill="${r.col}" fill-opacity="0.9"/>`;
+      svg += `<text x="${(x(r.val) + 8).toFixed(1)}" y="${(ym + 4).toFixed(1)}" font-family="var(--font-meta)" font-size="10" font-weight="700" fill="${r.col}">A$${r.val.toFixed(1)}M <tspan fill="var(--ink-muted)" font-weight="400">· ${r.note}</tspan></text>`;
+    });
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">The 14-to-1 Suburban Pokies Divide: Outer-Ring Councils vs Affluent Inner-East Melbourne</h3>
+        <p class="figure-sub">FY 2024–25 non-casino EGM player losses by Victorian Local Government Area. Ten outer-ring councils absorb 43.5% (A$1.37B) of Victoria’s entire A$3.15B pub &amp; club pokies bill.</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Source: VGCCC Official Venue-Level EGM Register (FY 2024–25)</span><span><a href="/cost/#pokies">Inspect all 70 councils &rarr;</a></span></div>
+    </figure>`;
+  }
+
+  if (kind === 'chart' && id === 'vic-pokies-venues') {
+    const rows = [
+      { name: 'Plough Hotel (Whittlesea)', val: 26.25, note: '100 EGMs · A$262k/machine', col: '#96281B' },
+      { name: 'Skyways Taverner (Moonee Valley)', val: 26.03, note: '96 EGMs · A$271k/machine', col: '#96281B' },
+      { name: 'Bundoora Taverner (Whittlesea)', val: 25.63, note: '96 EGMs · A$267k/machine', col: '#96281B' },
+      { name: 'Epping Plaza Hotel (Whittlesea)', val: 25.35, note: '99 EGMs · A$256k/machine', col: '#B84B28' },
+      { name: 'Kealba Hotel (Brimbank)', val: 25.08, note: '86 EGMs · A$292k/machine', col: '#B84B28' },
+      { name: 'Gladstone Park Hotel (Hume)', val: 24.55, note: '86 EGMs · A$285k/machine', col: '#B84B28' },
+      { name: 'Keysborough Hotel (Dandenong)', val: 24.11, note: '89 EGMs · A$271k/machine', col: '#C47D2C' },
+      { name: 'Roxburgh Park Hotel (Hume)', val: 23.44, note: '80 EGMs · A$293k/machine (#1)', col: '#C47D2C' },
+    ];
+    const W = 960, rowH = 36, padL = 235, padR = 290, padT = 16, padB = 26;
+    const H = padT + rows.length * rowH + padB;
+    const x = (v) => padL + (v / 28) * (W - padL - padR);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Victoria's highest-grossing individual pokies pubs in FY 2024-25">`;
+    for (const t of [0, 10, 20]) {
+      const xt = x(t).toFixed(1);
+      svg += `<line x1="${xt}" y1="${padT - 4}" x2="${xt}" y2="${H - padB}" stroke="var(--rule)" stroke-dasharray="${t === 0 ? 'none' : '2 3'}"/>`;
+      svg += `<text x="${xt}" y="${H - 8}" text-anchor="middle" font-family="var(--font-meta)" font-size="10" fill="var(--ink-muted)">A$${t}M</text>`;
+    }
+    rows.forEach((r, i) => {
+      const ym = padT + i * rowH + rowH / 2;
+      svg += `<text x="${padL - 12}" y="${(ym + 4).toFixed(1)}" text-anchor="end" font-family="var(--font-ui)" font-size="10.8" font-weight="${i === 0 || i === 7 ? '700' : '500'}" fill="var(--ink)">${r.name}</text>`;
+      svg += `<rect x="${padL}" y="${(ym - 8.5).toFixed(1)}" width="${Math.max(8, x(r.val) - padL).toFixed(1)}" height="17" fill="${r.col}" fill-opacity="0.9"/>`;
+      svg += `<text x="${(x(r.val) + 8).toFixed(1)}" y="${(ym + 4).toFixed(1)}" font-family="var(--font-meta)" font-size="10" font-weight="700" fill="${r.col}">A$${r.val.toFixed(2)}M <tspan fill="var(--ink-muted)" font-weight="400">· ${r.note}</tspan></text>`;
+    });
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">The A$25 Million Suburban Mega-Pubs: Victoria’s Highest-Extracting Individual Venues</h3>
+        <p class="figure-sub">Every one of Victoria’s top ten pokies venues is a commercial Hotel (pub) — extracting up to A$293,000 per machine per year (A$803/day per machine).</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Source: VGCCC Detail Data 2024–25 (483 pubs &amp; clubs)</span><span><a href="/cost/#pokies">Search all 483 venues &rarr;</a></span></div>
+    </figure>`;
+  }
+
+  if (kind === 'chart' && id === 'ipea-categories') {
+    const rows = [
+      { name: 'Office Facilities (Leases & Fitout)', val: 48.70, pct: '27.8%', col: '#1F4E79' },
+      { name: 'Employee Travel (Staff)', val: 47.72, pct: '27.3%', col: '#3B6E9C' },
+      { name: 'Printing & Comms (Mailouts)', val: 36.21, pct: '20.7%', col: '#96281B' },
+      { name: 'Scheduled Commercial Flights', val: 11.99, pct: '6.8%', col: '#C47D2C' },
+      { name: 'Other Office Admin & Supplies', val: 8.44, pct: '4.8%', col: '#7A6855' },
+      { name: 'Travel Allowance (Overnight)', val: 7.62, pct: '4.4%', col: '#586B85' },
+      { name: 'Cars & COMCAR Chauffeurs', val: 7.35, pct: '4.2%', col: '#B84B28' },
+      { name: 'International, Family & Charter', val: 6.39, pct: '3.6%', col: '#1F6B4E' },
+    ];
+    const W = 960, rowH = 36, padL = 235, padR = 230, padT = 16, padB = 26;
+    const H = padT + rows.length * rowH + padB;
+    const x = (v) => padL + (v / 52) * (W - padL - padR);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="IPEA FY 2025-26 federal parliamentarians expenditure by category totalling A$175.12M">`;
+    for (const t of [0, 15, 30, 45]) {
+      const xt = x(t).toFixed(1);
+      svg += `<line x1="${xt}" y1="${padT - 4}" x2="${xt}" y2="${H - padB}" stroke="var(--rule)" stroke-dasharray="${t === 0 ? 'none' : '2 3'}"/>`;
+      svg += `<text x="${xt}" y="${H - 8}" text-anchor="middle" font-family="var(--font-meta)" font-size="10" fill="var(--ink-muted)">A$${t}M</text>`;
+    }
+    rows.forEach((r, i) => {
+      const ym = padT + i * rowH + rowH / 2;
+      svg += `<text x="${padL - 12}" y="${(ym + 4).toFixed(1)}" text-anchor="end" font-family="var(--font-ui)" font-size="10.8" font-weight="${i <= 2 ? '700' : '500'}" fill="var(--ink)">${r.name}</text>`;
+      svg += `<rect x="${padL}" y="${(ym - 8.5).toFixed(1)}" width="${Math.max(8, x(r.val) - padL).toFixed(1)}" height="17" fill="${r.col}" fill-opacity="0.9"/>`;
+      svg += `<text x="${(x(r.val) + 8).toFixed(1)}" y="${(ym + 4).toFixed(1)}" font-family="var(--font-meta)" font-size="10" font-weight="700" fill="${r.col}">A$${r.val.toFixed(2)}M (${r.pct})</text>`;
+    });
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">Where A$175.12 Million in Federal Parliamentary Expenses Goes (FY 2025–26)</h3>
+        <p class="figure-sub">All 155,967 IPEA line items across Q3 2025–Q2 2026. Office facilities, staff travel, and incumbent printing/communications account for over three-quarters of total outlays.</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Source: IPEA Quarterly Data Extracts (Jul 2025 – Jun 2026)</span><span><a href="/spend/#mp-expenses">Search all 280 offices &rarr;</a></span></div>
+    </figure>`;
+  }
+
+  if (kind === 'chart' && id === 'ipea-printing-former') {
+    const rows = [
+      { name: 'Julian Leeser MP (Lib · Berowra)', val: 322.5, note: 'Printing & Comms', col: '#1F4E79' },
+      { name: 'Tim Wilson MP (Lib · Goldstein)', val: 320.1, note: 'Printing & Comms', col: '#1F4E79' },
+      { name: 'Tanya Plibersek MP (ALP · Sydney)', val: 315.1, note: 'Printing & Comms', col: '#B52B27' },
+      { name: 'Dai Le MP (Ind · Fowler)', val: 299.3, note: 'Printing & Comms', col: '#1F6B4E' },
+      { name: 'Ali France MP (ALP · Dickson)', val: 298.1, note: 'Printing & Comms', col: '#B52B27' },
+      { name: 'Malcolm Turnbull (Former PM)', val: 402.7, note: 'Total post-office (A$356k office)', col: '#7A6855' },
+      { name: 'Tony Abbott (Former PM)', val: 355.4, note: 'Total post-office (A$314k office)', col: '#7A6855' },
+      { name: 'John Howard (Former PM)', val: 354.0, note: 'Total post-office (A$301k office)', col: '#7A6855' },
+    ];
+    const W = 960, rowH = 36, padL = 240, padR = 285, padT = 16, padB = 26;
+    const H = padT + rows.length * rowH + padB;
+    const x = (v) => padL + (v / 430) * (W - padL - padR);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Top FY 2025-26 incumbent Printing and Communications spenders alongside Former Prime Ministers annual office bills">`;
+    for (const t of [0, 100, 200, 300, 400]) {
+      const xt = x(t).toFixed(1);
+      svg += `<line x1="${xt}" y1="${padT - 4}" x2="${xt}" y2="${H - padB}" stroke="var(--rule)" stroke-dasharray="${t === 0 ? 'none' : '2 3'}"/>`;
+      svg += `<text x="${xt}" y="${H - 8}" text-anchor="middle" font-family="var(--font-meta)" font-size="10" fill="var(--ink-muted)">A$${t}k</text>`;
+    }
+    rows.forEach((r, i) => {
+      const ym = padT + i * rowH + rowH / 2;
+      svg += `<text x="${padL - 12}" y="${(ym + 4).toFixed(1)}" text-anchor="end" font-family="var(--font-ui)" font-size="10.8" font-weight="${i === 0 || i === 5 ? '700' : '500'}" fill="var(--ink)">${r.name}</text>`;
+      svg += `<rect x="${padL}" y="${(ym - 8.5).toFixed(1)}" width="${Math.max(8, x(r.val) - padL).toFixed(1)}" height="17" fill="${r.col}" fill-opacity="0.9"/>`;
+      svg += `<text x="${(x(r.val) + 8).toFixed(1)}" y="${(ym + 4).toFixed(1)}" font-family="var(--font-meta)" font-size="10" font-weight="700" fill="${r.col}">A$${r.val.toFixed(1)}k <tspan fill="var(--ink-muted)" font-weight="400">· ${r.note}</tspan></text>`;
+    });
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">Top Incumbent Printing Bills &amp; Former Prime Ministers’ Annual Post-Office Costs</h3>
+        <p class="figure-sub">FY 2025–26 top Printing &amp; Communications claims (taxpayer-funded electorate mailouts) alongside total post-office bills for Australia’s highest-claiming former Prime Ministers.</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Source: IPEA Quarterly Data Extracts (FY 2025–26)</span><span><a href="/spend/#mp-expenses">Filter Former PMs &amp; Printing &rarr;</a></span></div>
+    </figure>`;
+  }
+
   return '';
 }
 
@@ -2595,6 +3058,10 @@ function mdToHtml(md) {
 function buildDispatches() {
   if (!fs.existsSync(DISPATCHES_DIR)) return [];
   const preferredOrder = [
+    'federal-mp-expenses-ipea-fy26.md',
+    'victoria-pokies-losses-venues.md',
+    'ndis-plan-budgets-thin-markets.md',
+    'dfat-aid-projects-iati-audit.md',
     'accountability-triangle-donors-contracts-tax.md',
     'medicare-bulk-billing-one-year.md',
     'nsw-schools-industrial-pollution.md',
@@ -3184,7 +3651,8 @@ const IMPACT_BODY = `
         <button class="desk-tab" role="tab" aria-selected="true" aria-controls="panel-leaderboard" data-tab="leaderboard">1. Cause Leaderboard</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-matrix" data-tab="matrix">2. INT Priority Matrix</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-charities" data-tab="charities">3. Australian Charities (ACNC 2024)</button>
-        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-method" data-tab="method">4. Methodology &amp; Caveats</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-aid-projects" data-tab="aid-projects">4. DFAT Aid Projects (IATI)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-method" data-tab="method">5. Methodology &amp; Caveats</button>
       </div>
 
       <section id="panel-leaderboard" class="tab-panel" role="tabpanel">
@@ -3278,6 +3746,69 @@ const IMPACT_BODY = `
           <table class="almanac-table" id="acnc-table">
             <thead id="acnc-thead"></thead>
             <tbody id="acnc-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-aid-projects" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>Official DFAT Australia Aid IATI XML Register (FY 2024–25):</strong> Every active Australian foreign aid project scored by OECD DAC 5-digit sector, QLAR cost-effectiveness tier, recipient country, and commercial managing contractors. Read <a href="/dispatches/dfat-aid-projects-iati-audit/">Dispatch 11: Inside Australia’s A$5.03B Foreign Aid Budget &rarr;</a>
+        </div>
+
+        <section class="stat-ledger" style="margin-top:0.85rem;margin-bottom:1.15rem;" aria-label="DFAT IATI FY 2024-25 headline metrics">
+          <div class="stat-cell">
+            <div class="stat-k">Total Aid (IATI)</div>
+            <div class="stat-v is-accent" id="kpi-dfat-tot">—</div>
+            <div class="stat-sub" id="kpi-dfat-tot-sub">Loading DFAT IATI XML…</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">DFAT Donor Admin</div>
+            <div class="stat-v is-bad" id="kpi-dfat-admin">—</div>
+            <div class="stat-sub" id="kpi-dfat-admin-sub">DAC 91010 overhead</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Direct Basic Health + HIV</div>
+            <div class="stat-v is-good" id="kpi-dfat-health">—</div>
+            <div class="stat-sub" id="kpi-dfat-health-sub">Vaccines, malaria, TB, nutrition</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">10% Shift Counterfactual</div>
+            <div class="stat-v is-good" id="kpi-dfat-shift">—</div>
+            <div class="stat-sub" id="kpi-dfat-shift-sub">Extra QLARs/yr at zero added cost</div>
+          </div>
+        </section>
+
+        <div class="figure-block" style="padding:0.9rem 1.05rem;margin-bottom:1rem;">
+          <div style="font-family:var(--font-meta);font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--ink-muted);margin-bottom:0.45rem;">FY 2024–25 Australian Aid (A$5.034B) by Empirical QLAR Tier</div>
+          <div id="dfat-tier-bar"></div>
+        </div>
+
+        <div class="view-toggle-bar" role="group" aria-label="DFAT IATI explorer view">
+          <span class="view-toggle-lbl">View:</span>
+          <button type="button" class="ctl-btn" data-dfat-view="projects" aria-pressed="true">Top 250 Projects</button>
+          <button type="button" class="ctl-btn" data-dfat-view="sectors" aria-pressed="false">DAC Sectors (35)</button>
+          <button type="button" class="ctl-btn" data-dfat-view="countries" aria-pressed="false">Recipient Countries (40)</button>
+          <button type="button" class="ctl-btn" data-dfat-view="contractors" aria-pressed="false">Managing Contractors</button>
+          <span class="view-toggle-hint">Source: DFAT IATI v2.03 XML (data.gov.au)</span>
+        </div>
+
+        <div class="controls-bar">
+          <input class="ctl-input" id="dfat-search" type="search" placeholder="Search project, country, sector, or partner…">
+          <select class="ctl-select" id="dfat-tier" aria-label="Filter by QLAR tier">
+            <option value="ALL">All QLAR tiers</option>
+            <option value="tier1_direct_health">Tier 1 · Direct Health &amp; WASH</option>
+            <option value="tier2_humanitarian">Tier 2 · Humanitarian &amp; Food</option>
+            <option value="tier3_systems">Tier 3 · Systems, IDA &amp; Ag</option>
+            <option value="tier4_governance_infra">Tier 4 · Governance &amp; Infra</option>
+            <option value="tier5_donor_retained">Tier 5 · Donor Admin &amp; Awards</option>
+          </select>
+          <span class="ctl-count" id="dfat-count">Loading…</span>
+        </div>
+
+        <div class="table-wrap">
+          <table class="almanac-table" id="dfat-table">
+            <thead id="dfat-thead"></thead>
+            <tbody id="dfat-tbody"></tbody>
           </table>
         </div>
       </section>

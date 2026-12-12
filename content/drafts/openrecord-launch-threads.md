@@ -1,7 +1,7 @@
 ---
 title: "Launch Threads for @openrecordau (X / LinkedIn)"
 date: "2026-12-12"
-desk: "Distribution · 8 Flagship Dispatches"
+desk: "Distribution · 10 Flagship Dispatches"
 description: "Data-first, non-sensational launch thread drafts for @openrecordau paired with live interactive maps, simulators, and charts on openrecord.au."
 ---
 
@@ -47,3 +47,94 @@ description: "Data-first, non-sensational launch thread drafts for @openrecordau
 - **Post 2:** It doesn't hit equally. Schools with below-average **ICSEA (<1,000)** are **4.5× more likely** (`7.0%` vs `1.5%`) to sit within 10 km of a Top-300 polluter than advantaged schools (`1,100+`), with **3.8× higher nearby industrial PM2.5**. Median ICSEA drops **34 points** inside 5 km (`944` vs `978`).
 - **Post 3:** Six corridors carry 93% of exposed kids: **Port Kembla / BlueScope** (`15,197` students, 42.6 t Benzene), **Tomago Aluminium** (`11,176`), **Eraring & Vales Point coal** (`9,366` — 4 Lake Macquarie schools sit within 10 km of *both* stations: 58,000 t SO₂), and **Muswellbrook / Singleton coal** (`3,757`, ICSEA down to `819`, 519.6 t PM2.5).
 - **Post 4 (Honest caveat + CTA):** NPI measures annual airshed emissions, not playground µg/m³ (tall stacks vs low-level coal dust behave very differently). Look up any NSW public school across 5 / 10 / 15 km: `openrecord.au/crosslinks/#schools` & `openrecord.au/dispatches/nsw-schools-industrial-pollution/`.
+
+## Thread 9 — One Year of Universal GP Bulk Billing: +9M Visits, +A$1.41B, A$157/Visit (Dispatch 09)
+- **Post 1 (Hook + attach State Dumbbell chart):** One full year after Medicare's Nov 2025 universal bulk-billing expansion, we parsed all **513 monthly slices (Feb 1984–Oct 2026)** across **506 Australian councils** from the AIHW. The real scorecard is far more nuanced than either party's talking points:
+- **Post 2:** The rebound was real: national GP bulk billing jumped **+5.8 pp** (`77.8% → 83.6%`), working-age adults (`16–64`) leaped **+8.9 pp** (`69.8% → 78.7%`), NT surged **+12.0 pp** to `90.7%`, and regional hubs exploded (**Kalgoorlie +18.1 pp**, **Mount Isa +16.9 pp**, **Darwin +16.9 pp**, **Bendigo +14.7 pp**).
+- **Post 3 (The A$156.63 number):** Annual bulk-billing incentives jumped **+A$1.41B** (`A$1.80B → A$3.21B`) while bulk-billed visits rose **+9.01M** = **A$156.63 in added federal incentives per newly bulk-billed visit** (~3.6× a standard GP rebate) — classic inframarginal leakage (though it also keeps existing bulk-billing clinics afloat).
+- **Post 4 (Hospital ED myth-buster + CTA):** Western Sydney councils (**Fairfield 99.0%**, **Cumberland 98.4%**, **Liverpool 98.0%**, **Blacktown 97.9%**) have Australia's *highest* GP bulk billing yet Australia's *worst* hospital ED waits — proving ED crowding is bed capacity & housing growth, not a bulk-billing shortage. Look up all 506 councils: `openrecord.au/health/#bulk-billing` & `openrecord.au/dispatches/medicare-bulk-billing-one-year/`.
+
+## Thread 10 — The Accountability Triangle: Donors × Contracts × A$0 Tax × FOI Secrecy (Dispatch 10)
+- **Post 1 (Hook + attach Bipartisan Hedging chart):** Commonwealth integrity data lives in 4 separate silos. We joined them all by exact ABN: **AusTender amendments × 6 yrs of AEC party returns × ATO 2024–25 Corporate Tax × OAIC FOI refusals**.
+- **Post 2:** **22 suppliers** holding **A$5.98B** in amended federal contracts (`+A$485.7M` overruns) disclosed **A$3.21M** in AEC party receipts — split **53% Labor (A$1.70M) / 47% Coalition (A$1.51M)**. KPMG, Deloitte, Built, Optus & Telstra hedge right down the middle.
+- **Post 3:** Exact-ABN match to ATO 2024–25: **5 of 28** matched contractors paid **A$0** corporate income tax on **A$3.74B** combined income (`+A$82.7M` overruns) — led by **Hanwha Defense AU** (`A$4.70B` Defence contract, `+A$66.7M` overrun, `A$88k` AEC, `A$0` tax) + **Omni Executive** (`A$18,067` tax / `0.02%` on `A$101.5M` income, `+A$16M` overruns, `A$51.5k` AEC). Meanwhile **Defence** sits at **69.5% public-interest FOI refusal YTD**.
+- **Post 4 (Honest caveat + CTA):** Corporate tax is on net profit after capex write-offs (like Hanwha's Geelong factory) & AEC "receipts" include paid forums. Explore every ABN, donor & agency live: `openrecord.au/dispatches/accountability-triangle-donors-contracts-tax/`.
+
+
+---
+
+## Thread 11 — Inside Australia's A$5.03B Foreign Aid Budget (DFAT IATI XML × QLAR)
+**URL:** `https://openrecord.au/dispatches/dfat-aid-projects-iati-audit/` · **Live Explorer:** `https://openrecord.au/impact/#aid-projects`
+
+**Tweet 1 (Hook):**
+We parsed every single project inside DFAT's official IATI XML foreign aid register (989 active FY 2024–25 investments totalling A$5.034 billion).
+
+One number jumps straight off the ledger:
+
+DFAT's own departmental admin bill (A$311.5M) is LARGER than Australia's entire direct basic health, vaccines, malaria, TB, nutrition & HIV budget combined (A$296.5M). 🧵
+
+**Tweet 2 (Data):**
+Break down Australia's A$5.03B aid budget by OECD DAC 5-digit sector:
+• Gov & Civil Society: A$794.6M (15.8%)
+• DFAT Donor Admin: A$311.5M (6.2%)
+• Australia Awards (largely AU university tuition): A$283.8M (5.6%)
+• Direct Basic Health + Vaccines + HIV: A$296.5M (5.9%)
+• Gavi + Global Fund combined: A$134.0M (2.7%)
+• Malaria: A$25.0M (0.5%) · Basic Nutrition: A$12.5M (0.25%)
+
+**Tweet 3 (Reallocation + CTA):**
+Reallocating just 10% of existing ODA (A$503M) from overhead, in-Australia scholarships & governance into proven Tier 1 global health (Gavi, Global Fund, GiveWell-tier child survival) adds ~1.40M extra QLARs/yr (~17,500 child deaths averted equivalent) at zero added taxpayer cost.
+
+Search all 989 DFAT projects & managing contractors live: https://openrecord.au/impact/#aid-projects
+
+---
+
+## Thread 12 — The A$68.9B NDIS Ledger & 29-Point Thin-Market Chasm (Sep 2026)
+**URL:** `https://openrecord.au/dispatches/ndis-plan-budgets-thin-markets/` · **Live Explorer:** `https://openrecord.au/health/#ndis`
+
+**Tweet 1 (Hook):**
+Fresh September 2026 NDIS data is out:
+• 792,304 active participants (+57.7% since Dec 2021)
+• A$68.93B in committed plans (~A$51.0B spent at 74% utilisation)
+• 40.6% are children aged 0–14
+
+Yet A$17.9 BILLION in approved support plans goes unspent — and the gap between remote & metro Australia is 29 percentage points. 🧵
+
+**Tweet 2 (Thin markets + Headcount vs Dollars):**
+Two structural truths hiding in the NDIA CSVs:
+1. Autism + Dev Delay = 55.0% of participants (435,906), yet just 27.3% of plan dollars (avg A$23k–A$47k vs A$141k–A$244k for complex adult disabilities).
+2. Remote thin markets: Darwin Remote (53% util), Wheat Belt (56%), Far North SA (57%) vs South Western Sydney (82%).
+
+Search all 80 Service Districts & 426 councils (5-yr growth): https://openrecord.au/health/#ndis
+
+---
+
+## Thread 13 — A$8.62M a Day: Victoria's A$3.15B Pub & Club Pokies Map
+**URL:** `https://openrecord.au/dispatches/victoria-pokies-losses-venues/` · **Live Explorer:** `https://openrecord.au/cost/#pokies`
+
+**Tweet 1 (Hook):**
+Even excluding Crown Casino, Victorians lost A$3.145 BILLION on suburban pub & club pokies in FY 2024–25 — A$8.62 million EVERY DAY (+3.8% YoY).
+
+We audited all 483 Victorian venues from VGCCC records:
+• Brimbank lost A$175.9M — 14.1× affluent Bayside (A$12.5M)
+• Commercial pubs extract 68% more per machine than clubs (A$148.6k vs A$88.4k)
+• Plough Hotel (Whittlesea) took A$26.25M alone
+
+Search every pub, RSL & council in Victoria: https://openrecord.au/cost/#pokies
+
+---
+
+## Thread 14 — A$175.1M in Federal MP & Senator Expenses (IPEA FY 2025–26)
+**URL:** `https://openrecord.au/dispatches/federal-mp-expenses-ipea-fy26/` · **Live Explorer:** `https://openrecord.au/spend/#mp-expenses`
+
+**Tweet 1 (Hook):**
+We stitched all 4 quarters of FY 2025–26 IPEA federal parliamentary expense extracts — 155,967 line items totalling A$175.12 MILLION across 280 offices.
+
+Forget headlines about single cab rides — over 75% goes to 3 lines:
+• Office Facilities: A$48.70M
+• Staff Travel: A$47.72M
+• Incumbent Printing & Comms (mailouts): A$36.21M
+
+Plus 6 former Prime Ministers billed A$1.64M in FY 2025–26 (Turnbull A$403k, Abbott A$355k, Howard A$354k, Keating, Rudd, Gillard).
+
+Look up your local MP or Senator live: https://openrecord.au/spend/#mp-expenses
