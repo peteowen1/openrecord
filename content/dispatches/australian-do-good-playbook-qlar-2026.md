@@ -74,6 +74,14 @@ Here are the **10 highest-leverage, evidence-backed ways Australia can improve h
 
 ---
 
+### Try It Yourself: Your FY 2025–26 ATO Tax & Personal QLAR Impact Calculator
+
+Enter your taxable income and annual giving below to see exactly where your federal tax dollars go (including the ~A$10/yr on a A$100k salary that reaches DFAT direct basic health) and how many QLARs your personal giving creates after ATO DGR tax deductibility:
+
+{{calc:personal-impact}}
+
+---
+
 ### Where to Start Today
 
 | Who You Are | Highest-Leverage First Action | Open Record Tool |

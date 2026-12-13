@@ -104,6 +104,7 @@ const NAV_GROUPS = [
       { label: 'Victoria Pokies Register (483 Venues)', sub: 'A$3.15B annual losses across 483 pubs/clubs & 70 LGAs', href: '/cost/#pokies', dot: 'var(--pillar-cost)' },
       { label: 'DSS Welfare & Rent Assistance (Sep 2026)', sub: '1.44M CRA & 926k JobSeeker across 547 LGAs & 150 seats', href: '/cost/#welfare', dot: 'var(--pillar-cost)' },
       { label: 'QLAR Global & Australian Impact Ledger', sub: '43 issues scored on Important × Neglected × Tractable', href: '/impact/', dot: 'var(--pillar-impact)' },
+      { label: 'My Tax & Impact Calculator (FY 2025–26)', sub: 'See where your ATO tax goes & your personal QLAR multiplier', href: '/impact/#my-impact', dot: 'var(--pillar-impact)' },
       { label: 'Australia in Global Perspective (29 Countries)', sub: 'Compare AU vs UK, US, EU, Sweden, Indonesia, PNG & Low-Income', href: '/impact/#global-perspective', dot: 'var(--pillar-impact)' },
       { label: 'Australian Charities Explorer (ACNC 2024)', sub: '54,233 charities: A$14.2B donations, overseas aid & KMP pay', href: '/impact/#charities', dot: 'var(--pillar-impact)' },
       { label: 'DFAT Aid Projects Explorer (IATI XML)', sub: '989 active FY 2024–25 aid projects scored by QLAR tier & contractors', href: '/impact/#aid-projects', dot: 'var(--pillar-impact)' },
@@ -200,7 +201,7 @@ function renderPage({ title, description, canonicalPath, navKey, body, script = 
   <link rel="preload" href="/fonts/source-serif-4-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/libre-franklin-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles/fonts.css">
-  <link rel="stylesheet" href="/styles/almanac.css?v=32">
+  <link rel="stylesheet" href="/styles/almanac.css?v=33">
   ${extraHead}
   <script>
     (function () {
@@ -296,8 +297,8 @@ ${body}
   </footer>
 
   ${extraBodyEnd}
-  <script type="module" src="/js/core.js?v=32"></script>
-  ${script ? `<script type="module" src="/js/${script}?v=32"></script>` : ''}
+  <script type="module" src="/js/core.js?v=33"></script>
+  ${script ? `<script type="module" src="/js/${script}?v=33"></script>` : ''}
 </body>
 </html>
 `;
@@ -4156,6 +4157,10 @@ function renderDispatchEmbed(kind, id) {
     </figure>`;
   }
 
+  if (kind === 'calc' && id === 'personal-impact') {
+    return '<div data-personal-impact-calc></div>';
+  }
+
   return '';
 }
 
@@ -4217,7 +4222,7 @@ function mdToHtml(md) {
     }
     flushTable();
 
-    const embedMatch = trimmed.match(/^\{\{(map|chart):([a-z0-9-]+)\}\}$/);
+    const embedMatch = trimmed.match(/^\{\{(map|chart|calc):([a-z0-9-]+)\}\}$/);
     if (embedMatch) {
       flushList();
       flushTable();
@@ -4366,6 +4371,7 @@ function buildDispatches() {
       </div>`;
 
     const needsMap = /\{\{map:[a-z0-9-]+\}\}/.test(d.body);
+    const needsCalc = /\{\{calc:[a-z0-9-]+\}\}/.test(d.body);
     const needsLiveChart = /\{\{chart:(nsw-crunch-scatter|aus-aid-simulator)\}\}/.test(d.body);
     writeOut(
       `dispatches/${d.slug}/index.html`,
@@ -4377,7 +4383,9 @@ function buildDispatches() {
         body: essayBody,
         script: needsMap || needsLiveChart ? 'dispatch-visuals.js' : null,
         extraHead: needsMap ? '<link rel="stylesheet" href="/vendor/leaflet/leaflet.css?v=1">' : '',
-        extraBodyEnd: needsMap ? '<script src="/vendor/leaflet/leaflet.js?v=1"></script>' : '',
+        extraBodyEnd:
+          (needsMap ? '<script src="/vendor/leaflet/leaflet.js?v=1"></script>' : '') +
+          (needsCalc ? '<script type="module" src="/js/impact-calc.js?v=33"></script>' : ''),
       })
     );
   }
@@ -5116,7 +5124,8 @@ const IMPACT_BODY = `
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-charities" data-tab="charities">3. Australian Charities (ACNC 2024)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-aid-projects" data-tab="aid-projects">4. DFAT Aid Projects (IATI)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-global-perspective" data-tab="global-perspective">5. Australia vs World (29)</button>
-        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-method" data-tab="method">6. Methodology &amp; Caveats</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-my-impact" data-tab="my-impact">6. My Tax &amp; Impact Calculator</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-method" data-tab="method">7. Methodology &amp; Caveats</button>
       </div>
 
       <section id="panel-leaderboard" class="tab-panel" role="tabpanel">
@@ -5320,6 +5329,13 @@ const IMPACT_BODY = `
             <tbody id="gb-tbody"></tbody>
           </table>
         </div>
+      </section>
+
+      <section id="panel-my-impact" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>FY 2025–26 Stage 3 ATO Tax &amp; Personal QLAR Calculator:</strong> Enter your taxable income and annual giving to see exactly how much of your federal tax funds Defence, Health, NDIS, vs DFAT basic health — and how many healthy life-years (QLARs) your personal giving unlocks after ATO DGR tax deductibility. Read <a href="/dispatches/australian-do-good-playbook-qlar-2026/">Dispatch 25: The Australian Do-Good Playbook &rarr;</a>
+        </div>
+        <div data-personal-impact-calc></div>
       </section>
 
       <section id="panel-method" class="tab-panel" role="tabpanel" hidden>
