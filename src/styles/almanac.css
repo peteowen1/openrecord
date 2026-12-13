@@ -2562,3 +2562,85 @@ input.ql-range[type="range"]:focus-visible { outline: 2px solid var(--accent); o
 @media (max-width: 760px) {
   .dispatch-more-grid { grid-template-columns: 1fr; }
 }
+
+/* Inline Plain-English Term Tooltips & Collapsible Calculator Explainer */
+.or-term {
+  text-decoration: underline dotted var(--ink-muted);
+  text-underline-offset: 3px;
+  cursor: help;
+}
+.or-term:hover,
+.or-term:focus-visible {
+  text-decoration-color: var(--ink);
+  outline: none;
+}
+.calc-explainer {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  margin-bottom: 1rem;
+}
+.calc-explainer summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.55rem 0.85rem;
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink);
+  user-select: none;
+}
+.calc-explainer summary::-webkit-details-marker { display: none; }
+.calc-explainer summary:hover { background: var(--bg); }
+.calc-explainer-tag {
+  font-family: var(--font-meta);
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+  margin-right: 0.45rem;
+}
+.calc-explainer-chev {
+  font-family: var(--font-meta);
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.calc-explainer[open] .calc-explainer-chev::before { content: 'Hide −'; }
+.calc-explainer:not([open]) .calc-explainer-chev::before { content: 'Explain +'; }
+.calc-explainer-body {
+  border-top: 1px solid var(--rule);
+  padding: 0.85rem 0.95rem 0.9rem;
+  background: var(--bg);
+}
+.calc-glossary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem 1.25rem;
+  margin: 0;
+}
+.calc-glossary-item {
+  font-size: 0.82rem;
+  line-height: 1.48;
+  color: var(--ink-soft);
+}
+.calc-glossary-item strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+.calc-explainer-foot {
+  margin-top: 0.75rem;
+  padding-top: 0.65rem;
+  border-top: 1px dotted var(--rule);
+  font-size: 0.78rem;
+  line-height: 1.48;
+  color: var(--ink-muted);
+}
+@media (max-width: 760px) {
+  .calc-glossary-grid { grid-template-columns: 1fr; }
+}

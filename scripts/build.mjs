@@ -201,7 +201,7 @@ function renderPage({ title, description, canonicalPath, navKey, body, script = 
   <link rel="preload" href="/fonts/source-serif-4-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/libre-franklin-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles/fonts.css">
-  <link rel="stylesheet" href="/styles/almanac.css?v=34">
+  <link rel="stylesheet" href="/styles/almanac.css?v=35">
   ${extraHead}
   <script>
     (function () {
@@ -297,8 +297,8 @@ ${body}
   </footer>
 
   ${extraBodyEnd}
-  <script type="module" src="/js/core.js?v=34"></script>
-  ${script ? `<script type="module" src="/js/${script}?v=34"></script>` : ''}
+  <script type="module" src="/js/core.js?v=35"></script>
+  ${script ? `<script type="module" src="/js/${script}?v=35"></script>` : ''}
 </body>
 </html>
 `;
@@ -4385,7 +4385,7 @@ function buildDispatches() {
         extraHead: needsMap ? '<link rel="stylesheet" href="/vendor/leaflet/leaflet.css?v=1">' : '',
         extraBodyEnd:
           (needsMap ? '<script src="/vendor/leaflet/leaflet.js?v=1"></script>' : '') +
-          (needsCalc ? '<script type="module" src="/js/impact-calc.js?v=33"></script>' : ''),
+          (needsCalc ? '<script type="module" src="/js/impact-calc.js?v=35"></script>' : ''),
       })
     );
   }

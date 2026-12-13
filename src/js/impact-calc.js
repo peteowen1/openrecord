@@ -4,7 +4,23 @@
  * functional spending shares, DFAT IATI FY24-25 direct basic health share (0.041% of federal budget),
  * and Open Record / GiveWell marginal QLAR benchmarks (~A$135/QLAR global health vs ~A$55,000/QLAR AU health).
  */
-import { esc, fmtInt, fmtDec, fmtAud, fmtPct } from './core.js';
+import { esc, fmtInt, fmtDec, fmtAud, fmtPct, initTooltips } from './core.js';
+
+const TIPS = {
+  stage3: 'FY 2025-26 Australian resident tax brackets (0% to A$18.2k, 16% to A$45k, 30% to A$135k, 37% to A$190k, 45% above A$190k) plus the 2% Medicare Levy.',
+  ato: 'Australian Taxation Office — collects federal income tax and grants tax-deductible charity (DGR) status.',
+  medicare: 'Standard 2% federal levy on taxable income above A$32,500 (phased in from A$26,000) to help fund Medicare.',
+  dfat: 'Department of Foreign Affairs & Trade — administers Australia\'s A$5.03B foreign aid budget (0.69% of federal spending). Only A$296.5M (0.0404% of federal spending) goes directly to basic health, malaria, vaccines & nutrition.',
+  dgr: 'Deductible Gift Recipient — ATO-endorsed charity status letting you deduct donations of A$2+ from taxable income, refunding your marginal tax rate + 2% Medicare Levy.',
+  qlar: 'Quality-Adjusted Life-Year above Replacement — Open Record\'s core wellbeing unit. 1 QLAR = 1 extra year of healthy, secure life gained (by preventing premature death or severe illness/poverty).',
+  amf: 'Against Malaria Foundation (AMF) & GiveWell-recommended top charities — audited global-health programs (malaria bednets, seasonal malaria medicine, vaccines) costing ~A$135/QLAR (~A$7,000 per child life saved). Tax-deductible in Australia via DGR partners like Effective Altruism Australia.',
+  auMargin: 'What an extra dollar buys at the margin inside Australia\'s already well-funded health system (~A$55,000/QLAR under health-economics/PBAC benchmarks — ~400x costlier per healthy life-year than top global health).',
+  smc: 'Seasonal Malaria Chemoprevention — 4 monthly antimalarial pill courses protecting a child under 5 through the peak rainy season (~A$11/child).',
+};
+
+function term(label, tipKey) {
+  return `<span class="or-term" tabindex="0" data-tip="${esc(TIPS[tipKey])}">${label}</span>`;
+}
 
 // Exact FY 2025-26 Australian resident individual income tax (Stage 3)
 export function calcAuIncomeTax(income) {
@@ -67,13 +83,29 @@ const AUD_PER_CHILD_LIFE = 7000.0;
 function renderCalcMarkup(root) {
   root.innerHTML = `
     <div class="figure-block" style="padding:1.2rem 1.3rem;margin:1.25rem 0;">
-      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0.5rem;border-bottom:1px solid var(--rule);padding-bottom:0.75rem;margin-bottom:1rem;">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0.5rem;border-bottom:1px solid var(--rule);padding-bottom:0.75rem;margin-bottom:0.85rem;">
         <div>
-          <div style="font-family:var(--font-meta);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--pillar-impact);font-weight:700;">Interactive Australian Tax &amp; Giving Tool · FY 2025–26 Stage 3 Brackets</div>
-          <h3 style="font-family:var(--font-serif);font-size:1.4rem;margin:0.15rem 0 0;">Where Your ATO Tax Goes — &amp; Your Personal QLAR Impact Multiplier</h3>
+          <div style="font-family:var(--font-meta);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--pillar-impact);font-weight:700;">Interactive Australian Tax &amp; Giving Tool · FY 2025–26 ${term('Stage 3 Brackets', 'stage3')}</div>
+          <h3 style="font-family:var(--font-serif);font-size:1.4rem;margin:0.15rem 0 0;">Where Your ${term('ATO', 'ato')} Tax Goes — &amp; Your Personal ${term('QLAR', 'qlar')} Impact Multiplier</h3>
         </div>
         <button type="button" class="ctl-btn" data-calc-copy>Copy My Summary</button>
       </div>
+
+      <details class="calc-explainer">
+        <summary>
+          <span><span class="calc-explainer-tag">Glossary &amp; Method</span>Plain-English guide: What are QLAR, DFAT, DGR, Stage 3 &amp; AMF?</span>
+          <span class="calc-explainer-chev" aria-hidden="true"></span>
+        </summary>
+        <div class="calc-explainer-body">
+          <div class="calc-glossary-grid">
+            <div class="calc-glossary-item"><strong>QLAR (Quality-Adjusted Life-Year above Replacement):</strong> Open Record's core wellbeing metric. <strong>1 QLAR</strong> equals one extra year of healthy, secure life gained — either by preventing an early death or lifting someone out of severe illness or poverty.</div>
+            <div class="calc-glossary-item"><strong>DFAT &amp; DFAT Basic Health:</strong> The <em>Department of Foreign Affairs &amp; Trade</em> manages Australia's A$5.03B foreign aid budget (<strong>0.69%</strong> of federal spending). Only A$296.5M (<strong>0.0404%</strong> — ~A$9/yr on a A$100k salary) goes directly to basic health, malaria, vaccines &amp; nutrition.</div>
+            <div class="calc-glossary-item"><strong>DGR (Deductible Gift Recipient):</strong> An ATO-endorsed charity status letting you deduct donations of A$2+ from your taxable income. At a 32% marginal rate (30% tax + 2% Medicare Levy), a A$1,000 gift only costs you <strong>A$680 out of pocket</strong>, while the charity receives the full A$1,000.</div>
+            <div class="calc-glossary-item"><strong>AMF / GiveWell vs AU Health Margin:</strong> Top audited global-health charities like the <em>Against Malaria Foundation (AMF)</em> generate 1 QLAR for roughly <strong>A$135</strong> (~A$8 per bednet; tax-deductible in Australia via DGR partners like Effective Altruism Australia), vs roughly <strong>A$55,000/QLAR</strong> at Australia's already well-funded domestic health margin (~400× difference).</div>
+          </div>
+          <div class="calc-explainer-foot"><strong>How the math works:</strong> Uses exact FY 2025–26 Stage 3 resident tax brackets + 2% Medicare Levy (hover any dotted term below for a quick definition), mapped onto 2025–26 Federal Budget functional outlays (~A$734B). Excludes HELP/HECS, private-health Medicare Levy Surcharge, and offsets; GiveWell global-health benchmarks carry ~0.5×–2× real-world uncertainty.</div>
+        </div>
+      </details>
 
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1rem;margin-bottom:1rem;">
         <div>
@@ -92,19 +124,19 @@ function renderCalcMarkup(root) {
         </div>
         <div>
           <label style="display:block;font-family:var(--font-meta);font-size:0.74rem;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:0.3rem;">Share to Top Global Health (<span data-calc-gshare-lbl>100%</span>)</label>
-          <input type="range" class="ql-range" data-calc-gshare min="0" max="100" step="5" value="100" style="width:100%;margin-top:0.55rem;">
-          <div style="font-size:0.76rem;color:var(--ink-muted);margin-top:0.35rem;">0% = AU domestic health margin · 100% = AMF / GiveWell-tier global health (~A$135/QLAR)</div>
+          <input type="range" class="ql-range" data-calc-gshare min="0" max="100" step="5" value="100" style="width:100%;margin-top:0.55rem;--slider-progress:100%;">
+          <div style="font-size:0.76rem;color:var(--ink-muted);margin-top:0.35rem;">0% = ${term('AU domestic health margin', 'auMargin')} · 100% = ${term('AMF / GiveWell', 'amf')}-tier global health (~A$135/${term('QLAR', 'qlar')})</div>
         </div>
       </div>
 
       <section class="stat-ledger" style="margin-bottom:1rem;">
         <div class="stat-cell">
-          <div class="stat-k">Your ATO Tax + Medicare</div>
+          <div class="stat-k">Your ${term('ATO', 'ato')} Tax + ${term('Medicare', 'medicare')}</div>
           <div class="stat-v" data-out-tax>—</div>
           <div class="stat-sub" data-out-tax-sub>FY 2025–26 Stage 3 resident</div>
         </div>
         <div class="stat-cell">
-          <div class="stat-k">Your Tax → DFAT Basic Health</div>
+          <div class="stat-k">Your Tax → ${term('DFAT Basic Health', 'dfat')}</div>
           <div class="stat-v is-bad" data-out-dfat-hlth>—</div>
           <div class="stat-sub" data-out-dfat-sub>Out of all foreign aid</div>
         </div>
@@ -114,7 +146,7 @@ function renderCalcMarkup(root) {
           <div class="stat-sub" data-out-net-sub>After ATO DGR tax deduction</div>
         </div>
         <div class="stat-cell">
-          <div class="stat-k">Estimated QLARs Created</div>
+          <div class="stat-k">Estimated ${term('QLARs', 'qlar')} Created</div>
           <div class="stat-v is-good" data-out-qlars>—</div>
           <div class="stat-sub" data-out-qlars-sub>Healthy life-years gained / yr</div>
         </div>
@@ -137,7 +169,9 @@ function updateCalc(root) {
   const gShareEl = root.querySelector('[data-calc-gshare]');
   const inc = Math.max(0, Number(incEl?.value) || 0);
   const give = Math.max(0, Number(giveEl?.value) || 0);
-  const gShare = Math.min(100, Math.max(0, Number(gShareEl?.value) || 0)) / 100;
+  const gSharePct = Math.min(100, Math.max(0, Number(gShareEl?.value) || 0));
+  const gShare = gSharePct / 100;
+  if (gShareEl) gShareEl.style.setProperty('--slider-progress', `${gSharePct}%`);
 
   const t = calcAuIncomeTax(inc);
   // Exact ATO DGR tax saving = tax(inc) - tax(max(0, inc - give))
@@ -164,13 +198,17 @@ function updateCalc(root) {
     const el = root.querySelector(sel);
     if (el) el.textContent = txt;
   };
+  const setHtml = (sel, html) => {
+    const el = root.querySelector(sel);
+    if (el) el.innerHTML = html;
+  };
   set('[data-calc-gshare-lbl]', `${Math.round(gShare * 100)}%`);
   set('[data-out-tax]', fmtAud(t.totalTax));
   set('[data-out-tax-sub]', `${fmtPct(t.effectivePct, 1)} eff. · ${Math.round(t.marginalRate * 100)}% marginal incl. Medicare`);
   set('[data-out-dfat-hlth]', `A$${fmtDec(dfatBasicHealth, 2)}/yr`);
-  set('[data-out-dfat-sub]', `Total DFAT aid: A$${fmtDec(aidTax, 0)}/yr (0.69% of tax)`);
+  setHtml('[data-out-dfat-sub]', `Total ${term('DFAT', 'dfat')} aid: A$${fmtDec(aidTax, 0)}/yr (0.69% of tax)`);
   set('[data-out-net]', fmtAud(netCost));
-  set('[data-out-net-sub]', `ATO DGR tax refund saves ~${fmtAud(taxSaving)} on ${fmtAud(give)}`);
+  setHtml('[data-out-net-sub]', `${term('ATO DGR', 'dgr')} tax refund saves ~${fmtAud(taxSaving)} on ${fmtAud(give)}`);
   set('[data-out-qlars]', totalQlars >= 10 ? fmtDec(totalQlars, 1) : fmtDec(totalQlars, 2));
   set('[data-out-qlars-sub]', `${fmtDec(qlarsGlobal, 2)} global + ${fmtDec(qlarsDom, 3)} AU domestic`);
 
@@ -194,19 +232,23 @@ function updateCalc(root) {
   const tangEl = root.querySelector('[data-out-tangible]');
   if (tangEl) {
     const ratioTxt = giveGlobal > 0 && dfatBasicHealth > 0
-      ? `Your personal global-health gift (<strong>${fmtAud(giveGlobal)}</strong>) funds <strong>${fmtDec(giveGlobal / Math.max(0.01, dfatBasicHealth), 0)}× more</strong> direct basic health than your entire annual ATO tax bill sends via DFAT (A$${fmtDec(dfatBasicHealth, 2)}/yr).`
+      ? `Your personal global-health gift (<strong>${fmtAud(giveGlobal)}</strong>) funds <strong>${fmtDec(giveGlobal / Math.max(0.01, dfatBasicHealth), 0)}× more</strong> direct basic health than your entire annual ATO tax bill sends via ${term('DFAT', 'dfat')} (A$${fmtDec(dfatBasicHealth, 2)}/yr).`
       : `Increase the global-health slider or donation amount to see your personal QLAR multiplier vs ATO tax.`;
     tangEl.innerHTML = `
-      <div style="margin-bottom:0.35rem;"><strong>Tangible Impact Equivalents (${fmtAud(giveGlobal)} to AMF / GiveWell-tier health):</strong> ≈ <strong>${fmtInt(nets)}</strong> insecticide-treated malaria nets (at ~A$8) <em>or</em> <strong>${fmtInt(smc)}</strong> seasonal malaria child-courses (~A$11) <em>or</em> <strong>${fmtDec(lifeShare, 2)}</strong> expected child lives saved (~A$7,000/life) — generating <strong>${fmtDec(totalQlars, 1)} QLARs</strong> at a net after-tax cost of <strong>${fmtAud(netCost)}</strong>.</div>
+      <div style="margin-bottom:0.35rem;"><strong>Tangible Impact Equivalents (${fmtAud(giveGlobal)} to ${term('AMF / GiveWell', 'amf')}-tier health):</strong> ≈ <strong>${fmtInt(nets)}</strong> insecticide-treated malaria nets (at ~A$8) <em>or</em> <strong>${fmtInt(smc)}</strong> ${term('seasonal malaria child-courses', 'smc')} (~A$11) <em>or</em> <strong>${fmtDec(lifeShare, 2)}</strong> expected child lives saved (~A$7,000/life) — generating <strong>${fmtDec(totalQlars, 1)} ${term('QLARs', 'qlar')}</strong> at a net after-tax cost of <strong>${fmtAud(netCost)}</strong>.</div>
       <div style="margin-bottom:0.3rem;">${ratioTxt}</div>
-      <div style="font-size:0.82rem;color:var(--ink-muted);"><strong>Collective Scale:</strong> If just 1% of Australian taxpayers (~118,000 people) matched this gift, Australia would generate <strong>+${fmtInt(national1PctQlars)} QLARs/yr</strong>. <em>Caveat:</em> GiveWell / AMF benchmarks (~A$135/QLAR, ~A$7,000/life) carry real uncertainty (~0.5×–2×) across countries and years; tax savings require an ATO-endorsed DGR charity.</div>
+      <div style="font-size:0.82rem;color:var(--ink-muted);"><strong>Collective Scale:</strong> If just 1% of Australian taxpayers (~118,000 people) matched this gift, Australia would generate <strong>+${fmtInt(national1PctQlars)} QLARs/yr</strong>. <em>Caveat:</em> GiveWell / AMF benchmarks (~A$135/QLAR, ~A$7,000/life) carry real uncertainty (~0.5×–2×) across countries and years; tax savings require an ATO-endorsed ${term('DGR', 'dgr')} charity.</div>
     `;
   }
 
-  root._summaryText = `My Open Record FY25-26 Tax & Impact Check (A$${fmtInt(inc)} income):\n• ATO Tax + Medicare: ${fmtAud(t.totalTax)} (only A$${fmtDec(dfatBasicHealth, 2)}/yr goes to DFAT direct basic health/malaria/vaccines)\n• Giving ${fmtAud(give)} (${Math.round(gShare * 100)}% global health) costs ${fmtAud(netCost)} after-tax via DGR and creates ~${fmtDec(totalQlars, 1)} QLARs (~${fmtInt(nets)} malaria nets).\nCalculate yours: https://openrecord.au/impact/#my-impact`;
+  const origin = typeof window !== 'undefined' && window.location?.origin?.startsWith('http')
+    ? window.location.origin
+    : 'https://openrecord.pages.dev';
+  root._summaryText = `My Open Record FY25-26 Tax & Impact Check (A$${fmtInt(inc)} income):\n• ATO Tax + Medicare: ${fmtAud(t.totalTax)} (only A$${fmtDec(dfatBasicHealth, 2)}/yr goes to DFAT direct basic health/malaria/vaccines)\n• Giving ${fmtAud(give)} (${Math.round(gShare * 100)}% global health) costs ${fmtAud(netCost)} after-tax via DGR and creates ~${fmtDec(totalQlars, 1)} QLARs (~${fmtInt(nets)} malaria nets).\nCalculate yours: ${origin}/impact/#my-impact`;
 }
 
 export function mountPersonalImpactCalculators() {
+  initTooltips();
   document.querySelectorAll('[data-personal-impact-calc]').forEach((root) => {
     if (root.dataset.mounted === '1') return;
     root.dataset.mounted = '1';
