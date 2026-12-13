@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="6" fill="#132A4A"/>
+  <rect x="6" y="8" width="52" height="3" fill="#EBC864"/>
+  <rect x="6" y="53" width="52" height="2" fill="#EBC864" opacity="0.7"/>
+  <text x="31" y="42" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="30" fill="#FAF7F0" letter-spacing="-1">OR</text>
+  <circle cx="53.5" cy="40.5" r="3.2" fill="#DF5B34"/>
+</svg>
