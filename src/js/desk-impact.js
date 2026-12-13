@@ -1143,10 +1143,73 @@ async function loadGlobalBench() {
   }
 }
 
+async function loadPacific() {
+  try {
+    const data = await fetchJson('ausspend/pacific_climate_aid_2026.json');
+    const s = data.summary || {};
+    setText('kpi-pac-co2', `${s.au_vs_pacific_co2_total_ratio}× CO₂`);
+    setText('kpi-pac-co2-sub', `AU ${s.australia_co2_total_mt} Mt vs ${s.pacific_co2_total_mt} Mt across all 13 neighbours (AGL alone: ${s.agl_vs_all_pacific_ratio}×)`);
+    setText('kpi-pac-aid', `A$${(s.dfat_total_pacific_aud / 1e9).toFixed(2)}B`);
+    setText('kpi-pac-aid-sub', `A$${(s.dfat_bilateral_pacific_aud / 1e9).toFixed(2)}B bilateral + A$${Math.round(s.dfat_regional_oceania_aud / 1e6)}M Oceania regional (FY25)`);
+    setText('kpi-pac-bh', `${s.dfat_pacific_basic_health_pct}% Health`);
+    setText('kpi-pac-bh-sub', `A$${(s.dfat_pacific_basic_health_aud / 1e6).toFixed(1)}M direct basic health vs ${s.dfat_pacific_governance_pct}% (A$${Math.round(s.dfat_pacific_governance_aud / 1e6)}M) governance`);
+    setText('kpi-pac-cyc', '50% → 33%');
+    setText('kpi-pac-cyc-sub', 'Missed Pacific cyclone disasters cut via WorldPop 1km + IMERG/ERA5 (+US$20M)');
+
+    const tbody = document.getElementById('pac-tbody');
+    if (tbody) {
+      tbody.innerHTML = (data.countries || []).map((r) => {
+        const isAus = r.iso3 === 'AUS';
+        const rowStyle = isAus ? 'background:rgba(19,42,74,0.08);font-weight:700;' : '';
+        return `<tr style="${rowStyle}">
+          <td>
+            <span class="cell-primary">${isAus ? '★ ' : ''}${esc(r.name)}</span>
+            <span class="cell-sub">${esc(r.subregion)} · Pop ${r.pop >= 1e6 ? `${(r.pop / 1e6).toFixed(2)}M` : `${Math.round(r.pop / 1000)}k`}</span>
+          </td>
+          <td class="num cell-mono">${r.life_exp != null ? `${fmtDec(r.life_exp, 1)}y` : '—'}</td>
+          <td class="num cell-mono" style="${(r.u5_per_1k || 0) >= 30 ? 'color:var(--bad);font-weight:700' : ''}">${r.u5_per_1k != null ? fmtDec(r.u5_per_1k, 1) : '—'}</td>
+          <td class="num cell-mono" style="${isAus ? 'color:var(--bad);font-weight:700' : ''}">${r.co2_pc_t != null ? `${fmtDec(r.co2_pc_t, 2)}t` : '—'}</td>
+          <td class="num cell-mono">${r.co2_total_mt != null ? `${fmtDec(r.co2_total_mt, 2)} Mt` : '—'}</td>
+          <td class="num cell-mono">${isAus ? '—' : `A$${(r.dfat_fy25_aud / 1e6).toFixed(1)}M`}</td>
+          <td class="num cell-mono" style="${!isAus && (r.dfat_basic_health_pct || 0) <= 3 ? 'color:var(--bad);font-weight:700' : ''}">${isAus ? '—' : `${fmtDec(r.dfat_basic_health_pct, 1)}%`}</td>
+          <td class="num cell-mono">${isAus ? '—' : `${fmtDec(r.dfat_gov_pct, 1)}%`}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    const cycHost = document.getElementById('pac-cyclone-table');
+    const cyc = data.cyclone_trigger || {};
+    if (cycHost && cyc.contracts?.length) {
+      cycHost.innerHTML = `<table class="almanac-table">
+        <thead><tr>
+          <th data-tip="Parametric cyclone insurance trigger architecture evaluated on 224 South Pacific storm passes (2015–2026) at matched US$135M payout budget.">Trigger Model (2015–2026)</th>
+          <th data-tip="Time after storm pass before automatic payout triggers.">Payout Speed</th>
+          <th class="num" data-tip="Precision-Recall Area Under Curve across all 422 passes (2004–2026); higher is better.">PR-AUC</th>
+          <th class="num" data-tip="Share of 24 real IFRC-verified Pacific disasters that received ZERO payout (false-negative basis risk). Lower is better.">Disasters Missed</th>
+          <th class="num" data-tip="Out of US$135M paid out, total dollars reaching actual verified disasters (vs false alarms).">$ to Real Disasters</th>
+          <th class="num" data-tip="Whether the contract paid out for Fiji's Cyclone Vaianu (2026), which passed 221 km off-centre with heavy rain & 108 km/h gusts.">Fiji Vaianu (2026)</th>
+        </tr></thead>
+        <tbody>${cyc.contracts.map((c, idx) => `<tr>
+          <td><strong>${esc(c.name)}</strong></td>
+          <td class="cell-mono">${esc(c.latency)}</td>
+          <td class="num cell-mono">${fmtDec(c.pr_auc, 3)}</td>
+          <td class="num cell-mono" style="color:${idx === 0 ? 'var(--bad)' : 'var(--good)'};font-weight:700">${fmtDec(c.fn_rate_pct, 1)}% (${c.disasters_missed}/24)</td>
+          <td class="num cell-mono" style="font-weight:700">US$${fmtDec(c.dollars_to_disasters_m, 0)}M</td>
+          <td class="num cell-mono" style="color:${c.vaianu_2026_paid ? 'var(--good)' : 'var(--bad)'};font-weight:700">${c.vaianu_2026_paid ? 'PAID ✓' : 'MISSED ✗'}</td>
+        </tr>`).join('')}</tbody>
+      </table>`;
+    }
+  } catch (err) {
+    const tbody = document.getElementById('pac-tbody');
+    if (tbody) tbody.innerHTML = `<tr><td colspan="8">Failed to load Australia × Pacific feed: ${esc(err.message)}</td></tr>`;
+  }
+}
+
 async function boot() {
   loadAcnc();
   loadDfat();
   loadGlobalBench();
+  loadPacific();
   mountPersonalImpactCalculators();
   try {
     const res = await fetch('/assets/qlar_causes_v1.json');

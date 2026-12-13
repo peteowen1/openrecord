@@ -8,7 +8,7 @@ const DIST = path.join(ROOT, 'dist');
 const DRAFTS_DIR = path.join(ROOT, 'content', 'drafts');
 const DISPATCHES_DIR = path.join(ROOT, 'content', 'dispatches');
 const SITE_URL = (process.env.OPENRECORD_SITE_URL || 'https://openrecord.pages.dev').replace(/\/+$/, '');
-const ASSET_V = '36';
+const ASSET_V = '37';
 
 const INCLUDE_DRAFTS =
   process.argv.includes('--drafts') ||
@@ -23,6 +23,8 @@ const NAV_GROUPS = [
     activeKeys: ['dispatches'],
     items: [
       { label: 'All Dispatches & Investigations', sub: 'Original Australian data journalism & maps', href: '/dispatches/', dot: 'var(--accent)' },
+      { label: 'A$4.84B Home Battery Boom: 3.5× Homeowner vs Renter Gap', sub: 'CER Oct 2026 (583k batteries) × ABS SEIFA IER & ATO incomes', href: '/dispatches/australia-solar-battery-rebate-divide-2026/', dot: 'var(--pillar-cost)' },
+      { label: '28.8× Their Carbon, 3.5% Basic Health: Australia × Pacific', sub: 'DFAT A$2.17B Pacific aid × GCP carbon & Day-1 cyclone trigger', href: '/dispatches/australia-pacific-climate-cyclone-aid-2026/', dot: 'var(--pillar-impact)' },
       { label: 'The Australian Do-Good Playbook (10 High-Leverage Wins)', sub: 'Synthesising all 25 dispatches: +1.4M–5M global QLARs & top AU reforms', href: '/dispatches/australian-do-good-playbook-qlar-2026/', dot: 'var(--pillar-impact)' },
       { label: '41% of Big-Corporate Carbon Pays A$0 Tax (NGER FY25)', sub: 'Exact ABN join: 398 firms (294.6 Mt = 1.05B low-income ppl) × ATO', href: '/dispatches/australia-corporate-carbon-tax-global-footprint-2025/', dot: 'var(--pillar-environment)' },
       { label: '52,874 Years of Life Lost: Australian Road Trauma (Oct 2026)', sub: 'BITRE 1,306 deaths · 64% regional · Sweden rate saves 454 lives/yr', href: '/dispatches/australia-road-trauma-vision-zero-2026/', dot: 'var(--pillar-health)' },
@@ -161,6 +163,8 @@ function resolveOgImage(canonicalPath, navKey) {
   if (canonicalPath.includes('australia-road-trauma-vision-zero-2026')) return '/assets/og/og-dispatch-23.jpg';
   if (canonicalPath.includes('australia-corporate-carbon-tax-global-footprint-2025')) return '/assets/og/og-dispatch-24.jpg';
   if (canonicalPath.includes('australian-do-good-playbook-qlar-2026')) return '/assets/og/og-dispatch-25.jpg';
+  if (canonicalPath.includes('australia-solar-battery-rebate-divide-2026')) return '/assets/og/og-dispatch-26.jpg';
+  if (canonicalPath.includes('australia-pacific-climate-cyclone-aid-2026')) return '/assets/og/og-dispatch-27.jpg';
   const byNav = {
     impact: '/assets/og/og-impact.jpg',
     local: '/assets/og/og-local.jpg',
@@ -231,7 +235,7 @@ function renderPage({ title, description, canonicalPath, navKey, body, script = 
   <link rel="preload" href="/fonts/source-serif-4-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/libre-franklin-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles/fonts.css">
-  <link rel="stylesheet" href="/styles/almanac.css?v=36">
+  <link rel="stylesheet" href="/styles/almanac.css?v=37">
   ${extraHead}
   <script>
     (function () {
@@ -327,8 +331,8 @@ ${body}
   </footer>
 
   ${extraBodyEnd}
-  <script type="module" src="/js/core.js?v=36"></script>
-  ${script ? `<script type="module" src="/js/${script}?v=36"></script>` : ''}
+  <script type="module" src="/js/core.js?v=37"></script>
+  ${script ? `<script type="module" src="/js/${script}?v=37"></script>` : ''}
 </body>
 </html>
 `;
@@ -1585,6 +1589,7 @@ const COST_BODY = `
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-energy" data-tab="energy">3. Energy Plans, NEM &amp; Fuel</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-pokies" data-tab="pokies">4. Victoria Pokies (483 Venues)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-welfare" data-tab="welfare">5. DSS Welfare &amp; Rent Assistance (Sep 2026)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-solar" data-tab="solar">6. Solar &amp; Home Batteries (CER Oct 2026)</button>
       </div>
 
       <div id="cost-status" class="desk-status"></div>
@@ -1753,6 +1758,57 @@ const COST_BODY = `
           <table class="almanac-table" id="dss-table">
             <thead id="dss-thead"></thead>
             <tbody id="dss-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-solar" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>Clean Energy Regulator (CER) Postcode Solar PV &amp; Cheaper Home Batteries (Jul 2025 – Oct 2026) × ABS SEIFA &amp; ATO:</strong> Track <strong>582,649 subsidised home batteries (16.24 GWh · ~A$4.84B STCs)</strong> and <strong>4.59M rooftop solar systems</strong> across <strong>2,121 Australian postcodes</strong>. Read <a href="/dispatches/australia-solar-battery-rebate-divide-2026/">Dispatch 26: Who Captured Australia’s A$4.84B Home Battery Boom &rarr;</a>
+        </div>
+        <section class="stat-ledger" style="margin-top:0.85rem;margin-bottom:1.15rem;" aria-label="CER Solar and Battery headline metrics">
+          <div class="stat-cell">
+            <div class="stat-k">Est. Battery Subsidies</div>
+            <div class="stat-v is-accent" id="kpi-sol-sub">—</div>
+            <div class="stat-sub" id="kpi-sol-sub-sub">Loading CER Oct 2026…</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">IER Homeowner Divide</div>
+            <div class="stat-v is-bad" id="kpi-sol-gap">—</div>
+            <div class="stat-sub" id="kpi-sol-gap-sub">ABS Economic Resources D9–10 vs D1–2</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Batteries × ABS IER</div>
+            <div class="stat-v is-good" id="kpi-sol-rho">—</div>
+            <div class="stat-sub" id="kpi-sol-rho-sub">Spearman across populated postcodes</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Cumulative Rooftop PV</div>
+            <div class="stat-v" id="kpi-sol-pv">—</div>
+            <div class="stat-sub" id="kpi-sol-pv-sub">Small-scale solar installations</div>
+          </div>
+        </section>
+
+        <div class="figure-block" style="padding:0.9rem 1.05rem;margin-bottom:1rem;">
+          <div style="font-family:var(--font-meta);font-size:0.74rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--ink-muted);margin-bottom:0.2rem;">Federal Home Battery Subsidy per Resident by ABS SEIFA Economic Resources Decile (D1 = Highest Renters → D10 = Detached Homeowners)</div>
+          <div id="solar-ier-bars"></div>
+        </div>
+
+        <div class="view-toggle-bar" role="group" aria-label="CER solar postcode view">
+          <span class="view-toggle-lbl">View:</span>
+          <button type="button" class="ctl-btn" data-solar-view="top_subsidy" aria-pressed="true">Top 150 by Battery Subsidy ($)</button>
+          <button type="button" class="ctl-btn" data-solar-view="top_rate" aria-pressed="false">Top 100 Per-Capita Battery Rate</button>
+          <button type="button" class="ctl-btn" data-solar-view="deserts" aria-pressed="false">100 Lowest-Solar Postcodes</button>
+          <span class="view-toggle-hint">Sources: CER (Oct 2026) · ABS SEIFA 2021 · ATO FY24</span>
+        </div>
+        <div class="controls-bar">
+          <input class="ctl-input" id="solar-search" type="search" placeholder="Search postcode, suburb, council, or state (e.g. 2765, Tarneit, Kellyville, Blacktown)…">
+          <span class="ctl-count" id="solar-count">Loading…</span>
+        </div>
+        <div class="table-wrap">
+          <table class="almanac-table" id="solar-table">
+            <thead id="solar-thead"></thead>
+            <tbody id="solar-tbody"></tbody>
           </table>
         </div>
       </section>
@@ -4187,6 +4243,133 @@ function renderDispatchEmbed(kind, id) {
     </figure>`;
   }
 
+  if (kind === 'chart' && id === 'solar-battery-ier-gradient') {
+    const decs = [
+      { d: 'D1', v: 97.2, col: '#586B85' }, { d: 'D2', v: 132.0, col: '#586B85' },
+      { d: 'D3', v: 150.5, col: '#1F6B4E' }, { d: 'D4', v: 164.2, col: '#1F6B4E' },
+      { d: 'D5', v: 177.4, col: '#1F6B4E' }, { d: 'D6', v: 188.4, col: '#1F6B4E' },
+      { d: 'D7', v: 205.3, col: '#1F6B4E' }, { d: 'D8', v: 220.1, col: '#1F6B4E' },
+      { d: 'D9', v: 238.1, col: '#C85A32' }, { d: 'D10', v: 342.8, col: '#96281B' },
+    ];
+    const W = 760, H = 300, l = 66, r = 24, t = 28, b = 46;
+    const pw = W - l - r, ph = H - t - b, maxV = 380;
+    const bw = (pw / decs.length) * 0.68;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Federal Home Battery Subsidy per Resident across ABS SEIFA Economic Resources Deciles 1 to 10">`;
+    for (const tick of [0, 100, 200, 300]) {
+      const yy = t + ph - (tick / maxV) * ph;
+      svg += `<line x1="${l}" y1="${yy.toFixed(1)}" x2="${W - r}" y2="${yy.toFixed(1)}" stroke="var(--rule)" stroke-dasharray="3,3"/>`;
+      svg += `<text x="${l - 8}" y="${(yy + 4).toFixed(1)}" text-anchor="end" font-family="var(--font-meta)" font-size="10.5" fill="var(--ink-muted)">A$${tick}</text>`;
+    }
+    decs.forEach((row, i) => {
+      const cx = l + (i + 0.5) * (pw / decs.length);
+      const bh = (row.v / maxV) * ph;
+      const yy = t + ph - bh;
+      svg += `<rect x="${(cx - bw / 2).toFixed(1)}" y="${yy.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" fill="${row.col}" opacity="0.9"/>`;
+      svg += `<text x="${cx.toFixed(1)}" y="${(yy - 6).toFixed(1)}" text-anchor="middle" font-family="var(--font-meta)" font-size="10.5" font-weight="700" fill="${row.col}">$${Math.round(row.v)}</text>`;
+      svg += `<text x="${cx.toFixed(1)}" y="${H - b + 16}" text-anchor="middle" font-family="var(--font-meta)" font-size="10.5" font-weight="600" fill="var(--ink)">${row.d}</text>`;
+    });
+    svg += `<text x="${l}" y="${H - 8}" font-family="var(--font-ui)" font-size="10.5" fill="var(--ink-muted)">← Lowest Economic Resources / Highest Renters (A$97/res)</text>`;
+    svg += `<text x="${W - r}" y="${H - 8}" text-anchor="end" font-family="var(--font-ui)" font-size="10.5" font-weight="600" fill="#96281B">Detached Homeowner Decile 10 (A$343/res · 3.53×) →</text>`;
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">Federal Home Battery Subsidy per Resident by ABS Economic Resources Decile (Jul 2025 – Oct 2026)</h3>
+        <p class="figure-sub">Across 2,121 Australian postcodes, every step up the ABS IER homeownership &amp; resources ladder raises per-capita federal battery subsidies — climbing 3.53× from D1 (A$97) to D10 (A$343).</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Sources: CER Validated Battery STCs (Oct 2026, valued at A$38/STC) × ABS SEIFA 2021 IER</span><span><a href="/cost/#solar">Explore all postcodes &rarr;</a></span></div>
+    </figure>`;
+  }
+
+  if (kind === 'chart' && id === 'solar-battery-top-postcodes') {
+    const rows = [
+      { n: '2765 Riverstone / Marsden Park (NSW · IER D10)', m: 51.94, sub: '4,691 batts · A$1,139/res', col: '#96281B' },
+      { n: '3029 Tarneit / Hoppers Crossing (VIC · IER D7)', m: 45.92, sub: '4,391 batts · A$354/res', col: '#1F6B4E' },
+      { n: '2155 Kellyville / Rouse Hill (NSW · IER D10)', m: 44.95, sub: '3,996 batts · A$594/res', col: '#96281B' },
+      { n: '3030 Werribee / Point Cook (VIC · IER D7)', m: 33.43, sub: '3,306 batts · A$280/res', col: '#1F6B4E' },
+      { n: '2153 Baulkham Hills / Winston Hills (NSW · IER D10)', m: 27.96, sub: '2,544 batts · A$446/res', col: '#96281B' },
+      { n: '3064 Craigieburn / Mickleham (VIC · IER D7)', m: 27.85, sub: '2,760 batts · A$243/res', col: '#1F6B4E' },
+      { n: '3977 Cranbourne / Botanic Ridge (VIC · IER D8)', m: 23.67, sub: '2,546 batts · A$202/res', col: '#586B85' },
+      { n: '2170 Liverpool / Prestons (NSW · IER D3)', m: 23.35, sub: '2,246 batts · A$204/res', col: '#586B85' },
+    ];
+    const W = 760, H = 315, l = 292, r = 158, t = 22, rh = 33;
+    const pw = W - l - r;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Top 8 Australian postcodes by estimated federal home battery subsidies">`;
+    rows.forEach((row, i) => {
+      const y = t + i * rh;
+      const w = (row.m / 55) * pw;
+      svg += `<text x="${l - 10}" y="${y + 15}" text-anchor="end" font-family="var(--font-ui)" font-size="10.4" font-weight="${i < 3 ? '700' : '500'}" fill="var(--ink)">${row.n}</text>`;
+      svg += `<rect x="${l}" y="${y + 3}" width="${w.toFixed(1)}" height="18" fill="${row.col}" opacity="0.9"/>`;
+      svg += `<text x="${(l + w + 8).toFixed(1)}" y="${y + 15}" font-family="var(--font-meta)" font-size="10.2" font-weight="700" fill="${row.col}">A$${row.m.toFixed(1)}M</text>`;
+    });
+    svg += `<text x="12" y="${H - 8}" font-family="var(--font-meta)" font-size="9.6" fill="var(--ink-muted)">Crimson = IER Decile 10 detached suburbs · Green = outer-ring mortgage growth corridors · Slate = middle-ring</text>`;
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">Top 8 Australian Postcodes by Federal Cheaper Home Batteries Subsidy (Jul 2025 – Oct 2026)</h3>
+        <p class="figure-sub">Single outer-Sydney and outer-Melbourne detached-house postcodes collected A$23M–A$52M each in validated battery STCs in 16 months.</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Sources: CER Small-Scale Battery STCs (Oct 2026, A$38/STC) × ABS SEIFA 2021</span><span><a href="/cost/#solar">Search your postcode &rarr;</a></span></div>
+    </figure>`;
+  }
+
+  if (kind === 'chart' && id === 'pacific-carbon-vs-aid') {
+    const bars = [
+      { lbl: 'Australia Territorial CO₂ (26.5M ppl)', v: 371.37, txt: '371.4 Mt (14.0t/cap)', col: '#96281B' },
+      { lbl: 'AGL Energy Alone (1 AU firm, A$0 tax)', v: 30.44, txt: '30.4 Mt (2.36× all Pacific!)', col: '#C85A32' },
+      { lbl: 'All 13 Pacific Neighbours Combined (14.5M ppl)', v: 12.88, txt: '12.9 Mt (0.89t/cap)', col: '#1F6B4E' },
+    ];
+    const W = 760, H = 220, l = 290, r = 175, t = 28, rh = 52;
+    const pw = W - l - r;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Australia vs AGL Energy vs All 13 Pacific Neighbours CO2 emissions">`;
+    bars.forEach((b, i) => {
+      const y = t + i * rh;
+      const w = Math.max(12, (b.v / 380) * pw);
+      svg += `<text x="${l - 12}" y="${y + 18}" text-anchor="end" font-family="var(--font-ui)" font-size="11.2" font-weight="600" fill="var(--ink)">${b.lbl}</text>`;
+      svg += `<rect x="${l}" y="${y + 3}" width="${w.toFixed(1)}" height="24" fill="${b.col}" opacity="0.92"/>`;
+      svg += `<text x="${(l + w + 8).toFixed(1)}" y="${y + 19}" font-family="var(--font-meta)" font-size="10.8" font-weight="700" fill="${b.col}">${b.txt}</text>`;
+    });
+    svg += `<text x="12" y="${H - 12}" font-family="var(--font-meta)" font-size="9.5" fill="var(--ink-muted)">Australia emits 28.8× more CO₂ total (15.8× per person) than all 13 Pacific neighbours + Timor-Leste combined.</text>`;
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">The Regional Carbon Asymmetry: Australia vs One Coal Utility vs 13 Pacific Nations</h3>
+        <p class="figure-sub">Annual territorial CO₂ emissions (Mt) — before counting Australia’s exported coal and LNG.</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Sources: Global Carbon Project (2025) · CER NGER 2024–25 (AGL Scope 1)</span><span><a href="/impact/#pacific">Open Australia × Pacific Explorer &rarr;</a></span></div>
+    </figure>`;
+  }
+
+  if (kind === 'chart' && id === 'pacific-cyclone-trigger-gap') {
+    const models = [
+      { name: 'Wind-Only Cat-in-a-Box (Legacy)', missed: 50.0, sub: '12/24 · Vaianu MISSED', col: '#96281B' },
+      { name: 'Day-1 NASA IMERG + WorldPop 1km', missed: 37.5, sub: '9/24 · Vaianu PAID Day-1', col: '#1F6B4E' },
+      { name: '5-Day ERA5 Gust + WorldPop 1km', missed: 33.3, sub: '8/24 · +US$20M to crises', col: '#132A4A' },
+    ];
+    const W = 760, H = 225, l = 242, r = 246, t = 28, rh = 54;
+    const pw = W - l - r;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Missed Pacific cyclone disasters across parametric insurance trigger models">`;
+    models.forEach((m, i) => {
+      const y = t + i * rh;
+      const w = (m.missed / 55) * pw;
+      svg += `<text x="${l - 12}" y="${y + 18}" text-anchor="end" font-family="var(--font-ui)" font-size="10.8" font-weight="600" fill="var(--ink)">${m.name}</text>`;
+      svg += `<rect x="${l}" y="${y + 3}" width="${w.toFixed(1)}" height="24" fill="${m.col}" opacity="0.92"/>`;
+      svg += `<text x="${(l + w + 8).toFixed(1)}" y="${y + 19}" font-family="var(--font-meta)" font-size="10.0" font-weight="700" fill="${m.col}">${m.missed.toFixed(1)}% (${m.sub})</text>`;
+    });
+    svg += `<text x="12" y="${H - 10}" font-family="var(--font-meta)" font-size="9.4" fill="var(--ink-muted)">Matched US$135M payout budget (27 × US$5M) across 224 South Pacific storm passes (2015–2026) &amp; 24 IFRC disasters.</text>`;
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">Share of Real South Pacific Cyclone Disasters Missed by Parametric Triggers (Lower Is Better)</h3>
+        <p class="figure-sub">Replacing coarse wind-only boxes with 1 km WorldPop outer-island exposure + Day-1 satellite rainfall cuts missed disasters by a quarter to a third at zero added premium.</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Source: Open Record / impactverse Cyclone Trigger M4 (IBTrACS × IMERG × ERA5 × WorldPop 1km)</span><span><a href="/impact/#pacific">Inspect full Pacific table &rarr;</a></span></div>
+    </figure>`;
+  }
+
   if (kind === 'calc' && id === 'personal-impact') {
     return '<div data-personal-impact-calc></div>';
   }
@@ -4415,7 +4598,7 @@ function buildDispatches() {
         extraHead: needsMap ? '<link rel="stylesheet" href="/vendor/leaflet/leaflet.css?v=1">' : '',
         extraBodyEnd:
           (needsMap ? '<script src="/vendor/leaflet/leaflet.js?v=1"></script>' : '') +
-          (needsCalc ? '<script type="module" src="/js/impact-calc.js?v=36"></script>' : ''),
+          (needsCalc ? '<script type="module" src="/js/impact-calc.js?v=37"></script>' : ''),
       })
     );
   }
@@ -5155,7 +5338,8 @@ const IMPACT_BODY = `
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-aid-projects" data-tab="aid-projects">4. DFAT Aid Projects (IATI)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-global-perspective" data-tab="global-perspective">5. Australia vs World (29)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-my-impact" data-tab="my-impact">6. My Tax &amp; Impact Calculator</button>
-        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-method" data-tab="method">7. Methodology &amp; Caveats</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-pacific" data-tab="pacific">7. Australia × Pacific (13)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-method" data-tab="method">8. Methodology &amp; Caveats</button>
       </div>
 
       <section id="panel-leaderboard" class="tab-panel" role="tabpanel">
@@ -5392,6 +5576,58 @@ const IMPACT_BODY = `
         <div data-personal-impact-calc></div>
       </section>
 
+      <section id="panel-pacific" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>Australia × 13 Pacific Neighbours (Climate, Health, DFAT FY25 Aid &amp; Parametric Cyclone Insurance):</strong> Australia emits <strong>28.8× more CO₂</strong> than all 13 Pacific neighbours combined (AGL alone = 2.36×), while DFAT’s A$1.60B bilateral Pacific aid spends <strong>21.8% on governance vs 3.5% on direct basic health</strong>. Read <a href="/dispatches/australia-pacific-climate-cyclone-aid-2026/">Dispatch 27 &rarr;</a>
+        </div>
+        <section class="stat-ledger" style="margin-top:0.85rem;margin-bottom:1.15rem;" aria-label="Australia x Pacific headline metrics">
+          <div class="stat-cell">
+            <div class="stat-k">Carbon Asymmetry</div>
+            <div class="stat-v is-bad" id="kpi-pac-co2">—</div>
+            <div class="stat-sub" id="kpi-pac-co2-sub">Loading Global Carbon Project…</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">DFAT Pacific Aid (FY25)</div>
+            <div class="stat-v is-accent" id="kpi-pac-aid">—</div>
+            <div class="stat-sub" id="kpi-pac-aid-sub">Bilateral + Oceania regional</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Bilateral Basic Health</div>
+            <div class="stat-v is-bad" id="kpi-pac-bh">—</div>
+            <div class="stat-sub" id="kpi-pac-bh-sub">Direct malaria, vaccines &amp; primary care</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Cyclone Trigger Upgrade</div>
+            <div class="stat-v is-good" id="kpi-pac-cyc">—</div>
+            <div class="stat-sub" id="kpi-pac-cyc-sub">Missed Pacific disasters (2015–2026)</div>
+          </div>
+        </section>
+
+        <div class="table-wrap" style="margin-bottom:1.25rem;">
+          <table class="almanac-table" id="pac-table">
+            <thead>
+              <tr>
+                <th data-tip="Australia benchmark pinned at top, followed by 13 Pacific Island Forum &amp; near-neighbour partners sorted by DFAT FY25 aid.">Country &amp; Subregion</th>
+                <th class="num" data-tip="UN World Population Prospects life expectancy at birth (years).">Life Exp</th>
+                <th class="num" data-tip="UN IGME under-5 child deaths per 1,000 live births (Australia = 3.6).">Child Mort /1k</th>
+                <th class="num" data-tip="Global Carbon Project territorial CO₂ emissions per resident (tonnes/year).">CO₂ t/cap</th>
+                <th class="num" data-tip="Total territorial CO₂ emissions (million tonnes/year).">Total CO₂</th>
+                <th class="num" data-tip="DFAT IATI FY 2024–25 bilateral aid disbursements allocated to this country (A$M).">DFAT FY25</th>
+                <th class="num" data-tip="Share of DFAT bilateral aid allocated to direct basic health, malaria, vaccines &amp; nutrition (OECD DAC 122xx/13040).">Basic Health %</th>
+                <th class="num" data-tip="Share of DFAT bilateral aid allocated to governance, policing &amp; civil society (OECD DAC 151/152).">Governance %</th>
+              </tr>
+            </thead>
+            <tbody id="pac-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="figure-block" style="padding:1rem 1.15rem;">
+          <h3 style="font-family:var(--font-serif);font-size:1.15rem;margin:0 0 0.25rem;">Open Record / impactverse South Pacific Parametric Cyclone Trigger Audit (2004–2026)</h3>
+          <p style="font-size:0.86rem;color:var(--ink-muted);margin:0 0 0.75rem;">Across 422 storm passes and 30 IFRC-verified disasters, coarse city maps miss <strong>73.3%</strong> of outer-island disasters (115,568 exposed in Fiji Cyclone Bina; 89,271 in Vanuatu Cyclone Lola). Adding 1 km WorldPop + Day-1 NASA IMERG rainfall cuts missed payouts without raising premiums.</p>
+          <div class="table-wrap" id="pac-cyclone-table"></div>
+        </div>
+      </section>
+
       <section id="panel-method" class="tab-panel" role="tabpanel" hidden>
         <div class="ql-method-grid">
           <div class="ql-method-item">
@@ -5462,6 +5698,7 @@ const LOCAL_BODY = `
           <button type="button" class="ctl-btn" data-local-metric="ed" aria-pressed="false">Hospital ED ≤4h</button>
           <button type="button" class="ctl-btn" data-local-metric="rd" aria-pressed="false">Road Deaths (BITRE)</button>
           <button type="button" class="ctl-btn" data-local-metric="fv" aria-pressed="false">Family Violence (NSW/VIC)</button>
+          <button type="button" class="ctl-btn" data-local-metric="bat" aria-pressed="false">Home Batteries (CER)</button>
         </div>
         <div class="view-toggle-bar" style="margin-bottom:0.65rem;" role="group" aria-label="Map region jump">
           <span class="view-toggle-lbl">Zoom to:</span>

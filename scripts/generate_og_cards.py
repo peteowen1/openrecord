@@ -333,7 +333,47 @@ def generate_all():
         highlight_strip="From A$0-tax carbon giants and 1,306 road deaths to Australia's global aid rank — data built for real public impact.",
     )
 
-    # 12-15. Convert our 4 verified flagship share cards into lightweight OG JPEGs with live domain
+    # 12. Dispatch 26 — CER Solar & A$4.84B Home Battery Boom
+    make_desk_card(
+        filename="og-dispatch-26.jpg",
+        kicker="Dispatch 26 · CER Oct 2026 × ABS SEIFA IER",
+        kicker_col=ORANGE,
+        title_lines=[
+            "A$4.84 Billion in 16 Months: Who Captured",
+            "Australia’s Home Battery Boom?",
+        ],
+        subtitle="582,649 subsidised home batteries across 2,121 postcodes — a 3.5× federal subsidy divide between homeowners & renters.",
+        stats=[
+            ("Federal Battery Rebates", "A$4.84B", "582,649 units (16.24 GWh) · A$8,314 avg", NAVY),
+            ("IER Homeowner Gap", "3.53× Gap", "D10 A$343/res vs D1 A$97/res (ρ = +0.47)", CRIMSON),
+            ("#1 Postcode (NSW 2765)", "A$51.94M", "4,691 batteries in Marsden Park / Box Hill", FOREST),
+        ],
+        footer_src="Sources: Clean Energy Regulator (Oct 2026) · ABS SEIFA 2021 (IER & IRSD) · ATO FY24 Postcodes",
+        url_slug="cost/#solar",
+        highlight_strip="Explore all 2,121 postcodes & 458 councils live — and see why roof tenure, not just income, divides Australia's energy transition.",
+    )
+
+    # 13. Dispatch 27 — Australia × 13 Pacific Neighbours
+    make_desk_card(
+        filename="og-dispatch-27.jpg",
+        kicker="Dispatch 27 · Australia × 13 Pacific Neighbours",
+        kicker_col=FOREST,
+        title_lines=[
+            "28.8× Their Carbon, 3.5% Basic Health:",
+            "Australia’s Pacific Climate & Aid Ledger.",
+        ],
+        subtitle="DFAT FY25 IATI XML × Global Carbon Project × 422 South Pacific cyclone passes (2004–2026).",
+        stats=[
+            ("Regional CO₂ Asymmetry", "28.8× More", "AU 371.4 Mt vs 12.9 Mt (AGL alone = 2.36×)", CRIMSON),
+            ("DFAT Pacific Aid Mix", "3.5% Health", "A$55.8M basic health vs 21.8% governance", ORANGE),
+            ("Cyclone Trigger Fix", "50% → 33%", "WorldPop 1km + IMERG cuts missed disasters", FOREST),
+        ],
+        footer_src="Sources: DFAT IATI FY25 · Global Carbon Project · UN/WHO · Open Record / impactverse M4",
+        url_slug="impact/#pacific",
+        highlight_strip="Inspect all 13 Pacific nations & our Day-1 satellite cyclone trigger that closes the 73% outer-island blindspot.",
+    )
+
+    # 14-17. Convert our 4 verified flagship share cards into lightweight OG JPEGs with live domain
     import generate_share_cards as gsc
     old_out = gsc.OUT_DIR
     gsc.OUT_DIR = OUT_DIR
