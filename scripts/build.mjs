@@ -8,7 +8,7 @@ const DIST = path.join(ROOT, 'dist');
 const DRAFTS_DIR = path.join(ROOT, 'content', 'drafts');
 const DISPATCHES_DIR = path.join(ROOT, 'content', 'dispatches');
 const SITE_URL = (process.env.OPENRECORD_SITE_URL || 'https://openrecord.pages.dev').replace(/\/+$/, '');
-const ASSET_V = '40';
+const ASSET_V = '41';
 
 const INCLUDE_DRAFTS =
   process.argv.includes('--drafts') ||
@@ -23,9 +23,10 @@ const NAV_GROUPS = [
     activeKeys: ['dispatches'],
     items: [
       { label: 'All Dispatches & Investigations', sub: 'Original Australian data journalism & maps', href: '/dispatches/', dot: 'var(--accent)' },
+      { label: 'A$1.33T Default Super: 80% Trail a Simple Index (APRA Aug 26)', sub: 'All 50 MySuper funds · A$11.16B/yr fees · 3.53M negative-margin accts', href: '/dispatches/australia-mysuper-fees-performance-apra-2026/', dot: 'var(--pillar-cost)' },
       { label: 'A$4.84B Home Battery Boom: 3.5× Homeowner vs Renter Gap', sub: 'CER Oct 2026 (583k batteries) × ABS SEIFA IER & ATO incomes', href: '/dispatches/australia-solar-battery-rebate-divide-2026/', dot: 'var(--pillar-cost)' },
       { label: '28.8× Their Carbon, 3.5% Basic Health: Australia × Pacific', sub: 'DFAT A$2.17B Pacific aid × GCP carbon & Day-1 cyclone trigger', href: '/dispatches/australia-pacific-climate-cyclone-aid-2026/', dot: 'var(--pillar-impact)' },
-      { label: 'The Australian Do-Good Playbook (10 High-Leverage Wins)', sub: 'Synthesising all 27 dispatches: +1.4M–5M global QLARs & top AU reforms', href: '/dispatches/australian-do-good-playbook-qlar-2026/', dot: 'var(--pillar-impact)' },
+      { label: 'The Australian Do-Good Playbook (10 High-Leverage Wins)', sub: 'Synthesising all 28 dispatches: +1.4M–5M global QLARs & top AU reforms', href: '/dispatches/australian-do-good-playbook-qlar-2026/', dot: 'var(--pillar-impact)' },
       { label: '41% of Big-Corporate Carbon Pays A$0 Tax (NGER FY25)', sub: 'Exact ABN join: 398 firms (294.6 Mt = 1.05B low-income ppl) × ATO', href: '/dispatches/australia-corporate-carbon-tax-global-footprint-2025/', dot: 'var(--pillar-environment)' },
       { label: '52,874 Years of Life Lost: Australian Road Trauma (Oct 2026)', sub: 'BITRE 1,306 deaths · 64% regional · Sweden rate saves 454 lives/yr', href: '/dispatches/australia-road-trauma-vision-zero-2026/', dot: 'var(--pillar-health)' },
       { label: 'Australia in Global Perspective (29 Countries, 11 Metrics)', sub: 'Beats US on health (−43% cost) · 10th/11 on aid (0.18%) · 58× PNG gap', href: '/dispatches/australia-in-global-perspective-world-bank/', dot: 'var(--pillar-impact)' },
@@ -165,6 +166,7 @@ function resolveOgImage(canonicalPath, navKey) {
   if (canonicalPath.includes('australian-do-good-playbook-qlar-2026')) return '/assets/og/og-dispatch-25.jpg';
   if (canonicalPath.includes('australia-solar-battery-rebate-divide-2026')) return '/assets/og/og-dispatch-26.jpg';
   if (canonicalPath.includes('australia-pacific-climate-cyclone-aid-2026')) return '/assets/og/og-dispatch-27.jpg';
+  if (canonicalPath.includes('australia-mysuper-fees-performance-apra-2026')) return '/assets/og/og-dispatch-28.jpg';
   const byNav = {
     impact: '/assets/og/og-impact.jpg',
     local: '/assets/og/og-local.jpg',
@@ -236,7 +238,7 @@ function renderPage({ title, description, canonicalPath, navKey, body, script = 
   <link rel="preload" href="/fonts/source-serif-4-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/libre-franklin-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles/fonts.css">
-  <link rel="stylesheet" href="/styles/almanac.css?v=40">
+  <link rel="stylesheet" href="/styles/almanac.css?v=41">
   ${extraHead}
   <script>
     (function () {
@@ -332,8 +334,8 @@ ${body}
   </footer>
 
   ${extraBodyEnd}
-  <script type="module" src="/js/core.js?v=40"></script>
-  ${script ? `<script type="module" src="/js/${script}?v=40"></script>` : ''}
+  <script type="module" src="/js/core.js?v=41"></script>
+  ${script ? `<script type="module" src="/js/${script}?v=41"></script>` : ''}
 </body>
 </html>
 `;
@@ -510,7 +512,7 @@ const HOME_BODY = `
 
       <div class="section-rule-head">
         <h2>Original Data Dispatches</h2>
-        <a href="/dispatches/" style="color:var(--ink);font-weight:600;text-decoration:none;">All 27 Investigations &rarr;</a>
+        <a href="/dispatches/" style="color:var(--ink);font-weight:600;text-decoration:none;">All 28 Investigations &rarr;</a>
       </div>
 
       <section class="desk-trio dispatch-front-trio" aria-label="Featured Open Record Dispatches">
@@ -547,6 +549,7 @@ const HOME_BODY = `
 
       <div class="note-strip" style="margin-top:-0.4rem;margin-bottom:2.1rem;display:flex;flex-wrap:wrap;gap:0.55rem 1.4rem;align-items:center;">
         <strong>More Dispatches:</strong>
+        <a href="/dispatches/australia-mysuper-fees-performance-apra-2026/">28 · A$1.33T Super Fee Trap</a>
         <a href="/dispatches/australia-corporate-carbon-tax-global-footprint-2025/">24 · 41% Carbon Pays A$0 Tax</a>
         <a href="/dispatches/australia-road-trauma-vision-zero-2026/">23 · 1,306 Road Deaths</a>
         <a href="/dispatches/australia-in-global-perspective-world-bank/">22 · Australia vs World (29)</a>
@@ -1590,6 +1593,7 @@ const COST_BODY = `
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-pokies" data-tab="pokies">4. Victoria Pokies (483 Venues)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-welfare" data-tab="welfare">5. DSS Welfare &amp; Rent Assistance (Sep 2026)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-solar" data-tab="solar">6. Solar &amp; Home Batteries (CER Oct 2026)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-super" data-tab="super">7. Superannuation Fees (APRA Aug 2026)</button>
       </div>
 
       <div id="cost-status" class="desk-status"></div>
@@ -1809,6 +1813,52 @@ const COST_BODY = `
           <table class="almanac-table" id="solar-table">
             <thead id="solar-thead"></thead>
             <tbody id="solar-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-super" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>APRA Comprehensive Product Performance Package (CPPP · As at 30 June 2026, released 28 August 2026):</strong> Compare all <strong>50 Australian MySuper funds</strong> (<strong>A$1.33T assets · 15.89M accounts · ~A$11.16B/yr fees</strong>) on 10-year net returns, APRA Performance Test margins, and fees. Read <a href="/dispatches/australia-mysuper-fees-performance-apra-2026/">Dispatch 28: A$1.33T in Default Super &rarr;</a>
+        </div>
+        <section class="stat-ledger" style="margin-top:0.85rem;margin-bottom:1.15rem;" aria-label="APRA MySuper headline metrics">
+          <div class="stat-cell">
+            <div class="stat-k">Total MySuper Assets</div>
+            <div class="stat-v is-accent" id="kpi-sup-assets">—</div>
+            <div class="stat-sub" id="kpi-sup-assets-sub">Loading APRA Aug 2026…</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Trailed Simple Index (10y)</div>
+            <div class="stat-v is-bad" id="kpi-sup-idx">—</div>
+            <div class="stat-sub" id="kpi-sup-idx-sub">vs APRA passive reference portfolio</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Negative APRA Margin</div>
+            <div class="stat-v is-bad" id="kpi-sup-neg">—</div>
+            <div class="stat-sub" id="kpi-sup-neg-sub">Funds with &lt; 0 bps Performance Test</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Fee Spread (A$50k)</div>
+            <div class="stat-v is-good" id="kpi-sup-fee">—</div>
+            <div class="stat-sub" id="kpi-sup-fee-sub">Lowest vs highest total annual fee</div>
+          </div>
+        </section>
+        <div class="view-toggle-bar" role="group" aria-label="APRA MySuper filter">
+          <span class="view-toggle-lbl">Filter:</span>
+          <button type="button" class="ctl-btn" data-super-filter="all" aria-pressed="true">All 50 MySuper Funds</button>
+          <button type="button" class="ctl-btn" data-super-filter="public" aria-pressed="false">Public Offer Only</button>
+          <button type="button" class="ctl-btn" data-super-filter="neg_pt" aria-pressed="false">Negative APRA Margin (15)</button>
+          <button type="button" class="ctl-btn" data-super-filter="low_fee" aria-pressed="false">Low Fee (≤ A$360 / $50k)</button>
+          <span class="view-toggle-hint">Source: APRA CPPP MySuper (28 Aug 2026)</span>
+        </div>
+        <div class="controls-bar">
+          <input class="ctl-input" id="super-search" type="search" placeholder="Search fund or product (e.g. AustralianSuper, Hostplus, Vanguard, BUSSQ, ART, MLC)…">
+          <span class="ctl-count" id="super-count">Loading…</span>
+        </div>
+        <div class="table-wrap">
+          <table class="almanac-table" id="super-table">
+            <thead id="super-thead"></thead>
+            <tbody id="super-tbody"></tbody>
           </table>
         </div>
       </section>
@@ -2094,13 +2144,13 @@ const ABOUT_BODY = `
         <h2>Editorial independence</h2>
         <p>Open Record is independently built and maintained by Pete Owen. It carries no display advertising, no sponsored placements, no referral commissions on mortgages or energy plans, and no government or corporate funding. Every number links back to its original official document or API release so readers can verify claims directly at the source.</p>
 
-        <h2>Data pipelines &amp; update cadence (21 live registers · 27 Dispatches)</h2>
+        <h2>Data pipelines &amp; update cadence (22 live registers · 28 Dispatches)</h2>
         <ul>
           <li><strong>FOI Commons &amp; Audits (<code>/foi/</code>):</strong> Harvests 40 Commonwealth agency disclosure logs (5,140+ verified tables, 221,000+ checked facts), refreshes OAIC quarterly secrecy returns across 228 agencies, and tracks ANAO performance audits.</li>
           <li><strong>Housing Supply, Rents &amp; Insolvencies (<code>/housing/</code>):</strong> Daily sync from NSW OnlineDA (128 councils), monthly ABS Building Approvals (<code>BA_GCCSA</code>) vs the 1.2M Accord target, NSW Fair Trading &amp; Homes Victoria signed rents/bond claims, and ASIC Series 1B corporate insolvencies.</li>
           <li><strong>Public Spending &amp; Integrity (<code>/spend/</code>):</strong> AusTender OCDS contract cost overruns cross-matched against AEC political party returns, ATO 2024–25 Corporate Tax Transparency, and quarterly IPEA federal parliamentarian expenses.</li>
           <li><strong>Public Hospitals, Medicare, PBS &amp; NDIS (<code>/health/</code>):</strong> AIHW MyHospitals (663 public hospitals × 18 metrics &amp; 1,650 surgery rows), AIHW monthly GP Bulk Billing by LGA, PBS FY 2025–26 Date-of-Supply prescription spending (334M scripts), and NDIA quarterly participant &amp; utilisation feeds.</li>
-          <li><strong>Cost of Living, Welfare &amp; Solar Equity (<code>/cost/</code>):</strong> Ad-free ACCC Consumer Data Right (CDR) mortgages, savings cliffs &amp; energy plans, AEMO 5-minute NEM wholesale prices, WA FuelWatch, VGCCC Victorian pokies venues, DSS September 2026 Rent Assistance &amp; JobSeeker demographics, and CER Postcode Solar PV &amp; Cheaper Home Batteries (582k+ batteries through Oct 2026).</li>
+          <li><strong>Cost of Living, Welfare, Super &amp; Solar Equity (<code>/cost/</code>):</strong> Ad-free ACCC Consumer Data Right (CDR) mortgages, savings cliffs &amp; energy plans, AEMO 5-minute NEM wholesale prices, WA FuelWatch, VGCCC Victorian pokies venues, DSS September 2026 Rent Assistance &amp; JobSeeker demographics, CER Postcode Solar PV &amp; Cheaper Home Batteries (582k+ batteries through Oct 2026), and APRA August 2026 MySuper Performance &amp; Fees (50 funds · A$1.33T).</li>
           <li><strong>Environment &amp; Corporate Carbon (<code>/environment/</code>):</strong> DCCEEW National Pollutant Inventory (2,514 facilities × 2,414 ABS SA2 communities industrial air-pollution mortality map) and CER NGER 2024–25 corporate Scope 1/2 emissions joined by exact 11-digit ABN to ATO Corporate Tax.</li>
           <li><strong>Cross-Dataset Investigations (<code>/crosslinks/</code>):</strong> Ten live cross-agency joins covering NSW housing vs hospital crowding, 68 hospitals &amp; 9,784 ACARA schools near polluters, 5-pillar ABS SEIFA Inequality Atlas, BITRE Road Trauma (through Oct 2026), NSW BOCSAR &amp; VIC CSA Family Violence (Jun 2026), and FOI secrecy vs contract blowouts.</li>
           <li><strong>Global &amp; Australian Impact Ledger (<code>/impact/</code>):</strong> Interactive QLAR cause-prioritisation ledger (43 global &amp; Australian issues), ACNC 2024 register (54,233 charities) &amp; ATO DGR tax subsidies, DFAT FY 2024–25 IATI XML foreign aid audit, 29-country Global Perspective benchmarks, 13-nation Australia × Pacific Climate &amp; Cyclone Trigger audit, and the FY 2025–26 Stage 3 Personal ATO Tax &amp; QLAR Calculator.</li>
@@ -4372,6 +4422,87 @@ function renderDispatchEmbed(kind, id) {
     </figure>`;
   }
 
+  if (kind === 'chart' && id === 'super-return-vs-fee') {
+    const pts = [
+      { n: 'CFS FirstChoice (9.27%)', fee: 370, ret: 9.27, col: '#1F6B4E', dx: 8, dy: 4, anch: 'start' },
+      { n: 'Team Super (9.27%)', fee: 340, ret: 9.27, col: '#1F6B4E', dx: -8, dy: -8, anch: 'end' },
+      { n: 'ART Lifecycle (8.58%)', fee: 365, ret: 8.58, col: '#132A4A', dx: -8, dy: 4, anch: 'end' },
+      { n: 'HOSTPLUS (8.70% · $655)', fee: 655, ret: 8.70, col: '#132A4A', dx: -8, dy: 4, anch: 'end' },
+      { n: 'Mercer (8.55%)', fee: 415, ret: 8.55, col: '#586B85', dx: 8, dy: 4, anch: 'start' },
+      { n: 'MLC ($500 · 7.29%)', fee: 500, ret: 7.29, col: '#C85A32', dx: -8, dy: -8, anch: 'end' },
+      { n: 'First Super ($560 · 7.25%)', fee: 560, ret: 7.25, col: '#C85A32', dx: 0, dy: -11, anch: 'middle' },
+      { n: 'Prime Super ($505 · 7.00%)', fee: 505, ret: 7.00, col: '#96281B', dx: -8, dy: 12, anch: 'end' },
+      { n: 'Aus Ethical ($595 · 6.99%)', fee: 595, ret: 6.99, col: '#96281B', dx: 0, dy: 17, anch: 'middle' },
+      { n: 'BUSSQ FAIL ($470 · 6.66%)', fee: 470, ret: 6.66, col: '#96281B', dx: 8, dy: 4, anch: 'start' },
+      { n: 'REI Super ($480 · 6.45%)', fee: 480, ret: 6.45, col: '#96281B', dx: -8, dy: 4, anch: 'end' },
+    ];
+    const W = 760, H = 310, l = 66, r = 28, t = 28, b = 52;
+    const pw = W - l - r, ph = H - t - b;
+    const x = (f) => l + ((f - 280) / (680 - 280)) * pw;
+    const y = (v) => t + ph - ((v - 6.2) / (9.6 - 6.2)) * ph;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="APRA MySuper 10-year net return vs annual fee on A$50,000">`;
+    for (const rv of [6.5, 7.0, 7.5, 8.0, 8.5, 9.0, 9.5]) {
+      const yy = y(rv);
+      svg += `<line x1="${l}" y1="${yy.toFixed(1)}" x2="${W - r}" y2="${yy.toFixed(1)}" stroke="var(--rule)" stroke-dasharray="3,3"/>`;
+      svg += `<text x="${l - 8}" y="${(yy + 4).toFixed(1)}" text-anchor="end" font-family="var(--font-meta)" font-size="10" fill="var(--ink-muted)">${rv.toFixed(1)}%</text>`;
+    }
+    for (const fv of [300, 400, 500, 600]) {
+      const xx = x(fv);
+      svg += `<line x1="${xx.toFixed(1)}" y1="${t}" x2="${xx.toFixed(1)}" y2="${H - b}" stroke="var(--rule)" stroke-dasharray="3,3"/>`;
+      svg += `<text x="${xx.toFixed(1)}" y="${H - b + 16}" text-anchor="middle" font-family="var(--font-meta)" font-size="10" fill="var(--ink-muted)">A$${fv}</text>`;
+    }
+    svg += `<rect x="${x(460).toFixed(1)}" y="${y(7.4).toFixed(1)}" width="${(W - r - x(460)).toFixed(1)}" height="${(H - b - y(7.4)).toFixed(1)}" fill="#96281B" fill-opacity="0.06"/>`;
+    svg += `<text x="${W - r - 6}" y="${(H - b - 6).toFixed(1)}" text-anchor="end" font-family="var(--font-meta)" font-size="9.5" font-weight="700" fill="#96281B">HIGH-FEE / LOW-RETURN TRAP</text>`;
+    pts.forEach((p) => {
+      const cx = x(p.fee), cy = y(p.ret);
+      svg += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="6" fill="${p.col}" stroke="#FAF7F0" stroke-width="1.5"/>`;
+      svg += `<text x="${(cx + p.dx).toFixed(1)}" y="${(cy + p.dy).toFixed(1)}" text-anchor="${p.anch}" font-family="var(--font-ui)" font-size="9.6" font-weight="600" fill="var(--ink)">${p.n}</text>`;
+    });
+    svg += `<text x="${l + pw / 2}" y="${H - 10}" text-anchor="middle" font-family="var(--font-meta)" font-size="10" fill="var(--ink-muted)">Annual Total Fee &amp; Investment Cost on a A$50,000 Balance (A$/yr) →</text>`;
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">10-Year Net Return vs Annual Fee Across Major Public-Offer MySuper Funds (APRA Aug 2026)</h3>
+        <p class="figure-sub">Top-left = low fees + high net returns. Bottom-right shaded zone = high fees paired with bottom-quartile net performance.</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Source: APRA CPPP MySuper (as at 30 June 2026)</span><span><a href="/cost/#super">Compare all 50 MySuper funds &rarr;</a></span></div>
+    </figure>`;
+  }
+
+  if (kind === 'chart' && id === 'super-compounding-gap') {
+    const rows = [
+      { n: 'CFS FirstChoice / Team Super (9.27% · Lifecycle)', b: 2.15, col: '#1F6B4E' },
+      { n: 'HOSTPLUS Balanced (8.70% · Single Strategy)', b: 1.90, col: '#132A4A' },
+      { n: 'Australian Retirement Trust (8.58% · <50 Stage)', b: 1.85, col: '#132A4A' },
+      { n: 'MySuper Asset-Weighted Average (8.09%)', b: 1.67, col: '#586B85' },
+      { n: 'MLC Super / First Super (7.25–7.29%)', b: 1.40, col: '#C85A32' },
+      { n: 'Australian Ethical / Prime Super (6.99–7.00%)', b: 1.32, col: '#C85A32' },
+      { n: 'BUSSQ — APRA Statutory FAIL (6.66%)', b: 1.24, col: '#96281B' },
+      { n: 'REI Super — Lowest Public-Offer 10y (6.45%)', b: 1.18, col: '#96281B' },
+    ];
+    const W = 760, H = 310, l = 296, r = 95, t = 22, rh = 33;
+    const pw = W - l - r;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Illustrative 30-year superannuation balance across MySuper 10-year net returns">`;
+    rows.forEach((row, i) => {
+      const y = t + i * rh;
+      const w = (row.b / 2.3) * pw;
+      svg += `<text x="${l - 10}" y="${y + 15}" text-anchor="end" font-family="var(--font-ui)" font-size="10.2" font-weight="${i === 0 || i >= 6 ? '700' : '500'}" fill="var(--ink)">${row.n}</text>`;
+      svg += `<rect x="${l}" y="${y + 3}" width="${w.toFixed(1)}" height="18" fill="${row.col}" opacity="0.92"/>`;
+      svg += `<text x="${(l + w + 8).toFixed(1)}" y="${y + 15}" font-family="var(--font-meta)" font-size="10.4" font-weight="700" fill="${row.col}">A$${row.b.toFixed(2)}M</text>`;
+    });
+    svg += `<text x="12" y="${H - 8}" font-family="var(--font-meta)" font-size="9.4" fill="var(--ink-muted)">Illustrative 30-year balance: A$50k starting super + A$10k/yr employer SG compounded at APRA 10-yr net returns (gap: A$966k).</text>`;
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure">
+      <figcaption class="figure-head">
+        <h3 class="figure-title">How a 2.8% Annual Return Gap Compounds Into A$966,000 Over 30 Years</h3>
+        <p class="figure-sub">Starting at A$50,000 with A$10,000/yr employer contributions — showing why both fees and young-worker growth allocation matter enormously.</p>
+      </figcaption>
+      <div class="figure-svg-wrap">${svg}</div>
+      <div class="figure-foot"><span>Source: APRA August 2026 CPPP 10-Year Net Returns ($50k representative member)</span><span><a href="/cost/#super">Check your super fund &rarr;</a></span></div>
+    </figure>`;
+  }
+
   if (kind === 'calc' && id === 'personal-impact') {
     return '<div data-personal-impact-calc></div>';
   }
@@ -4600,7 +4731,7 @@ function buildDispatches() {
         extraHead: needsMap ? '<link rel="stylesheet" href="/vendor/leaflet/leaflet.css?v=1">' : '',
         extraBodyEnd:
           (needsMap ? '<script src="/vendor/leaflet/leaflet.js?v=1"></script>' : '') +
-          (needsCalc ? '<script type="module" src="/js/impact-calc.js?v=40"></script>' : ''),
+          (needsCalc ? '<script type="module" src="/js/impact-calc.js?v=41"></script>' : ''),
       })
     );
   }

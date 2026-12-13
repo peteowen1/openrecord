@@ -405,3 +405,25 @@ Upgrading to **1 km WorldPop + Day-1 NASA IMERG rainfall** cuts missed disasters
 
 Explore all 13 Pacific nations + the full cyclone audit:
 👉 https://openrecord.pages.dev/impact/#pacific
+
+
+---
+
+## Thread 28 — A\$1.33 Trillion in Default Super: 80% of MySuper Funds Trail a Simple Index (Dispatch 28)
+*Attach: `og-dispatch-28.jpg` · Link: `https://openrecord.pages.dev/dispatches/australia-mysuper-fees-performance-apra-2026/`*
+
+1/ Every Australian worker pays 12% of their wage into super — yet most stay in their employer's default MySuper fund.
+
+We audited **APRA's official August 2026 MySuper release** (**A\$1.33 trillion · 15.89 million accounts · A\$11.16B/yr in fees**). Here's what jumps out 🧵
+
+2/ **4 in 5 default super funds trailed a boring passive index over 10 years:**
+- Out of 46 funds measured against APRA's Simple Reference Portfolio, **37 trailed** and only **9 beat it** (80.4% trailed).
+- **3.53 million accounts (A\$250.3B)** sit in 15 funds with a **negative APRA Performance Test margin** — including **BUSSQ**, which formally **FAILED (`−52.2 bps`)**.
+
+3/ **The nuance on fees:** Hostplus charges the highest A\$50k fee (**A\$655/yr** vs Vanguard's **A\$245/yr** — 2.67× spread), yet still delivered **8.70% p.a.** net after fees (`+79 bps` APRA margin).
+The real trap is funds charging **A\$500–A\$595/yr** while delivering **bottom-quartile returns** (Australian Ethical `6.99%`, Prime Super `7.00%`, First Super `7.25%`, MLC `7.29%`).
+
+4/ Over 30 years (A\$50k start + A\$10k/yr SG), the spread between `6.45%` and `9.27%` compounds to **A\$966,000** — driven by both fees and young workers sitting in 68%-growth balanced funds instead of lifecycle growth allocations.
+
+Check all 50 MySuper funds live (zero ads or commissions):
+👉 https://openrecord.pages.dev/cost/#super

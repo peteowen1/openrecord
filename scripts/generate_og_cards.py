@@ -373,6 +373,26 @@ def generate_all():
         highlight_strip="Inspect all 13 Pacific nations & our Day-1 satellite cyclone trigger that closes the 73% outer-island blindspot.",
     )
 
+    # 14. Dispatch 28 — APRA August 2026 MySuper Fee & Performance Trap
+    make_desk_card(
+        filename="og-dispatch-28.jpg",
+        kicker="Dispatch 28 · APRA August 2026 MySuper Audit",
+        kicker_col=NAVY,
+        title_lines=[
+            "A$1.33 Trillion in Default Super:",
+            "80% of MySuper Funds Trail a Simple Index.",
+        ],
+        subtitle="All 50 MySuper funds (15.89M accounts · A$11.16B/yr fees) audited from APRA's August 2026 performance release.",
+        stats=[
+            ("Trail Simple Index", "37 of 46", "80.4% trailed APRA's passive benchmark (10y)", CRIMSON),
+            ("Negative APRA Margin", "3.53M Accts", "A$250.3B in 15 funds (1 statutory Fail: BUSSQ)", ORANGE),
+            ("Fee Spread (A$50k)", "2.67× Gap", "Vanguard A$245/yr vs Hostplus A$655/yr", NAVY),
+        ],
+        footer_src="Source: APRA Comprehensive Product Performance Package (CPPP) — MySuper (as at 30 June 2026)",
+        url_slug="cost/#super",
+        highlight_strip="Compare all 50 default super funds live on 10-year net returns, APRA Performance Test margins, fees & 30-year compounding.",
+    )
+
     # 14-17. Convert our 4 verified flagship share cards into lightweight OG JPEGs with live domain
     import generate_share_cards as gsc
     old_out = gsc.OUT_DIR

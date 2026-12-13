@@ -637,7 +637,123 @@ async function bootSolar() {
   }
 }
 
+let superData = null;
+const superState = {
+  filter: 'all',
+  search: '',
+  sortKey: 'net_10_pct',
+  sortDir: 'desc',
+};
+
+const SUPER_COLS = [
+  { key: 'rse', label: 'Super Fund & MySuper Product', dir: 'asc', tip: 'APRA-regulated Registerable Superannuation Entity (RSE) and default MySuper product (as at 30 June 2026).' },
+  { key: 'net_10_pct', label: '10-Yr Net p.a.', num: true, tip: '10-year annualised net return for a representative A$50,000 member after all fees and taxes (lifecycle funds show highest-growth accumulation stage).' },
+  { key: 'pt_bps', label: 'APRA Test', num: true, tip: 'Your Future, Your Super statutory Performance Test margin in basis points (100 bps = 1.00% p.a.; below -50 bps = FAIL).' },
+  { key: 'fee_50k_aud', label: 'Fee (A$50k)', num: true, dir: 'asc', tip: 'Total annual administration + investment fees and costs charged on a A$50,000 account balance (as at 30 June 2026).' },
+  { key: 'growth_pct', label: 'Growth %', num: true, tip: 'Strategic growth asset allocation (shares, property, infrastructure). Higher growth raises expected long-term returns & volatility.' },
+  { key: 'bal_30yr_aud', label: '30-Yr Est.', num: true, tip: 'Illustrative 30-year balance starting at A$50k + A$10k/yr SG contributions compounded at the fund’s 10-yr net return p.a.' },
+  { key: 'accounts', label: 'Accounts', num: true, tip: 'Total member accounts held in this MySuper product (as at 30 June 2026).' },
+];
+
+function renderSuper() {
+  const thead = document.getElementById('super-thead');
+  const tbody = document.getElementById('super-tbody');
+  if (!thead || !tbody) return;
+  if (!superData) {
+    tbody.innerHTML = '<tr><td colspan="7" style="color:var(--ink-muted)">Loading APRA August 2026 MySuper dataset…</td></tr>';
+    return;
+  }
+
+  let raw = superData.products || [];
+  if (superState.filter === 'public') raw = raw.filter((r) => (r.public_offer || '').toLowerCase() === 'public offer');
+  else if (superState.filter === 'neg_pt') raw = raw.filter((r) => r.pt_bps != null && r.pt_bps < 0);
+  else if (superState.filter === 'low_fee') raw = raw.filter((r) => r.fee_50k_aud != null && r.fee_50k_aud <= 360);
+
+  const q = superState.search.trim().toLowerCase();
+  const filtered = q ? raw.filter((r) => `${r.rse} ${r.product} ${r.rep_stage} ${r.pt_status}`.toLowerCase().includes(q)) : raw;
+  const rows = sortBy(filtered, superState.sortKey, superState.sortDir);
+  setText('super-count', `Showing ${fmtInt(rows.length)} of ${fmtInt(filtered.length)} MySuper products`);
+
+  thead.innerHTML = `<tr>${SUPER_COLS.map((c) => {
+    const isActive = superState.sortKey === c.key;
+    const arrow = isActive ? (superState.sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+    const sortAttr = isActive ? ` aria-sort="${superState.sortDir === 'asc' ? 'ascending' : 'descending'}"` : '';
+    return `<th class="${c.num ? 'num ' : ''}is-sortable" data-sup-sort="${esc(c.key)}" data-default-dir="${c.dir || 'desc'}" data-tip="${esc(c.tip)}"${sortAttr}>${esc(c.label)}${arrow}</th>`;
+  }).join('')}</tr>`;
+
+  thead.querySelectorAll('th[data-sup-sort]').forEach((th) => {
+    th.addEventListener('click', () => {
+      const k = th.dataset.supSort;
+      if (superState.sortKey === k) superState.sortDir = superState.sortDir === 'asc' ? 'desc' : 'asc';
+      else {
+        superState.sortKey = k;
+        superState.sortDir = th.dataset.defaultDir || 'desc';
+      }
+      renderSuper();
+    });
+  });
+
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="7" style="color:var(--ink-muted)">No matching MySuper products found.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = rows
+    .map((r) => {
+      const isFail = r.pt_status === 'Fail';
+      const isNeg = r.pt_bps != null && r.pt_bps < 0;
+      const ptStyle = isFail ? 'color:var(--bad);font-weight:700' : isNeg ? 'color:#C85A32;font-weight:700' : 'color:var(--good);font-weight:600';
+      const feeStyle = (r.fee_50k_aud || 0) >= 500 ? 'color:var(--bad);font-weight:700' : (r.fee_50k_aud || 999) <= 340 ? 'color:var(--good);font-weight:700' : '';
+      return `<tr>
+        <td>
+          <span class="cell-primary">${esc(r.rse)}${isFail ? ' <span class="ql-scope-tag" style="color:var(--bad);border-color:var(--bad);">FAIL</span>' : ''}</span>
+          <span class="cell-sub">${esc(r.product)}${r.rep_stage ? ` · ${esc(r.rep_stage)}` : ''} · ${esc(r.public_offer)} · A$${(r.assets_aud / 1e9).toFixed(1)}B</span>
+        </td>
+        <td class="num cell-mono"><strong>${r.net_10_pct != null ? `${r.net_10_pct.toFixed(2)}%` : '—'}</strong></td>
+        <td class="num cell-mono" style="${ptStyle}">${r.pt_bps != null ? `${r.pt_bps >= 0 ? '+' : ''}${r.pt_bps.toFixed(1)} bp` : 'N/A'}</td>
+        <td class="num cell-mono" style="${feeStyle}">${r.fee_50k_aud != null ? `A$${fmtInt(r.fee_50k_aud)}` : '—'}</td>
+        <td class="num cell-mono">${r.growth_pct != null ? `${r.growth_pct.toFixed(0)}%` : '—'}</td>
+        <td class="num cell-mono">${r.bal_30yr_aud != null ? `A$${(r.bal_30yr_aud / 1e6).toFixed(2)}M` : '—'}</td>
+        <td class="num cell-mono" style="color:var(--ink-muted)">${r.accounts >= 1e6 ? `${(r.accounts / 1e6).toFixed(2)}M` : `${Math.round(r.accounts / 1000)}k`}</td>
+      </tr>`;
+    })
+    .join('');
+}
+
+async function bootSuper() {
+  document.querySelectorAll('[data-super-filter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      superState.filter = btn.dataset.superFilter;
+      document.querySelectorAll('[data-super-filter]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderSuper();
+    });
+  });
+  document.getElementById('super-search')?.addEventListener('input', (e) => {
+    superState.search = e.target.value;
+    renderSuper();
+  });
+
+  try {
+    superData = await fetchJson('ausspend/apra_super_2026.json');
+    const s = superData.summary || {};
+    setText('kpi-sup-assets', `A$${(s.total_assets_aud / 1e12).toFixed(2)}T`);
+    setText('kpi-sup-assets-sub', `${(s.total_accounts / 1e6).toFixed(2)}M MySuper accounts · ~A$${(s.est_annual_fees_aud / 1e9).toFixed(2)}B/yr fees`);
+    setText('kpi-sup-idx', `${s.trail_simple_index_count} / ${s.trail_simple_index_count + s.beat_simple_index_count}`);
+    setText('kpi-sup-idx-sub', `80.4% trailed APRA's passive Simple Reference Portfolio over 10 yrs`);
+    setText('kpi-sup-neg', `${(s.negative_pt_accounts / 1e6).toFixed(2)}M accts`);
+    setText('kpi-sup-neg-sub', `A$${(s.negative_pt_assets_aud / 1e9).toFixed(0)}B across ${s.negative_pt_margin_count} negative-margin funds (${s.fail_count} Fail: BUSSQ)`);
+    setText('kpi-sup-fee', `${s.fee_ratio_max_to_min}× fee gap`);
+    setText('kpi-sup-fee-sub', `A$${s.cheapest_fee_50k_aud}/yr (${s.cheapest_fee_name}) vs A$${s.priciest_fee_50k_aud}/yr (${s.priciest_fee_name.split(' ')[0]})`);
+    renderSuper();
+  } catch (err) {
+    const tbody = document.getElementById('super-tbody');
+    if (tbody) tbody.innerHTML = `<tr><td colspan="7">Failed to load APRA Super feed: ${esc(err.message)}</td></tr>`;
+    setText('super-count', 'Unavailable');
+  }
+}
+
 boot();
 bootPokies();
 bootDss();
 bootSolar();
+bootSuper();
