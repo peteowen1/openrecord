@@ -819,11 +819,37 @@ table.almanac-table thead th {
   text-transform: uppercase;
   letter-spacing: 0.03em;
   color: var(--ink-muted);
-  background: var(--surface-subtle);
+  background: var(--surface);
   padding: 0.62rem 0.7rem;
   border-bottom: 1px solid var(--rule-strong);
+  box-shadow: inset 0 -1.5px 0 var(--rule-strong);
   white-space: nowrap;
   user-select: none;
+  position: sticky;
+  top: var(--masthead-h, 102px);
+  z-index: 30;
+}
+@media (min-width: 960px) {
+  .table-wrap:not(.is-wide-scroll) {
+    overflow-x: clip;
+  }
+}
+@media (max-width: 959px) {
+  .table-wrap {
+    max-height: 75vh;
+    overflow-y: auto;
+  }
+  table.almanac-table thead th {
+    top: 0;
+  }
+}
+.table-wrap.is-wide-scroll {
+  overflow-x: auto;
+  max-height: 75vh;
+  overflow-y: auto;
+}
+.table-wrap.is-wide-scroll table.almanac-table thead th {
+  top: 0;
 }
 table.almanac-table thead th.is-sortable { cursor: pointer; }
 table.almanac-table thead th.is-sortable:hover {
