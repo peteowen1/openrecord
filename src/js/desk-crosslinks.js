@@ -869,13 +869,13 @@ function renderSafety() {
     .filter((r) => !q || r.lga.toLowerCase().includes(q));
 
   thead.innerHTML = `<tr>
-    <th data-sort="lga" data-default-dir="asc">Council (LGA)</th>
-    <th class="num" data-sort="decile" data-default-dir="asc">SEIFA</th>
-    <th class="num" data-sort="rate">${isNsw ? 'DV Assault / 100k' : 'Family Inc / 100k'}</th>
-    <th class="num" data-sort="cnt">Incidents (FY26)</th>
-    <th class="num" data-sort="trendVal">${isNsw ? '5-Yr Trend (p.a.)' : '4-Yr Change'}</th>
-    <th class="num" data-sort="cra_pct">Rent Assist %</th>
-    <th class="num" data-sort="extraVal">${isNsw ? 'Ratio to NSW' : 'Children 0–17'}</th>
+    <th data-sort="lga" data-default-dir="asc" data-tip="Local Government Area matched to ABS SEIFA 2021 population (plus Victorian VGCCC pokies loss per resident where applicable).">Council (LGA)</th>
+    <th class="num" data-sort="decile" data-default-dir="asc" data-tip="ABS SEIFA 2021 IRSD national decile (D1 = most disadvantaged 10% of councils, D10 = most advantaged 10%).">SEIFA</th>
+    <th class="num" data-sort="rate" data-tip="${isNsw ? 'NSW BOCSAR recorded criminal domestic-violence-related assaults per 100,000 residents (FY 2025–26). Do not compare raw rates directly to Victoria.' : 'Crime Statistics Agency Victoria police-attended family violence incidents per 100,000 residents (YE June 2026; includes non-criminal callouts). Do not compare raw rates directly to NSW.'}">${isNsw ? 'DV Assault / 100k' : 'Family Inc / 100k'}</th>
+    <th class="num" data-sort="cnt" data-tip="${isNsw ? 'Total recorded criminal DV assault incidents in FY 2025–26 (NSW BOCSAR).' : 'Total police-attended family violence incidents in Year Ending June 2026 (VIC CSA).'}">Incidents (FY26)</th>
+    <th class="num" data-sort="trendVal" data-tip="${isNsw ? 'Official BOCSAR 5-year statistically significant annual average percentage change (Kendall tau-b, p < 0.05).' : 'Percentage change in annual Victoria Police family incidents over 4 years (YE June 2022 to YE June 2026).'}">${isNsw ? '5-Yr Trend (p.a.)' : '4-Yr Change'}</th>
+    <th class="num" data-sort="cra_pct" data-tip="Share of usual residents receiving DSS Commonwealth Rent Assistance (Sep 2026) — a direct indicator of local rental hardship.">Rent Assist %</th>
+    <th class="num" data-sort="extraVal" data-tip="${isNsw ? 'Council DV assault rate divided by the NSW state average (458.1 / 100k). Above 2.0× means more than double the NSW rate.' : 'Number of children aged 0–17 directly recorded as Affected Family Members in FY 2025–26 (VIC CSA Table 02).'}">${isNsw ? 'Ratio to NSW' : 'Children 0–17'}</th>
   </tr>`;
   const tbl = document.getElementById('cl-fv-table');
   if (tbl) bindSortHeaders(tbl, safetyState, () => renderSafety());

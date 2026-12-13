@@ -501,12 +501,12 @@ function renderDossier(c, panMap = false) {
         <table class="almanac-table">
           <thead>
             <tr>
-              <th>Council (LGA)</th>
-              <th class="num">SEIFA Decile</th>
-              <th class="num">GP Bulk Bill</th>
-              <th class="num">Rent Assist %</th>
-              <th class="num">NDIS Util</th>
-              <th class="num">10km School Kids</th>
+              <th data-tip="Peer councils in the same state and within ±1 ABS SEIFA decile, sorted by closest population size.">Council (LGA)</th>
+              <th class="num" data-tip="ABS SEIFA 2021 IRSD national decile (1 = most disadvantaged, 10 = most advantaged).">SEIFA Decile</th>
+              <th class="num" data-tip="AIHW Medicare GP bulk-billing rate across all patients (Oct 2026).">GP Bulk Bill</th>
+              <th class="num" data-tip="Share of usual residents receiving DSS Commonwealth Rent Assistance (Sep 2026).">Rent Assist %</th>
+              <th class="num" data-tip="Average share of approved NDIS plan budgets actually spent in the local Service District (Sep 2026). Lower = thin market.">NDIS Util</th>
+              <th class="num" data-tip="Total enrolled schoolchildren (ACARA 2026) attending schools within 10 km of a Top-300 NPI industrial polluter.">10km School Kids</th>
             </tr>
           </thead>
           <tbody>

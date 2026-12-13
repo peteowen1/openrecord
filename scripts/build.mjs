@@ -201,7 +201,7 @@ function renderPage({ title, description, canonicalPath, navKey, body, script = 
   <link rel="preload" href="/fonts/source-serif-4-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/libre-franklin-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles/fonts.css">
-  <link rel="stylesheet" href="/styles/almanac.css?v=33">
+  <link rel="stylesheet" href="/styles/almanac.css?v=34">
   ${extraHead}
   <script>
     (function () {
@@ -297,8 +297,8 @@ ${body}
   </footer>
 
   ${extraBodyEnd}
-  <script type="module" src="/js/core.js?v=33"></script>
-  ${script ? `<script type="module" src="/js/${script}?v=33"></script>` : ''}
+  <script type="module" src="/js/core.js?v=34"></script>
+  ${script ? `<script type="module" src="/js/${script}?v=34"></script>` : ''}
 </body>
 </html>
 `;
@@ -1979,12 +1979,12 @@ const ENV_BODY = `
           <table class="almanac-table" id="env-ng-table">
             <thead>
               <tr>
-                <th data-sort="name" data-default-dir="asc">Corporation &amp; ABN</th>
-                <th class="num" data-sort="scope1_t">Scope 1 CO₂-e</th>
-                <th class="num" data-sort="scope2_t">Scope 2</th>
-                <th class="num" data-sort="lic_pop_equiv">Low-Inc Pop Equiv</th>
-                <th class="num" data-sort="ato_income">ATO Income (FY25)</th>
-                <th class="num" data-sort="ato_tax">ATO Tax (FY25)</th>
+                <th data-sort="name" data-default-dir="asc" data-tip="Registered controlling corporation in the Clean Energy Regulator NGER 2024–25 register and its exact 11-digit ABN.">Corporation &amp; ABN</th>
+                <th class="num" data-sort="scope1_t" data-tip="Direct greenhouse gas emissions (million tonnes CO₂-equivalent) released from facilities operated by this company inside Australia in FY 2024–25.">Scope 1 CO₂-e</th>
+                <th class="num" data-sort="scope2_t" data-tip="Indirect greenhouse gas emissions (Mt CO₂-e) from grid electricity purchased and consumed by this company in FY 2024–25.">Scope 2</th>
+                <th class="num" data-sort="lic_pop_equiv" data-tip="Number of people in Low-Income Countries whose combined annual CO₂ footprint (0.28 t/person, Global Carbon Project 2025) equals this single company’s Scope 1 emissions.">Low-Inc Pop Equiv</th>
+                <th class="num" data-sort="ato_income" data-tip="Total gross income reported in the ATO 2024–25 Corporate Tax Transparency table (exact 11-digit ABN match; covers entities ≥A$100M income).">ATO Income (FY25)</th>
+                <th class="num" data-sort="ato_tax" data-tip="ATO corporate income tax payable for FY 2024–25 (30% on net taxable profit after write-downs, prior losses & deductions). State-owned corporations (e.g. Stanwell, CS Energy) pay state tax equivalents instead.">ATO Tax (FY25)</th>
               </tr>
             </thead>
             <tbody id="env-ng-tbody"></tbody>
@@ -4984,13 +4984,13 @@ const CROSSLINKS_BODY = `
           <table class="almanac-table" id="cl-rd-table">
             <thead>
               <tr>
-                <th data-sort="lga" data-default-dir="asc">Council (LGA) &amp; Remoteness</th>
-                <th class="num" data-sort="decile" data-default-dir="asc">SEIFA</th>
-                <th class="num" data-sort="rate_100k">Rate / 100k</th>
-                <th class="num" data-sort="deaths_5y">5-Yr Deaths</th>
-                <th class="num" data-sort="yll_yr">YLL / Yr</th>
-                <th class="num" data-sort="high_spd_pct">100+ km/h</th>
-                <th class="num" data-sort="truck_pct">Heavy Truck</th>
+                <th data-sort="lga" data-default-dir="asc" data-tip="Australian Local Government Area, ABS remoteness classification, and median road-fatality victim age (BITRE 5-year window to Oct 2026).">Council (LGA) &amp; Remoteness</th>
+                <th class="num" data-sort="decile" data-default-dir="asc" data-tip="ABS SEIFA 2021 IRSD national decile (D1 = most disadvantaged, D10 = most advantaged).">SEIFA</th>
+                <th class="num" data-sort="rate_100k" data-tip="Annualised road deaths per 100,000 usual residents (Nov 2021 – Oct 2026). Note: rural highway corridors reflect non-resident freight/through-traffic exposure. UK/Sweden Vision Zero = 3.1–3.2.">Rate / 100k</th>
+                <th class="num" data-sort="deaths_5y" data-tip="Total recorded road fatalities inside this council’s boundaries over the 5 years ending October 2026 (BITRE ARDD).">5-Yr Deaths</th>
+                <th class="num" data-sort="yll_yr" data-tip="Estimated annual Years of Life Lost (QLARs/yr) below Australia’s 86.5-year replacement frontier, computed from each victim’s exact age.">YLL / Yr</th>
+                <th class="num" data-sort="high_spd_pct" data-tip="Share of fatal crashes inside this LGA occurring on roads signed at 100 km/h or higher.">100+ km/h</th>
+                <th class="num" data-sort="truck_pct" data-tip="Share of fatal crashes inside this LGA involving a heavy rigid or articulated truck.">Heavy Truck</th>
               </tr>
             </thead>
             <tbody id="cl-rd-tbody"></tbody>
