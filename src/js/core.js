@@ -114,6 +114,19 @@ export function initChrome() {
     if (e.key === 'Escape') closeAllDrops();
   });
 
+  // Keep sticky table column headers aligned cleanly beneath the sticky masthead
+  const mast = document.querySelector('.masthead');
+  const syncMastHeight = () => {
+    if (mast) {
+      document.documentElement.style.setProperty('--masthead-h', `${Math.round(mast.getBoundingClientRect().height)}px`);
+    }
+  };
+  syncMastHeight();
+  window.addEventListener('resize', syncMastHeight, { passive: true });
+  if (mast && typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(syncMastHeight).observe(mast);
+  }
+
   initTooltips();
 }
 
