@@ -1,5 +1,6 @@
 /* Open Record — Desk 07: Global & Australian Impact Ledger (QLAR) & ACNC Charities */
 import { esc, setText, initTabs, fetchJson, fmtInt, fmtDec, fmtAud, fmtPct, sortBy } from './core.js';
+import { mountPersonalImpactCalculators } from './impact-calc.js';
 
 const CAT_COLORS = {
   'Neglected Suffering': '#96281B',
@@ -1105,6 +1106,7 @@ async function boot() {
   loadAcnc();
   loadDfat();
   loadGlobalBench();
+  mountPersonalImpactCalculators();
   try {
     const res = await fetch('/assets/qlar_causes_v1.json');
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
