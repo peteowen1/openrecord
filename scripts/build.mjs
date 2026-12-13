@@ -8,7 +8,7 @@ const DIST = path.join(ROOT, 'dist');
 const DRAFTS_DIR = path.join(ROOT, 'content', 'drafts');
 const DISPATCHES_DIR = path.join(ROOT, 'content', 'dispatches');
 const SITE_URL = (process.env.OPENRECORD_SITE_URL || 'https://openrecord.pages.dev').replace(/\/+$/, '');
-const ASSET_V = '39';
+const ASSET_V = '40';
 
 const INCLUDE_DRAFTS =
   process.argv.includes('--drafts') ||
@@ -236,7 +236,7 @@ function renderPage({ title, description, canonicalPath, navKey, body, script = 
   <link rel="preload" href="/fonts/source-serif-4-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/libre-franklin-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles/fonts.css">
-  <link rel="stylesheet" href="/styles/almanac.css?v=39">
+  <link rel="stylesheet" href="/styles/almanac.css?v=40">
   ${extraHead}
   <script>
     (function () {
@@ -332,8 +332,8 @@ ${body}
   </footer>
 
   ${extraBodyEnd}
-  <script type="module" src="/js/core.js?v=39"></script>
-  ${script ? `<script type="module" src="/js/${script}?v=39"></script>` : ''}
+  <script type="module" src="/js/core.js?v=40"></script>
+  ${script ? `<script type="module" src="/js/${script}?v=40"></script>` : ''}
 </body>
 </html>
 `;
@@ -4600,7 +4600,7 @@ function buildDispatches() {
         extraHead: needsMap ? '<link rel="stylesheet" href="/vendor/leaflet/leaflet.css?v=1">' : '',
         extraBodyEnd:
           (needsMap ? '<script src="/vendor/leaflet/leaflet.js?v=1"></script>' : '') +
-          (needsCalc ? '<script type="module" src="/js/impact-calc.js?v=39"></script>' : ''),
+          (needsCalc ? '<script type="module" src="/js/impact-calc.js?v=40"></script>' : ''),
       })
     );
   }
