@@ -602,18 +602,18 @@ function renderAsic() {
 
   thead.innerHTML = isInd
     ? `<tr>
-        <th>ANZSIC Industry Division</th>
-        <th class="num">FY 2025–26</th>
-        <th class="num">Share %</th>
-        <th class="num">FY 2026–27 YTD</th>
-        <th class="num">vs FY22</th>
+        <th data-tip="Official ASIC ANZSIC industry division classification of insolvent companies.">ANZSIC Industry Division</th>
+        <th class="num" data-tip="Total Australian companies entering external administration or controller appointment in FY 2025–26.">FY 2025–26</th>
+        <th class="num" data-tip="Share of all Australian corporate insolvencies occurring in this industry.">Share %</th>
+        <th class="num" data-tip="Companies entering insolvency in FY 2026–27 year-to-date (through Dec 2026).">FY 2026–27 YTD</th>
+        <th class="num" data-tip="Percentage change in annual insolvencies compared with FY 2021–22 baseline.">vs FY22</th>
       </tr>`
     : `<tr>
-        <th>State / Territory</th>
-        <th class="num">FY 2025–26</th>
-        <th class="num">Share %</th>
-        <th class="num">FY 2024–25</th>
-        <th class="num">FY 2026–27 YTD</th>
+        <th data-tip="Australian state or territory of registered company headquarters.">State / Territory</th>
+        <th class="num" data-tip="Total corporate insolvencies recorded in FY 2025–26.">FY 2025–26</th>
+        <th class="num" data-tip="Share of all national corporate insolvencies.">Share %</th>
+        <th class="num" data-tip="Total corporate insolvencies recorded in FY 2024–25.">FY 2024–25</th>
+        <th class="num" data-tip="Corporate insolvencies recorded in FY 2026–27 year-to-date.">FY 2026–27 YTD</th>
       </tr>`;
 
   tbody.innerHTML = rows

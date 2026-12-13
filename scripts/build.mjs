@@ -8,7 +8,7 @@ const DIST = path.join(ROOT, 'dist');
 const DRAFTS_DIR = path.join(ROOT, 'content', 'drafts');
 const DISPATCHES_DIR = path.join(ROOT, 'content', 'dispatches');
 const SITE_URL = (process.env.OPENRECORD_SITE_URL || 'https://openrecord.pages.dev').replace(/\/+$/, '');
-const ASSET_V = '37';
+const ASSET_V = '38';
 
 const INCLUDE_DRAFTS =
   process.argv.includes('--drafts') ||
@@ -25,7 +25,7 @@ const NAV_GROUPS = [
       { label: 'All Dispatches & Investigations', sub: 'Original Australian data journalism & maps', href: '/dispatches/', dot: 'var(--accent)' },
       { label: 'A$4.84B Home Battery Boom: 3.5× Homeowner vs Renter Gap', sub: 'CER Oct 2026 (583k batteries) × ABS SEIFA IER & ATO incomes', href: '/dispatches/australia-solar-battery-rebate-divide-2026/', dot: 'var(--pillar-cost)' },
       { label: '28.8× Their Carbon, 3.5% Basic Health: Australia × Pacific', sub: 'DFAT A$2.17B Pacific aid × GCP carbon & Day-1 cyclone trigger', href: '/dispatches/australia-pacific-climate-cyclone-aid-2026/', dot: 'var(--pillar-impact)' },
-      { label: 'The Australian Do-Good Playbook (10 High-Leverage Wins)', sub: 'Synthesising all 25 dispatches: +1.4M–5M global QLARs & top AU reforms', href: '/dispatches/australian-do-good-playbook-qlar-2026/', dot: 'var(--pillar-impact)' },
+      { label: 'The Australian Do-Good Playbook (10 High-Leverage Wins)', sub: 'Synthesising all 27 dispatches: +1.4M–5M global QLARs & top AU reforms', href: '/dispatches/australian-do-good-playbook-qlar-2026/', dot: 'var(--pillar-impact)' },
       { label: '41% of Big-Corporate Carbon Pays A$0 Tax (NGER FY25)', sub: 'Exact ABN join: 398 firms (294.6 Mt = 1.05B low-income ppl) × ATO', href: '/dispatches/australia-corporate-carbon-tax-global-footprint-2025/', dot: 'var(--pillar-environment)' },
       { label: '52,874 Years of Life Lost: Australian Road Trauma (Oct 2026)', sub: 'BITRE 1,306 deaths · 64% regional · Sweden rate saves 454 lives/yr', href: '/dispatches/australia-road-trauma-vision-zero-2026/', dot: 'var(--pillar-health)' },
       { label: 'Australia in Global Perspective (29 Countries, 11 Metrics)', sub: 'Beats US on health (−43% cost) · 10th/11 on aid (0.18%) · 58× PNG gap', href: '/dispatches/australia-in-global-perspective-world-bank/', dot: 'var(--pillar-impact)' },
@@ -231,11 +231,12 @@ function renderPage({ title, description, canonicalPath, navKey, body, script = 
   <meta name="twitter:description" content="${escHtml(description)}">
   <meta name="twitter:image" content="${ogImgUrl}">
   <meta name="twitter:site" content="@openrecordau">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
   <link rel="alternate" type="application/rss+xml" title="Open Record" href="/feed.xml">
   <link rel="preload" href="/fonts/source-serif-4-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/libre-franklin-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles/fonts.css">
-  <link rel="stylesheet" href="/styles/almanac.css?v=37">
+  <link rel="stylesheet" href="/styles/almanac.css?v=38">
   ${extraHead}
   <script>
     (function () {
@@ -262,8 +263,8 @@ function renderPage({ title, description, canonicalPath, navKey, body, script = 
       <span class="pulse-lead"><span class="pulse-live-dot" aria-hidden="true"></span>Pulse</span>
       <a class="pulse-item" href="/foi/"><span class="pillar-dot" style="background:var(--pillar-foi)"></span>FOI <strong id="tick-foi">42.3%</strong></a>
       <a class="pulse-item" href="/housing/"><span class="pillar-dot" style="background:var(--pillar-housing)"></span>Housing <strong id="tick-housing">86.8%</strong></a>
-      <a class="pulse-item" href="/spend/"><span class="pillar-dot" style="background:var(--pillar-spend)"></span>Spend <strong id="tick-spend">A$5.97B</strong></a>
-      <a class="pulse-item" href="/health/"><span class="pillar-dot" style="background:var(--pillar-health)"></span>ED &le;4h <strong id="tick-health">72.0%</strong></a>
+      <a class="pulse-item" href="/spend/"><span class="pillar-dot" style="background:var(--pillar-spend)"></span>Spend <strong id="tick-spend">A$6.35B</strong></a>
+      <a class="pulse-item" href="/health/"><span class="pillar-dot" style="background:var(--pillar-health)"></span>ED &le;4h <strong id="tick-health">70.0%</strong></a>
       <a class="pulse-item" href="/cost/"><span class="pillar-dot" style="background:var(--pillar-cost)"></span>Energy <strong id="tick-cost">A$16/yr</strong></a>
       <a class="pulse-item" href="/environment/"><span class="pillar-dot" style="background:var(--pillar-environment)"></span>PM2.5 <strong id="tick-env">27,151 t</strong></a>
       <a class="pulse-item" href="/impact/"><span class="pillar-dot" style="background:var(--pillar-impact)"></span>QLAR <strong id="tick-impact">3.14B/yr</strong></a>
@@ -331,8 +332,8 @@ ${body}
   </footer>
 
   ${extraBodyEnd}
-  <script type="module" src="/js/core.js?v=37"></script>
-  ${script ? `<script type="module" src="/js/${script}?v=37"></script>` : ''}
+  <script type="module" src="/js/core.js?v=38"></script>
+  ${script ? `<script type="module" src="/js/${script}?v=38"></script>` : ''}
 </body>
 </html>
 `;
@@ -421,15 +422,15 @@ const HOME_BODY = `
           </a>
 
           <a class="index-entry" href="/spend/">
-            <div class="index-meta"><span><span class="pillar-dot" style="background:var(--pillar-spend);margin-right:0.35rem"></span>03 · Public Spending</span><span class="index-stat" id="fp-idx-spend">A$5.97B overruns</span></div>
+            <div class="index-meta"><span><span class="pillar-dot" style="background:var(--pillar-spend);margin-right:0.35rem"></span>03 · Public Spending</span><span class="index-stat" id="fp-idx-spend">A$6.35B overruns</span></div>
             <span class="index-title">AusTender contract blowouts &amp; AEC donor links</span>
             <p class="index-dek">Tracking federal contract cost increases and cross-matching suppliers against political party returns.</p>
           </a>
 
           <a class="index-entry" href="/health/">
-            <div class="index-meta"><span><span class="pillar-dot" style="background:var(--pillar-health);margin-right:0.35rem"></span>04 · Public Hospitals</span><span class="index-stat" id="fp-idx-health">72.0% ED within 4h</span></div>
+            <div class="index-meta"><span><span class="pillar-dot" style="background:var(--pillar-health);margin-right:0.35rem"></span>04 · Public Hospitals</span><span class="index-stat" id="fp-idx-health">70.0% ED within 4h</span></div>
             <span class="index-title">Emergency crowding &amp; elective surgery waits</span>
-            <p class="index-dek">AIHW MyHospitals benchmark across 351 public hospitals and 11 surgical procedures.</p>
+            <p class="index-dek">AIHW MyHospitals benchmark across 663 public hospitals and 11 surgical procedures.</p>
           </a>
 
           <a class="index-entry" href="/cost/">
@@ -463,10 +464,10 @@ const HOME_BODY = `
           <a class="insight-card" href="/health/" style="--card-pillar:var(--pillar-health)">
             <div class="insight-top"><span class="insight-num">01 · PUBLIC HOSPITALS</span><span class="insight-stat" id="ins-health-stat">32% ED &le;4h</span></div>
             <h3 id="ins-health-title">Major emergency departments remain well below the 4-hour benchmark</h3>
-            <p id="ins-health-dek">Comparing all 351 Australian public hospitals on ED throughput, admitted patient bed-block, and Category 3 elective surgery queues.</p>
+            <p id="ins-health-dek">Comparing all 663 Australian public hospitals on ED throughput, admitted patient bed-block, and Category 3 elective surgery queues.</p>
             <div class="insight-bar-wrap">
-              <div class="insight-bar-track"><div class="insight-bar-fill" id="ins-health-bar" style="width:72%"></div></div>
-              <div class="insight-foot"><span>AIHW MyHospitals</span><strong>Inspect 351 hospitals &rarr;</strong></div>
+              <div class="insight-bar-track"><div class="insight-bar-fill" id="ins-health-bar" style="width:70%"></div></div>
+              <div class="insight-foot"><span>AIHW MyHospitals</span><strong>Inspect 663 hospitals &rarr;</strong></div>
             </div>
           </a>
 
@@ -481,7 +482,7 @@ const HOME_BODY = `
           </a>
 
           <a class="insight-card" href="/spend/" style="--card-pillar:var(--pillar-spend)">
-            <div class="insight-top"><span class="insight-num">03 · PUBLIC SPENDING</span><span class="insight-stat" id="ins-spend-stat">A$5.97B overruns</span></div>
+            <div class="insight-top"><span class="insight-num">03 · PUBLIC SPENDING</span><span class="insight-stat" id="ins-spend-stat">A$6.35B overruns</span></div>
             <h3 id="ins-spend-title">Amended federal contracts add billions above original signed values</h3>
             <p id="ins-spend-dek">AusTender OCDS amendment chains ranked by dollar and percentage blowout and cross-matched by legal entity against six years of AEC donor returns.</p>
             <div class="insight-bar-wrap">
@@ -497,9 +498,9 @@ const HOME_BODY = `
 
       <div class="figure-block" style="padding:1rem 1.2rem;margin-bottom:1.75rem;display:flex;flex-wrap:wrap;gap:0.85rem 1.25rem;align-items:center;justify-content:space-between;">
         <div style="min-width:240px;flex:1 1 320px;">
-          <div style="font-family:var(--font-meta);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--accent);font-weight:700;">My Local Record · 519 Australian Councils · 9 Official Registers</div>
+          <div style="font-family:var(--font-meta);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--accent);font-weight:700;">My Local Record · 519 Australian Councils · 12 Official Registers</div>
           <div style="font-family:var(--font-serif);font-size:1.15rem;font-weight:700;margin-top:0.12rem;">Look up your council’s complete Well-Being Report Card</div>
-          <div style="font-size:0.84rem;color:var(--ink-muted);margin-top:0.1rem;">Nearest Hospital ED · GP Bulk Billing · NDIS · DSS Welfare &amp; CRA · Schools Near Polluters · Federal MP</div>
+          <div style="font-size:0.84rem;color:var(--ink-muted);margin-top:0.1rem;">Hospitals · GP Bulk Billing · NDIS · Rent Stress · Road Trauma · Family Violence · Home Batteries · Federal MP</div>
         </div>
         <form action="/local/" method="get" style="display:flex;gap:0.45rem;flex:1 1 320px;max-width:440px;">
           <input class="ctl-input" name="lga" type="search" placeholder="Enter council (e.g. Brimbank, Blacktown, Whyalla, Mount Isa)…" style="flex:1;" aria-label="Search Australian council well-being dossier">
@@ -509,53 +510,52 @@ const HOME_BODY = `
 
       <div class="section-rule-head">
         <h2>Original Data Dispatches</h2>
-        <a href="/dispatches/" style="color:var(--ink);font-weight:600;text-decoration:none;">All 25 Investigations &rarr;</a>
+        <a href="/dispatches/" style="color:var(--ink);font-weight:600;text-decoration:none;">All 27 Investigations &rarr;</a>
       </div>
 
       <section class="desk-trio dispatch-front-trio" aria-label="Featured Open Record Dispatches">
+        <article class="desk-col">
+          <a href="/dispatches/australia-solar-battery-rebate-divide-2026/" class="plate-wrap" aria-label="Read A$4.84 Billion in 16 Months: Who Captured Australia's Home Battery Boom">
+            <img class="plate-img" src="/assets/desk-cost.jpg?v=2" alt="Woodcut editorial illustration of rooftop solar panels, electricity pylons, and household bills" loading="lazy">
+          </a>
+          <span class="kicker" style="color:var(--pillar-cost)">Dispatch 26 · CER Oct 2026 × ABS SEIFA IER &amp; ATO</span>
+          <h3><a href="/dispatches/australia-solar-battery-rebate-divide-2026/">A$4.84 Billion in 16 Months: Who Captured Australia’s Home Battery Boom?</a></h3>
+          <p>582,649 federal-subsidised batteries (16.24 GWh) across 2,121 postcodes reveal a 3.53× per-capita subsidy gap between detached homeowners (A$343/res) and renters (A$97/res).</p>
+          <div class="desk-foot"><span>8 min read · 2,121 postcodes</span><strong>Read dispatch &rarr;</strong></div>
+        </article>
+
+        <article class="desk-col">
+          <a href="/dispatches/australia-pacific-climate-cyclone-aid-2026/" class="plate-wrap" aria-label="Read 28.8x Their Carbon, 3.5% Basic Health: Australia x 13 Pacific Neighbours">
+            <img class="plate-img" src="/assets/desk-environment.jpg?v=2" alt="Woodcut editorial illustration of industrial smokestacks and natural landscapes" loading="lazy">
+          </a>
+          <span class="kicker" style="color:var(--pillar-environment)">Dispatch 27 · Australia × 13 Pacific Neighbours</span>
+          <h3><a href="/dispatches/australia-pacific-climate-cyclone-aid-2026/">28.8× Their Carbon, 3.5% Basic Health: Australia’s Pacific Climate &amp; Aid Ledger</a></h3>
+          <p>Australia emits 371.4 Mt CO₂ vs 12.9 Mt across 13 Pacific neighbours (AGL alone = 2.36×), while DFAT bilateral Pacific aid spends 21.8% on governance vs 3.5% on basic health.</p>
+          <div class="desk-foot"><span>8 min read · 13 nations · 422 storms</span><strong>Read dispatch &rarr;</strong></div>
+        </article>
+
         <article class="desk-col">
           <a href="/dispatches/australian-do-good-playbook-qlar-2026/" class="plate-wrap" aria-label="Read The Australian Do-Good Playbook">
             <img class="plate-img" src="/assets/desk-impact.jpg?v=2" alt="Woodcut editorial illustration of figures ascending toward a sunlit replacement horizon" loading="lazy">
           </a>
           <span class="kicker" style="color:var(--pillar-impact)">Dispatch 25 · Flagship Synthesis · Home &amp; Worldwide</span>
           <h3><a href="/dispatches/australian-do-good-playbook-qlar-2026/">The Australian Do-Good Playbook: 10 Data-Backed Ways to Save the Most Lives &amp; QLARs</a></h3>
-          <p>Synthesising 24 investigations into one quantitative roadmap — from DFAT aid &amp; 1% private giving (+1.4M–5M QLARs/yr) to Vision Zero highways, coal retirement, and pokies reform.</p>
-          <div class="desk-foot"><span>9 min read · 19 live feeds</span><strong>Read playbook &rarr;</strong></div>
-        </article>
-
-        <article class="desk-col">
-          <a href="/dispatches/australia-corporate-carbon-tax-global-footprint-2025/" class="plate-wrap" aria-label="Read 41% of Australia's Big-Corporate Carbon Comes From A$0-Tax Companies">
-            <img class="plate-img" src="/assets/desk-environment.jpg?v=2" alt="Woodcut editorial illustration of industrial smokestacks and mining strata transitioning to native woodland" loading="lazy">
-          </a>
-          <span class="kicker" style="color:var(--pillar-environment)">Dispatch 24 · CER NGER 2024–25 × ATO Tax × Global Climate</span>
-          <h3><a href="/dispatches/australia-corporate-carbon-tax-global-footprint-2025/">41% of Australia’s Big-Corporate Carbon Comes From A$0-Tax Firms — Equal to 1.05B Low-Income People</a></h3>
-          <p>Exact 11-digit ABN join links 398 corporate emitters (294.6 Mt Scope 1) to ATO FY25 tax — led by AGL (30.4 Mt, A$0) &amp; EnergyAustralia (17.6 Mt, A$0).</p>
-          <div class="desk-foot"><span>7 min read · 398 corps</span><strong>Read dispatch &rarr;</strong></div>
-        </article>
-
-        <article class="desk-col">
-          <a href="/dispatches/australia-road-trauma-vision-zero-2026/" class="plate-wrap" aria-label="Read 52,874 Years of Life Lost Every Year: Australian Road Trauma">
-            <img class="plate-img" src="/assets/desk-health.jpg?v=2" alt="Woodcut editorial illustration of Australian public hospitals and emergency care" loading="lazy">
-          </a>
-          <span class="kicker" style="color:var(--pillar-health)">Dispatch 23 · BITRE Road Trauma (Oct 2026) × Vision Zero</span>
-          <h3><a href="/dispatches/australia-road-trauma-vision-zero-2026/">52,874 Years of Life Lost Every Year: Australia’s Road Toll vs Sweden &amp; the UK</a></h3>
-          <p>1,306 deaths in the 12 months to Oct 2026 erased 13 years of progress — 64% outside major cities, 2.3× SEIFA gap, and 454 lives/yr savable at Sweden’s Vision Zero rate.</p>
-          <div class="desk-foot"><span>7 min read · 480+ LGAs</span><strong>Read dispatch &rarr;</strong></div>
+          <p>Synthesising our investigations into one quantitative roadmap — from DFAT aid &amp; 1% private giving (+1.4M–5M QLARs/yr) to Vision Zero highways, coal retirement &amp; personal tax impact.</p>
+          <div class="desk-foot"><span>9 min read · 21 live feeds</span><strong>Read playbook &rarr;</strong></div>
         </article>
       </section>
 
       <div class="note-strip" style="margin-top:-0.4rem;margin-bottom:2.1rem;display:flex;flex-wrap:wrap;gap:0.55rem 1.4rem;align-items:center;">
         <strong>More Dispatches:</strong>
+        <a href="/dispatches/australia-corporate-carbon-tax-global-footprint-2025/">24 · 41% Carbon Pays A$0 Tax</a>
+        <a href="/dispatches/australia-road-trauma-vision-zero-2026/">23 · 1,306 Road Deaths</a>
         <a href="/dispatches/australia-in-global-perspective-world-bank/">22 · Australia vs World (29)</a>
-        <a href="/dispatches/australia-family-violence-disadvantage-2026/">21 · 141k Family Violence Reports</a>
+        <a href="/dispatches/australia-family-violence-disadvantage-2026/">21 · 141k Family Violence</a>
         <a href="/dispatches/dss-welfare-rent-assistance-pokies-sep2026/">20 · 1.44M Rent Assistance</a>
         <a href="/dispatches/australia-wellbeing-inequality-atlas-seifa/">19 · 5-Pillar SEIFA Atlas</a>
         <a href="/dispatches/asic-construction-insolvencies-housing/">18 · 15,484 Collapsed Builders</a>
         <a href="/dispatches/australia-schools-pollution-segregation-2026/">17 · 245k Kids Near Polluters</a>
-        <a href="/dispatches/pbs-drug-spending-qlar-fy26/">16 · A$14.17B PBS Drug Bill</a>
-        <a href="/dispatches/council-squeeze-two-speed-australia/">15 · 409-Council Squeeze</a>
-        <a href="/dispatches/federal-mp-expenses-ipea-fy26/">14 · A$175.1M MP Expenses</a>
-        <a href="/dispatches/ndis-plan-budgets-thin-markets/">12 · A$68.9B NDIS</a>
+        <a href="/dispatches/pbs-drug-spending-qlar-fy26/">16 · A$14.17B PBS Drugs</a>
         <a href="/dispatches/dfat-aid-projects-iati-audit/">11 · A$5.03B Foreign Aid Audit</a>
       </div>
 
@@ -646,7 +646,7 @@ const HOME_BODY = `
           <span class="impact-feature-kicker">Desk 08 · Original Live Cross-Joins</span>
           <h3><a href="/crosslinks/">Connecting Housing, Hospitals, Pollution &amp; Secrecy</a></h3>
           <hr class="ql-wip-rule">
-          <p class="impact-feature-dek">Four live cross-dataset joins nobody else in Australia maintains: NSW housing pipelines vs overcrowded EDs (ρ = −0.52), 68 hospitals near top industrial polluters, agency FOI secrecy vs AusTender blowouts, and 2024–25 ATO Corporate Tax × Contractors &amp; Polluters.</p>
+          <p class="impact-feature-dek">Ten live cross-dataset joins nobody else in Australia maintains: NSW housing pipelines vs overcrowded EDs (ρ = −0.51), 68 hospitals &amp; 245k schoolchildren near polluters, 141k family violence reports × SEIFA, BITRE road trauma vs Vision Zero, 5-pillar inequality atlas, and ATO Corporate Tax × Contractors &amp; FOI Secrecy.</p>
           <hr class="ql-wip-rule">
           <div class="impact-feature-meta">
             <span>AIHW × NSW DA × NPI × OAIC × AusTender × ATO</span>
@@ -814,10 +814,10 @@ const FOI_BODY = `
           <table class="almanac-table">
             <thead>
               <tr>
-                <th>Verified Dataset &amp; Plain-English Summary</th>
-                <th class="num">Shape</th>
-                <th class="num">Facts</th>
-                <th class="num">Data</th>
+                <th data-tip="Plain-English description of the statistical table extracted and verified from an agency FOI disclosure log PDF.">Verified Dataset &amp; Plain-English Summary</th>
+                <th class="num" data-tip="Number of rows × columns in the stitched, arithmetic-checked CSV table.">Shape</th>
+                <th class="num" data-tip="Total verified data cells checked against the original PDF text layer.">Facts</th>
+                <th class="num" data-tip="Direct download link to the clean, machine-readable CSV file.">Data</th>
               </tr>
             </thead>
             <tbody id="ds-tbody"></tbody>
@@ -839,9 +839,9 @@ const FOI_BODY = `
           <table class="almanac-table">
             <thead>
               <tr>
-                <th>Report</th>
-                <th>Audit Title &amp; Objective</th>
-                <th class="num">Published</th>
+                <th data-tip="Australian National Audit Office (ANAO) official performance audit report number.">Report</th>
+                <th data-tip="Audit title and stated objective examining Commonwealth agency delivery and value for money.">Audit Title &amp; Objective</th>
+                <th class="num" data-tip="Date the performance audit report was tabled in Parliament.">Published</th>
               </tr>
             </thead>
             <tbody id="anao-tbody"></tbody>
@@ -903,7 +903,7 @@ const HOUSING_BODY = `
         <div class="findings-grid">
           <div class="finding-item"><div class="finding-k">01 · National Accord Pace</div><p class="finding-v" id="housing-find-1">Loading ABS national pace…</p></div>
           <div class="finding-item"><div class="finding-k">02 · Slowest Council DA Wait</div><p class="finding-v" id="housing-find-2">Loading NSW council turnaround times…</p></div>
-          <div class="finding-item"><div class="finding-k">03 · Biggest Pending Backlog</div><p class="finding-v" id="housing-find-3">Loading pending dwelling queues…</p></div>
+          <div class="finding-item"><div class="finding-k">03 · Signed Rents &amp; Bond Claims</div><p class="finding-v" id="housing-find-3">Loading NSW signed rent &amp; bond data…</p></div>
         </div>
       </section>
 
@@ -932,13 +932,13 @@ const HOUSING_BODY = `
           <table class="almanac-table">
             <thead>
               <tr>
-                <th>State / Territory</th>
-                <th class="num">Rolling 12m</th>
-                <th class="num">Houses</th>
-                <th class="num">Units / Other</th>
-                <th class="num">Units %</th>
-                <th class="num">YoY %</th>
-                <th class="num">Latest Month</th>
+                <th data-tip="Australian state or territory reported in ABS Building Approvals (BA_GCCSA).">State / Territory</th>
+                <th class="num" data-tip="Total residential dwellings approved over the most recent rolling 12 months.">Rolling 12m</th>
+                <th class="num" data-tip="Detached houses approved over the rolling 12-month window.">Houses</th>
+                <th class="num" data-tip="Apartments, townhouses, and other attached dwellings approved over 12 months.">Units / Other</th>
+                <th class="num" data-tip="Share of total approvals that are attached dwellings or apartments.">Units %</th>
+                <th class="num" data-tip="Year-on-year percentage change in rolling 12-month dwelling approvals.">YoY %</th>
+                <th class="num" data-tip="Single-month dwelling approvals in the latest ABS statistical release.">Latest Month</th>
               </tr>
             </thead>
             <tbody id="states-tbody"></tbody>
@@ -1035,12 +1035,12 @@ const HOUSING_BODY = `
           <table class="almanac-table">
             <thead>
               <tr>
-                <th>Location &amp; Council</th>
-                <th>Development</th>
-                <th class="num">Dwellings</th>
-                <th class="num">Est. Cost</th>
-                <th class="num">Wait</th>
-                <th>Outcome</th>
+                <th data-tip="Suburb and NSW Local Government Area (council) of the major development application.">Location &amp; Council</th>
+                <th data-tip="Proposed residential or mixed-use development description from NSW OnlineDA.">Development</th>
+                <th class="num" data-tip="Number of new residential dwellings proposed in this application.">Dwellings</th>
+                <th class="num" data-tip="Applicant's estimated construction cost (A$).">Est. Cost</th>
+                <th class="num" data-tip="Calendar days from DA lodgement to determination (or current pending age).">Wait</th>
+                <th data-tip="Current determination status (Approved, Refused, or Pending Assessment).">Outcome</th>
               </tr>
             </thead>
             <tbody id="major-tbody"></tbody>
@@ -1193,12 +1193,12 @@ const SPEND_BODY = `
           <table class="almanac-table" id="aec-table">
             <thead>
               <tr>
-                <th data-sort="supplier_display" data-default-dir="asc">Contractor &amp; Agencies</th>
-                <th class="num" data-sort="aec_total_aud">AEC Total</th>
-                <th class="num" data-sort="labor_aud">Labor</th>
-                <th class="num" data-sort="coalition_aud">Coalition</th>
-                <th class="num" data-sort="contract_final_aud">Contract Value</th>
-                <th class="num" data-sort="contract_overrun_aud">Contract Overrun</th>
+                <th data-sort="supplier_display" data-default-dir="asc" data-tip="Federal contractor cross-matched by canonical legal entity against AEC political donor returns.">Contractor &amp; Agencies</th>
+                <th class="num" data-sort="aec_total_aud" data-tip="Total declared political party donations and receipts across 6 financial years (AEC Transparency Register).">AEC Total</th>
+                <th class="num" data-sort="labor_aud" data-tip="Declared receipts to Australian Labor Party branches over the tracked window.">Labor</th>
+                <th class="num" data-sort="coalition_aud" data-tip="Declared receipts to Liberal and National Party branches over the tracked window.">Coalition</th>
+                <th class="num" data-sort="contract_final_aud" data-tip="Total amended final value of AusTender Commonwealth contracts held by this supplier.">Contract Value</th>
+                <th class="num" data-sort="contract_overrun_aud" data-tip="Net dollar increase added via AusTender amendments above original signed contract values.">Contract Overrun</th>
               </tr>
             </thead>
             <tbody id="aec-tbody"></tbody>
@@ -1627,11 +1627,11 @@ const COST_BODY = `
           <table class="almanac-table" id="sav-table">
             <thead>
               <tr>
-                <th data-sort="brand" data-default-dir="asc">Bank &amp; Account</th>
-                <th class="num" data-sort="base_pct">Base Rate</th>
-                <th class="num" data-sort="headline_pct">Headline</th>
-                <th class="num" data-sort="cliff_pp">Bonus Cliff</th>
-                <th>Monthly Condition</th>
+                <th data-sort="brand" data-default-dir="asc" data-tip="Australian bank and savings account retrieved live from ACCC Consumer Data Right (CDR) open banking feeds.">Bank &amp; Account</th>
+                <th class="num" data-sort="base_pct" data-tip="Ongoing base interest rate paid if you miss even one monthly bonus condition (e.g. balance dip or card spend).">Base Rate</th>
+                <th class="num" data-sort="headline_pct" data-tip="Advertised maximum interest rate when all monthly bonus hurdles are met.">Headline</th>
+                <th class="num" data-sort="cliff_pp" data-tip="Percentage-point drop from Headline to Base Rate if you miss a monthly condition ('loyalty/hoop cliff').">Bonus Cliff</th>
+                <th data-tip="Summary of the monthly hoops required to earn the headline bonus rate.">Monthly Condition</th>
               </tr>
             </thead>
             <tbody id="sav-tbody"></tbody>
@@ -1656,12 +1656,12 @@ const COST_BODY = `
           <table class="almanac-table" id="eng-table">
             <thead>
               <tr>
-                <th data-sort="brand" data-default-dir="asc">Retailer, Plan &amp; Network</th>
-                <th data-sort="type" data-default-dir="asc">Offer</th>
-                <th class="num" data-sort="est_4000kwh_aud" data-default-dir="asc">Est. 4,000 kWh</th>
-                <th class="num" data-sort="daily_supply_aud" data-default-dir="asc">Supply</th>
-                <th class="num" data-sort="usage_cents_kwh" data-default-dir="asc">Usage</th>
-                <th class="num" data-sort="solar_fit_cents">Solar FiT</th>
+                <th data-sort="brand" data-default-dir="asc" data-tip="Electricity retailer, tariff plan name, and local distribution network from ACCC CDR Energy.">Retailer, Plan &amp; Network</th>
+                <th data-sort="type" data-default-dir="asc" data-tip="STANDING = default fallback tariff (often hundreds of dollars dearer); MARKET = competitive retail offer.">Offer</th>
+                <th class="num" data-sort="est_4000kwh_aud" data-default-dir="asc" data-tip="Estimated annual electricity bill for a standard 4,000 kWh household (supply + usage charges).">Est. 4,000 kWh</th>
+                <th class="num" data-sort="daily_supply_aud" data-default-dir="asc" data-tip="Fixed daily network &amp; metering supply charge (A$/day) paid before using any electricity.">Supply</th>
+                <th class="num" data-sort="usage_cents_kwh" data-default-dir="asc" data-tip="Single-rate or peak electricity consumption tariff (cents per kWh).">Usage</th>
+                <th class="num" data-sort="solar_fit_cents" data-tip="Solar feed-in tariff (cents per kWh) credited for excess rooftop solar exported to the grid.">Solar FiT</th>
               </tr>
             </thead>
             <tbody id="eng-tbody"></tbody>
@@ -2015,10 +2015,10 @@ const ENV_BODY = `
           <table class="almanac-table">
             <thead>
               <tr>
-                <th>Pollutant</th>
-                <th class="num">Latest Year</th>
-                <th class="num">Previous Year</th>
-                <th class="num">YoY Change</th>
+                <th data-tip="Pollutant substance reported by industrial facilities to the National Pollutant Inventory (DCCEEW).">Pollutant</th>
+                <th class="num" data-tip="Total national industrial emissions reported in the latest NPI reporting year (2024–25).">Latest Year</th>
+                <th class="num" data-tip="Total national industrial emissions reported in the prior NPI reporting year (2023–24).">Previous Year</th>
+                <th class="num" data-tip="Year-on-year percentage change in reported national industrial emissions.">YoY Change</th>
               </tr>
             </thead>
             <tbody id="env-national-tbody"></tbody>
@@ -2094,15 +2094,17 @@ const ABOUT_BODY = `
         <h2>Editorial independence</h2>
         <p>Open Record is independently built and maintained by Pete Owen. It carries no display advertising, no sponsored placements, no referral commissions on mortgages or energy plans, and no government or corporate funding. Every number links back to its original official document or API release so readers can verify claims directly at the source.</p>
 
-        <h2>Data pipelines &amp; update cadence</h2>
+        <h2>Data pipelines &amp; update cadence (21 live registers · 27 Dispatches)</h2>
         <ul>
-          <li><strong>FOI Commons &amp; Audits (<code>/foi/</code>):</strong> Harvests Commonwealth agency disclosure logs, extracts tables via high-resolution document vision with automated text-layer and arithmetic verification (quarantining noisy parses), refreshes OAIC quarterly statistics, and tracks weekly ANAO performance audits.</li>
-          <li><strong>Housing Supply (<code>/housing/</code>):</strong> Daily sync from the NSW Planning Portal OnlineDA Open Data API paired with monthly ABS Building Approvals (<code>BA_GCCSA</code>) tracked against the National Housing Accord's 1.2-million target.</li>
-          <li><strong>Public Spending (<code>/spend/</code>):</strong> Daily AusTender Open Contracting Data Standard (OCDS) amendment analysis cross-matched by canonical corporate entity against the AEC Transparency Register.</li>
-          <li><strong>Public Hospitals (<code>/health/</code>):</strong> Weekly sync from the AIHW MyHospitals public API covering 351 public hospitals and 11 elective surgery categories.</li>
-          <li><strong>Cost of Living (<code>/cost/</code>):</strong> Daily Consumer Data Right (CDR) banking and energy product reference data, AEMO NEMWEB 5-minute wholesale dispatch prices, and WA Government FuelWatch RSS.</li>
-          <li><strong>Environment (<code>/environment/</code>):</strong> Annual National Pollutant Inventory (NPI) facility-level air and heavy-metal emissions from DCCEEW via data.gov.au.</li>
-          <li><strong>Impact Ledger (<code>/impact/</code>):</strong> Interactive Quality-of-Life-Years Against Replacement (QLAR) cause-prioritization ledger covering 30 global human welfare issues, 8 Australian domestic issues, and 5 optional frontier causes — calibrated against GBD 2021, WHO, World Bank PIP, AIHW, GiveWell, and 12 <code>impactverse</code> models.</li>
+          <li><strong>FOI Commons &amp; Audits (<code>/foi/</code>):</strong> Harvests 40 Commonwealth agency disclosure logs (5,140+ verified tables, 221,000+ checked facts), refreshes OAIC quarterly secrecy returns across 228 agencies, and tracks ANAO performance audits.</li>
+          <li><strong>Housing Supply, Rents &amp; Insolvencies (<code>/housing/</code>):</strong> Daily sync from NSW OnlineDA (128 councils), monthly ABS Building Approvals (<code>BA_GCCSA</code>) vs the 1.2M Accord target, NSW Fair Trading &amp; Homes Victoria signed rents/bond claims, and ASIC Series 1B corporate insolvencies.</li>
+          <li><strong>Public Spending &amp; Integrity (<code>/spend/</code>):</strong> AusTender OCDS contract cost overruns cross-matched against AEC political party returns, ATO 2024–25 Corporate Tax Transparency, and quarterly IPEA federal parliamentarian expenses.</li>
+          <li><strong>Public Hospitals, Medicare, PBS &amp; NDIS (<code>/health/</code>):</strong> AIHW MyHospitals (663 public hospitals × 18 metrics &amp; 1,650 surgery rows), AIHW monthly GP Bulk Billing by LGA, PBS FY 2025–26 Date-of-Supply prescription spending (334M scripts), and NDIA quarterly participant &amp; utilisation feeds.</li>
+          <li><strong>Cost of Living, Welfare &amp; Solar Equity (<code>/cost/</code>):</strong> Ad-free ACCC Consumer Data Right (CDR) mortgages, savings cliffs &amp; energy plans, AEMO 5-minute NEM wholesale prices, WA FuelWatch, VGCCC Victorian pokies venues, DSS September 2026 Rent Assistance &amp; JobSeeker demographics, and CER Postcode Solar PV &amp; Cheaper Home Batteries (582k+ batteries through Oct 2026).</li>
+          <li><strong>Environment &amp; Corporate Carbon (<code>/environment/</code>):</strong> DCCEEW National Pollutant Inventory (2,514 facilities × 2,414 ABS SA2 communities industrial air-pollution mortality map) and CER NGER 2024–25 corporate Scope 1/2 emissions joined by exact 11-digit ABN to ATO Corporate Tax.</li>
+          <li><strong>Cross-Dataset Investigations (<code>/crosslinks/</code>):</strong> Ten live cross-agency joins covering NSW housing vs hospital crowding, 68 hospitals &amp; 9,784 ACARA schools near polluters, 5-pillar ABS SEIFA Inequality Atlas, BITRE Road Trauma (through Oct 2026), NSW BOCSAR &amp; VIC CSA Family Violence (Jun 2026), and FOI secrecy vs contract blowouts.</li>
+          <li><strong>Global &amp; Australian Impact Ledger (<code>/impact/</code>):</strong> Interactive QLAR cause-prioritisation ledger (43 global &amp; Australian issues), ACNC 2024 register (54,233 charities) &amp; ATO DGR tax subsidies, DFAT FY 2024–25 IATI XML foreign aid audit, 29-country Global Perspective benchmarks, 13-nation Australia × Pacific Climate &amp; Cyclone Trigger audit, and the FY 2025–26 Stage 3 Personal ATO Tax &amp; QLAR Calculator.</li>
+          <li><strong>My Local Record (<code>/local/</code>):</strong> Interactive pan-and-zoom map and shareable 12-register report card for 519 Australian councils with side-by-side LGA comparison.</li>
         </ul>
 
         <h2>Corrections &amp; contact</h2>
@@ -4239,7 +4241,7 @@ function renderDispatchEmbed(kind, id) {
         <p class="figure-sub">Top-right sweet spot pairs immediate individual &amp; legislative tractability with the largest verified annual life-year gains.</p>
       </figcaption>
       <div class="figure-svg-wrap">${svg}</div>
-      <div class="figure-foot"><span>Source: Open Record Synthesis (25 Dispatches · 19 Automated Feeds)</span><span><a href="/local/">Inspect your local community &rarr;</a></span></div>
+      <div class="figure-foot"><span>Source: Open Record Synthesis (27 Dispatches · 21 Automated Feeds)</span><span><a href="/local/">Inspect your local community &rarr;</a></span></div>
     </figure>`;
   }
 
@@ -4598,7 +4600,7 @@ function buildDispatches() {
         extraHead: needsMap ? '<link rel="stylesheet" href="/vendor/leaflet/leaflet.css?v=1">' : '',
         extraBodyEnd:
           (needsMap ? '<script src="/vendor/leaflet/leaflet.js?v=1"></script>' : '') +
-          (needsCalc ? '<script type="module" src="/js/impact-calc.js?v=37"></script>' : ''),
+          (needsCalc ? '<script type="module" src="/js/impact-calc.js?v=38"></script>' : ''),
       })
     );
   }
@@ -5674,9 +5676,9 @@ const LOCAL_BODY = `
         </div>
         <div class="ql-wip-plate">
           <h1>My Local Record — Community Well-Being Lookup</h1>
-          <p class="ql-wip-byline"><strong>Unified Local Dossier &amp; Interactive Map</strong> &nbsp;·&nbsp; <span id="local-total-n">519</span> Australian Councils Merged Across 11 Official Registers</p>
+          <p class="ql-wip-byline"><strong>Unified Local Dossier &amp; Interactive Map</strong> &nbsp;·&nbsp; <span id="local-total-n">519</span> Australian Councils Merged Across 12 Official Registers</p>
           <hr class="ql-wip-rule">
-          <p class="ql-wip-dek">Click any council on the interactive Australia map — or compare any two councils side-by-side — across ABS SEIFA disadvantage, nearest hospital ED wait, GP bulk billing, NDIS, DSS Rent Assistance &amp; JobSeeker, BITRE road trauma, NSW/VIC family violence, exposed schools, federal MP expenses, VIC pokies, and NSW DA backlogs.</p>
+          <p class="ql-wip-dek">Click any council on the interactive Australia map — or compare any two councils side-by-side — across ABS SEIFA disadvantage, nearest hospital ED wait, GP bulk billing, NDIS, DSS Rent Assistance &amp; JobSeeker, BITRE road trauma, NSW/VIC family violence, CER solar &amp; home batteries, exposed schools, federal MP expenses, VIC pokies, and NSW DA backlogs.</p>
           <hr class="ql-wip-rule">
           <div class="ql-wip-foot">
             <span class="ql-wip-sources">Sources: ABS SEIFA · AIHW Hospitals &amp; Medicare · NDIA Sep 2026 · DSS Sep 2026 · BITRE Oct 2026 · NSW BOCSAR &amp; VIC CSA · ACARA × NPI · IPEA FY26 · VGCCC · NSW OnlineDA</span>
@@ -5686,8 +5688,8 @@ const LOCAL_BODY = `
 
       <div class="figure-block" style="padding:1rem 1.15rem;margin-bottom:1.15rem;">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0.5rem;margin-bottom:0.65rem;">
-          <h2 class="figure-title" style="margin:0;">Interactive Australia Well-Being Map (514 Mapped Councils)</h2>
-          <span style="font-family:var(--font-meta);font-size:0.74rem;color:var(--ink-muted);">Click any council dot to load its 11-register Report Card &amp; Side-by-Side Comparison below</span>
+          <h2 class="figure-title" style="margin:0;">Interactive Australia Well-Being Map (519 Mapped Councils)</h2>
+          <span style="font-family:var(--font-meta);font-size:0.74rem;color:var(--ink-muted);">Click any council dot to load its 12-register Report Card &amp; Side-by-Side Comparison below</span>
         </div>
         <div class="view-toggle-bar" style="margin-bottom:0.55rem;" role="group" aria-label="Map metric colour layer">
           <span class="view-toggle-lbl">Colour by:</span>
@@ -5710,7 +5712,7 @@ const LOCAL_BODY = `
           <button type="button" class="ctl-btn" data-local-zoom="wa">Perth / WA</button>
           <button type="button" class="ctl-btn" data-local-zoom="tas_nt">Tasmania</button>
         </div>
-        <div class="env-map-wrap env-leaflet-host" id="local-council-map" style="height:410px;" aria-label="Interactive pan-and-zoom map of 514 Australian councils coloured by community well-being indicators"></div>
+        <div class="env-map-wrap env-leaflet-host" id="local-council-map" style="height:410px;" aria-label="Interactive pan-and-zoom map of 519 Australian councils coloured by community well-being indicators"></div>
         <div class="env-map-legend" id="local-map-legend" style="margin-top:0.55rem;"></div>
       </div>
 
@@ -5826,7 +5828,7 @@ const PAGES = [
     out: 'local/index.html',
     canonicalPath: '/local/',
     title: 'My Local Record — Interactive Australia Council Well-Being Map & Lookup',
-    description: 'Interactive map and instant 10-register report card for 519 Australian councils: ABS SEIFA, nearest public hospital ED wait, GP bulk billing, NDIS, DSS Rent Assistance & JobSeeker, NSW/VIC family violence, exposed schools, federal MP expenses, VIC pokies, and NSW DA waits.',
+    description: 'Interactive map and instant 12-register report card for 519 Australian councils: ABS SEIFA, nearest public hospital ED wait, GP bulk billing, NDIS, DSS Rent Assistance & JobSeeker, BITRE road trauma, NSW/VIC family violence, CER solar & batteries, exposed schools, federal MP expenses, VIC pokies, and NSW DA waits.',
     navKey: 'local',
     body: LOCAL_BODY,
     script: 'desk-local.js',

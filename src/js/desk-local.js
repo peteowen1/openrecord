@@ -214,7 +214,7 @@ function renderMapMarkers() {
       fillOpacity: hasVal ? 0.84 : 0.26,
     });
     m.bindTooltip(
-      `<strong>${esc(c.lga)} (${esc(c.state)})</strong><br>${esc(meta.valText(c))}<br><span style="opacity:0.75">Pop ${fmtInt(c.pop)} · Click for 10-register report</span>`,
+      `<strong>${esc(c.lga)} (${esc(c.state)})</strong><br>${esc(meta.valText(c))}<br><span style="opacity:0.75">Pop ${fmtInt(c.pop)} · Click for 12-register report</span>`,
       { direction: 'top', offset: [0, -4], opacity: 0.96 }
     );
     m.on('click', () => {
@@ -501,9 +501,9 @@ function renderDossier(c, panMap = false) {
         <table class="almanac-table">
           <thead>
             <tr>
-              <th>Official Register / Indicator</th>
-              <th>${esc(c.lga)} (${esc(c.state)})</th>
-              <th>${esc(cmp.lga)} (${esc(cmp.state)})</th>
+              <th data-tip="Merged official federal and state government well-being indicator across 12 public registers.">Official Register / Indicator</th>
+              <th data-tip="Primary selected Australian council (LGA).">${esc(c.lga)} (${esc(c.state)})</th>
+              <th data-tip="Side-by-side comparison Australian council (LGA).">${esc(cmp.lga)} (${esc(cmp.state)})</th>
             </tr>
           </thead>
           <tbody>
