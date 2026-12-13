@@ -7,7 +7,8 @@ const SRC = path.join(ROOT, 'src');
 const DIST = path.join(ROOT, 'dist');
 const DRAFTS_DIR = path.join(ROOT, 'content', 'drafts');
 const DISPATCHES_DIR = path.join(ROOT, 'content', 'dispatches');
-const SITE_URL = 'https://openrecord.au';
+const SITE_URL = (process.env.OPENRECORD_SITE_URL || 'https://openrecord.pages.dev').replace(/\/+$/, '');
+const ASSET_V = '36';
 
 const INCLUDE_DRAFTS =
   process.argv.includes('--drafts') ||
@@ -155,8 +156,30 @@ function copyDir(from, to) {
   }
 }
 
-function renderPage({ title, description, canonicalPath, navKey, body, script = null, noindex = false, extraHead = '', extraBodyEnd = '' }) {
+function resolveOgImage(canonicalPath, navKey) {
+  if (canonicalPath.includes('australia-in-global-perspective-world-bank')) return '/assets/og/og-dispatch-22.jpg';
+  if (canonicalPath.includes('australia-road-trauma-vision-zero-2026')) return '/assets/og/og-dispatch-23.jpg';
+  if (canonicalPath.includes('australia-corporate-carbon-tax-global-footprint-2025')) return '/assets/og/og-dispatch-24.jpg';
+  if (canonicalPath.includes('australian-do-good-playbook-qlar-2026')) return '/assets/og/og-dispatch-25.jpg';
+  const byNav = {
+    impact: '/assets/og/og-impact.jpg',
+    local: '/assets/og/og-local.jpg',
+    environment: '/assets/og/og-environment.jpg',
+    crosslinks: '/assets/og/og-crosslinks.jpg',
+    health: '/assets/og/og-health.jpg',
+    housing: '/assets/og/og-housing.jpg',
+    spend: '/assets/og/og-spend.jpg',
+    cost: '/assets/og/og-cost.jpg',
+    foi: '/assets/og/og-foi.jpg',
+    dispatches: '/assets/og/og-dispatches.jpg',
+  };
+  return byNav[navKey] || '/assets/og/og-home.jpg';
+}
+
+function renderPage({ title, description, canonicalPath, navKey, body, script = null, noindex = false, extraHead = '', extraBodyEnd = '', ogImage = null }) {
   const fullTitle = canonicalPath === '/' ? 'Open Record — Australian public data & records' : `${title} — Open Record`;
+  const ogImgPath = ogImage || resolveOgImage(canonicalPath, navKey);
+  const ogImgUrl = `${SITE_URL}${ogImgPath}`;
   const navGroups = [
     ...NAV_GROUPS,
     ...(INCLUDE_DRAFTS ? [{ key: 'drafts', label: 'Drafts', href: '/drafts/', activeKeys: ['drafts'] }] : []),
@@ -195,13 +218,20 @@ function renderPage({ title, description, canonicalPath, navKey, body, script = 
   <meta property="og:description" content="${escHtml(description)}">
   <meta property="og:type" content="website">
   <meta property="og:url" content="${SITE_URL}${canonicalPath}">
+  <meta property="og:image" content="${ogImgUrl}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="675">
+  <meta property="og:image:alt" content="${escHtml(fullTitle)}">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${escHtml(fullTitle)}">
+  <meta name="twitter:description" content="${escHtml(description)}">
+  <meta name="twitter:image" content="${ogImgUrl}">
   <meta name="twitter:site" content="@openrecordau">
   <link rel="alternate" type="application/rss+xml" title="Open Record" href="/feed.xml">
   <link rel="preload" href="/fonts/source-serif-4-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/libre-franklin-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles/fonts.css">
-  <link rel="stylesheet" href="/styles/almanac.css?v=35">
+  <link rel="stylesheet" href="/styles/almanac.css?v=36">
   ${extraHead}
   <script>
     (function () {
@@ -297,8 +327,8 @@ ${body}
   </footer>
 
   ${extraBodyEnd}
-  <script type="module" src="/js/core.js?v=35"></script>
-  ${script ? `<script type="module" src="/js/${script}?v=35"></script>` : ''}
+  <script type="module" src="/js/core.js?v=36"></script>
+  ${script ? `<script type="module" src="/js/${script}?v=36"></script>` : ''}
 </body>
 </html>
 `;
@@ -4385,7 +4415,7 @@ function buildDispatches() {
         extraHead: needsMap ? '<link rel="stylesheet" href="/vendor/leaflet/leaflet.css?v=1">' : '',
         extraBodyEnd:
           (needsMap ? '<script src="/vendor/leaflet/leaflet.js?v=1"></script>' : '') +
-          (needsCalc ? '<script type="module" src="/js/impact-calc.js?v=35"></script>' : ''),
+          (needsCalc ? '<script type="module" src="/js/impact-calc.js?v=36"></script>' : ''),
       })
     );
   }
@@ -5129,6 +5159,30 @@ const IMPACT_BODY = `
       </div>
 
       <section id="panel-leaderboard" class="tab-panel" role="tabpanel">
+        <details class="calc-explainer" style="margin-top:0.15rem;">
+          <summary>
+            <span><span class="calc-explainer-tag">Glossary &amp; Scope</span>Plain-English guide: Global vs Australia lens, QLAR, INT, LMICs &amp; DALY</span>
+            <span class="calc-explainer-chev" aria-hidden="true"></span>
+          </summary>
+          <div class="calc-explainer-body">
+            <div class="calc-glossary-grid">
+              <div class="calc-glossary-item"><strong>Global vs Australia Scope:</strong> The default 30-issue view tracks <strong>worldwide</strong> problems (which is why Extreme Material Poverty &lt;US$2.15/day appears at 242M QLAR/yr — virtually nobody in Australia falls under that line). Click <strong>Australia Only (8)</strong> or <strong>+ Australia Domestic (38)</strong> below to inspect Australian domestic issues on the exact same scale.</div>
+              <div class="calc-glossary-item"><strong>QLAR (Quality-Adjusted Life-Year above Replacement):</strong> Combines premature death (years lost vs a healthy ~86.5 yr OECD frontier) with life-years lost to illness, severe pain/agony, and poverty/deprivation. <strong>1 QLAR</strong> = 1 extra year of healthy, secure life.</div>
+              <div class="calc-glossary-item"><strong>INT Priority Score (0–100):</strong> Weighted composite of <strong>Importance</strong> (25% — total QLARs lost/yr), <strong>Neglectedness</strong> (30% — current US$ spent per QLAR lost), and <strong>Tractability</strong> (45% — marginal QLARs gained per US$1,000 spent).</div>
+              <div class="calc-glossary-item"><strong>LMICs, DALY &amp; GiveWell xCash:</strong> <strong>LMICs</strong> = Low- &amp; Middle-Income Countries (~6.8B people worldwide). <strong>DALY</strong> = WHO health-only Disability-Adjusted Life Year (excludes poverty/deprivation). <strong>xCash</strong> = how many times more effective an intervention is than direct cash transfers (GiveDirectly = 1×).</div>
+            </div>
+            <div class="calc-explainer-foot"><strong>Currency &amp; Units:</strong> All global-comparison costs in this ledger use <strong>US dollars (US$)</strong> to match WHO, GBD, OECD DAC, and GiveWell models cleanly. Click any row to expand deaths, spend, INT subscores, sources, and honest caveats.</div>
+          </div>
+        </details>
+
+        <div class="ql-inline-lens" role="group" aria-label="Quick scope filter">
+          <span class="ql-inline-lens-lbl">Scope:</span>
+          <button type="button" class="ctl-btn" style="padding:0.2rem 0.5rem;font-size:0.74rem;" data-lens="global_human" aria-pressed="true">Global Only (30)</button>
+          <button type="button" class="ctl-btn" style="padding:0.2rem 0.5rem;font-size:0.74rem;" data-lens="global_plus_au" aria-pressed="false">Global + Australia (38)</button>
+          <button type="button" class="ctl-btn" style="padding:0.2rem 0.5rem;font-size:0.74rem;" data-lens="australia_only" aria-pressed="false">Australia Only (8)</button>
+          <button type="button" class="ctl-btn" style="padding:0.2rem 0.5rem;font-size:0.74rem;" data-lens="all" aria-pressed="false">All 43 Issues</button>
+        </div>
+
         <div class="controls-bar">
           <input class="ctl-input" id="qlar-search" type="search" placeholder="Search cause, intervention, or category…">
           <select class="ctl-select" id="qlar-cat" aria-label="Filter by category"><option value="ALL">All categories</option></select>
@@ -5366,6 +5420,14 @@ copyDir(path.join(SRC, 'fonts'), path.join(DIST, 'fonts'));
 copyDir(path.join(SRC, 'assets'), path.join(DIST, 'assets'));
 copyDir(path.join(SRC, 'styles'), path.join(DIST, 'styles'));
 copyDir(path.join(SRC, 'js'), path.join(DIST, 'js'));
+// Keep ES module imports version-aligned with <script type="module" src="/js/...?.js?v=..."> so browsers never load stale core.js
+for (const entry of fs.readdirSync(path.join(DIST, 'js'))) {
+  if (!entry.endsWith('.js')) continue;
+  const fp = path.join(DIST, 'js', entry);
+  const src = fs.readFileSync(fp, 'utf8');
+  const next = src.replace(/(from\s+['"]\.\/[^'"]+\.js)(['"])/g, `$1?v=${ASSET_V}$2`);
+  if (next !== src) fs.writeFileSync(fp, next, 'utf8');
+}
 copyDir(path.join(SRC, 'vendor'), path.join(DIST, 'vendor'));
 
 const LOCAL_BODY = `

@@ -274,11 +274,22 @@ function renderDossier(c, panMap = false) {
   selectedKey = councilKey(c);
   highlightSelectedOnMap(c, panMap);
 
-  // Sync URL query param (?lga=...&state=...) without reloading
+  // Sync URL query params (?lga=...&state=...&compare=...) without reloading
   try {
     const u = new URL(window.location.href);
     u.searchParams.set('lga', c.lga);
     u.searchParams.set('state', c.state);
+    u.searchParams.delete('council');
+    if (compareKey) {
+      const cmpObj = (dossier?.councils || []).find((x) => councilKey(x) === compareKey);
+      if (cmpObj && councilKey(cmpObj) !== selectedKey) {
+        u.searchParams.set('compare', `${cmpObj.lga}|${cmpObj.state}`);
+      } else {
+        u.searchParams.delete('compare');
+      }
+    } else {
+      u.searchParams.delete('compare');
+    }
     window.history.replaceState({}, '', u.toString());
   } catch (_) {}
 
@@ -403,7 +414,10 @@ function renderDossier(c, panMap = false) {
           <h2 style="font-family:var(--font-serif);font-size:1.75rem;margin:0;line-height:1.15;">${esc(c.lga)}</h2>
           <div style="font-size:0.9rem;color:var(--ink-muted);margin-top:0.25rem;">Usual Resident Population: <strong>${fmtInt(c.pop)}</strong> · ABS SEIFA IRSD Score: <strong>${fmtDec(c.irsd, 1)}</strong> (1,000 = AU avg)</div>
         </div>
-        <div>${decileBadge(c.decile)}</div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem;">
+          ${decileBadge(c.decile)}
+          <button type="button" class="ctl-btn" id="local-copy-link" style="font-size:0.75rem;padding:0.28rem 0.65rem;">Copy Council Link</button>
+        </div>
       </div>
 
       <section class="stat-ledger" style="margin-bottom:1.05rem;">
@@ -524,6 +538,16 @@ function renderDossier(c, panMap = false) {
     </div>` : ''}
   `;
 
+  host.querySelector('#local-copy-link')?.addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      const prev = btn.textContent;
+      btn.textContent = 'Link Copied!';
+      setTimeout(() => { btn.textContent = prev; }, 1600);
+    } catch (_) {}
+  });
+
   host.querySelector('#local-compare-sel')?.addEventListener('change', (e) => {
     compareKey = e.target.value;
     renderDossier(c, false);
@@ -609,10 +633,20 @@ async function boot() {
       });
     });
 
-    // Check URL query param (?lga=... or ?q=...)
+    // Check URL query param (?lga=..., ?council=..., ?q=..., ?state=..., ?compare=...)
     const params = new URLSearchParams(window.location.search);
-    const qLga = (params.get('lga') || params.get('q') || '').trim().toLowerCase();
+    const qLga = (params.get('lga') || params.get('council') || params.get('q') || '').trim().toLowerCase();
     const qSt = (params.get('state') || '').trim().toUpperCase();
+    const qCmp = (params.get('compare') || params.get('b') || '').trim();
+    if (qCmp) {
+      const [cmpNameRaw, cmpStRaw] = qCmp.split('|');
+      const cmpName = (cmpNameRaw || '').trim().toLowerCase();
+      const cmpSt = (cmpStRaw || '').trim().toUpperCase();
+      const cmpHit =
+        dossier.councils.find((c) => c.lga.toLowerCase() === cmpName && (!cmpSt || c.state === cmpSt)) ||
+        dossier.councils.find((c) => `${c.lga} ${c.state}`.toLowerCase().includes(cmpName));
+      if (cmpHit) compareKey = councilKey(cmpHit);
+    }
     let initial = null;
     if (qLga) {
       initial =

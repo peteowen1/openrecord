@@ -177,7 +177,15 @@ export function initTabs(container = document, onSelect = null) {
     if (onSelect) onSelect(targetId, tab);
   };
   for (const tab of tabs) {
-    tab.addEventListener('click', () => activate(tab));
+    tab.addEventListener('click', () => {
+      activate(tab);
+      const slug = tab.dataset.tab;
+      if (slug) {
+        try {
+          window.history.replaceState(null, '', `${location.pathname}${location.search}#${slug}`);
+        } catch (_) {}
+      }
+    });
   }
   const applyHash = () => {
     const hash = location.hash.replace(/^#/, '');
