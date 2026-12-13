@@ -130,15 +130,31 @@ export function initTooltips() {
     const text = el.getAttribute('data-tip');
     if (!text) return;
     activeEl = el;
-    tip.textContent = text;
+    const explicitTitle = el.getAttribute('data-tip-title');
+    const autoTitle =
+      explicitTitle ||
+      (el.tagName === 'TH' || el.classList.contains('or-term') || el.classList.contains('ql-scope-tag')
+        ? el.textContent.replace(/[▲▼]/g, '').trim().slice(0, 44)
+        : '');
+    tip.innerHTML = autoTitle
+      ? `<div class="or-tip-k">${esc(autoTitle)}</div><div class="or-tip-b">${esc(text)}</div>`
+      : `<div class="or-tip-b">${esc(text)}</div>`;
+    tip.classList.remove('is-below');
     tip.classList.add('is-on');
     const r = el.getBoundingClientRect();
-    const tw = tip.offsetWidth || 260;
-    const th = tip.offsetHeight || 48;
+    const tw = tip.offsetWidth || 270;
+    const th = tip.offsetHeight || 56;
     let left = r.left + r.width / 2 - tw / 2;
     left = Math.max(10, Math.min(window.innerWidth - tw - 10, left));
-    let top = r.top - th - 10;
-    if (top < 10) top = r.bottom + 10;
+    let top = r.top - th - 12;
+    let below = false;
+    if (top < 10) {
+      top = r.bottom + 12;
+      below = true;
+    }
+    tip.classList.toggle('is-below', below);
+    const arrowLeft = Math.max(16, Math.min(tw - 16, r.left + r.width / 2 - left));
+    tip.style.setProperty('--tip-arrow-x', `${arrowLeft}px`);
     tip.style.left = `${left}px`;
     tip.style.top = `${top}px`;
   };

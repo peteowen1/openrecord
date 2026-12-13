@@ -215,7 +215,7 @@ function updateCalc(root) {
   const barEl = root.querySelector('[data-out-bar]');
   if (barEl) {
     barEl.innerHTML = BUDGET_SHARES.map(
-      (b) => `<div style="width:${(b.share * 100).toFixed(2)}%;background:${b.col};height:100%;" title="${esc(b.label)}: ${fmtAud(t.totalTax * b.share)} (${(b.share * 100).toFixed(2)}%)"></div>`
+      (b) => `<div style="width:${(b.share * 100).toFixed(2)}%;background:${b.col};height:100%;cursor:help;" data-tip-title="${esc(b.label)}" data-tip="${fmtAud(t.totalTax * b.share)} of your annual federal tax (${(b.share * 100).toFixed(2)}% of Commonwealth outlays)"></div>`
     ).join('');
   }
   const brkEl = root.querySelector('[data-out-breakdown]');
