@@ -999,14 +999,14 @@ const GB_GROUP_LABELS = {
 };
 
 const GB_COLS = [
-  { key: 'name', label: 'Country / Income Group', dir: 'asc' },
-  { key: 'life_exp', label: 'Life Exp (y)', num: true },
-  { key: 'u5_per_1k', label: 'Child Mort /1k', num: true, dir: 'asc' },
-  { key: 'health_pc', label: 'Health $/Cap', num: true },
-  { key: 'oda_gni', label: 'Aid % GNI', num: true },
-  { key: 'road_rate', label: 'Road /100k', num: true, dir: 'asc' },
-  { key: 'pm25', label: 'PM2.5 µg/m³', num: true, dir: 'asc' },
-  { key: 'co2_pc', label: 'CO₂ t/Cap', num: true, dir: 'asc' },
+  { key: 'name', label: 'Country / Income Group', dir: 'asc', tip: 'Country or World Bank income group (with GDP per capita PPP in international dollars shown below).' },
+  { key: 'life_exp', label: 'Life Exp (y)', num: true, tip: 'Period life expectancy at birth in years (UN World Population Prospects, latest available year).' },
+  { key: 'u5_per_1k', label: 'Child Mort /1k', num: true, dir: 'asc', tip: 'Under-5 child mortality rate: deaths before age 5 per 1,000 live births (UN IGME 2024). Lower is better.' },
+  { key: 'health_pc', label: 'Health $/Cap', num: true, tip: 'Total annual public + private health spending per person in international dollars adjusted for purchasing power (WHO / World Bank PPP).' },
+  { key: 'oda_gni', label: 'Aid % GNI', num: true, tip: 'Official Development Assistance (foreign aid) given as a percentage of Gross National Income (OECD DAC 2025; UN target is 0.70%).' },
+  { key: 'road_rate', label: 'Road /100k', num: true, dir: 'asc', tip: 'WHO harmonised road traffic fatality rate per 100,000 people per year. Allows apples-to-apples comparison against Sweden, UK & Norway Vision Zero.' },
+  { key: 'pm25', label: 'PM2.5 µg/m³', html: 'PM2.5 <span style="text-transform:none">µg/m³</span>', num: true, dir: 'asc', tip: 'Population-weighted annual mean exposure to fine air pollution particles (≤2.5 microns) in micrograms per cubic metre (WHO / GBD 2024). Weighted by where people live — not land area — so empty deserts do not distort Australia’s score. WHO guideline = 5.0 µg/m³.' },
+  { key: 'co2_pc', label: 'CO₂ t/Cap', num: true, dir: 'asc', tip: 'Annual territorial carbon dioxide emissions from fossil fuels & industry in metric tonnes per person (Global Carbon Project 2025; excludes exported coal/LNG burned abroad).' },
 ];
 
 function renderGlobalBench() {
@@ -1035,7 +1035,8 @@ function renderGlobalBench() {
   thead.innerHTML = `<tr>${GB_COLS.map((c) => {
     const active = gbState.sortKey === c.key;
     const arrow = active ? (gbState.sortDir === 'asc' ? ' ▲' : ' ▼') : '';
-    return `<th class="${c.num ? 'num ' : ''}is-sortable" data-gb-sort="${esc(c.key)}" data-default-dir="${c.dir || 'desc'}">${esc(c.label)}${arrow}</th>`;
+    const inner = c.html || esc(c.label);
+    return `<th class="${c.num ? 'num ' : ''}is-sortable" data-gb-sort="${esc(c.key)}" data-default-dir="${c.dir || 'desc'}" data-tip="${esc(c.tip)}">${inner}${arrow}</th>`;
   }).join('')}</tr>`;
 
   thead.querySelectorAll('th[data-gb-sort]').forEach((th) => {
