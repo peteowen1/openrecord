@@ -1,0 +1,380 @@
+"""Generate crisp 1200x675 (16:9) OpenGraph / Twitter editorial social preview cards
+for Open Record's homepage, desks, and flagship Dispatches into src/assets/og/.
+
+Uses the exact Open Record Works-in-Progress broadsheet palette (cream paper, navy double
+rules, serif headlines, 3 KPI stat boxes, and clean source footer) and exports lightweight
+high-quality JPEGs (~60-110 KB each) for fast social unfurling.
+"""
+
+from __future__ import annotations
+
+import math
+from pathlib import Path
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import matplotlib.patches as patches
+
+# Disable matplotlib $...$ math parsing so A$ / US$ render cleanly
+plt.rcParams["text.parse_math"] = False
+
+OUT_DIR = Path(__file__).resolve().parent.parent / "src" / "assets" / "og"
+OUT_DIR.mkdir(parents=True, exist_ok=True)
+
+BG = "#FAF7F0"
+PANEL = "#F2EDE1"
+INK = "#141821"
+MUTED = "#5A606D"
+RULE = "#D6CEBF"
+NAVY = "#132A4A"
+CRIMSON = "#96281B"
+ORANGE = "#C85A32"
+GOLD = "#B88428"
+FOREST = "#1F6B4E"
+SLATE = "#586B85"
+
+DOMAIN = "openrecord.pages.dev"
+
+
+def make_canvas(kicker: str, kicker_col: str, title_lines: list[str], subtitle: str, footer_src: str, url_slug: str):
+    fig = plt.figure(figsize=(12, 6.75), dpi=100, facecolor=BG)
+    ax = fig.add_axes([0, 0, 1, 1], facecolor=BG)
+    ax.set_xlim(0, 1200)
+    ax.set_ylim(0, 675)
+    ax.axis("off")
+
+    # Top broadsheet double rule
+    ax.add_patch(patches.Rectangle((0, 667), 1200, 8, facecolor=NAVY, edgecolor="none"))
+    ax.add_patch(patches.Rectangle((0, 661), 1200, 2, facecolor=NAVY, edgecolor="none"))
+
+    # Masthead & badge
+    ax.text(52, 624, "Open Record.", fontsize=22, fontweight="bold", fontfamily="DejaVu Serif", color=INK, va="center")
+    ax.text(308, 623, "AUSTRALIAN PUBLIC DATA & RECORDS", fontsize=9.2, fontweight="bold", fontfamily="DejaVu Sans", color=MUTED, va="center")
+    ax.text(1148, 624, kicker.upper(), fontsize=9.6, fontweight="bold", fontfamily="DejaVu Sans", color=kicker_col, va="center", ha="right")
+    ax.plot([52, 1148], [598, 598], color=RULE, lw=1.2)
+
+    # Headline
+    y = 556
+    for ln in title_lines:
+        ax.text(52, y, ln, fontsize=27, fontweight="bold", fontfamily="DejaVu Serif", color=INK, va="top")
+        y -= 40
+    ax.text(52, y - 6, subtitle, fontsize=12.5, fontfamily="DejaVu Sans", color=MUTED, va="top")
+
+    # Footer bar
+    ax.plot([52, 1148], [56, 56], color=RULE, lw=1.2)
+    ax.text(52, 29, footer_src, fontsize=9.2, fontfamily="DejaVu Sans", color=MUTED, va="center")
+    url_txt = f"{DOMAIN}/{url_slug}".rstrip("/") if url_slug else DOMAIN
+    ax.text(1148, 29, url_txt, fontsize=10.5, fontweight="bold", fontfamily="DejaVu Sans Mono", color=NAVY, va="center", ha="right")
+    return fig, ax
+
+
+def draw_stat_box(ax, x, y, w, h, label, value, sub, val_col=INK):
+    ax.add_patch(patches.Rectangle((x, y), w, h, facecolor=PANEL, edgecolor=RULE, lw=1.1))
+    ax.add_patch(patches.Rectangle((x, y + h - 5), w, 5, facecolor=val_col, edgecolor="none"))
+    ax.text(x + 18, y + h - 18, label.upper(), fontsize=8.8, fontweight="bold", fontfamily="DejaVu Sans", color=MUTED, va="top")
+    ax.text(x + 18, y + h - 46, value, fontsize=24, fontweight="bold", fontfamily="DejaVu Serif", color=val_col, va="top")
+    ax.text(x + 18, y + 16, sub, fontsize=9.4, fontfamily="DejaVu Sans", color=MUTED, va="bottom")
+
+
+def save_jpg(fig, filename: str):
+    out = OUT_DIR / filename
+    fig.savefig(out, dpi=100, format="jpeg", pil_kwargs={"quality": 88, "optimize": True})
+    plt.close(fig)
+
+
+def make_desk_card(
+    filename: str,
+    kicker: str,
+    kicker_col: str,
+    title_lines: list[str],
+    subtitle: str,
+    stats: list[tuple[str, str, str, str]],
+    footer_src: str,
+    url_slug: str,
+    highlight_strip: str,
+):
+    fig, ax = make_canvas(kicker, kicker_col, title_lines, subtitle, footer_src, url_slug)
+
+    # 3 equal-width editorial stat ledger cards
+    card_w = 348
+    gap = 26
+    x0 = 52
+    y0 = 178
+    h = 164
+    for i, (lbl, val, sub, col) in enumerate(stats):
+        draw_stat_box(ax, x0 + i * (card_w + gap), y0, card_w, h, lbl, val, sub, col)
+
+    # Bottom insight callout strip
+    ax.add_patch(patches.Rectangle((52, 82), 1096, 72, facecolor="#F6F2E8", edgecolor=RULE, lw=1.1))
+    ax.add_patch(patches.Rectangle((52, 82), 6, 72, facecolor=kicker_col, edgecolor="none"))
+    ax.text(76, 118, highlight_strip, fontsize=11.4, fontfamily="DejaVu Sans", color=INK, va="center")
+
+    save_jpg(fig, filename)
+
+
+def generate_all():
+    # 1. Homepage
+    make_desk_card(
+        filename="og-home.jpg",
+        kicker="Independent Public-Data Almanac",
+        kicker_col=NAVY,
+        title_lines=[
+            "Australian Public Data, Cross-Linked",
+            "and Measured in Human Wellbeing.",
+        ],
+        subtitle="19 automated government registers, 25 original investigations, and 519 local council scorecards.",
+        stats=[
+            ("Live Government Feeds", "19 Registers", "FOI, Hospitals, Housing, ATO, NGER, BITRE", NAVY),
+            ("Original Investigations", "25 Dispatches", "Charts, maps & verifiable source links", FOREST),
+            ("Local Well-Being Atlas", "519 Councils", "11 official datasets per Australian LGA", CRIMSON),
+        ],
+        footer_src="Primary sources: ABS · AIHW · ATO · CER · BITRE · DFAT · ACNC · OAIC · NDIA · DSS",
+        url_slug="",
+        highlight_strip="Ad-free, open-source Australian public records — measuring public policy & philanthropy in healthy life-years (QLARs).",
+    )
+
+    # 2. Impact Ledger & Personal Tax Calculator
+    make_desk_card(
+        filename="og-impact.jpg",
+        kicker="Desk 07 · QLAR Impact Ledger & Tax Calculator",
+        kicker_col=FOREST,
+        title_lines=[
+            "Where Your ATO Tax Goes — and How",
+            "Australia Stacks Up Across 29 Countries.",
+        ],
+        subtitle="Rank 43 global & Australian causes by QLAR, audit DFAT's A$5.03B aid budget, and test your FY25–26 Stage 3 tax.",
+        stats=[
+            ("ATO Tax → DFAT Health", "A$9.21 / yr", "On A$100k income (0.04% of federal spend)", CRIMSON),
+            ("Global vs AU Margin", "~400× Gap", "~A$135/QLAR (AMF) vs ~A$55,000 AU health", FOREST),
+            ("Global Benchmarks", "29 Nations", "AU 83.9y life exp · 0.18% GNI aid (10th/11)", NAVY),
+        ],
+        footer_src="Sources: WHO · GBD · OECD DAC (2025) · DFAT IATI · ACNC 2024 · ATO FY25–26 Stage 3",
+        url_slug="impact/#my-impact",
+        highlight_strip="Interactive FY25–26 calculator: enter your income & giving to see your Stage 3 tax breakdown, DGR refund, and QLAR multiplier.",
+    )
+
+    # 3. My Local Record
+    make_desk_card(
+        filename="og-local.jpg",
+        kicker="Interactive Map · 519 Australian Councils",
+        kicker_col=NAVY,
+        title_lines=[
+            "My Local Record: Every Australian Council",
+            "Across 11 Official Government Registers.",
+        ],
+        subtitle="Look up any LGA or compare two councils side-by-side on hospitals, GP bulk billing, NDIS, rent stress, safety & roads.",
+        stats=[
+            ("Councils Mapped", "519 LGAs", "Interactive 7-layer Leaflet well-being map", NAVY),
+            ("Linked Datasets", "11 Registers", "SEIFA, AIHW, NDIA, DSS, BITRE, BOCSAR, NPI", FOREST),
+            ("Side-by-Side Compare", "Any 2 LGAs", "Shareable deep links for every local council", ORANGE),
+        ],
+        footer_src="Sources: ABS SEIFA · AIHW MyHospitals & GP Bulk Billing · NDIA · DSS · BITRE · BOCSAR · CSA · NPI",
+        url_slug="local/",
+        highlight_strip="Search your council to see nearest ED wait times, bulk-billing trends, road trauma, schools near polluters & peer comparisons.",
+    )
+
+    # 4. Environment & Carbon
+    make_desk_card(
+        filename="og-environment.jpg",
+        kicker="Desk 06 · Pollution Mortality & NGER × ATO Tax",
+        kicker_col=CRIMSON,
+        title_lines=[
+            "Australia’s Industrial Air-Pollution Toll",
+            "& 398 Big-Corporate Carbon Emitters.",
+        ],
+        subtitle="Interactive suburb-level mortality map (2,414 SA2s) paired with an exact ABN join of NGER 2024–25 emissions to ATO tax.",
+        stats=[
+            ("Industrial Air Deaths", "~920 / yr", "72% driven by 23 coal stations + Mount Isa", CRIMSON),
+            ("A$0-Tax Carbon Share", "93.3 Mt (41%)", "99 exact-ABN firms emit 41% of matched CO₂", ORANGE),
+            ("Global Carbon Parity", "1.05B People", "398 AU firms = 1.05B low-income citizens’ CO₂", NAVY),
+        ],
+        footer_src="Sources: DCCEEW NPI 2024–25 · CER NGER 2024–25 · ATO Entity Tax 2024–25 · ABS 2024 ERP",
+        url_slug="environment/",
+        highlight_strip="Pan and zoom down to suburb level to inspect primary pollution sources, hospital proximity, and coal closure dividends.",
+    )
+
+    # 5. Cross-Dataset Investigations
+    make_desk_card(
+        filename="og-crosslinks.jpg",
+        kicker="Desk 08 · Cross-Dataset Investigations",
+        kicker_col=CRIMSON,
+        title_lines=[
+            "Joining Official Registers Nobody Links:",
+            "Housing, Hospitals, Roads, Safety & Schools.",
+        ],
+        subtitle="Six live Australian cross-joins exposing hidden infrastructure mismatches, regional trauma divides & school pollution exposure.",
+        stats=[
+            ("Road Trauma (Oct 26)", "1,306 / yr", "52,874 YLL/yr · 454 lives savable (Sweden)", CRIMSON),
+            ("Family Violence (Jun 26)", "198 LGAs", "NSW ρ=+0.78 JobSeeker · VIC ρ=−0.81 SEIFA", ORANGE),
+            ("Hospitals Near Polluters", "68 Hospitals", "Within 15 km of a Top-300 NPI emitter", NAVY),
+        ],
+        footer_src="Sources: BITRE (Dec 2026) · NSW BOCSAR · VIC CSA · AIHW · NSW OnlineDA · ACARA · NPI",
+        url_slug="crosslinks/",
+        highlight_strip="Cross-linking independent public agencies reveals systemic gaps invisible inside any single government portal.",
+    )
+
+    # 6. Hospitals
+    make_desk_card(
+        filename="og-health.jpg",
+        kicker="Desk 04 · Australian Public Hospitals",
+        kicker_col=NAVY,
+        title_lines=[
+            "Australian Public Hospital Wait Finder:",
+            "351 Hospitals & 18 Official AIHW Metrics.",
+        ],
+        subtitle="Compare emergency 4-hour throughput, admitted bed-block, 90th-percentile waits, and elective surgery queues nationwide.",
+        stats=[
+            ("Public Hospitals", "351 Tracked", "18 live AIHW MyHospitals performance metrics", NAVY),
+            ("Admitted Bed-Block", "Westmead 17%", "Lowest major metro ED ≤4h at 31–32%", CRIMSON),
+            ("Surgery Wait Explorer", "1,650 Rows", "Filter by procedure, urgency & >365d wait %", FOREST),
+        ],
+        footer_src="Source: AIHW MyHospitals Public API (Emergency Department & Elective Surgery Waiting Times)",
+        url_slug="health/",
+        highlight_strip="Switch between Emergency, Bed-Block, Elective Surgery & Volume views or click any hospital for its full 18-metric scorecard.",
+    )
+
+    # 7. Housing
+    make_desk_card(
+        filename="og-housing.jpg",
+        kicker="Desk 02 · Housing Supply & Council Backlogs",
+        kicker_col=GOLD,
+        title_lines=[
+            "Australia’s 1.2M Housing Accord Tracker",
+            "& Live NSW Council DA Backlogs.",
+        ],
+        subtitle="Official ABS monthly dwelling approvals paired with 128 NSW council turnaround speeds, signed rents & bond disputes.",
+        stats=[
+            ("National Accord Pace", "86.8% Target", "208,395 rolling-12m approvals vs 240k/yr", GOLD),
+            ("Council Turnaround", "128 Councils", "Live NSW OnlineDA determination & queues", NAVY),
+            ("Rent & Bond Disputes", "NSW & VIC", "Postcode rent surge & tribunal bond claims", CRIMSON),
+        ],
+        footer_src="Sources: ABS Building Approvals (BA_GCCSA) · NSW OnlineDA · NSW Fair Trading · Homes Victoria",
+        url_slug="housing/",
+        highlight_strip="See exactly which high-growth councils are approving homes fastest — and where thousands of dwellings sit stuck in queues.",
+    )
+
+    # 8. Spending
+    make_desk_card(
+        filename="og-spend.jpg",
+        kicker="Desk 03 · Commonwealth Spending & Integrity",
+        kicker_col=CRIMSON,
+        title_lines=[
+            "Follow the Public Money: AusTender Blowouts,",
+            "ATO Corporate Tax & MP Expenses.",
+        ],
+        subtitle="Cross-linking federal contract cost variations against AEC political donor receipts, ATO tax transparency & IPEA filings.",
+        stats=[
+            ("Contract Overruns", "A$5.97B+", "Tracked AusTender multi-amendment blowouts", CRIMSON),
+            ("Corporate Tax Ledger", "ATO 2024–25", "Search revenue, taxable income & tax payable", NAVY),
+            ("MP Travel & Office", "IPEA FY26", "Quarterly federal parliamentarian spending", FOREST),
+        ],
+        footer_src="Sources: AusTender OCDS · AEC Transparency Register · ATO Corporate Tax · IPEA",
+        url_slug="spend/",
+        highlight_strip="Every federal contract variation, donor link, corporate tax return, and MP expense — searchable in one ad-free register.",
+    )
+
+    # 9. Cost of Living
+    make_desk_card(
+        filename="og-cost.jpg",
+        kicker="Desk 05 · Cost of Living, Banking & Welfare",
+        kicker_col=ORANGE,
+        title_lines=[
+            "Australia’s Loyalty Taxes & Household Squeeze:",
+            "Mortgages, Power Bills, PBS & Welfare.",
+        ],
+        subtitle="Ad-free Consumer Data Right (CDR) banking & energy standing-offer gaps paired with DSS Rent Assistance & JobSeeker.",
+        stats=[
+            ("CDR Banking & Energy", "Live Feeds", "Zero-commission mortgage & standing-offer gaps", NAVY),
+            ("DSS Welfare Stress", "Sep 2026", "Rent Assistance, JobSeeker & DSP by LGA", ORANGE),
+            ("PBS & Fuel Benchmarks", "Live Data", "Prescription costs & WA FuelWatch spreads", FOREST),
+        ],
+        footer_src="Sources: ACCC Consumer Data Right · AEMO · DSS Payment Demographics · PBS · WA FuelWatch",
+        url_slug="cost/",
+        highlight_strip="Independent, zero-affiliate public benchmarks showing how much loyalty taxes cost Australian households each year.",
+    )
+
+    # 10. FOI
+    make_desk_card(
+        filename="og-foi.jpg",
+        kicker="Desk 01 · Commonwealth FOI & Audit Archive",
+        kicker_col=NAVY,
+        title_lines=[
+            "5,140 Verified Australian FOI Tables,",
+            "43 Years of Secrecy & ANAO Audits.",
+        ],
+        subtitle="Statistical spreadsheets buried inside agency disclosure-log PDFs — extracted, arithmetic-checked & paired with OAIC returns.",
+        stats=[
+            ("Verified FOI Tables", "5,140", "221,314 checked facts across 40 agencies", NAVY),
+            ("Public-Interest Refusal", "42.3%", "2025–26 Q1–Q3 refusal rate (up from 37.3%)", CRIMSON),
+            ("Annual Admin Cost", "A$98.0M", "A$2,255 average cost per FOI request", GOLD),
+        ],
+        footer_src="Sources: OAIC Annual & Quarterly FOI Returns · 40 Agency Disclosure Logs · ANAO Audits",
+        url_slug="foi/",
+        highlight_strip="Searchable CSVs extracted from government FOI PDFs alongside agency-by-agency refusal rates and late-decision trends.",
+    )
+
+    # 11. Dispatches Index
+    make_desk_card(
+        filename="og-dispatches.jpg",
+        kicker="25 Original Data Investigations",
+        kicker_col=NAVY,
+        title_lines=[
+            "Open Record Dispatches: Deep-Dive",
+            "Australian & Global Data Journalism.",
+        ],
+        subtitle="Every investigation pairs interactive charts & maps with reproducible primary government datasets and honest caveats.",
+        stats=[
+            ("Published Essays", "25 Dispatches", "Hospitals, Carbon, Roads, Aid, Housing & Tax", NAVY),
+            ("Interactive Visuals", "Maps & SVGs", "Zoomable Leaflet maps + live calculators", FOREST),
+            ("Honest Caveats", "100% Open", "Exact formulas, limitations & source links", ORANGE),
+        ],
+        footer_src="Sources: Open Record Archive — ABS · AIHW · ATO · CER · BITRE · DFAT · ACNC · WHO · World Bank",
+        url_slug="dispatches/",
+        highlight_strip="From A$0-tax carbon giants and 1,306 road deaths to Australia's global aid rank — data built for real public impact.",
+    )
+
+    # 12-15. Convert our 4 verified flagship share cards into lightweight OG JPEGs with live domain
+    import generate_share_cards as gsc
+    old_out = gsc.OUT_DIR
+    gsc.OUT_DIR = OUT_DIR
+
+    # Monkey-patch footer domain inside generate_share_cards cleanly via wrapper
+    orig_make = gsc.make_canvas
+
+    def patched_canvas(kicker, kicker_col, title_lines, subtitle, footer_src, url_slug):
+        fig, ax = orig_make(kicker, kicker_col, title_lines, subtitle, footer_src, url_slug)
+        # Replace openrecord.au/... text object with live openrecord.pages.dev/...
+        for txt in ax.texts:
+            if txt.get_text().startswith("openrecord.au/"):
+                txt.set_text(txt.get_text().replace("openrecord.au/", f"{DOMAIN}/"))
+        return fig, ax
+
+    gsc.make_canvas = patched_canvas
+    gsc.card_22_global_perspective()
+    gsc.card_23_road_trauma()
+    gsc.card_24_corporate_carbon_tax()
+    gsc.card_25_dogood_playbook()
+    gsc.OUT_DIR = old_out
+
+    # Convert the 4 generated PNGs in src/assets/og/ to compact JPEGs & remove PNG duplicates
+    from PIL import Image
+    renames = {
+        "share-card-22-global-perspective.png": "og-dispatch-22.jpg",
+        "share-card-23-road-trauma.png": "og-dispatch-23.jpg",
+        "share-card-24-corporate-carbon-tax.png": "og-dispatch-24.jpg",
+        "share-card-25-dogood-playbook.png": "og-dispatch-25.jpg",
+    }
+    for src_name, dst_name in renames.items():
+        p_in = OUT_DIR / src_name
+        p_out = OUT_DIR / dst_name
+        if p_in.exists():
+            with Image.open(p_in) as im:
+                im.convert("RGB").save(p_out, format="JPEG", quality=88, optimize=True)
+            p_in.unlink()
+
+    for p in sorted(OUT_DIR.glob("*.jpg")):
+        print(f"OK {p.name:24s} {p.stat().st_size:>8,d} B")
+
+
+if __name__ == "__main__":
+    generate_all()

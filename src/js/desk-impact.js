@@ -46,10 +46,35 @@ function fmtQlar(m) {
 }
 
 function fmtUsdQlar(u) {
-  if (u >= 1000) return `$${(u / 1000).toFixed(1)}k`;
-  if (u >= 100) return `$${u.toFixed(0)}`;
-  if (u >= 10) return `$${u.toFixed(1)}`;
-  return `$${u.toFixed(2)}`;
+  if (u >= 1000) return `US$${(u / 1000).toFixed(1)}k`;
+  if (u >= 100) return `US$${u.toFixed(0)}`;
+  if (u >= 10) return `US$${u.toFixed(1)}`;
+  return `US$${u.toFixed(2)}`;
+}
+
+function fmtDeaths(k) {
+  if (!k || k <= 0) return '0 direct (non-fatal or excluded to prevent double-counting)';
+  if (k >= 1000) return `${(k / 1000).toFixed(2)}M/yr (${Math.round(k * 1000).toLocaleString('en-AU')}/yr)`;
+  if (k >= 10) return `${Math.round(k).toLocaleString('en-AU')}k/yr`;
+  return `${Math.round(k * 1000).toLocaleString('en-AU')}/yr`;
+}
+
+function scopeBadge(lens) {
+  if (lens === 'australia') {
+    return '<span class="ql-scope-tag is-au" tabindex="0" data-tip="Australian domestic issue scored on the same QLAR replacement scale as global issues.">Australia</span>';
+  }
+  if (lens === 'frontier_ea') {
+    return '<span class="ql-scope-tag is-ea" tabindex="0" data-tip="Global frontier / speculative Effective Altruism issue (animal welfare or catastrophic risk).">Global · Frontier</span>';
+  }
+  return '<span class="ql-scope-tag" tabindex="0" data-tip="Worldwide (global) issue — not Australia-only. Switch Scope above to Australia Only (8) or + Australia (38) for domestic issues.">Global</span>';
+}
+
+function formatCauseName(name) {
+  const safe = esc(name);
+  return safe.replace(
+    /\(LMICs\)/g,
+    '(<span class="or-term" tabindex="0" data-tip="Low- and Middle-Income Countries (World Bank classification, ~6.8 billion people worldwide).">LMICs</span>)'
+  );
 }
 
 function activeCauses() {
@@ -356,7 +381,16 @@ function renderAll() {
     return dir * (a[state.sortKey] - b[state.sortKey]);
   });
 
-  setText('qlar-count', `Showing ${rows.length} of ${computed.length} issues`);
+  const lensTag = state.lens === 'australia_only'
+    ? 'Australia Domestic'
+    : state.lens === 'global_plus_au'
+    ? 'Global + Australia'
+    : state.lens === 'global_plus_ea'
+    ? 'Global + Frontier EA'
+    : state.lens === 'all'
+    ? 'All Lenses (Global + AU + Frontier)'
+    : 'Worldwide (Global Human)';
+  setText('qlar-count', `Showing ${rows.length} of ${computed.length} issues · Scope: ${lensTag}`);
 
   const tbody = document.getElementById('qlar-tbody');
   if (!tbody) return;
@@ -375,7 +409,7 @@ function renderAll() {
     tr.innerHTML = `
       <td class="cell-mono" style="color:var(--ink-muted)">${idx + 1}</td>
       <td>
-        <span class="cell-primary">${esc(r.name)}${ivTag}</span>
+        <span class="cell-primary">${formatCauseName(r.name)}${scopeBadge(r.lens)}${ivTag}</span>
         <span class="cell-sub">${esc(r.category)} · <em>${esc(r.best_intervention)}</em></span>
       </td>
       <td style="min-width:136px">
@@ -401,16 +435,18 @@ function renderAll() {
     tbody.appendChild(tr);
 
     if (state.expandedId === r.id) {
+      const scopeLabel = r.lens === 'australia' ? 'Australia Domestic' : r.lens === 'frontier_ea' ? 'Worldwide (Frontier EA)' : 'Worldwide (Global)';
+      const spendLabel = r.lens === 'australia' ? 'Australia Spend' : 'Global Spend';
       const dtr = document.createElement('tr');
       dtr.className = 'drawer-row';
       dtr.innerHTML = `
         <td colspan="7">
           <div class="ql-drawer-grid">
             <div>
-              <div class="ql-d-head">Physical Replacement Breakdown</div>
-              <div><strong>Annual Deaths:</strong> ${r.annual_deaths_k > 0 ? `${r.annual_deaths_k.toLocaleString('en-AU')}k/yr (avg age ${r.avg_age_death} → ${r.rle} yrs lost)` : '0 direct (non-fatal or excluded to prevent double-counting)'}</div>
+              <div class="ql-d-head">Physical Replacement Breakdown · ${scopeLabel}</div>
+              <div><strong>Annual Deaths (${r.lens === 'australia' ? 'Australia' : 'Worldwide'}):</strong> ${r.annual_deaths_k > 0 ? `${fmtDeaths(r.annual_deaths_k)} (avg age ${r.avg_age_death} → ${r.rle} yrs lost)` : fmtDeaths(0)}</div>
               <div><strong>QLAR Pillars:</strong> Death ${fmtQlar(r.q_mort)} · Illness/Agony ${fmtQlar(r.q_health)} · Deprivation ${fmtQlar(r.q_dep)}</div>
-              <div><strong>Global Spend:</strong> $${r.spend_usd_m >= 1000 ? `${(r.spend_usd_m / 1000).toFixed(2)}B` : `${r.spend_usd_m.toFixed(0)}M`}/yr (${fmtUsdQlar(r.usd_per_qlar)} / QLAR lost)</div>
+              <div><strong>${spendLabel}:</strong> US$${r.spend_usd_m >= 1000 ? `${(r.spend_usd_m / 1000).toFixed(2)}B` : `${r.spend_usd_m.toFixed(0)}M`}/yr (${fmtUsdQlar(r.usd_per_qlar)} / QLAR lost)</div>
               ${r.impactverse_project ? `<div style="margin-top:0.35rem;color:var(--good);font-weight:600;">↳ Deep Model: ${esc(r.impactverse_project)}</div>` : ''}
             </div>
             <div>
@@ -436,14 +472,18 @@ function renderAll() {
 }
 
 function wireControls() {
-  document.querySelectorAll('#lens-group .ctl-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.lens = btn.dataset.lens;
-      state.expandedId = null;
-      document.querySelectorAll('#lens-group .ctl-btn').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-      setText('lens-desc', DATA.meta.lenses[state.lens].desc);
-      renderAll();
+  const setLens = (nextLens) => {
+    state.lens = nextLens;
+    state.expandedId = null;
+    document.querySelectorAll('[data-lens]').forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.lens === state.lens));
     });
+    setText('lens-desc', DATA.meta.lenses[state.lens].desc);
+    renderAll();
+  };
+
+  document.querySelectorAll('[data-lens]').forEach((btn) => {
+    btn.addEventListener('click', () => setLens(btn.dataset.lens));
   });
 
   document.querySelectorAll('#baseline-group .ctl-btn').forEach((btn) => {
