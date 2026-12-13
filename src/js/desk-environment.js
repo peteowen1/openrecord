@@ -983,7 +983,7 @@ function renderMortTable() {
   const visible = sorted.slice(0, 120);
   tbody.innerHTML = visible
     .map((r, i) => {
-      const rowCls = spec.clickable ? ' class="env-loc-row" data-loc-idx="' + i + '" title="Click to fly to this location on the map"' : '';
+      const rowCls = spec.clickable ? ' class="env-loc-row" data-loc-idx="' + i + '" data-tip="Click to fly to this location on the interactive map above."' : '';
       return `<tr${rowCls}>${spec.cols
         .map((c) => {
           const dyn = c.cellClass ? c.cellClass(r) : '';

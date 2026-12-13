@@ -8,7 +8,7 @@ const DIST = path.join(ROOT, 'dist');
 const DRAFTS_DIR = path.join(ROOT, 'content', 'drafts');
 const DISPATCHES_DIR = path.join(ROOT, 'content', 'dispatches');
 const SITE_URL = (process.env.OPENRECORD_SITE_URL || 'https://openrecord.pages.dev').replace(/\/+$/, '');
-const ASSET_V = '38';
+const ASSET_V = '39';
 
 const INCLUDE_DRAFTS =
   process.argv.includes('--drafts') ||
@@ -236,7 +236,7 @@ function renderPage({ title, description, canonicalPath, navKey, body, script = 
   <link rel="preload" href="/fonts/source-serif-4-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/libre-franklin-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles/fonts.css">
-  <link rel="stylesheet" href="/styles/almanac.css?v=38">
+  <link rel="stylesheet" href="/styles/almanac.css?v=39">
   ${extraHead}
   <script>
     (function () {
@@ -332,8 +332,8 @@ ${body}
   </footer>
 
   ${extraBodyEnd}
-  <script type="module" src="/js/core.js?v=38"></script>
-  ${script ? `<script type="module" src="/js/${script}?v=38"></script>` : ''}
+  <script type="module" src="/js/core.js?v=39"></script>
+  ${script ? `<script type="module" src="/js/${script}?v=39"></script>` : ''}
 </body>
 </html>
 `;
@@ -1902,7 +1902,7 @@ const ENV_BODY = `
           <button type="button" class="ctl-btn" data-mlayer="sources" aria-pressed="true">Primary Sources + Plumes</button>
           <button type="button" class="ctl-btn" data-mlayer="sa2" aria-pressed="false">Suburb Dots (SA2)</button>
           <button type="button" class="ctl-btn" data-mlayer="both" aria-pressed="false">Both</button>
-          <button type="button" class="ctl-btn" id="env-hosp-toggle" aria-pressed="false" title="Overlay Australia's 663 public hospitals (AIHW MyHospitals) on the pollution map">+ Public Hospitals</button>
+          <button type="button" class="ctl-btn" id="env-hosp-toggle" aria-pressed="false" data-tip-title="Public Hospitals Overlay" data-tip="Overlay Australia's 663 public hospitals (AIHW MyHospitals) on the industrial air-pollution map">+ Public Hospitals</button>
           <span class="view-toggle-lbl" id="env-metric-lbl" style="margin-left:0.5rem">Suburb Metric:</span>
           <button type="button" class="ctl-btn" data-mmetric="deaths" aria-pressed="true">Annual Deaths</button>
           <button type="button" class="ctl-btn" data-mmetric="rate" aria-pressed="false">Per-Capita (/100k)</button>
@@ -4600,7 +4600,7 @@ function buildDispatches() {
         extraHead: needsMap ? '<link rel="stylesheet" href="/vendor/leaflet/leaflet.css?v=1">' : '',
         extraBodyEnd:
           (needsMap ? '<script src="/vendor/leaflet/leaflet.js?v=1"></script>' : '') +
-          (needsCalc ? '<script type="module" src="/js/impact-calc.js?v=38"></script>' : ''),
+          (needsCalc ? '<script type="module" src="/js/impact-calc.js?v=39"></script>' : ''),
       })
     );
   }

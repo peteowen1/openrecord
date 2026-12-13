@@ -413,7 +413,7 @@ function renderAll() {
         <span class="cell-sub">${esc(r.category)} · <em>${esc(r.best_intervention)}</em></span>
       </td>
       <td style="min-width:136px">
-        <div class="ql-stack-bar" title="Death ${pM.toFixed(0)}% · Illness/Agony ${pH.toFixed(0)}% · Deprivation ${pD.toFixed(0)}%">
+        <div class="ql-stack-bar" data-tip-title="3-Pillar QLAR Mix" data-tip="Premature Death ${pM.toFixed(0)}% · Illness &amp; Severe Agony ${pH.toFixed(0)}% · Poverty &amp; Deprivation ${pD.toFixed(0)}%">
           <span style="width:${pM.toFixed(1)}%;background:#1B3B7B"></span>
           <span style="width:${pH.toFixed(1)}%;background:#DF5B34"></span>
           <span style="width:${pD.toFixed(1)}%;background:#D49B2A"></span>
@@ -879,7 +879,7 @@ function renderDfatTierBar() {
   const segs = tiers
     .map((t) => {
       const m = DFAT_TIER_META[t.id] || { short: t.label, col: '#586071' };
-      return `<div style="width:${t.share_pct}%;background:${m.col};height:18px;" title="${esc(t.label)}: ${fmtAud(t.aud)} (${t.share_pct}%)"></div>`;
+      return `<div style="width:${t.share_pct}%;background:${m.col};height:18px;cursor:help;" data-tip-title="${esc(t.label)}" data-tip="${fmtAud(t.aud)} (${t.share_pct}% of DFAT FY 2024–25 total aid)"></div>`;
     })
     .join('');
   const leg = tiers

@@ -621,7 +621,7 @@ async function bootSolar() {
         ${solarData.ier_deciles.map((d) => {
           const pct = Math.max(8, (d.batt_sub_pc / maxPc) * 100);
           const col = d.decile >= 9 ? '#96281B' : d.decile <= 2 ? '#586B85' : '#1F6B4E';
-          return `<div style="display:flex;flex-direction:column;align-items:center;gap:0.2rem;" title="IER Decile ${d.decile}: A$${d.batt_sub_pc.toFixed(0)}/resident (A$${(d.batt_sub_aud / 1e6).toFixed(1)}M total · ${d.batt_per_1k.toFixed(1)} batts/1k)">
+          return `<div style="display:flex;flex-direction:column;align-items:center;gap:0.2rem;cursor:help;" data-tip-title="ABS IER Decile ${d.decile}" data-tip="A$${d.batt_sub_pc.toFixed(0)}/resident in federal battery subsidies (A$${(d.batt_sub_aud / 1e6).toFixed(1)}M total · ${d.batt_per_1k.toFixed(1)} batteries per 1,000 residents · ${d.solar_per_1k.toFixed(0)} rooftop solar/1k).">
             <span class="cell-mono" style="font-size:0.68rem;font-weight:700;color:${col}">$${Math.round(d.batt_sub_pc)}</span>
             <div style="width:100%;height:${(pct * 0.62).toFixed(0)}px;background:${col};opacity:0.9;"></div>
             <span class="cell-mono" style="font-size:0.68rem;color:var(--ink-muted)">D${d.decile}</span>
