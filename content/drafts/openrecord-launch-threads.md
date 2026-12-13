@@ -362,3 +362,46 @@ Where do Australian citizens, donors & policymakers hold the highest leverage to
 👉 https://openrecord.au/dispatches/australian-do-good-playbook-qlar-2026/
 👉 https://openrecord.au/impact/#global-perspective
 👉 https://openrecord.au/local/
+
+
+---
+
+## Thread 26 — A\$4.84B in 16 Months: Who Captured Australia's Home Battery Boom? (Dispatch 26)
+*Attach: `og-dispatch-26.jpg` · Link: `https://openrecord.pages.dev/dispatches/australia-solar-battery-rebate-divide-2026/`*
+
+1/ Between July 2025 and October 2026, Australians installed **582,649 federal-subsidised home batteries** (`16.24 GWh`, avg **27.9 kWh**).
+
+At A\$38/STC across 127.5M validated certificates, that's **~A\$4.84 BILLION** in upfront federal rebates in 16 months (**A\$8,314 per battery**).
+
+We joined all 2,121 postcodes from the Clean Energy Regulator against ABS SEIFA & ATO incomes. Here's who got the money 🧵
+
+2/ The fault line isn't just rich vs poor — it's **roof ownership** (`ABS SEIFA IER`, Spearman **ρ = +0.470**):
+- IER Decile 10 (detached homeowners): **A\$343/resident** (A\$792M)
+- IER Decile 1 (highest renters/apartments): **A\$97/resident** (A\$257M)
+That's a **3.53× per-capita subsidy gap**. Top 2 deciles captured **29.3% (A\$1.41B)** vs **11.4%** for the bottom 2.
+
+3/ A single outer-Sydney detached postcode — **2765 (Riverstone / Marsden Park / Box Hill, IER D10)** — collected **A\$51.94M** across 4,691 batteries (**A\$1,139/resident**).
+Yet outer-ring mortgage belts like Tarneit (3029, A\$45.9M) & Liverpool (2170, A\$23.4M) surged too — while CBD apartment towers & low-income renters were locked out.
+
+4/ Search all 2,121 postcodes & 458 councils live (plus the new **Home Batteries** layer on My Local Record):
+👉 https://openrecord.pages.dev/cost/#solar
+
+---
+
+## Thread 27 — 28.8× Their Carbon, 3.5% Basic Health: Australia × 13 Pacific Neighbours (Dispatch 27)
+*Attach: `og-dispatch-27.jpg` · Link: `https://openrecord.pages.dev/dispatches/australia-pacific-climate-cyclone-aid-2026/`*
+
+1/ Australia spends **A\$2.17 BILLION/yr** on Pacific & Timor-Leste aid (43% of our entire foreign aid budget).
+
+We joined DFAT's FY24–25 IATI XML directly against Global Carbon Project emissions, UN/WHO mortality gaps, CER NGER corporate carbon & **422 South Pacific cyclone passes (2004–2026)**. Three numbers stand out 🧵
+
+2/ **Carbon asymmetry:** Australia emits **371.4 Mt CO₂/yr** (`14.0t/cap`) vs **12.9 Mt** across ALL 13 Pacific neighbours combined (`0.89t/cap`) — **28.8× more**.
+Even ONE A\$0-tax Australian electricity company (**AGL Energy, 30.4 Mt**) emits **2.36× more CO₂ than all 13 Pacific nations combined**.
+
+3/ **Aid mix mismatch:** Across DFAT's A\$1.60B bilateral Pacific aid, **21.8% (A\$349M)** funds governance/policing vs just **3.5% (A\$55.8M)** for direct basic health, malaria & vaccines — including just **1.9%** in PNG (child mortality 39.4/1k vs AU 3.6) and **3.7%** in Kiribati (53.1/1k).
+
+4/ **Fixing broken cyclone insurance:** Auditing 422 storm passes, legacy wind-only Cat-in-a-Box contracts missed **50% of real disasters** (including Fiji's Cyclone Vaianu 2026) and coarse city maps missed **73.3% of outer-island disasters**.
+Upgrading to **1 km WorldPop + Day-1 NASA IMERG rainfall** cuts missed disasters to **33–37%** (+US\$20M into real emergencies at zero extra premium).
+
+Explore all 13 Pacific nations + the full cyclone audit:
+👉 https://openrecord.pages.dev/impact/#pacific

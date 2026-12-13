@@ -117,6 +117,18 @@ const METRIC_META = {
     color: (c) => (c.rd_rate == null ? '#C9C2B6' : c.rd_rate >= 15 ? '#96281B' : c.rd_rate >= 9.1 ? '#C85A32' : c.rd_rate >= 5.6 ? '#D9A441' : c.rd_rate >= 3.3 ? '#586B85' : '#1F6B4E'),
     valText: (c) => (c.rd_rate != null ? `${fmtDec(c.rd_rate, 1)}/100k (${fmtInt(c.rd_5y)} deaths in 5y · ~${fmtInt(c.rd_yll)} YLL/yr)` : '0 recorded or pop <2k'),
   },
+  bat: {
+    label: 'CER Federal Home Battery Subsidy (A$ / Resident, Jul 2025 – Oct 2026)',
+    legend: [
+      ['#96281B', '< A$80/res'],
+      ['#C85A32', 'A$80–150'],
+      ['#D9A441', 'A$150–230'],
+      ['#586B85', 'A$230–340'],
+      ['#1F6B4E', 'A$340+/res'],
+    ],
+    color: (c) => (c.bat_sub == null ? '#C9C2B6' : c.bat_sub >= 340 ? '#1F6B4E' : c.bat_sub >= 230 ? '#586B85' : c.bat_sub >= 150 ? '#D9A441' : c.bat_sub >= 80 ? '#C85A32' : '#96281B'),
+    valText: (c) => (c.bat_sub != null ? `A$${fmtInt(Math.round(c.bat_sub))}/res (${fmtInt(c.bat_n || 0)} batts · ${fmtDec(c.sol_1k || 0, 0)} solar/1k)` : 'CER postcode not mapped'),
+  },
 };
 
 function councilKey(c) {
@@ -402,6 +414,7 @@ function renderDossier(c, panMap = false) {
     ['BITRE Road Deaths (5-Yr Rate)', c.rd_rate != null ? `${fmtDec(c.rd_rate, 1)}/100k (${fmtInt(c.rd_5y)} deaths)` : '—', cmp.rd_rate != null ? `${fmtDec(cmp.rd_rate, 1)}/100k (${fmtInt(cmp.rd_5y)} deaths)` : '—'],
     ['Family Violence (NSW/VIC Jun 26)', c.fv_rate != null ? `${fmtDec(c.fv_rate, 1)}/100k (${fmtInt(c.fv_cnt)} inc)` : '—', cmp.fv_rate != null ? `${fmtDec(cmp.fv_rate, 1)}/100k (${fmtInt(cmp.fv_cnt)} inc)` : '—'],
     ['Schools Near Polluters (10km)', c.sch_kids ? `${fmtInt(c.sch_kids)} kids (${c.sch_exp} sch)` : '0', cmp.sch_kids ? `${fmtInt(cmp.sch_kids)} kids (${cmp.sch_exp} sch)` : '0'],
+    ['CER Solar & Home Batteries', c.bat_sub != null ? `A$${fmtInt(Math.round(c.bat_sub))}/res (${fmtInt(c.bat_n || 0)} batts · ${fmtDec(c.sol_1k || 0, 0)} PV/1k)` : '—', cmp.bat_sub != null ? `A$${fmtInt(Math.round(cmp.bat_sub))}/res (${fmtInt(cmp.bat_n || 0)} batts · ${fmtDec(cmp.sol_1k || 0, 0)} PV/1k)` : '—'],
     ['VIC Pokies Loss / Resident', c.pok_pc ? `${fmtAud(c.pok_pc)}/yr` : '—', cmp.pok_pc ? `${fmtAud(cmp.pok_pc)}/yr` : '—'],
     ['Federal MP Expenses (FY26)', c.mp_aud ? `${fmtAud(c.mp_aud)} (${c.mp_n})` : '—', cmp.mp_aud ? `${fmtAud(cmp.mp_aud)} (${cmp.mp_n})` : '—'],
   ] : [];
@@ -603,7 +616,7 @@ function renderMatches(query) {
 
 async function boot() {
   try {
-    dossier = await fetchJson('aushealth/local_wellbeing_dossier_v4.json');
+    dossier = await fetchJson('aushealth/local_wellbeing_dossier_v5.json');
     setText('local-total-n', fmtInt(dossier.count));
     initLocalMap();
 

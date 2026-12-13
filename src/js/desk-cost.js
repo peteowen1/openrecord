@@ -490,6 +490,154 @@ async function bootDss() {
   }
 }
 
+let solarData = null;
+const solarState = {
+  view: 'top_subsidy',
+  search: '',
+  sortKey: 'batt_sub_aud',
+  sortDir: 'desc',
+};
+
+const SOLAR_VIEWS = {
+  top_subsidy: {
+    unit: 'postcodes (pop ≥ 5,000)',
+    defaultSort: 'batt_sub_aud',
+    listKey: 'top_battery_postcodes',
+  },
+  top_rate: {
+    unit: 'postcodes (highest batteries / 1k residents)',
+    defaultSort: 'batt_per_1k',
+    listKey: 'top_battery_rate_postcodes',
+  },
+  deserts: {
+    unit: 'lowest-solar postcodes (pop ≥ 5,000)',
+    defaultSort: 'solar_per_1k',
+    listKey: 'solar_desert_postcodes',
+  },
+};
+
+const SOLAR_COLS = [
+  { key: 'postcode', label: 'Postcode & Suburb', dir: 'asc', tip: '4-digit Australian postcode joined with ABS SEIFA 2021 & ACARA suburb/LGA crosswalk.' },
+  { key: 'ier_d', label: 'IER Dec', num: true, tip: 'ABS SEIFA Index of Economic Resources decile (1 = highest renters/lowest resources, 10 = highest detached homeownership/wealth).' },
+  { key: 'mean_inc', label: 'Mean Inc', num: true, tip: 'ATO FY 2023–24 mean individual taxable income in this postcode.' },
+  { key: 'solar_per_1k', label: 'Solar /1k', num: true, tip: 'Cumulative rooftop solar PV installations per 1,000 usual residents (CER through Oct 2026).' },
+  { key: 'batt_n', label: 'Batteries', num: true, tip: 'Subsidised home batteries installed under the federal Cheaper Home Batteries Program (Jul 2025 – Oct 2026).' },
+  { key: 'batt_sub_aud', label: 'Est. Subsidy', num: true, tip: 'Estimated federal battery subsidy (validated CER STCs × A$38/STC clearing price).' },
+  { key: 'batt_sub_pc', label: 'Sub / Res', num: true, tip: 'Estimated federal home-battery subsidy per usual resident (ABS 2021 population).' },
+];
+
+function renderSolar() {
+  const thead = document.getElementById('solar-thead');
+  const tbody = document.getElementById('solar-tbody');
+  if (!thead || !tbody) return;
+  if (!solarData) {
+    tbody.innerHTML = '<tr><td colspan="7" style="color:var(--ink-muted)">Loading CER Solar &amp; Cheaper Home Batteries dataset…</td></tr>';
+    return;
+  }
+
+  const cfg = SOLAR_VIEWS[solarState.view] || SOLAR_VIEWS.top_subsidy;
+  const raw = solarData[cfg.listKey] || [];
+  const q = solarState.search.trim().toLowerCase();
+  const filtered = q
+    ? raw.filter((r) => `${r.postcode} ${r.label} ${r.lga} ${r.state} ${r.sa4}`.toLowerCase().includes(q))
+    : raw;
+  const rows = sortBy(filtered, solarState.sortKey, solarState.sortDir);
+  setText('solar-count', `Showing ${fmtInt(rows.length)} of ${fmtInt(filtered.length)} ${cfg.unit}`);
+
+  thead.innerHTML = `<tr>${SOLAR_COLS.map((c) => {
+    const isActive = solarState.sortKey === c.key;
+    const arrow = isActive ? (solarState.sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+    const sortAttr = isActive ? ` aria-sort="${solarState.sortDir === 'asc' ? 'ascending' : 'descending'}"` : '';
+    return `<th class="${c.num ? 'num ' : ''}is-sortable" data-sol-sort="${esc(c.key)}" data-default-dir="${c.dir || 'desc'}" data-tip="${esc(c.tip)}"${sortAttr}>${esc(c.label)}${arrow}</th>`;
+  }).join('')}</tr>`;
+
+  thead.querySelectorAll('th[data-sol-sort]').forEach((th) => {
+    th.addEventListener('click', () => {
+      const k = th.dataset.solSort;
+      if (solarState.sortKey === k) solarState.sortDir = solarState.sortDir === 'asc' ? 'desc' : 'asc';
+      else {
+        solarState.sortKey = k;
+        solarState.sortDir = th.dataset.defaultDir || 'desc';
+      }
+      renderSolar();
+    });
+  });
+
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="7" style="color:var(--ink-muted)">No matching postcodes found.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = rows
+    .map((r) => `<tr>
+      <td>
+        <span class="cell-primary">${esc(r.postcode)} · ${esc(r.label)} (${esc(r.state)})</span>
+        <span class="cell-sub">${r.lga ? `${esc(r.lga)} · ` : ''}Pop ${fmtInt(r.pop)} · IRSD D${r.irsd_d || '—'} · ${fmtDec(r.batt_kwh / 1000, 1)} MWh batt</span>
+      </td>
+      <td class="num cell-mono" style="${(r.ier_d || 5) >= 9 ? 'color:var(--accent);font-weight:700' : (r.ier_d || 5) <= 2 ? 'color:var(--bad);font-weight:700' : ''}">D${r.ier_d || '—'}</td>
+      <td class="num cell-mono">${r.mean_inc ? fmtAud(r.mean_inc) : '—'}</td>
+      <td class="num cell-mono">${fmtDec(r.solar_per_1k, 1)}</td>
+      <td class="num cell-mono"><strong>${fmtInt(r.batt_n)}</strong></td>
+      <td class="num cell-mono" style="color:var(--good);font-weight:700">${r.batt_sub_aud >= 1e6 ? `A$${(r.batt_sub_aud / 1e6).toFixed(2)}M` : fmtAud(r.batt_sub_aud)}</td>
+      <td class="num cell-mono" style="${(r.batt_sub_pc || 0) >= 350 ? 'color:var(--bad);font-weight:700' : ''}">A$${fmtInt(Math.round(r.batt_sub_pc || 0))}</td>
+    </tr>`)
+    .join('');
+}
+
+async function bootSolar() {
+  document.querySelectorAll('[data-solar-view]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nv = btn.dataset.solarView;
+      if (!SOLAR_VIEWS[nv]) return;
+      solarState.view = nv;
+      solarState.sortKey = SOLAR_VIEWS[nv].defaultSort;
+      solarState.sortDir = nv === 'deserts' ? 'asc' : 'desc';
+      document.querySelectorAll('[data-solar-view]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderSolar();
+    });
+  });
+  document.getElementById('solar-search')?.addEventListener('input', (e) => {
+    solarState.search = e.target.value;
+    renderSolar();
+  });
+
+  try {
+    solarData = await fetchJson('ausenv/solar_energy_equity_2026.json');
+    const s = solarData.summary || {};
+    setText('kpi-sol-sub', `A$${(s.national_battery_subsidy_aud / 1e9).toFixed(2)}B`);
+    setText('kpi-sol-sub-sub', `${fmtInt(s.national_battery_installs)} batteries (${s.national_battery_gwh} GWh) · avg A$${fmtInt(s.avg_battery_subsidy_aud)} each`);
+    setText('kpi-sol-gap', `${s.gaps?.ier_batt_sub_pc?.ratio || 2.54}× gap`);
+    setText('kpi-sol-gap-sub', `IER D9–10 A$${fmtInt(Math.round(s.gaps?.ier_batt_sub_pc?.d9_10 || 287))}/res vs D1–2 A$${fmtInt(Math.round(s.gaps?.ier_batt_sub_pc?.d1_2 || 113))}/res (D10 vs D1: 3.53×)`);
+    setText('kpi-sol-rho', `ρ = +${(s.correlations?.batt_rate_vs_ier || 0.47).toFixed(2)}`);
+    setText('kpi-sol-rho-sub', `Battery rate vs ABS Economic Resources (${fmtInt(s.cohort_postcodes_2k)} postcodes)`);
+    setText('kpi-sol-pv', `${(s.national_solar_installs / 1e6).toFixed(2)}M`);
+    setText('kpi-sol-pv-sub', `${s.national_solar_gw} GW rooftop solar PV nationwide (${s.latest_month})`);
+
+    // Render compact IER Decile 1..10 bar strip
+    const barHost = document.getElementById('solar-ier-bars');
+    if (barHost && solarData.ier_deciles?.length) {
+      const maxPc = Math.max(...solarData.ier_deciles.map((d) => d.batt_sub_pc || 0), 1);
+      barHost.innerHTML = `<div style="display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:0.35rem;align-items:end;height:96px;padding-top:0.5rem;">
+        ${solarData.ier_deciles.map((d) => {
+          const pct = Math.max(8, (d.batt_sub_pc / maxPc) * 100);
+          const col = d.decile >= 9 ? '#96281B' : d.decile <= 2 ? '#586B85' : '#1F6B4E';
+          return `<div style="display:flex;flex-direction:column;align-items:center;gap:0.2rem;" title="IER Decile ${d.decile}: A$${d.batt_sub_pc.toFixed(0)}/resident (A$${(d.batt_sub_aud / 1e6).toFixed(1)}M total · ${d.batt_per_1k.toFixed(1)} batts/1k)">
+            <span class="cell-mono" style="font-size:0.68rem;font-weight:700;color:${col}">$${Math.round(d.batt_sub_pc)}</span>
+            <div style="width:100%;height:${(pct * 0.62).toFixed(0)}px;background:${col};opacity:0.9;"></div>
+            <span class="cell-mono" style="font-size:0.68rem;color:var(--ink-muted)">D${d.decile}</span>
+          </div>`;
+        }).join('')}
+      </div>`;
+    }
+    renderSolar();
+  } catch (err) {
+    const tbody = document.getElementById('solar-tbody');
+    if (tbody) tbody.innerHTML = `<tr><td colspan="7">Failed to load CER solar &amp; battery feed: ${esc(err.message)}</td></tr>`;
+    setText('solar-count', 'Unavailable');
+  }
+}
+
 boot();
 bootPokies();
 bootDss();
+bootSolar();
