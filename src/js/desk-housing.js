@@ -670,3 +670,88 @@ async function bootAsic() {
 
 boot();
 bootAsic();
+
+// --- Tab 6: Satellite Ghost Housing Approvals Audit (327 NSW DAs) ---
+let ghData = null;
+const ghState = { view: 'councils', search: '' };
+
+function renderGhostHousing() {
+  const thead = document.getElementById('gh-thead');
+  const tbody = document.getElementById('gh-tbody');
+  if (!thead || !tbody || !ghData) return;
+  const q = ghState.search.trim().toLowerCase();
+
+  if (ghState.view === 'councils') {
+    const rows = (ghData.by_council || []).filter((r) => !q || String(r.council || '').toLowerCase().includes(q));
+    setText('gh-count', `Showing ${fmtInt(rows.length)} NSW councils audited by 10m Sentinel-2`);
+    thead.innerHTML = `<tr>
+      <th data-tip="NSW Local Government Area (council) with audited ≥10-dwelling 2021–2023 approvals.">NSW Council</th>
+      <th class="num" data-tip="Number of cloud-free approved ≥10-dwelling DA sites audited.">Sites</th>
+      <th class="num" data-tip="Total approved dwellings across audited sites in this council.">Approved Dw.</th>
+      <th class="num" data-tip="Approved dwellings showing >P95 unmistakable construction/earthworks change (2021 vs 2026).">Confirmed (&gt;P95)</th>
+      <th class="num" data-tip="Approved dwellings showing ≤P80 unchanged satellite signal (upper bound including finished dense infill).">Unchanged (≤P80)</th>
+      <th class="num" data-tip="Share of audited dwellings with ≤P80 unchanged macro-signal.">≤P80 Share</th>
+    </tr>`;
+    tbody.innerHTML = rows.map((r) => `<tr>
+      <td><span class="cell-primary">${esc(r.council)}</span><span class="cell-sub">Declared DA cost: A$${fmtDec(r.total_cost_aud_m, 1)}M</span></td>
+      <td class="num cell-mono">${fmtInt(r.sites)}</td>
+      <td class="num cell-mono"><strong>${fmtInt(r.dwellings)}</strong></td>
+      <td class="num cell-mono" style="color:var(--good);font-weight:700">${fmtInt(r.built_dwellings)}</td>
+      <td class="num cell-mono">${fmtInt(r.ghost_dwellings)}</td>
+      <td class="num cell-mono" style="${r.ghost_dwellings_pct >= 75 ? 'color:var(--bad);font-weight:700' : ''}">${fmtPct(r.ghost_dwellings_pct, 1)}</td>
+    </tr>`).join('');
+    return;
+  }
+
+  const raw = ghState.view === 'built' ? (ghData.top_confirmed_built || []) : (ghData.top_ghost_projects || []);
+  const rows = raw.filter((r) => !q || `${r.council || ''} ${r.suburb || ''} ${r.pan_id || ''} ${r.dev_type || ''}`.toLowerCase().includes(q));
+  setText('gh-count', `Showing ${fmtInt(rows.length)} audited sites (${ghState.view === 'built' ? 'Confirmed >P95 Construction' : 'Largest Unchanged ≤P80 Sites'})`);
+  thead.innerHTML = `<tr>
+    <th data-tip="Suburb, NSW council, and Planning Portal Application Number (PAN).">Location, Council &amp; PAN</th>
+    <th class="num" data-tip="Year the DA was approved on NSW OnlineDA.">Year</th>
+    <th class="num" data-tip="Number of approved dwellings in this DA.">Dwellings</th>
+    <th class="num" data-tip="Declared estimated construction cost (A$M).">Est. Cost</th>
+    <th class="num" data-tip="Combined Siamese DINOv2 + spectral change Z-score vs 137 unchanged control lots (P80=0.68, P95=1.72).">Change Score</th>
+    <th data-tip="Satellite classification tier calibrated against 137 unchanged controls.">Satellite Status</th>
+  </tr>`;
+  tbody.innerHTML = rows.map((r) => {
+    const isBuilt = String(r.status || '').includes('Built') || (r.change_score || 0) > 1.715;
+    return `<tr>
+      <td><span class="cell-primary">${esc(r.suburb || r.council)}</span><span class="cell-sub">${esc(r.council)} · ${esc(r.pan_id || '')}</span></td>
+      <td class="num cell-mono">${esc(r.year || r.approval_year || '—')}</td>
+      <td class="num cell-mono"><strong>${fmtInt(r.dwellings)}</strong></td>
+      <td class="num cell-mono">${r.cost_aud_m != null ? `A$${fmtDec(r.cost_aud_m, 1)}M` : '—'}</td>
+      <td class="num cell-mono"><strong>${fmtDec(r.change_score, 2)}</strong></td>
+      <td style="${isBuilt ? 'color:var(--good);font-weight:700' : 'color:var(--bad)'}">${esc(r.status || (isBuilt ? 'Confirmed Built/Active' : 'No Macro-Change (≤P80)'))}</td>
+    </tr>`;
+  }).join('');
+}
+
+async function bootGhostHousing() {
+  document.querySelectorAll('[data-gh-view]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      ghState.view = btn.dataset.ghView;
+      document.querySelectorAll('[data-gh-view]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderGhostHousing();
+    });
+  });
+  document.getElementById('gh-search')?.addEventListener('input', (e) => {
+    ghState.search = e.target.value;
+    renderGhostHousing();
+  });
+  try {
+    ghData = await fetchJson('aushousing/ghost_housing_approvals_2026.json');
+    const s = ghData.summary || {};
+    setText('kpi-gh-dw', fmtInt(s.approved_dwellings_audited));
+    setText('kpi-gh-dw-sub', `${fmtInt(s.approved_sites_audited)} sites (A$${s.approved_value_aud_b}B) · ${fmtInt(s.control_sites)} controls`);
+    setText('kpi-gh-built', `${fmtPct(s.confirmed_built_dwellings_pct, 1)} (${fmtInt(s.confirmed_built_dwellings)})`);
+    setText('kpi-gh-part', `${fmtPct(s.partial_change_dwellings_pct, 1)} (${fmtInt(s.partial_change_dwellings)})`);
+    setText('kpi-gh-ghost', `${fmtPct(s.ghost_unbuilt_dwellings_pct, 1)} (${fmtInt(s.ghost_unbuilt_dwellings)})`);
+    renderGhostHousing();
+  } catch (err) {
+    const tbody = document.getElementById('gh-tbody');
+    if (tbody) tbody.innerHTML = `<tr><td colspan="6">Failed to load Ghost Housing feed: ${esc(err.message)}</td></tr>`;
+  }
+}
+
+bootGhostHousing();

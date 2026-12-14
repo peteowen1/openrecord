@@ -23,6 +23,12 @@ const NAV_GROUPS = [
     activeKeys: ['dispatches'],
     items: [
       { label: 'All Dispatches & Investigations', sub: 'Original Australian data journalism & maps', href: '/dispatches/', dot: 'var(--accent)' },
+      { label: '+3.3°C Hotter, 26pp Less Shade: AU Urban Heat Divide', sub: '50 Landsat 8/9 scenes × 1,128 suburbs · 134 Double-Jeopardy EDs', href: '/dispatches/australia-urban-heat-tree-canopy-divide-2026/', dot: 'var(--pillar-environment)' },
+      { label: 'Bushfire Smoke vs Industrial Coal (11-Yr NASA MODIS)', sub: '920/yr coal/smelter deaths vs 78/yr smoke (11.8×) · 2.62M WUI cliff', href: '/dispatches/australia-bushfire-smoke-vs-industrial-pollution-2026/', dot: 'var(--pillar-environment)' },
+      { label: '58 AU Methane Super-Emitters From Space (36.9 Mt GWP20)', sub: '4,798 Carbon Mapper plumes · Leak repair = 11.5×–29× batteries', href: '/dispatches/australia-satellite-methane-super-emitters-2026/', dot: 'var(--pillar-environment)' },
+      { label: 'Ghost Housing Approvals From Space (25,901 NSW Dwellings)', sub: '10m Sentinel-2 DINOv2 audit of 327 approved ≥10-dwelling DAs', href: '/dispatches/nsw-ghost-housing-approvals-satellite-audit-2026/', dot: 'var(--pillar-housing)' },
+      { label: '33% Partisan, 0.4% Aid: 11,048 Federal Hansard Speeches', sub: 'Question Time airtime vs QLAR gap & AEC donor LLM stance audit', href: '/dispatches/australia-parliament-hansard-donors-qlar-2026/', dot: 'var(--pillar-spend)' },
+      { label: '0/50 Clean ANAO Passes · 12,320 FOIs · US$1.66B Aid Grants', sub: 'Open-weights AI audit of ANAO governance & GiveWell evidence risks', href: '/dispatches/australia-anao-audits-foi-givewell-llm-2026/', dot: 'var(--pillar-spend)' },
       { label: 'A$1.33T Default Super: 80% Trail a Simple Index (APRA Aug 26)', sub: 'All 50 MySuper funds · A$11.16B/yr fees · 3.53M negative-margin accts', href: '/dispatches/australia-mysuper-fees-performance-apra-2026/', dot: 'var(--pillar-cost)' },
       { label: 'A$4.84B Home Battery Boom: 3.5× Homeowner vs Renter Gap', sub: 'CER Oct 2026 (583k batteries) × ABS SEIFA IER & ATO incomes', href: '/dispatches/australia-solar-battery-rebate-divide-2026/', dot: 'var(--pillar-cost)' },
       { label: '28.8× Their Carbon, 3.5% Basic Health: Australia × Pacific', sub: 'DFAT A$2.17B Pacific aid × GCP carbon & Day-1 cyclone trigger', href: '/dispatches/australia-pacific-climate-cyclone-aid-2026/', dot: 'var(--pillar-impact)' },
@@ -167,6 +173,12 @@ function resolveOgImage(canonicalPath, navKey) {
   if (canonicalPath.includes('australia-solar-battery-rebate-divide-2026')) return '/assets/og/og-dispatch-26.jpg';
   if (canonicalPath.includes('australia-pacific-climate-cyclone-aid-2026')) return '/assets/og/og-dispatch-27.jpg';
   if (canonicalPath.includes('australia-mysuper-fees-performance-apra-2026')) return '/assets/og/og-dispatch-28.jpg';
+  if (canonicalPath.includes('australia-urban-heat-tree-canopy-divide-2026')) return '/assets/og/og-dispatch-29.jpg';
+  if (canonicalPath.includes('australia-bushfire-smoke-vs-industrial-pollution-2026')) return '/assets/og/og-dispatch-30.jpg';
+  if (canonicalPath.includes('australia-satellite-methane-super-emitters-2026')) return '/assets/og/og-dispatch-31.jpg';
+  if (canonicalPath.includes('nsw-ghost-housing-approvals-satellite-audit-2026')) return '/assets/og/og-dispatch-32.jpg';
+  if (canonicalPath.includes('australia-parliament-hansard-donors-qlar-2026')) return '/assets/og/og-dispatch-33.jpg';
+  if (canonicalPath.includes('australia-anao-audits-foi-givewell-llm-2026')) return '/assets/og/og-dispatch-34.jpg';
   const byNav = {
     impact: '/assets/og/og-impact.jpg',
     local: '/assets/og/og-local.jpg',
@@ -916,6 +928,7 @@ const HOUSING_BODY = `
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-councils" data-tab="councils">3. NSW Council DA League Table (128)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-major" data-tab="major">4. Major NSW Projects</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-insolvencies" data-tab="insolvencies">5. Builder &amp; Corporate Insolvencies (ASIC Dec 2026)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-ghost" data-tab="ghost">6. Satellite Ghost Approvals (327 NSW DAs)</button>
       </div>
 
       <div id="housing-status" class="desk-status"></div>
@@ -1094,6 +1107,50 @@ const HOUSING_BODY = `
           </table>
         </div>
       </section>
+
+      <section id="panel-ghost" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>10m Sentinel-2 Satellite + Siamese DINOv2-Base Audit (April 2021 vs April 2026):</strong> Audited <strong>327 approved ≥10-dwelling NSW DAs (25,901 dwellings · A$3.77B)</strong> calibrated against 137 unchanged control lots. <em>Honest caveat:</em> 2023 approvals show 51.8% active change vs 5.0% for 2021 partly because active cranes/earthworks pop at 10m whereas finished dense infill roofs blend back into urban fabric. Read <a href="/dispatches/nsw-ghost-housing-approvals-satellite-audit-2026/">Dispatch 32 &rarr;</a>
+        </div>
+        <section class="stat-ledger" style="margin-top:0.85rem;margin-bottom:1.15rem;" aria-label="Satellite Ghost Housing headline metrics">
+          <div class="stat-cell">
+            <div class="stat-k">Approved Dwellings Audited</div>
+            <div class="stat-v is-accent" id="kpi-gh-dw">—</div>
+            <div class="stat-sub" id="kpi-gh-dw-sub">Loading Sentinel-2 audit…</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Confirmed Construction (&gt;P95)</div>
+            <div class="stat-v is-good" id="kpi-gh-built">—</div>
+            <div class="stat-sub" id="kpi-gh-built-sub">Unmistakable macro-change</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Partial Change (P80–P95)</div>
+            <div class="stat-v" id="kpi-gh-part">—</div>
+            <div class="stat-sub" id="kpi-gh-part-sub">Moderate spectral/texture shift</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">No Macro-Change (≤P80)</div>
+            <div class="stat-v is-bad" id="kpi-gh-ghost">—</div>
+            <div class="stat-sub" id="kpi-gh-ghost-sub">Upper bound (incl. settled infill)</div>
+          </div>
+        </section>
+        <div class="view-toggle-bar" role="group" aria-label="Ghost Housing view">
+          <span class="view-toggle-lbl">View:</span>
+          <button type="button" class="ctl-btn" data-gh-view="councils" aria-pressed="true">By NSW Council</button>
+          <button type="button" class="ctl-btn" data-gh-view="ghost" aria-pressed="false">Largest Unchanged Sites (≤P80)</button>
+          <button type="button" class="ctl-btn" data-gh-view="built" aria-pressed="false">Confirmed Active / Built (&gt;P95)</button>
+        </div>
+        <div class="controls-bar">
+          <input class="ctl-input" id="gh-search" type="search" placeholder="Search council, suburb, or PAN ID (e.g. Blacktown, Sydney, Wollongong)…">
+          <span class="ctl-count" id="gh-count">Loading…</span>
+        </div>
+        <div class="table-wrap">
+          <table class="almanac-table" id="gh-table">
+            <thead id="gh-thead"></thead>
+            <tbody id="gh-tbody"></tbody>
+          </table>
+        </div>
+      </section>
     </div>
 `;
 
@@ -1157,6 +1214,8 @@ const SPEND_BODY = `
         <button class="desk-tab" role="tab" aria-selected="true" aria-controls="panel-blowouts" data-tab="blowouts">1. Contract Cost Overruns (400)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-aec" data-tab="donors">2. AEC Donors × AusTender</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-mp-expenses" data-tab="mp-expenses">3. MP Expenses (IPEA FY 2025–26)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-hansard" data-tab="hansard">4. Hansard × Donors &amp; QLAR (11k Speeches)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-anao-foi" data-tab="anao-foi">5. ANAO Audits (50) &amp; FOI Themes (12k)</button>
       </div>
 
       <div id="spend-status" class="desk-status"></div>
@@ -1262,6 +1321,94 @@ const SPEND_BODY = `
               </tr>
             </thead>
             <tbody id="ipea-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-hansard" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>2026 Federal Hansard (11,048 Speeches · 3,838 Question Time) × 15,554 AEC Receipts:</strong> GPU semantic topic classification + local open-weights <code>Qwen2.5-7B-Instruct</code> stance audit ($0 API cost). <em>Transparency note:</em> AEC sector totals include both corporate donors and industry-affiliated trade unions (e.g. Mining &amp; Energy Union A$4.03M; CFMEU Construction A$2.34M). Read <a href="/dispatches/australia-parliament-hansard-donors-qlar-2026/">Dispatch 33 &rarr;</a>
+        </div>
+        <section class="stat-ledger" style="margin-top:0.85rem;margin-bottom:1.15rem;" aria-label="Hansard and Donors headline metrics">
+          <div class="stat-cell">
+            <div class="stat-k">2026 Speeches Audited</div>
+            <div class="stat-v is-accent" id="kpi-han-sp">—</div>
+            <div class="stat-sub" id="kpi-han-sp-sub">Loading Hansard corpus…</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Partisan / Procedural QT</div>
+            <div class="stat-v is-bad" id="kpi-han-part">—</div>
+            <div class="stat-sub" id="kpi-han-part-sub">Share of Question Time speeches</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Foreign Aid + Gambling QT</div>
+            <div class="stat-v is-bad" id="kpi-han-neg">—</div>
+            <div class="stat-sub" id="kpi-han-neg-sub">0.4% Aid · 0.6% Gambling · 0.9% Roads</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Top Pro-Industry Sector</div>
+            <div class="stat-v" id="kpi-han-ind">—</div>
+            <div class="stat-sub" id="kpi-han-ind-sub">Local Qwen2.5-7B stance audit</div>
+          </div>
+        </section>
+        <div class="view-toggle-bar" role="group" aria-label="Hansard view mode">
+          <span class="view-toggle-lbl">View:</span>
+          <button type="button" class="ctl-btn" data-han-view="topics" aria-pressed="true">Question Time Airtime (17 Topics)</button>
+          <button type="button" class="ctl-btn" data-han-view="donors" aria-pressed="false">AEC Donor Sectors × LLM Stance</button>
+          <button type="button" class="ctl-btn" data-han-view="samples" aria-pressed="false">Sample LLM-Audited Speeches</button>
+        </div>
+        <div class="controls-bar">
+          <input class="ctl-input" id="han-search" type="search" placeholder="Search topic, donor sector, MP/Senator, or summary…">
+          <span class="ctl-count" id="han-count">Loading…</span>
+        </div>
+        <div class="table-wrap">
+          <table class="almanac-table" id="han-table">
+            <thead id="han-thead"></thead>
+            <tbody id="han-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-anao-foi" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>Open-Weights AI Document Audit (<code>Qwen2.5-14B-Instruct</code> + <code>bge-small</code>, $0 API Cost):</strong> 100% valid structured extraction across <strong>50 live ANAO performance audits</strong> (Jun 2025 – Dec 2026), <strong>12,320 federal FOI disclosure requests</strong>, and <strong>230 GiveWell grants (US$1.66B)</strong>. Read <a href="/dispatches/australia-anao-audits-foi-givewell-llm-2026/">Dispatch 34 &rarr;</a>
+        </div>
+        <section class="stat-ledger" style="margin-top:0.85rem;margin-bottom:1.15rem;" aria-label="ANAO and FOI headline metrics">
+          <div class="stat-cell">
+            <div class="stat-k">Clean 'Effective' ANAO Audits</div>
+            <div class="stat-v is-bad" id="kpi-an-eff">0 / 50</div>
+            <div class="stat-sub" id="kpi-an-eff-sub">Loading ANAO verdicts…</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Formal ANAO Recommendations</div>
+            <div class="stat-v is-accent" id="kpi-an-recs">—</div>
+            <div class="stat-sub" id="kpi-an-recs-sub">54% Governance &amp; Oversight failures</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Federal FOIs Clustered</div>
+            <div class="stat-v" id="kpi-an-foi">—</div>
+            <div class="stat-sub" id="kpi-an-foi-sub">#1 Tax/ATO (20.3%) · #2 Env (14.2%)</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">GiveWell Weak-Evidence Risk</div>
+            <div class="stat-v is-bad" id="kpi-an-gw">—</div>
+            <div class="stat-sub" id="kpi-an-gw-sub">US$1.66B · only 17.4% RCT-backed</div>
+          </div>
+        </section>
+        <div class="view-toggle-bar" role="group" aria-label="ANAO & FOI view">
+          <span class="view-toggle-lbl">View:</span>
+          <button type="button" class="ctl-btn" data-an-view="anao" aria-pressed="true">ANAO Performance Audits (50)</button>
+          <button type="button" class="ctl-btn" data-an-view="foi" aria-pressed="false">Federal FOI Themes (12,320)</button>
+          <button type="button" class="ctl-btn" data-an-view="givewell" aria-pressed="false">GiveWell Grants by Category (230)</button>
+        </div>
+        <div class="controls-bar">
+          <input class="ctl-input" id="an-search" type="search" placeholder="Search agency, audit title, verdict, failure mode, or FOI theme…">
+          <span class="ctl-count" id="an-count">Loading…</span>
+        </div>
+        <div class="table-wrap">
+          <table class="almanac-table" id="an-table">
+            <thead id="an-thead"></thead>
+            <tbody id="an-tbody"></tbody>
           </table>
         </div>
       </section>
@@ -1927,6 +2074,9 @@ const ENV_BODY = `
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-fac" data-tab="facilities">3. Industrial Facilities (300)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-nat" data-tab="national">4. National Pollutant Trends</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-carbon" data-tab="carbon">5. Corporate Carbon × Tax (NGER FY25)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-heat" data-tab="heat">6. Urban Heat &amp; Canopy (1,128 SA2s)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-bushfire" data-tab="bushfire">7. Bushfire Smoke &amp; WUI Cliff</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-methane" data-tab="methane">8. Satellite Methane (58 AU Sites)</button>
       </div>
 
       <div id="env-status" class="desk-status"></div>
@@ -2124,6 +2274,152 @@ const ENV_BODY = `
               </tr>
             </thead>
             <tbody id="env-ng-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-heat" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>50 NASA Landsat 8/9 30m Summer Scenes × 1,128 ABS SA2 Suburbs (16.34M People):</strong> Trained a GPU Multi-Scale Spatial Thermal ConvNet (OOS R² = 0.782 vs 0.699 linear) to map urban heat-island excess, tree canopy, cool-roof/tree-planting cooling counterfactuals, and nearest public hospital ED strain. Read <a href="/dispatches/australia-urban-heat-tree-canopy-divide-2026/">Dispatch 29 &rarr;</a>
+        </div>
+        <section class="stat-ledger" style="margin-top:0.85rem;margin-bottom:1.15rem;" aria-label="Urban Heat headline metrics">
+          <div class="stat-cell">
+            <div class="stat-k">SEIFA D1 vs D10 Heat Gap</div>
+            <div class="stat-v is-bad" id="kpi-uh-gap">—</div>
+            <div class="stat-sub" id="kpi-uh-gap-sub">Loading Landsat 8/9 audit…</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Tree Canopy Divide</div>
+            <div class="stat-v is-bad" id="kpi-uh-can">—</div>
+            <div class="stat-sub" id="kpi-uh-can-sub">D1 vs D10 vegetation cover</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Double-Jeopardy Suburbs</div>
+            <div class="stat-v is-accent" id="kpi-uh-dj">—</div>
+            <div class="stat-sub" id="kpi-uh-dj-sub">Hot + D1–4 + ED ≤4h ≤55%</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Avoidable Heat Deaths / Yr</div>
+            <div class="stat-v is-good" id="kpi-uh-save">—</div>
+            <div class="stat-sub" id="kpi-uh-save-sub">From +15pp canopy &amp; cool roofs</div>
+          </div>
+        </section>
+        <div class="view-toggle-bar" role="group" aria-label="Urban Heat city filter">
+          <span class="view-toggle-lbl">City:</span>
+          <button type="button" class="ctl-btn" data-uh-city="ALL" aria-pressed="true">All 5 Capitals</button>
+          <button type="button" class="ctl-btn" data-uh-city="sydney" aria-pressed="false">Sydney</button>
+          <button type="button" class="ctl-btn" data-uh-city="melbourne" aria-pressed="false">Melbourne</button>
+          <button type="button" class="ctl-btn" data-uh-city="brisbane" aria-pressed="false">Brisbane</button>
+          <button type="button" class="ctl-btn" data-uh-city="adelaide" aria-pressed="false">Adelaide</button>
+          <button type="button" class="ctl-btn" data-uh-city="perth" aria-pressed="false">Perth</button>
+          <button type="button" class="ctl-btn" id="uh-dj-toggle" aria-pressed="false">Double-Jeopardy Only (134)</button>
+        </div>
+        <div class="controls-bar">
+          <input class="ctl-input" id="uh-search" type="search" placeholder="Search suburb, city, or nearest hospital (e.g. Fairfield, Gawler, Penrith)…">
+          <span class="ctl-count" id="uh-count">Loading…</span>
+        </div>
+        <div class="table-wrap">
+          <table class="almanac-table" id="uh-table">
+            <thead>
+              <tr>
+                <th data-sort="sa2_name" data-default-dir="asc" data-tip="ABS SA2 suburb name, metropolitan basin, and 2024 population.">Suburb &amp; City</th>
+                <th class="num" data-sort="summer_lst_c" data-tip="Mean midday summer Land Surface Temperature (°C) from 10 NASA Landsat 8/9 thermal scenes per capital.">Summer LST</th>
+                <th class="num" data-sort="uhi_excess_c" data-tip="Urban Heat Island excess (°C) above each capital city's rural/green-belt baseline.">UHI Excess</th>
+                <th class="num" data-sort="canopy_pct" data-tip="Share of suburb pixels with vegetation/tree canopy cover (NDVI proxy).">Canopy</th>
+                <th class="num" data-sort="irsd_decile" data-default-dir="asc" data-tip="ABS SEIFA Index of Relative Socio-economic Disadvantage decile (D1 = most disadvantaged, D10 = most advantaged).">SEIFA</th>
+                <th class="num" data-sort="gpu_canopy_boost_drop_c" data-tip="GPU Spatial ConvNet counterfactual cooling (°C) from lifting suburb vegetation canopy by +15 percentage points.">+15pp Tree Cool</th>
+                <th class="num" data-sort="nearest_hosp_ed_4h_pct" data-default-dir="asc" data-tip="Nearest AIHW public hospital emergency department % of patients seen within 4 hours.">Nearest ED ≤4h</th>
+              </tr>
+            </thead>
+            <tbody id="uh-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-bushfire" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>11-Year NASA MODIS Burned Area (1,216 Scenes, 2015–2025) + GPU 2D Smoke-Plume Transport:</strong> Calibrated directly to the Borchers Arriagada et al. (MJA 2020) 417-death Black Summer anchor across 2,343 SA2s, compared head-to-head against chronic NPI coal/smelter PM2.5 (920 deaths/yr every year). Read <a href="/dispatches/australia-bushfire-smoke-vs-industrial-pollution-2026/">Dispatch 30 &rarr;</a>
+        </div>
+        <section class="stat-ledger" style="margin-top:0.85rem;margin-bottom:1.15rem;" aria-label="Bushfire Smoke headline metrics">
+          <div class="stat-cell">
+            <div class="stat-k">Bushfire Smoke (11-Yr Avg)</div>
+            <div class="stat-v is-accent" id="kpi-bf-avg">—</div>
+            <div class="stat-sub" id="kpi-bf-avg-sub">Loading MODIS 2015–2025…</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Industrial Coal/Smelter Toll</div>
+            <div class="stat-v is-bad" id="kpi-bf-npi">—</div>
+            <div class="stat-sub" id="kpi-bf-npi-sub">Every single year (11.8× avg)</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">High-Risk WUI Insurance Cliff</div>
+            <div class="stat-v is-bad" id="kpi-bf-wui">—</div>
+            <div class="stat-sub" id="kpi-bf-wui-sub">Suburbs with WUI score ≥40</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Disadvantaged WUI Share</div>
+            <div class="stat-v" id="kpi-bf-d13">—</div>
+            <div class="stat-sub" id="kpi-bf-d13-sub">SEIFA D1–3 residents in fire cliff</div>
+          </div>
+        </section>
+        <div class="view-toggle-bar" role="group" aria-label="Bushfire view mode">
+          <span class="view-toggle-lbl">View:</span>
+          <button type="button" class="ctl-btn" data-bf-view="wui" aria-pressed="true">Top 50 WUI Insurance Cliff</button>
+          <button type="button" class="ctl-btn" data-bf-view="smoke" aria-pressed="false">Top 50 Smoke Mortality Suburbs</button>
+          <button type="button" class="ctl-btn" data-bf-view="states" aria-pressed="false">State Comparison (Smoke vs Industrial)</button>
+        </div>
+        <div class="controls-bar">
+          <input class="ctl-input" id="bf-search" type="search" placeholder="Search suburb or state (e.g. Orbost, Katoomba, Ulladulla, NSW)…">
+          <span class="ctl-count" id="bf-count">Loading…</span>
+        </div>
+        <div class="table-wrap">
+          <table class="almanac-table" id="bf-table">
+            <thead id="bf-thead"></thead>
+            <tbody id="bf-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-methane" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>4,798 Real Carbon Mapper Satellite CH₄ Plumes (295 Australia → 58 Persistent Clusters):</strong> GPU pairwise haversine clustering at 3.5 km radius with conservative persistence weighting and IEA 2024 abatement costs (US$4.5/t O&amp;G, US$11.5/t coal mine drainage). Read <a href="/dispatches/australia-satellite-methane-super-emitters-2026/">Dispatch 31 &rarr;</a>
+        </div>
+        <section class="stat-ledger" style="margin-top:0.85rem;margin-bottom:1.15rem;" aria-label="Satellite Methane headline metrics">
+          <div class="stat-cell">
+            <div class="stat-k">Australia 58 CH₄ Clusters</div>
+            <div class="stat-v is-bad" id="kpi-ch4-au">—</div>
+            <div class="stat-sub" id="kpi-ch4-au-sub">Loading Carbon Mapper feed…</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Coal Mining Share (AU)</div>
+            <div class="stat-v is-bad" id="kpi-ch4-coal">—</div>
+            <div class="stat-sub" id="kpi-ch4-coal-sub">Appin, Mandalong, Hunter, Bowen</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Global Top-200 Sites</div>
+            <div class="stat-v is-accent" id="kpi-ch4-glob">—</div>
+            <div class="stat-sub" id="kpi-ch4-glob-sub">From 4,798 pure CH₄ plumes</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Leak Repair vs Batteries</div>
+            <div class="stat-v is-good" id="kpi-ch4-cea">11.5×–29×</div>
+            <div class="stat-sub" id="kpi-ch4-cea-sub">QLARs per US$1,000 abated</div>
+          </div>
+        </section>
+        <div class="view-toggle-bar" role="group" aria-label="Methane view mode">
+          <span class="view-toggle-lbl">View:</span>
+          <button type="button" class="ctl-btn" data-ch4-view="au" aria-pressed="true">Australia Top 30 Super-Emitters</button>
+          <button type="button" class="ctl-btn" data-ch4-view="global" aria-pressed="false">Global Top 50 Super-Emitters</button>
+          <button type="button" class="ctl-btn" data-ch4-view="cea" aria-pressed="false">QLAR/$1k vs GiveWell &amp; Batteries</button>
+        </div>
+        <div class="controls-bar">
+          <input class="ctl-input" id="ch4-search" type="search" placeholder="Search basin, sector, or intervention (e.g. Appin, Bowen, Hunter, Pilbara)…">
+          <span class="ctl-count" id="ch4-count">Loading…</span>
+        </div>
+        <div class="table-wrap">
+          <table class="almanac-table" id="ch4-table">
+            <thead id="ch4-thead"></thead>
+            <tbody id="ch4-tbody"></tbody>
           </table>
         </div>
       </section>
@@ -4505,6 +4801,308 @@ function renderDispatchEmbed(kind, id) {
 
   if (kind === 'calc' && id === 'personal-impact') {
     return '<div data-personal-impact-calc></div>';
+  }
+
+  // --- Dispatches 29-34 Inline Editorial SVG Charts ---
+  if (kind === 'chart' && id === 'heat-seifa-cities') {
+    const rows = [
+      { n: 'Greater Adelaide (100 SA2s · ρ=−0.67)', g: 3.96, c: '−65.1pp canopy', col: '#96281B' },
+      { n: 'Greater Sydney (325 SA2s · ρ=−0.52)', g: 3.43, c: '−22.0pp canopy', col: '#96281B' },
+      { n: 'Greater Melbourne (335 SA2s · ρ=−0.55)', g: 3.04, c: '−22.1pp canopy', col: '#C85A32' },
+      { n: 'Greater Perth (147 SA2s · ρ=−0.32)', g: 1.33, c: '−5.9pp canopy', col: '#B88428' },
+      { n: 'Greater Brisbane (221 SA2s · ρ=−0.03)', g: -0.22, c: '−1.1pp (CBD core hot)', col: '#586B85' },
+    ];
+    const W = 760, H = 250, l = 285, r = 135, t = 22, rh = 40;
+    const pw = W - l - r;
+    const x0 = l + (0.5 / 5.0) * pw;
+    const x = (v) => x0 + (v / 4.5) * (pw - (x0 - l));
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="SEIFA Decile 1-2 vs Decile 9-10 summer surface heat gap across 5 Australian capitals">`;
+    svg += `<line x1="${x0.toFixed(1)}" y1="${t - 4}" x2="${x0.toFixed(1)}" y2="${H - 34}" stroke="var(--ink)" stroke-width="1.2"/>`;
+    rows.forEach((row, i) => {
+      const y = t + i * rh;
+      const xv = x(row.g);
+      const bx = Math.min(x0, xv), bw = Math.max(4, Math.abs(xv - x0));
+      svg += `<text x="${l - 10}" y="${y + 15}" text-anchor="end" font-family="var(--font-ui)" font-size="10.4" font-weight="600" fill="var(--ink)">${row.n}</text>`;
+      svg += `<rect x="${bx.toFixed(1)}" y="${y + 2}" width="${bw.toFixed(1)}" height="20" fill="${row.col}" opacity="0.92"/>`;
+      svg += `<text x="${(Math.max(x0, xv) + 8).toFixed(1)}" y="${y + 15}" font-family="var(--font-meta)" font-size="10" font-weight="700" fill="${row.col}">${row.g >= 0 ? '+' : ''}${row.g.toFixed(2)}°C · ${row.c}</text>`;
+    });
+    svg += `<text x="12" y="${H - 10}" font-family="var(--font-meta)" font-size="9.4" fill="var(--ink-muted)">D1–2 (most disadvantaged) minus D9–10 summer LST (°C); coastal-distance-controlled Spearman ρ shown in brackets.</text></svg>`;
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">Summer Heat &amp; Shade Divide by Capital City (SEIFA D1–2 vs D9–10)</h3><p class="figure-sub">In 4 of 5 capitals, poorer suburbs stay +1.3°C to +4.0°C hotter even after controlling for distance from the coast.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Source: 50 NASA Landsat 8/9 30m scenes × ABS SEIFA 2021 (1,128 SA2s)</span><span><a href="/environment/#heat">Search all 1,128 suburbs &rarr;</a></span></div></figure>`;
+  }
+
+  if (kind === 'chart' && id === 'heat-double-jeopardy') {
+    const rows = [
+      { n: 'Adelaide (+15pp Canopy / Cool Roofs)', c: 2.36, r: 1.20 },
+      { n: 'Melbourne (+15pp Canopy / Cool Roofs)', c: 1.89, r: 0.01 },
+      { n: 'Perth (+15pp Canopy / Cool Roofs)', c: 1.53, r: 0.96 },
+      { n: 'Sydney (+15pp Canopy / Cool Roofs)', c: 1.11, r: 0.77 },
+      { n: 'Brisbane (+15pp Canopy / Cool Roofs)', c: 0.51, r: 0.55 },
+    ];
+    const W = 760, H = 245, l = 250, r = 95, t = 24, rh = 38;
+    const pw = W - l - r;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="GPU ConvNet estimated summer cooling from +15pp tree canopy and cool roofs">`;
+    rows.forEach((row, i) => {
+      const y = t + i * rh;
+      const wc = (row.c / 2.6) * pw, wr = (row.r / 2.6) * pw;
+      svg += `<text x="${l - 10}" y="${y + 16}" text-anchor="end" font-family="var(--font-ui)" font-size="10.4" font-weight="600" fill="var(--ink)">${row.n}</text>`;
+      svg += `<rect x="${l}" y="${y + 2}" width="${Math.max(2, wc).toFixed(1)}" height="12" fill="#1F6B4E" opacity="0.92"/>`;
+      svg += `<text x="${(l + wc + 6).toFixed(1)}" y="${y + 11}" font-family="var(--font-meta)" font-size="9.5" font-weight="700" fill="#1F6B4E">−${row.c.toFixed(2)}°C canopy</text>`;
+      svg += `<rect x="${l}" y="${y + 16}" width="${Math.max(2, wr).toFixed(1)}" height="10" fill="#132A4A" opacity="0.85"/>`;
+      svg += `<text x="${(l + wr + 6).toFixed(1)}" y="${y + 24}" font-family="var(--font-meta)" font-size="9.2" fill="#132A4A">−${row.r.toFixed(2)}°C cool roofs</text>`;
+    });
+    svg += `<text x="12" y="${H - 8}" font-family="var(--font-meta)" font-size="9.4" fill="var(--ink-muted)">Spatial ConvNet (OOS R²=0.782) estimated cooling; combined interventions avert ~89 of 469 urban-heat deaths/yr.</text></svg>`;
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">Estimated Summer Cooling: +15pp Tree Canopy vs Cool Roofs (GPU Spatial ConvNet)</h3><p class="figure-sub">Tree canopy delivers the largest cooling across arid &amp; temperate capitals; cool roofs add extra relief in Adelaide, Perth &amp; Sydney.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Source: Open Record Urban Heat GPU Model (NVIDIA L4)</span><span><a href="/environment/#heat">Filter 134 Double-Jeopardy suburbs &rarr;</a></span></div></figure>`;
+  }
+
+  if (kind === 'chart' && id === 'bushfire-vs-industrial') {
+    const yrs = [
+      { y: 2015, d: 60 }, { y: 2016, d: 71 }, { y: 2017, d: 57 }, { y: 2018, d: 52 },
+      { y: 2019, d: 283, bs: true }, { y: 2020, d: 134, bs: true }, { y: 2021, d: 40 },
+      { y: 2022, d: 32 }, { y: 2023, d: 56 }, { y: 2024, d: 40 }, { y: 2025, d: 29 },
+    ];
+    const W = 760, H = 290, l = 58, r = 24, t = 34, b = 46;
+    const pw = W - l - r, ph = H - t - b;
+    const y = (v) => t + ph - (v / 1050) * ph;
+    const bw = pw / yrs.length;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Annual bushfire smoke premature deaths 2015-2025 vs constant 920/yr industrial coal and smelter deaths">`;
+    for (const tv of [0, 250, 500, 750, 1000]) {
+      const yy = y(tv);
+      svg += `<line x1="${l}" y1="${yy.toFixed(1)}" x2="${W - r}" y2="${yy.toFixed(1)}" stroke="var(--rule)" stroke-dasharray="${tv === 0 ? 'none' : '3,3'}"/>`;
+      svg += `<text x="${l - 8}" y="${(yy + 4).toFixed(1)}" text-anchor="end" font-family="var(--font-meta)" font-size="9.8" fill="var(--ink-muted)">${tv}</text>`;
+    }
+    const yNpi = y(920);
+    svg += `<line x1="${l}" y1="${yNpi.toFixed(1)}" x2="${W - r}" y2="${yNpi.toFixed(1)}" stroke="#132A4A" stroke-width="2.4" stroke-dasharray="7,4"/>`;
+    svg += `<text x="${l + 8}" y="${(yNpi - 7).toFixed(1)}" font-family="var(--font-meta)" font-size="10.2" font-weight="700" fill="#132A4A">CHRONIC INDUSTRIAL COAL/SMELTER PM2.5: 920 DEATHS EVERY SINGLE YEAR (11.8× 11-yr smoke avg)</text>`;
+    yrs.forEach((row, i) => {
+      const cx = l + i * bw + bw / 2;
+      const barH = (row.d / 1050) * ph;
+      const col = row.bs ? '#96281B' : '#C85A32';
+      svg += `<rect x="${(cx - bw * 0.34).toFixed(1)}" y="${(y(row.d)).toFixed(1)}" width="${(bw * 0.68).toFixed(1)}" height="${barH.toFixed(1)}" fill="${col}" opacity="0.92"/>`;
+      svg += `<text x="${cx.toFixed(1)}" y="${(y(row.d) - 5).toFixed(1)}" text-anchor="middle" font-family="var(--font-meta)" font-size="9.5" font-weight="700" fill="${col}">${row.d}</text>`;
+      svg += `<text x="${cx.toFixed(1)}" y="${H - b + 16}" text-anchor="middle" font-family="var(--font-meta)" font-size="9.8" fill="var(--ink-muted)">${row.y}</text>`;
+    });
+    svg += `<text x="${l}" y="${H - 8}" font-family="var(--font-meta)" font-size="9.3" fill="var(--ink-muted)">Red bars = 2019–20 Black Summer (417-death MJA 2020 anchor). Normal-year bushfire smoke average: 48.5 deaths/yr.</text></svg>`;
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">11 Years of Bushfire Smoke Deaths vs Chronic Industrial Coal/Smelter PM2.5</h3><p class="figure-sub">Even Black Summer’s acute catastrophe (417 deaths across 2019–20) sits far below the 920 premature deaths caused silently every single year by industrial point sources.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Source: 1,216 NASA MODIS MCD64A1 scenes + DCCEEW NPI 2024/25</span><span><a href="/environment/#bushfire">Explore WUI insurance-cliff suburbs &rarr;</a></span></div></figure>`;
+  }
+
+  if (kind === 'chart' && id === 'bushfire-state-burden') {
+    const rows = [
+      { st: 'NSW', sm: 36.0, ind: 524.4 },
+      { st: 'VIC', sm: 5.1, ind: 185.4 },
+      { st: 'QLD', sm: 17.7, ind: 137.8 },
+      { st: 'WA', sm: 12.7, ind: 50.4 },
+      { st: 'SA', sm: 2.1, ind: 14.9 },
+      { st: 'ACT', sm: 2.6, ind: 2.8 },
+    ];
+    const W = 760, H = 240, l = 66, r = 90, t = 22, rh = 33;
+    const pw = W - l - r;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="State comparison of annual bushfire smoke vs industrial pollution premature deaths">`;
+    rows.forEach((row, i) => {
+      const y = t + i * rh;
+      const wi = (row.ind / 560) * pw, ws = (row.sm / 560) * pw;
+      svg += `<text x="${l - 10}" y="${y + 15}" text-anchor="end" font-family="var(--font-meta)" font-size="11" font-weight="700" fill="var(--ink)">${row.st}</text>`;
+      svg += `<rect x="${l}" y="${y + 2}" width="${Math.max(3, wi).toFixed(1)}" height="11" fill="#132A4A" opacity="0.92"/>`;
+      svg += `<text x="${(l + wi + 6).toFixed(1)}" y="${y + 11}" font-family="var(--font-meta)" font-size="9.5" font-weight="700" fill="#132A4A">${row.ind.toFixed(0)}/yr industrial</text>`;
+      svg += `<rect x="${l}" y="${y + 15}" width="${Math.max(3, ws).toFixed(1)}" height="9" fill="#C85A32" opacity="0.92"/>`;
+      svg += `<text x="${(l + ws + 6).toFixed(1)}" y="${y + 23}" font-family="var(--font-meta)" font-size="9.2" fill="#C85A32">${row.sm.toFixed(1)}/yr smoke</text>`;
+    });
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">State-by-State Annual Mortality: Chronic Industrial PM2.5 vs 11-Year Bushfire Smoke</h3><p class="figure-sub">In NSW (524 vs 36), VIC (185 vs 5), and QLD (138 vs 18), year-round coal/smelter pollution dominates total air-quality deaths.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Source: Open Record MODIS Bushfire Plume Model × NPI Mortality Model</span><span><a href="/environment/#bushfire">Full state &amp; suburb tables &rarr;</a></span></div></figure>`;
+  }
+
+  if (kind === 'chart' && id === 'methane-top-au') {
+    const rows = [
+      { n: 'Appin / Illawarra Coal (NSW · 12 plumes)', kt: 978.7, col: '#96281B' },
+      { n: 'Pilbara / Gorgon / Carnarvon LNG (WA · 6)', kt: 735.2, col: '#C85A32' },
+      { n: 'Mandalong / Lake Macq Coal #1 (NSW · 5)', kt: 684.1, col: '#96281B' },
+      { n: 'Mandalong / Lake Macq Coal #2 (NSW · 7)', kt: 594.3, col: '#96281B' },
+      { n: 'Hunter Valley Coal (NSW · max 11.3 t/h)', kt: 543.5, col: '#96281B' },
+      { n: 'Appin / Illawarra Coal #2 (NSW · 7)', kt: 530.4, col: '#96281B' },
+      { n: 'Bowen Basin Central — Grasstree (QLD · 12)', kt: 447.6, col: '#96281B' },
+      { n: 'Bowen Basin North — Moranbah (QLD · 30)', kt: 430.8, col: '#96281B' },
+    ];
+    const W = 760, H = 290, l = 292, r = 95, t = 18, rh = 32;
+    const pw = W - l - r;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Top 8 Australian satellite methane super-emitter clusters in kt CO2e per year">`;
+    rows.forEach((row, i) => {
+      const y = t + i * rh;
+      const w = (row.kt / 1050) * pw;
+      svg += `<text x="${l - 10}" y="${y + 15}" text-anchor="end" font-family="var(--font-ui)" font-size="10.2" font-weight="600" fill="var(--ink)">${row.n}</text>`;
+      svg += `<rect x="${l}" y="${y + 3}" width="${w.toFixed(1)}" height="18" fill="${row.col}" opacity="0.92"/>`;
+      svg += `<text x="${(l + w + 7).toFixed(1)}" y="${y + 15}" font-family="var(--font-meta)" font-size="10" font-weight="700" fill="${row.col}">${row.kt.toFixed(0)} kt/yr</text>`;
+    });
+    svg += `<text x="12" y="${H - 8}" font-family="var(--font-meta)" font-size="9.3" fill="var(--ink-muted)">GWP100 = 28× CO₂ (multiply by 2.89× for 20-year GWP20 warming impact). Crimson = coal mining; orange = LNG/oil &amp; gas.</text></svg>`;
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">Top 8 Australian Satellite-Confirmed Methane Super-Emitter Clusters (kt CO₂e/yr, GWP100)</h3><p class="figure-sub">75% of Australia’s satellite-tracked super-emitter methane comes from underground and open-cut coal mines in NSW &amp; QLD.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Source: Carbon Mapper Open Data Portal (295 AU pure CH₄ plumes, 3.5 km GPU clustering)</span><span><a href="/environment/#methane">Explore all 58 AU &amp; Top 50 Global sites &rarr;</a></span></div></figure>`;
+  }
+
+  if (kind === 'chart' && id === 'methane-qlar-cea') {
+    const rows = [
+      { n: 'Malaria Nets (AMF — GiveWell)', q: 11.10, col: '#1F6B4E' },
+      { n: 'Seasonal Malaria Chemoprevention (SMC)', q: 10.50, col: '#1F6B4E' },
+      { n: 'GiveDirectly Cash Transfers', q: 3.10, col: '#C85A32' },
+      { n: 'Oil & Gas Methane Leak Plugging ($4.5/t)', q: 1.17, col: '#132A4A' },
+      { n: 'AU Coal Mine Methane Drainage ($11.5/t)', q: 0.46, col: '#132A4A' },
+      { n: 'Landfill Methane Capture ($14/t)', q: 0.38, col: '#586B85' },
+      { n: 'AU Coal Power Retirement ($25/t + PM2.5)', q: 0.35, col: '#96281B' },
+      { n: 'AU Uncapped Home Battery Rebate ($135/t)', q: 0.04, col: '#96281B' },
+    ];
+    const W = 760, H = 290, l = 292, r = 90, t = 18, rh = 32;
+    const pw = W - l - r;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="QLARs per US$1,000 comparing methane leak plugging, Australian climate policies, and GiveWell global health">`;
+    rows.forEach((row, i) => {
+      const y = t + i * rh;
+      const w = Math.max(3, (row.q / 11.8) * pw);
+      svg += `<text x="${l - 10}" y="${y + 15}" text-anchor="end" font-family="var(--font-ui)" font-size="10.2" font-weight="${i === 3 || i === 4 || i === 7 ? '700' : '500'}" fill="var(--ink)">${row.n}</text>`;
+      svg += `<rect x="${l}" y="${y + 3}" width="${w.toFixed(1)}" height="18" fill="${row.col}" opacity="0.92"/>`;
+      svg += `<text x="${(l + w + 7).toFixed(1)}" y="${y + 15}" font-family="var(--font-meta)" font-size="10" font-weight="700" fill="${row.col}">${row.q.toFixed(2)} QLARs</text>`;
+    });
+    svg += `<text x="12" y="${H - 8}" font-family="var(--font-meta)" font-size="9.3" fill="var(--ink-muted)">Estimated QLARs per US$1,000 (Bressler 2021 carbon mortality + UNEP ozone co-benefit vs GiveWell 2026 benchmarks).</text></svg>`;
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">Methane Leak-Plugging vs Home Batteries vs GiveWell (QLARs per US$1,000)</h3><p class="figure-sub">Plugging coal &amp; O&amp;G methane leaks beats uncapped home batteries by 11.5×–29×, while global health still leads philanthropic QLARs.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Source: IEA Global Methane Tracker 2024 × Open Record QLAR Ledger</span><span><a href="/environment/#methane">Compare in Methane Explorer &rarr;</a></span></div></figure>`;
+  }
+
+  if (kind === 'chart' && id === 'ghost-housing-years') {
+    const rows = [
+      { yr: '2021 Approvals (154 sites · 12,486 dw)', built: 5.0, part: 13.9, ghost: 81.1 },
+      { yr: '2022 Approvals (151 sites · 12,021 dw)', built: 20.8, part: 20.6, ghost: 58.6 },
+      { yr: '2023 Approvals (22 sites · 1,394 dw)', built: 51.8, part: 10.3, ghost: 37.9 },
+      { yr: 'All Audited 2021–23 (327 sites · 25,901 dw)', built: 14.9, part: 16.8, ghost: 68.3 },
+    ];
+    const W = 760, H = 215, l = 278, r = 24, t = 28, rh = 38;
+    const pw = W - l - r;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Sentinel-2 DINOv2 construction status by NSW DA approval year">`;
+    svg += `<text x="${l}" y="15" font-family="var(--font-meta)" font-size="9.5" font-weight="700" fill="#1F6B4E">■ Confirmed Built/Active (&gt;P95)</text><text x="${l + 185}" y="15" font-family="var(--font-meta)" font-size="9.5" font-weight="700" fill="#C85A32">■ Partial (P80–P95)</text><text x="${l + 320}" y="15" font-family="var(--font-meta)" font-size="9.5" font-weight="700" fill="#586B85">■ No Macro-Change (≤P80)</text>`;
+    rows.forEach((row, i) => {
+      const y = t + i * rh;
+      const wb = (row.built / 100) * pw, wp = (row.part / 100) * pw, wg = (row.ghost / 100) * pw;
+      svg += `<text x="${l - 10}" y="${y + 16}" text-anchor="end" font-family="var(--font-ui)" font-size="10.2" font-weight="${i === 3 ? '700' : '500'}" fill="var(--ink)">${row.yr}</text>`;
+      svg += `<rect x="${l}" y="${y + 3}" width="${wb.toFixed(1)}" height="20" fill="#1F6B4E"/>`;
+      svg += `<rect x="${(l + wb).toFixed(1)}" y="${y + 3}" width="${wp.toFixed(1)}" height="20" fill="#C85A32"/>`;
+      svg += `<rect x="${(l + wb + wp).toFixed(1)}" y="${y + 3}" width="${wg.toFixed(1)}" height="20" fill="#586B85" opacity="0.72"/>`;
+      if (row.built >= 12) svg += `<text x="${(l + wb / 2).toFixed(1)}" y="${y + 16}" text-anchor="middle" font-family="var(--font-meta)" font-size="9.5" font-weight="700" fill="#FAF7F0">${row.built.toFixed(1)}%</text>`;
+      svg += `<text x="${(l + wb + wp + wg / 2).toFixed(1)}" y="${y + 16}" text-anchor="middle" font-family="var(--font-meta)" font-size="9.5" font-weight="700" fill="#FAF7F0">${row.ghost.toFixed(1)}%</text>`;
+    });
+    svg += `<text x="12" y="${H - 8}" font-family="var(--font-meta)" font-size="9.2" fill="var(--ink-muted)">Note: 2023 sites show higher 2026 change partly because active earthworks/cranes stand out more sharply at 10m than settled infill roofs.</text></svg>`;
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">Satellite Construction Detection by Approval Year (25,901 Approved NSW Dwellings)</h3><p class="figure-sub">Calibrated against 137 unchanged control sites using matched April 2021 vs April 2026 10m Sentinel-2 imagery.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Source: NSW OnlineDA × ESA Sentinel-2 L2A Siamese DINOv2-Base</span><span><a href="/housing/#ghost">Inspect all 327 sites &rarr;</a></span></div></figure>`;
+  }
+
+  if (kind === 'chart' && id === 'ghost-housing-councils') {
+    const rows = [
+      { n: 'Blacktown (46 sites · 5,762 dw)', b: 1506, g: 3842 },
+      { n: 'City of Sydney (27 sites · 3,594 dw)', b: 202, g: 2855 },
+      { n: 'Wollongong (17 sites · 1,334 dw)', b: 18, g: 1294 },
+      { n: 'Canterbury-Bankstown (16 · 1,247 dw)', b: 141, g: 826 },
+      { n: 'Cumberland (14 sites · 1,182 dw)', b: 210, g: 864 },
+      { n: 'Parramatta (12 sites · 1,115 dw)', b: 175, g: 812 },
+    ];
+    const W = 760, H = 240, l = 250, r = 90, t = 22, rh = 34;
+    const pw = W - l - r;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Top NSW councils by audited approved dwellings in satellite ghost housing audit">`;
+    rows.forEach((row, i) => {
+      const y = t + i * rh;
+      const wb = (row.b / 6000) * pw, wg = (row.g / 6000) * pw;
+      svg += `<text x="${l - 10}" y="${y + 15}" text-anchor="end" font-family="var(--font-ui)" font-size="10.2" font-weight="600" fill="var(--ink)">${row.n}</text>`;
+      svg += `<rect x="${l}" y="${y + 3}" width="${Math.max(2, wb).toFixed(1)}" height="18" fill="#1F6B4E"/>`;
+      svg += `<rect x="${(l + wb).toFixed(1)}" y="${y + 3}" width="${Math.max(2, wg).toFixed(1)}" height="18" fill="#586B85" opacity="0.78"/>`;
+      svg += `<text x="${(l + wb + wg + 7).toFixed(1)}" y="${y + 15}" font-family="var(--font-meta)" font-size="9.6" font-weight="700" fill="var(--ink)">${row.g.toLocaleString('en-AU')} ≤P80</text>`;
+    });
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">Top 6 NSW Councils by Audited Multi-Dwelling Approvals (Green = &gt;P95 Active · Slate = ≤P80)</h3><p class="figure-sub">Greenfield growth council Blacktown records the highest confirmed macro-construction share (26.1% of dwellings).</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Source: Open Record Sentinel-2 Ghost Housing Audit</span><span><a href="/housing/#ghost">Open Council Table &rarr;</a></span></div></figure>`;
+  }
+
+  if (kind === 'chart' && id === 'hansard-qt-airtime') {
+    const rows = [
+      { n: 'Partisan Politics & Procedural', p: 33.1, col: '#132A4A' },
+      { n: 'Tax, Superannuation & Budget', p: 28.9, col: '#586B85' },
+      { n: 'Agriculture, Mining & Resources', p: 8.0, col: '#B88428' },
+      { n: 'Housing & Construction', p: 5.4, col: '#586B85' },
+      { n: 'Banking, Finance & Insurance', p: 4.3, col: '#586B85' },
+      { n: 'Air Pollution, Bushfire & Environment', p: 3.2, col: '#C85A32' },
+      { n: 'Hospitals, Medicare & Mental Health', p: 1.9, col: '#C85A32' },
+      { n: 'Road Safety & Transport (1,306 deaths)', p: 0.9, col: '#96281B' },
+      { n: 'Gambling & Pokies (A$31.5B/yr losses)', p: 0.6, col: '#96281B' },
+      { n: 'Foreign Aid & Global Health', p: 0.4, col: '#96281B' },
+    ];
+    const W = 760, H = 330, l = 278, r = 72, t = 18, rh = 30;
+    const pw = W - l - r;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="2026 Federal Question Time airtime share across 3,838 speeches">`;
+    rows.forEach((row, i) => {
+      const y = t + i * rh;
+      const w = Math.max(3, (row.p / 36) * pw);
+      svg += `<text x="${l - 10}" y="${y + 14}" text-anchor="end" font-family="var(--font-ui)" font-size="10.2" font-weight="${i === 0 || i >= 7 ? '700' : '500'}" fill="var(--ink)">${row.n}</text>`;
+      svg += `<rect x="${l}" y="${y + 2}" width="${w.toFixed(1)}" height="17" fill="${row.col}" opacity="0.92"/>`;
+      svg += `<text x="${(l + w + 7).toFixed(1)}" y="${y + 14}" font-family="var(--font-meta)" font-size="10" font-weight="700" fill="${row.col}">${row.p.toFixed(1)}%</text>`;
+    });
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">What Federal Parliament Spends Question Time Talking About (3,838 Speeches, 2026)</h3><p class="figure-sub">Crimson bars highlight high-QLAR preventable harms &amp; foreign aid receiving under 1% of Question Time each.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Source: OpenAustralia Federal Hansard XML (Jun–Nov 2026) × GPU bge-small embeddings</span><span><a href="/spend/#hansard">Explore Hansard table &rarr;</a></span></div></figure>`;
+  }
+
+  if (kind === 'chart' && id === 'hansard-donor-stance') {
+    const rows = [
+      { n: 'Fossil Fuels & Mining (A$12.0M*)', ind: 26.7, ref: 66.7 },
+      { n: 'Banking, Finance & Insur. (A$27.4M)', ind: 10.0, ref: 76.7 },
+      { n: 'Big-4 Consulting & Lobbying (A$4.0M)', ind: 6.7, ref: 90.0 },
+      { n: 'Supermarkets & Retail (A$1.3M)', ind: 6.7, ref: 90.0 },
+      { n: 'Property & Developers (A$6.0M*)', ind: 3.3, ref: 70.0 },
+      { n: 'Gambling, Pokies & Alcohol (A$1.4M)', ind: 0.0, ref: 86.7 },
+    ];
+    const W = 760, H = 255, l = 268, r = 75, t = 28, rh = 34;
+    const pw = W - l - r;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Local LLM Parliamentary stance by AEC donor sector">`;
+    svg += `<text x="${l}" y="15" font-family="var(--font-meta)" font-size="9.5" font-weight="700" fill="#96281B">■ Pro-Industry / Deregulation %</text><text x="${l + 215}" y="15" font-family="var(--font-meta)" font-size="9.5" font-weight="700" fill="#1F6B4E">■ Pro-Reform / Regulation %</text>`;
+    rows.forEach((row, i) => {
+      const y = t + i * rh;
+      const wi = (row.ind / 100) * pw, wr = (row.ref / 100) * pw;
+      svg += `<text x="${l - 10}" y="${y + 16}" text-anchor="end" font-family="var(--font-ui)" font-size="10.2" font-weight="600" fill="var(--ink)">${row.n}</text>`;
+      svg += `<rect x="${l}" y="${y + 2}" width="${Math.max(2, wi).toFixed(1)}" height="11" fill="#96281B"/>`;
+      svg += `<text x="${(l + wi + 6).toFixed(1)}" y="${y + 11}" font-family="var(--font-meta)" font-size="9.3" font-weight="700" fill="#96281B">${row.ind.toFixed(1)}%</text>`;
+      svg += `<rect x="${l}" y="${y + 15}" width="${Math.max(2, wr).toFixed(1)}" height="9" fill="#1F6B4E" opacity="0.88"/>`;
+      svg += `<text x="${(l + wr + 6).toFixed(1)}" y="${y + 23}" font-family="var(--font-meta)" font-size="9.1" fill="#1F6B4E">${row.ref.toFixed(1)}%</text>`;
+    });
+    svg += `<text x="12" y="${H - 8}" font-family="var(--font-meta)" font-size="9.2" fill="var(--ink-muted)">*Sector AEC receipts include industry unions (Mining &amp; Energy Union A$4.0M; CFMEU A$2.3M) alongside corporate donors.</text></svg>`;
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">Local LLM Parliamentary Stance Audit Across 6 AEC Donor Sectors (180 Speeches)</h3><p class="figure-sub">Fossil fuels get openly Pro-Industry floor advocacy (26.7%), whereas gambling gets 0% floor praise yet almost zero Question Time (0.6%).</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Source: Local Qwen2.5-7B-Instruct ($0 API cost) × AEC Transparency Register</span><span><a href="/spend/#hansard">Inspect audited speeches &rarr;</a></span></div></figure>`;
+  }
+
+  if (kind === 'chart' && id === 'anao-verdicts-failures') {
+    const rows = [
+      { n: 'Partly Effective (32 / 50 audits)', v: 64, col: '#C85A32' },
+      { n: 'Largely Effective (17 / 50 audits)', v: 34, col: '#132A4A' },
+      { n: 'Ineffective — Home Affairs SETS (1 / 50)', v: 2, col: '#96281B' },
+      { n: 'Clean Unqualified "Effective" (0 / 50)', v: 0, col: '#1F6B4E' },
+    ];
+    const W = 760, H = 200, l = 282, r = 80, t = 22, rh = 38;
+    const pw = W - l - r;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="ANAO performance audit verdicts across 50 consecutive federal audits 2025-2026">`;
+    rows.forEach((row, i) => {
+      const y = t + i * rh;
+      const w = Math.max(row.v > 0 ? 6 : 2, (row.v / 70) * pw);
+      svg += `<text x="${l - 10}" y="${y + 15}" text-anchor="end" font-family="var(--font-ui)" font-size="10.4" font-weight="600" fill="var(--ink)">${row.n}</text>`;
+      svg += `<rect x="${l}" y="${y + 3}" width="${w.toFixed(1)}" height="20" fill="${row.col}" opacity="0.92"/>`;
+      svg += `<text x="${(l + w + 8).toFixed(1)}" y="${y + 16}" font-family="var(--font-meta)" font-size="10.4" font-weight="700" fill="${row.col}">${row.v}%</text>`;
+    });
+    svg += `<text x="12" y="${H - 8}" font-family="var(--font-meta)" font-size="9.3" fill="var(--ink-muted)">Top failure mode: Governance &amp; Oversight (27/50 = 54%), Procurement (7), Service Delivery &amp; Delays (5). 151 total recs.</text></svg>`;
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">50 Consecutive Federal ANAO Performance Audit Verdicts (Jun 2025 – Dec 2026)</h3><p class="figure-sub">Zero unqualified clean passes across 50 high-risk federal audits — with Governance &amp; Oversight driving 54% of failures.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Source: Live anao.gov.au audit conclusions parsed by Qwen2.5-14B-Instruct ($0 API cost)</span><span><a href="/spend/#anao-foi">Search all 50 ANAO audits &rarr;</a></span></div></figure>`;
+  }
+
+  if (kind === 'chart' && id === 'givewell-risks-evidence') {
+    const rows = [
+      { n: 'Weak Evidence / Uncertain Effect Size (133)', v: 57.8, col: '#96281B' },
+      { n: 'Implementation / Govt Capacity (39)', v: 17.0, col: '#C85A32' },
+      { n: 'Counterfactual / Fungibility (21)', v: 9.1, col: '#B88428' },
+      { n: 'Other / Context Risks (29)', v: 12.6, col: '#586B85' },
+      { n: 'Low Uptake / Demand (8)', v: 3.5, col: '#132A4A' },
+    ];
+    const W = 760, H = 225, l = 292, r = 80, t = 20, rh = 36;
+    const pw = W - l - r;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Primary risks cited across 230 GiveWell grant pages totalling US$1.66B">`;
+    rows.forEach((row, i) => {
+      const y = t + i * rh;
+      const w = (row.v / 65) * pw;
+      svg += `<text x="${l - 10}" y="${y + 15}" text-anchor="end" font-family="var(--font-ui)" font-size="10.2" font-weight="${i === 0 ? '700' : '500'}" fill="var(--ink)">${row.n}</text>`;
+      svg += `<rect x="${l}" y="${y + 3}" width="${w.toFixed(1)}" height="19" fill="${row.col}" opacity="0.92"/>`;
+      svg += `<text x="${(l + w + 8).toFixed(1)}" y="${y + 15}" font-family="var(--font-meta)" font-size="10.2" font-weight="700" fill="${row.col}">${row.v.toFixed(1)}%</text>`;
+    });
+    svg += `<text x="12" y="${H - 8}" font-family="var(--font-meta)" font-size="9.3" fill="var(--ink-muted)">Evidence tier mix across 230 grants (US$1.66B): 17.4% High (RCT), 47.4% Medium (Quasi-exp), 32.2% Low/Exploratory.</text></svg>`;
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">Primary Risk Flagged Across 230 GiveWell Grants (US$1.66B · Qwen2.5-14B Audit)</h3><p class="figure-sub">Unlike Commonwealth programs audited by ANAO, GiveWell explicitly documents its #1 uncertainty upfront on every grant.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Source: 230 GiveWell grant pages parsed at 100% valid JSON ($0 API cost)</span><span><a href="/spend/#anao-foi">Inspect GiveWell breakdown &rarr;</a></span></div></figure>`;
   }
 
   return '';

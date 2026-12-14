@@ -1,6 +1,14 @@
 # Open Record & `impactverse` — Pete's Launch-Day Action Packet
 
-Everything technical is built, verified, and live on **https://openrecord.pages.dev/** (**28 Dispatches · 40 production pages · 22 automated R2 feeds · 18 `1200×675` OG social cards · custom `OR.` favicon · 0 console errors**).
+Everything technical is built, verified, and live on **https://openrecord.pages.dev/** (**34 Dispatches · 46 production pages · 28 automated R2 feeds · 24 `1200×675` OG social cards · custom `OR.` favicon · 0 console errors**).
+
+> **New Wave 6–7 Flagship GPU Dispatches (Dispatches 29–34 — Live R2 Feeds & Explorers):**
+> - **Dispatch 29 (`/environment/#heat`):** *+3.3°C Hotter, 26pp Less Shade: Satellite Audit of Australia’s Urban Heat Divide* (50 Landsat 8/9 scenes × 1,128 SA2s · 134 Double-Jeopardy EDs)
+> - **Dispatch 30 (`/environment/#bushfire`):** *Bushfire Smoke vs Industrial Coal: 11 Years of NASA Satellites Show Chronic Pollution Kills 11.8× More Australians* (920/yr coal/smelters vs 78/yr smoke · 2.62M WUI insurance cliff)
+> - **Dispatch 31 (`/environment/#methane`):** *58 Super-Emitters From Space: Australian Coal Mines & LNG Emit 36.9 Mt CO₂e/yr of Satellite-Tracked Methane* (4,798 Carbon Mapper plumes · 11.5×–29× QLARs/$1k vs home batteries)
+> - **Dispatch 32 (`/housing/#ghost`):** *Ghost Housing Approvals From Space: Auditing 25,901 Approved NSW Dwellings With 10m Sentinel-2 Vision*
+> - **Dispatch 33 (`/spend/#hansard`):** *33% Partisan Sparring, 0.4% Foreign Aid: Auditing 11,048 Federal Hansard Speeches Against AEC Donors & QLAR Impact*
+> - **Dispatch 34 (`/spend/#anao-foi`):** *0 Out of 50 Clean Passes: Auditing Federal ANAO Audits, 12,320 FOI Requests & US$1.66B in Global Aid Grants With Open-Weights AI*
 
 This packet holds every human action ready for you to review, tweak in your own voice, and fire when ready.
 

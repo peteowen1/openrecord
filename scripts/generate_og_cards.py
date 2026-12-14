@@ -393,6 +393,103 @@ def generate_all():
         highlight_strip="Compare all 50 default super funds live on 10-year net returns, APRA Performance Test margins, fees & 30-year compounding.",
     )
 
+    # Dispatches 29-34 (Wave 6 & 7 Satellite + Local LLM GPU Audits)
+    make_desk_card(
+        filename="og-dispatch-29.jpg",
+        kicker="Dispatch 29 · Satellite Thermal Audit",
+        kicker_col=CRIMSON,
+        title_lines=["+3.3°C Hotter, 26pp Less Shade:", "Australia’s Urban Heat Divide From Space"],
+        subtitle="50 NASA Landsat 8/9 summer scenes × 1,128 ABS suburbs (16.34M Australians) × AIHW Hospital EDs",
+        stats=[
+            ("SEIFA D1 vs D10 Heat Gap", "+3.3°C", "D1 41.9°C vs D10 38.7°C (coastal-ctrl)", CRIMSON),
+            ("Tree Canopy Divide", "−26.4 pp", "52.6% canopy in D1 vs 79.0% in D10", ORANGE),
+            ("Double-Jeopardy Suburbs", "134 SA2s", "2.17M ppl: hot + D1–4 + ED ≤4h ≤55%", NAVY),
+        ],
+        footer_src="Sources: NASA Landsat 8/9 30m Thermal · ABS SEIFA 2021 · AIHW MyHospitals · GPU Spatial ConvNet (R²=0.782)",
+        url_slug="environment/#heat",
+        highlight_strip="Search all 1,128 suburbs live across Sydney, Melbourne, Brisbane, Adelaide & Perth with +15pp tree-cooling counterfactuals.",
+    )
+
+    make_desk_card(
+        filename="og-dispatch-30.jpg",
+        kicker="Dispatch 30 · 11-Year NASA MODIS Audit",
+        kicker_col=CRIMSON,
+        title_lines=["Bushfire Smoke vs Industrial Coal:", "Chronic Pollution Kills 11.8× More Australians"],
+        subtitle="1,216 NASA MODIS burned-area scenes (2015–2025) + GPU smoke-plume transport vs NPI coal & smelters",
+        stats=[
+            ("Industrial Coal / Smelters", "920 / yr", "Steady EVERY year (19× normal fire yr)", CRIMSON),
+            ("Bushfire Smoke (11-Yr Avg)", "78 / yr", "49/yr normal yr · 417 Black Summer", ORANGE),
+            ("WUI Insurance Cliff", "2.62M ppl", "298 high-risk suburbs (44% SEIFA D1–3)", NAVY),
+        ],
+        footer_src="Sources: NASA MODIS MCD64A1 (2015–2025) · Borchers Arriagada (MJA 2020) · DCCEEW NPI 2024/25",
+        url_slug="environment/#bushfire",
+        highlight_strip="Inspect Top 50 WUI insurance-cliff suburbs, Top 50 smoke-mortality SA2s & state-by-state industrial vs bushfire toll.",
+    )
+
+    make_desk_card(
+        filename="og-dispatch-31.jpg",
+        kicker="Dispatch 31 · Satellite Methane Audit",
+        kicker_col=FOREST,
+        title_lines=["58 Super-Emitters From Space:", "36.9 Mt CO₂e/yr of Australian CH₄ (GWP20)"],
+        subtitle="4,798 Carbon Mapper pure CH₄ plumes (295 Australia) · Methane leak repair vs home battery rebates",
+        stats=[
+            ("Australia 58 CH₄ Clusters", "36.9 Mt/yr", "GWP20 (12.76 Mt GWP100 · 75% coal)", CRIMSON),
+            ("Top Single AU Plume", "11,336 kg/h", "Hunter Valley · Appin 979 kt/yr #1", ORANGE),
+            ("QLARs/$1k vs Batteries", "11.5×–29×", "O&G 1.17 · Coal 0.46 vs Batteries 0.04", FOREST),
+        ],
+        footer_src="Sources: Carbon Mapper Open Data Portal (2026) · IEA Global Methane Tracker 2024 · Bressler 2021",
+        url_slug="environment/#methane",
+        highlight_strip="Explore all 58 Australian & Top 50 Global satellite methane super-emitter clusters + GiveWell QLAR/$1,000 benchmarks.",
+    )
+
+    make_desk_card(
+        filename="og-dispatch-32.jpg",
+        kicker="Dispatch 32 · Satellite Housing Audit",
+        kicker_col=ORANGE,
+        title_lines=["Ghost Housing Approvals From Space:", "Auditing 25,901 Approved NSW Dwellings"],
+        subtitle="Matched April 2021 vs April 2026 10m Sentinel-2 Siamese DINOv2-Base across 327 ≥10-dwelling DAs",
+        stats=[
+            ("Approved Dwellings", "25,901", "327 sites (A$3.77B) · 137 controls", NAVY),
+            ("Confirmed Active (>P95)", "14.9%", "3,847 dw (51.8% for 2023 cohort)", FOREST),
+            ("No Macro-Change (≤P80)", "68.3%", "17,700 dw upper bound (incl. infill)", CRIMSON),
+        ],
+        footer_src="Sources: NSW OnlineDA Historical API (2021–2023) · ESA Sentinel-2 L2A 10m · Siamese DINOv2-Base",
+        url_slug="housing/#ghost",
+        highlight_strip="Compare NSW council completion signals live (Blacktown, Sydney, Wollongong, Parramatta) with 10m infill caveats.",
+    )
+
+    make_desk_card(
+        filename="og-dispatch-33.jpg",
+        kicker="Dispatch 33 · Parliament & Donors Audit",
+        kicker_col=NAVY,
+        title_lines=["33% Partisan Sparring, 0.4% Foreign Aid:", "Auditing 11,048 Federal Hansard Speeches"],
+        subtitle="GPU embeddings on 3,838 Question Time speeches + local Qwen2.5-7B stance audit × 15,554 AEC receipts",
+        stats=[
+            ("Partisan / Procedural QT", "33.1%", "1,270 speeches (82× Foreign Aid!)", CRIMSON),
+            ("Neglected High-QLAR QT", "0.4%–0.9%", "0.4% Aid · 0.6% Gambling · 0.9% Roads", ORANGE),
+            ("Fossil Fuel Pro-Industry", "26.7%", "Highest advocacy · lowest harm (16.7%)", NAVY),
+        ],
+        footer_src="Sources: Federal Hansard XML (Jun–Nov 2026, 227 MPs) · AEC Transparency Register · Local Qwen2.5-7B ($0 API)",
+        url_slug="spend/#hansard",
+        highlight_strip="Explore 2026 Question Time airtime, AEC donor sectors (with explicit union vs corporate split) & LLM-audited speeches.",
+    )
+
+    make_desk_card(
+        filename="og-dispatch-34.jpg",
+        kicker="Dispatch 34 · Open-Weights AI Audit",
+        kicker_col=NAVY,
+        title_lines=["0 Out of 50 Clean ANAO Passes:", "Federal Audits, 12,320 FOIs & US$1.66B Aid"],
+        subtitle="Local Qwen2.5-14B-Instruct ($0 API cost, 100% valid JSON) across ANAO, FOI logs & 230 GiveWell grants",
+        stats=[
+            ("Clean 'Effective' ANAO", "0 / 50", "32 Partly · 17 Largely · 1 Ineffective", CRIMSON),
+            ("Governance Failure Mode", "54% (27/50)", "151 formal ANAO recs across 50 reports", ORANGE),
+            ("GiveWell Weak Evidence", "57.8%", "133/230 grants flag uncertain effect", NAVY),
+        ],
+        footer_src="Sources: Live anao.gov.au (50 audits) · Federal FOI Logs (12,320) · GiveWell (230 grants, US$1.66B)",
+        url_slug="spend/#anao-foi",
+        highlight_strip="Search all 50 ANAO performance audits (direct anao.gov.au links), 12,320 FOI semantic themes & GiveWell risk breakdown.",
+    )
+
     # 14-17. Convert our 4 verified flagship share cards into lightweight OG JPEGs with live domain
     import generate_share_cards as gsc
     old_out = gsc.OUT_DIR
