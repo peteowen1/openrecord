@@ -1389,3 +1389,250 @@ async function loadNger() {
 
 boot();
 loadNger();
+
+// --- Tab 6: Urban Heat & Tree Canopy Divide (50 Landsat 8/9 Scenes x 1,128 SA2s) ---
+let uhData = null;
+const uhState = { city: 'ALL', djOnly: false, search: '', sortKey: 'summer_lst_c', sortDir: 'desc' };
+
+function renderUrbanHeat() {
+  const tbody = document.getElementById('uh-tbody');
+  if (!tbody || !uhData) return;
+  let rows = uhState.djOnly ? (uhData.double_jeopardy_top40 || []) : (uhData.suburbs || []);
+  if (uhState.city !== 'ALL') rows = rows.filter((r) => r.city_id === uhState.city);
+  const q = uhState.search.trim().toLowerCase();
+  if (q) rows = rows.filter((r) => `${r.sa2_name || ''} ${r.city || ''} ${r.nearest_hospital || ''}`.toLowerCase().includes(q));
+  const sorted = sortBy(rows, uhState.sortKey, uhState.sortDir);
+  const capped = sorted.slice(0, 200);
+  setText('uh-count', `Showing ${fmtInt(capped.length)} of ${fmtInt(sorted.length)} matched suburbs (${fmtInt((uhData.suburbs || []).length)} total)`);
+  tbody.innerHTML = capped
+    .map((r) => {
+      const dec = r.irsd_decile != null ? `D${r.irsd_decile}` : '—';
+      const edStr = r.nearest_hosp_ed_4h_pct != null ? `${fmtPct(r.nearest_hosp_ed_4h_pct, 0)}` : '—';
+      const edStyle = r.nearest_hosp_ed_4h_pct != null && r.nearest_hosp_ed_4h_pct <= 55 ? 'color:var(--bad);font-weight:700' : '';
+      return `<tr>
+        <td>
+          <span class="cell-primary">${esc(r.sa2_name)}</span>
+          <span class="cell-sub">${esc(r.city)} (${esc(r.state)}) · Pop ${fmtInt(r.pop_2024)}${r.nearest_hospital ? ` · ${esc(r.nearest_hospital)}` : ''}</span>
+        </td>
+        <td class="num cell-mono"><strong style="${r.summer_lst_c >= 43 ? 'color:var(--bad)' : ''}">${fmtDec(r.summer_lst_c, 1)}°C</strong></td>
+        <td class="num cell-mono">+${fmtDec(r.uhi_excess_c, 1)}°C</td>
+        <td class="num cell-mono" style="${r.canopy_pct < 35 ? 'color:var(--bad);font-weight:700' : ''}">${fmtPct(r.canopy_pct, 1)}</td>
+        <td class="num cell-mono" style="${r.irsd_decile != null && r.irsd_decile <= 3 ? 'color:var(--bad);font-weight:700' : ''}">${dec}</td>
+        <td class="num cell-mono" style="color:var(--good);font-weight:600">−${fmtDec(r.gpu_canopy_boost_drop_c, 2)}°C</td>
+        <td class="num cell-mono" style="${edStyle}">${edStr}</td>
+      </tr>`;
+    })
+    .join('');
+}
+
+async function loadUrbanHeat() {
+  try {
+    uhData = await fetchJson('ausenv/urban_heat_equity_2026.json');
+    const s = uhData.summary || {};
+    setText('kpi-uh-gap', `+${fmtDec((s.d1_mean_uhi_c || 8.32) - (s.d10_mean_uhi_c || 5.0), 1)}°C`);
+    setText('kpi-uh-gap-sub', `D1 ${fmtDec(s.d1_mean_lst_c, 1)}°C vs D10 ${fmtDec(s.d10_mean_lst_c, 1)}°C (${fmtInt(s.suburbs_covered)} SA2s)`);
+    setText('kpi-uh-can', `−${fmtDec((s.d10_canopy_pct || 79) - (s.d1_canopy_pct || 52.6), 1)}pp`);
+    setText('kpi-uh-can-sub', `D1 ${fmtPct(s.d1_canopy_pct, 1)} vs D10 ${fmtPct(s.d10_canopy_pct, 1)} vegetation`);
+    setText('kpi-uh-dj', `${fmtInt(s.double_jeopardy_suburbs)} SA2s`);
+    setText('kpi-uh-dj-sub', `${(s.double_jeopardy_pop / 1e6).toFixed(2)}M people in hot + D1–4 + strained ED`);
+    setText('kpi-uh-save', `${fmtDec(s.total_est_avoidable_deaths_yr, 0)} / yr`);
+    setText('kpi-uh-save-sub', `Out of ${fmtDec(s.total_est_uhi_deaths_yr, 0)} est. UHI heat deaths/yr`);
+
+    document.querySelectorAll('[data-uh-city]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        uhState.city = btn.dataset.uhCity;
+        document.querySelectorAll('[data-uh-city]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        renderUrbanHeat();
+      });
+    });
+    const djBtn = document.getElementById('uh-dj-toggle');
+    if (djBtn) {
+      djBtn.addEventListener('click', () => {
+        uhState.djOnly = !uhState.djOnly;
+        djBtn.setAttribute('aria-pressed', String(uhState.djOnly));
+        renderUrbanHeat();
+      });
+    }
+    document.getElementById('uh-search')?.addEventListener('input', (e) => {
+      uhState.search = e.target.value;
+      renderUrbanHeat();
+    });
+    const tbl = document.getElementById('uh-table');
+    if (tbl) bindSortHeaders(tbl, uhState, () => renderUrbanHeat());
+    renderUrbanHeat();
+  } catch (err) {
+    const tbody = document.getElementById('uh-tbody');
+    if (tbody) tbody.innerHTML = `<tr><td colspan="7">Failed to load Urban Heat feed: ${esc(err.message)}</td></tr>`;
+  }
+}
+
+// --- Tab 7: 11-Year Bushfire Smoke & WUI Insurance Cliff ---
+let bfData = null;
+const bfState = { view: 'wui', search: '' };
+
+function renderBushfire() {
+  const thead = document.getElementById('bf-thead');
+  const tbody = document.getElementById('bf-tbody');
+  if (!thead || !tbody || !bfData) return;
+  const q = bfState.search.trim().toLowerCase();
+
+  if (bfState.view === 'states') {
+    const rows = (bfData.by_state || []).filter((r) => !q || String(r.state || '').toLowerCase().includes(q));
+    setText('bf-count', `Showing ${fmtInt(rows.length)} Australian states & territories`);
+    thead.innerHTML = `<tr>
+      <th data-tip="Australian state or territory.">State / Territory</th>
+      <th class="num" data-tip="ABS 2024 SA2 population covered.">2024 Pop</th>
+      <th class="num" data-tip="11-year (2015–2025) annualized bushfire smoke premature deaths calibrated to MJA 2020 Black Summer anchor.">Bushfire Smoke / Yr</th>
+      <th class="num" data-tip="Annual premature deaths caused every single year by industrial NPI coal & smelter PM2.5.">Industrial NPI / Yr</th>
+      <th class="num" data-tip="Ratio of steady annual industrial pollution deaths to 11-year average bushfire smoke deaths.">Industrial ÷ Smoke</th>
+      <th class="num" data-tip="Residents living in high-risk WUI bushfire insurance-cliff suburbs (score ≥ 40).">High-Risk WUI Pop</th>
+    </tr>`;
+    tbody.innerHTML = rows.map((r) => {
+      const ratio = r.est_annual_smoke_deaths > 0 ? `${(r.est_npi_industrial_deaths / r.est_annual_smoke_deaths).toFixed(1)}×` : '—';
+      return `<tr>
+        <td><span class="cell-primary">${esc(r.state)}</span><span class="cell-sub">${fmtInt(r.suburbs)} SA2 suburbs · mean WUI ${fmtDec(r.mean_wui_score, 1)}</span></td>
+        <td class="num cell-mono">${fmtInt(r.pop_2024)}</td>
+        <td class="num cell-mono">${fmtDec(r.est_annual_smoke_deaths, 1)}</td>
+        <td class="num cell-mono"><strong style="color:var(--bad)">${fmtDec(r.est_npi_industrial_deaths, 1)}</strong></td>
+        <td class="num cell-mono"><strong>${ratio}</strong></td>
+        <td class="num cell-mono">${fmtInt(r.high_risk_wui_pop)}</td>
+      </tr>`;
+    }).join('');
+    return;
+  }
+
+  const raw = bfState.view === 'smoke' ? (bfData.top_50_smoke_mortality_suburbs || []) : (bfData.top_50_wui_insurance_cliff || []);
+  const rows = raw.filter((r) => !q || `${r.sa2_name || ''} ${r.state || ''}`.toLowerCase().includes(q));
+  setText('bf-count', `Showing ${fmtInt(rows.length)} suburbs (${bfState.view === 'smoke' ? 'Top 50 Smoke Mortality' : 'Top 50 WUI Insurance Cliff'})`);
+  thead.innerHTML = `<tr>
+    <th data-tip="ABS SA2 suburb name, state, and 2024 population.">Suburb &amp; State</th>
+    <th class="num" data-tip="Composite 0–100 Wildland-Urban Interface bushfire & insurance-cliff score (15km 11-yr burn recurrence + Black Summer + smoke).">WUI Cliff Score</th>
+    <th class="num" data-tip="ABS SEIFA IRSD decile (D1 = most disadvantaged, D10 = most advantaged).">SEIFA</th>
+    <th class="num" data-tip="11-year average annual bushfire smoke PM2.5 exposure (µg/m³).">Avg Smoke PM2.5</th>
+    <th class="num" data-tip="Peak 2019–20 Black Summer smoke PM2.5 exposure (µg/m³).">Black Summer PM2.5</th>
+    <th class="num" data-tip="Estimated annualized bushfire smoke premature deaths per year in this SA2.">Est. Smoke Deaths/Yr</th>
+  </tr>`;
+  tbody.innerHTML = rows.map((r) => {
+    const dec = r.irsd_decile != null ? `D${Math.round(r.irsd_decile)}` : '—';
+    return `<tr>
+      <td><span class="cell-primary">${esc(r.sa2_name)}</span><span class="cell-sub">${esc(r.state)} · Pop ${fmtInt(r.pop_2024)} · 15km burn freq ${fmtDec(r.wui_burn_freq_11yr, 2)}</span></td>
+      <td class="num cell-mono"><strong style="${r.wui_insurance_cliff_score >= 70 ? 'color:var(--bad)' : ''}">${fmtDec(r.wui_insurance_cliff_score, 1)} / 100</strong></td>
+      <td class="num cell-mono" style="${r.irsd_decile != null && r.irsd_decile <= 3 ? 'color:var(--bad);font-weight:700' : ''}">${dec}</td>
+      <td class="num cell-mono">${fmtDec(r.mean_annual_smoke_pm25, 2)} µg/m³</td>
+      <td class="num cell-mono">${fmtDec(r.black_summer_smoke_pm25, 2)} µg/m³</td>
+      <td class="num cell-mono"><strong>${fmtDec(r.est_annual_smoke_deaths, 2)}/yr</strong></td>
+    </tr>`;
+  }).join('');
+}
+
+async function loadBushfire() {
+  try {
+    bfData = await fetchJson('ausenv/bushfire_smoke_risk_2026.json');
+    const s = bfData.summary || {};
+    setText('kpi-bf-avg', `${fmtDec(s.annualized_smoke_deaths_11yr_avg, 1)} / yr`);
+    setText('kpi-bf-avg-sub', `Normal yr: ${fmtDec(s.normal_year_smoke_deaths_excl_bs, 1)}/yr · Black Summer: 417`);
+    setText('kpi-bf-npi', `${fmtDec(s.npi_industrial_deaths_yr, 0)} / yr`);
+    setText('kpi-bf-npi-sub', `${fmtDec(s.industrial_to_11yr_avg_smoke_ratio || 11.8, 1)}× 11-yr avg (${fmtDec(s.industrial_to_normal_smoke_ratio || 19.0, 1)}× normal yr)`);
+    setText('kpi-bf-wui', `${(s.high_risk_wui_pop / 1e6).toFixed(2)}M ppl`);
+    setText('kpi-bf-wui-sub', `${fmtInt(s.high_risk_wui_suburbs)} suburbs with WUI score ≥40`);
+    setText('kpi-bf-d13', `${(s.high_risk_disadvantaged_d13_pop / 1e6).toFixed(2)}M ppl`);
+    setText('kpi-bf-d13-sub', `44% of fire cliff sits in SEIFA D1–3 (ρ=${s.rho_seifa_wui_risk})`);
+
+    document.querySelectorAll('[data-bf-view]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        bfState.view = btn.dataset.bfView;
+        document.querySelectorAll('[data-bf-view]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        renderBushfire();
+      });
+    });
+    document.getElementById('bf-search')?.addEventListener('input', (e) => {
+      bfState.search = e.target.value;
+      renderBushfire();
+    });
+    renderBushfire();
+  } catch (err) {
+    const tbody = document.getElementById('bf-tbody');
+    if (tbody) tbody.innerHTML = `<tr><td colspan="6">Failed to load Bushfire Smoke feed: ${esc(err.message)}</td></tr>`;
+  }
+}
+
+// --- Tab 8: Satellite Methane Super-Emitters (4,798 Plumes / 58 AU Clusters) ---
+let ch4Data = null;
+const ch4State = { view: 'au', search: '' };
+
+function renderMethane() {
+  const thead = document.getElementById('ch4-thead');
+  const tbody = document.getElementById('ch4-tbody');
+  if (!thead || !tbody || !ch4Data) return;
+  const q = ch4State.search.trim().toLowerCase();
+
+  if (ch4State.view === 'cea') {
+    const rows = (ch4Data.cea_benchmark_qlars_per_1k_usd || []).filter((r) => !q || `${r.intervention} ${r.category}`.toLowerCase().includes(q));
+    setText('ch4-count', `Showing ${fmtInt(rows.length)} climate & global health QLAR/$1,000 benchmarks`);
+    thead.innerHTML = `<tr>
+      <th data-tip="Intervention and IEA / GiveWell marginal cost benchmark.">Intervention</th>
+      <th data-tip="Intervention domain category.">Category</th>
+      <th class="num" data-tip="Estimated Quality-Adjusted Life-Years above Replacement created per US$1,000 spent (climate mortality + ozone health co-benefits vs GiveWell).">QLARs / US$1,000</th>
+    </tr>`;
+    tbody.innerHTML = rows.map((r) => `<tr>
+      <td><span class="cell-primary">${esc(r.intervention)}</span></td>
+      <td>${esc(r.category)}</td>
+      <td class="num cell-mono"><strong style="${r.qlars_per_1k_usd >= 1 ? 'color:var(--good)' : ''}">${fmtDec(r.qlars_per_1k_usd, 2)}</strong></td>
+    </tr>`).join('');
+    return;
+  }
+
+  const raw = ch4State.view === 'global' ? (ch4Data.top_50_global_facilities || []) : (ch4Data.top_30_australia_facilities || []);
+  const rows = raw.filter((r) => !q || `${r.region_label || ''} ${r.sector || ''}`.toLowerCase().includes(q));
+  setText('ch4-count', `Showing ${fmtInt(rows.length)} ${ch4State.view === 'global' ? 'Global Top-50' : 'Australian Top-30'} satellite CH₄ clusters`);
+  thead.innerHTML = `<tr>
+    <th data-tip="Clustered facility basin (3.5 km GPU haversine cluster) and lat/lon coordinates.">Basin / Cluster &amp; Coordinates</th>
+    <th data-tip="IPCC emissions sector code and abatement pathway.">Sector</th>
+    <th class="num" data-tip="Number of independent Carbon Mapper satellite overpass plumes detected at this cluster.">Plumes</th>
+    <th class="num" data-tip="Maximum observed instantaneous methane emission rate (kg CH₄/hr).">Max kg/hr</th>
+    <th class="num" data-tip="Conservative annualised emissions in kilotonnes CO₂e/yr at 100-year GWP (28× CO₂).">kt CO₂e/yr (GWP100)</th>
+    <th class="num" data-tip="Near-term 20-year warming equivalent in kilotonnes CO₂e/yr (GWP20 = 81× CO₂).">kt CO₂e/yr (GWP20)</th>
+  </tr>`;
+  tbody.innerHTML = rows.map((r) => `<tr>
+    <td><span class="cell-primary">${esc(r.region_label)}</span><span class="cell-sub">${fmtDec(r.lat, 3)}, ${fmtDec(r.lon, 3)} · IEA cost ~US$${r.iea_abatement_usd_per_tco2e}/t</span></td>
+    <td>${esc(r.sector)}</td>
+    <td class="num cell-mono">${fmtInt(r.n_overpass_plumes)}</td>
+    <td class="num cell-mono">${fmtInt(r.max_kg_hr)}</td>
+    <td class="num cell-mono"><strong>${fmtDec(r.est_kt_co2e_gwp100_yr, 1)} kt</strong></td>
+    <td class="num cell-mono" style="color:var(--bad);font-weight:700">${fmtDec(r.est_kt_co2e_gwp20_yr, 1)} kt</td>
+  </tr>`).join('');
+}
+
+async function loadMethane() {
+  try {
+    ch4Data = await fetchJson('ausenv/methane_super_emitters_2026.json');
+    const s = ch4Data.methane_summary || {};
+    setText('kpi-ch4-au', `${fmtDec(s.australia_total_mt_co2e_gwp20_yr, 1)} Mt (GWP20)`);
+    setText('kpi-ch4-au-sub', `${fmtDec(s.australia_total_mt_co2e_gwp100_yr, 2)} Mt GWP100 · ${fmtInt(s.australia_plumes)} AU plumes → ${fmtInt(s.australia_facilities)} sites`);
+    const coalKt = (s.australia_sector_share || {})['Coal Mining (VAM / Drainage)'] || 9544;
+    const coalPct = s.australia_total_mt_co2e_gwp100_yr ? (coalKt / (s.australia_total_mt_co2e_gwp100_yr * 1000)) * 100 : 74.8;
+    setText('kpi-ch4-coal', `${fmtPct(coalPct, 1)} (${(coalKt / 1000).toFixed(2)} Mt)`);
+    setText('kpi-ch4-glob', `${fmtDec(s.global_top200_mt_co2e_gwp100_yr, 0)} Mt / yr`);
+    setText('kpi-ch4-glob-sub', `${fmtDec(s.global_top200_mt_co2e_gwp20_yr, 0)} Mt GWP20 · ${fmtInt(s.facilities_clustered_global)} global clusters`);
+
+    document.querySelectorAll('[data-ch4-view]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        ch4State.view = btn.dataset.ch4View;
+        document.querySelectorAll('[data-ch4-view]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        renderMethane();
+      });
+    });
+    document.getElementById('ch4-search')?.addEventListener('input', (e) => {
+      ch4State.search = e.target.value;
+      renderMethane();
+    });
+    renderMethane();
+  } catch (err) {
+    const tbody = document.getElementById('ch4-tbody');
+    if (tbody) tbody.innerHTML = `<tr><td colspan="6">Failed to load Methane feed: ${esc(err.message)}</td></tr>`;
+  }
+}
+
+loadUrbanHeat();
+loadBushfire();
+loadMethane();
