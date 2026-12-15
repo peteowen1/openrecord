@@ -108,6 +108,43 @@ Pete Owen
 
 ---
 
+### Pitch D - Climate / Health Desks (Dispatch 30: Bushfire Smoke vs Industrial Coal 11.8x + Dispatch 29: Urban Heat)
+**Subject:** Data tip: 11 years of NASA satellites show chronic industrial pollution kills ~11.8x more Australians/yr than bushfire smoke
+
+Hi [Name],
+
+I ran an 11-year NASA MODIS burned-area audit across Australia (1,216 scenes, 2015-2025) calibrated to the MJA 2020 Black Summer mortality anchor (417 deaths) and compared it side-by-side against our NPI industrial coal and smelter PM2.5 mortality model. Across 2015-2025, bushfire smoke averages ~78 premature deaths/yr (49/yr outside Black Summer), compared to ~920 premature deaths every single year from industrial coal and smelters (NSW 524 vs 36, VIC 185 vs 5, QLD 138 vs 18). On the property side, 298 high-risk WUI suburbs (2.62M residents) skew disadvantaged (44% in SEIFA Deciles 1-3).
+
+I also processed 50 Landsat 8/9 summer thermal scenes across Australia's five biggest cities (1,128 suburbs) showing a +3.3C heat gap and -26.4pp canopy gap between SEIFA D1 and D10 that holds after controlling for coastal distance in Adelaide, Sydney, Melbourne, and Perth. Both interactive suburb tables and caveats are up here if useful: https://openrecord.pages.dev/environment/#bushfire and https://openrecord.pages.dev/environment/#heat
+
+Let me know if you want the clean CSV/JSON or any state cuts.
+
+Cheers,
+Pete
+
+---
+
+### Pitch E - Energy / Resources Desks (Dispatch 31: 58 Australian Satellite Methane Super-Emitters)
+**Subject:** Data tip: 58 Australian methane super-emitters clustered from Carbon Mapper satellite plumes (36.9 Mt CO2e/yr at GWP20)
+
+Hi [Name],
+
+I clustered all 295 Australian pure-CH4 satellite plumes from Carbon Mapper (out of 4,798 global plumes) into 58 persistent super-emitter sites. Conservatively annualised, those 58 clusters total 12.76 Mt CO2e/yr on GWP100 (36.92 Mt/yr on 20-year GWP20), with 75% coming from NSW and QLD coal mines led by Appin/Illawarra (979 kt/yr GWP100), Mandalong (1.28 Mt/yr across two clusters), Hunter Valley (max single plume 11,336 kg/hr), and Bowen Basin (1.69 Mt/yr), plus Pilbara/Gorgon LNG (735 kt/yr).
+
+Using IEA abatement costs, plugging coal-mine and O&G methane leaks delivers 11.5x to 29x more QLARs per dollar than Australia's uncapped home battery rebate. Live searchable table with coordinates and persistence caveats is up here: https://openrecord.pages.dev/environment/#methane
+
+Happy to flick over the underlying cluster table if useful.
+
+Cheers,
+Pete
+
+---
+
+### Pitch F - GiveWell Malaria Team (Cover Email Ready to Send)
+Full technical note already drafted at `C:\dev\impactverse\analysis\malaria-seasonality\briefing-note-givewell.md` (with 3 verified PNG charts attached). Just review, attach the 3 PNGs listed at the top of that file, and send to Alex Cohen / `info@givewell.org`.
+
+---
+
 ## 4. Ready-to-Review EA Forum / Effective Altruism Australia Post Draft
 
 **Title:** *Open Record: An Australian Public-Data Almanac + Interactive QLAR Ledger, Stage 3 Tax Calculator, and Pacific Aid Audit*
