@@ -427,3 +427,164 @@ The real trap is funds charging **A\$500–A\$595/yr** while delivering **bottom
 
 Check all 50 MySuper funds live (zero ads or commissions):
 👉 https://openrecord.pages.dev/cost/#super
+
+---
+
+## Thread 29 - Australia's Urban Heat Divide From Space (Dispatch 29)
+*Attach: `og-dispatch-29.jpg` - Link in Tweet 2: `https://openrecord.pages.dev/environment/#heat`*
+
+1/ Processed 50 NASA Landsat 8/9 summer thermal scenes across Australia's five biggest cities (1,128 ABS suburbs, 16.34M people) and joined them to SEIFA disadvantage and nearest hospital ED waits.
+
+The most disadvantaged decile (SEIFA D1) averages 41.9C surface temp (+8.3C urban heat excess) with 52.6% canopy.
+The most advantaged decile (D10) averages 38.7C (+5.0C excess) with 79.0% canopy.
+
+That is a +3.3C heat gap and a 26.4pp shade gap.
+
+2/ It is not just beach vs inland either - after controlling for distance from water inside each city, poorer suburbs still run hotter in four of five capitals:
+
+Adelaide: +3.96C gap (-65.1pp canopy, rho = -0.674)
+Sydney: +3.43C gap (-22.0pp canopy, rho = -0.515)
+Melbourne: +3.04C gap (-22.1pp canopy, rho = -0.545)
+Perth: +1.33C gap (-5.9pp canopy, rho = -0.322)
+Brisbane: -0.22C (CBD core is hottest while outer fringes still have dense bushland)
+
+3/ Cross-joining to AIHW MyHospitals flags 134 suburbs (2.17M people) combining high urban heat, SEIFA D1-4 disadvantage, and a nearest public ED seeing <=55% of patients within 4 hours (Edensor Park & Fairfield West near Fairfield Hospital at 47%; Gawler South in Adelaide at 46.6C and 8.3% canopy).
+
+Have a mess around with all 1,128 suburbs and the tree-cooling estimates here:
+https://openrecord.pages.dev/environment/#heat
+https://openrecord.pages.dev/dispatches/australia-urban-heat-tree-canopy-divide-2026/
+
+---
+
+## Thread 30 - Bushfire Smoke vs Industrial Coal Pollution (Dispatch 30)
+*Attach: `og-dispatch-30.jpg` - Link in Tweet 2: `https://openrecord.pages.dev/environment/#bushfire`*
+
+1/ Streamed 11 years of NASA MODIS burned-area satellite tiles across Australia (1,216 scenes, 2015-2025, 5.01M km2 burned) and calibrated a smoke-plume mortality model to the 2019-20 Black Summer anchor (417 deaths, MJA 2020).
+
+11-year average bushfire smoke toll: 78 premature deaths/yr (49/yr in normal non-Black-Summer years).
+Chronic industrial coal and smelter PM2.5 (NPI): 920 premature deaths every single year.
+
+Year-round industrial pollution kills ~11.8x more Australians per year than average bushfire smoke (19x a normal fire year).
+
+2/ State-by-state split (11-year average smoke vs steady annual industrial NPI deaths):
+
+NSW: 36/yr smoke vs 524/yr industrial
+VIC: 5/yr smoke vs 185/yr industrial
+QLD: 18/yr smoke vs 138/yr industrial
+WA: 13/yr smoke vs 50/yr industrial
+
+Even Black Summer's acute peak (417 deaths across 2019-20) sits well below one normal year of coal and smelter emissions.
+
+3/ On the property side, 298 suburbs (2.62M Australians) sit in high-risk Wildland-Urban Interface fire zones - and 44% of that population (1.15M people) is in the bottom three SEIFA deciles (Orbost, Kempsey Surrounds, Kununurra, Tenterfield, Batemans Bay).
+
+Full suburb and state tables up here if you want a look:
+https://openrecord.pages.dev/environment/#bushfire
+https://openrecord.pages.dev/dispatches/australia-bushfire-smoke-vs-industrial-pollution-2026/
+
+---
+
+## Thread 31 - 58 Australian Methane Super-Emitters From Space (Dispatch 31)
+*Attach: `og-dispatch-31.jpg` - Link in Tweet 2: `https://openrecord.pages.dev/environment/#methane`*
+
+1/ Pulled 4,798 pure CH4 satellite plumes from Carbon Mapper (including all 295 Australian detections) and clustered repeat overpasses into persistent super-emitter sites.
+
+Australia's 58 satellite-tracked clusters emit ~12.76 Mt CO2e/yr on 100-year GWP - or 36.92 Mt CO2e/yr on 20-year warming (GWP20).
+
+75% of that comes from NSW and QLD coal mines, led by Appin/Illawarra (979 kt/yr GWP100), Pilbara/Gorgon LNG (735 kt/yr), Mandalong (1.28 Mt/yr across 2 clusters), Hunter Valley (max single plume 11,336 kg/hr), and Bowen Basin (1.69 Mt/yr).
+
+2/ Put methane abatement on the exact same QLARs per US$1,000 yardstick as Australian climate subsidies and global health:
+
+Oil & gas leak plugging ($4.5/t): 1.17 QLARs/$1k (29x AU uncapped home battery rebates at 0.04)
+AU coal mine methane drainage ($11.5/t): 0.46 QLARs/$1k (11.5x home batteries)
+Landfill gas capture ($14/t): 0.38 QLARs/$1k
+
+Still trails GiveWell global health (AMF 11.1, SMC 10.5) for philanthropic dollars, but inside an Australian climate budget it is one of the highest-return levers going.
+
+3/ All 58 Australian sites, Top 50 global sites, and persistence caveats up here:
+https://openrecord.pages.dev/environment/#methane
+https://openrecord.pages.dev/dispatches/australia-satellite-methane-super-emitters-2026/
+
+---
+
+## Thread 32 - Ghost Housing Approvals From Space (Dispatch 32)
+*Attach: `og-dispatch-32.jpg` - Link in Tweet 2: `https://openrecord.pages.dev/housing/#ghost`*
+
+1/ Tested whether free 10m Sentinel-2 satellite imagery + DINOv2 vision can audit "ghost" housing approvals across NSW.
+
+Matched April 2021 vs April 2026 imagery across 327 approved >=10-dwelling NSW DAs (25,901 dwellings, A$3.77B) calibrated against 137 unchanged control lots:
+
+14.9% (3,847 dwellings) show unmistakable >P95 macro-construction
+16.8% (4,354 dwellings) show partial P80-P95 change
+68.3% (17,700 dwellings) fall within the unchanged <=P80 band
+
+2/ Important caveat in the year split - 2023 approvals show 51.8% active change vs just 5.0% for 2021 approvals.
+
+Active 2026 earthworks and cranes stand out sharply at 10m resolution, while completed inner-city infill apartments (grey roof replacing grey roof) blend back into urban fabric. So 68.3% is an upper bound mixing stalled projects with settled dense infill, and Blacktown greenfield builds show up cleanest (26.1% confirmed active).
+
+3/ Council breakdown and site-level table here:
+https://openrecord.pages.dev/housing/#ghost
+https://openrecord.pages.dev/dispatches/nsw-ghost-housing-approvals-satellite-audit-2026/
+
+---
+
+## Thread 33 - 11,048 Federal Hansard Speeches vs AEC Donors & QLAR Impact (Dispatch 33)
+*Attach: `og-dispatch-33.jpg` - Link in Tweet 2: `https://openrecord.pages.dev/spend/#hansard`*
+
+1/ Embedded all 11,048 real 2026 Federal Hansard speeches (3,838 Question Time speeches across 227 MPs & Senators) and ran a local open-weights LLM stance audit on 180 speeches covering major AEC donor sectors.
+
+Share of 2026 Question Time speeches:
+Partisan Politics & Procedural: 33.1% (1,270 speeches)
+Tax, Super & Budget: 28.9% (1,109)
+Hospitals & Medicare: 1.9% (71)
+Road Safety (1,306 deaths/yr): 0.9% (33)
+Gambling & Pokies (A$31.5B/yr losses): 0.6% (23)
+Foreign Aid & Global Health: 0.4% (15)
+
+2/ Two real different lobbying patterns showed up in the stance audit:
+
+Fossil Fuels & Mining (A$12.0M AEC receipts, incl. A$4.0M Mining & Energy Union) got 26.7% openly Pro-Industry floor speeches and the lowest harm-mention rate (16.7%).
+Gambling & Pokies (A$1.4M) got 0.0% Pro-Industry and 86.7% Pro-Reform - yet almost zero Question Time (0.6%). Nobody praises pokies on the floor; it just stays off the agenda.
+
+3/ Full Question Time topic breakdown, donor splits (flagging union vs corporate receipts explicitly), and audited speech samples here:
+https://openrecord.pages.dev/spend/#hansard
+https://openrecord.pages.dev/dispatches/australia-parliament-hansard-donors-qlar-2026/
+
+---
+
+## Thread 34 - 0/50 Clean ANAO Passes, 12,320 FOIs & US$1.66B in GiveWell Grants (Dispatch 34)
+*Attach: `og-dispatch-34.jpg` - Link in Tweet 2: `https://openrecord.pages.dev/spend/#anao-foi`*
+
+1/ Ran local Qwen2.5-14B ($0 API cost, 100% valid JSON) across the 50 most recent live ANAO federal performance audits (Jun 2025 - Dec 2026), 12,320 federal FOI disclosure requests, and 230 GiveWell global health grant pages (US$1.66B).
+
+ANAO verdicts across 50 audits (151 formal recommendations):
+0 clean unqualified "Effective" passes
+32 Partly Effective (64% - incl. Treasury HAFF, FOI Act admin, Collins subs, Land 400, DFAT security)
+17 Largely Effective (34%)
+1 Ineffective (Home Affairs Settlement Engagement & Transition Support)
+
+54% of all 50 audits flagged Governance & Oversight as the main failure mode. (Caveat: ANAO targets high-risk programs rather than auditing at random.)
+
+2/ Interesting contrast with GiveWell's US$1.66B grant database: only 17.4% (40/230) of GiveWell grants are RCT-backed and 57.8% (133/230) list weak evidence as their #1 risk - the difference is they publish every uncertainty and counterfactual upfront instead of burying it.
+
+3/ Search all 50 ANAO audits (direct anao.gov.au links), 12,320 FOI themes (top 3: Tax/ATO 20.3%, Environment 14.2%, Ministerial Diaries 13.9%), and GiveWell risk categories here:
+https://openrecord.pages.dev/spend/#anao-foi
+https://openrecord.pages.dev/dispatches/australia-anao-audits-foi-givewell-llm-2026/
+
+---
+
+## Thread 35 - 3.48 Million Australians in the Climate Uninsurability Cliff (Dispatch 35)
+*Attach: `og-dispatch-35.jpg` - Link in Tweet 2: `https://openrecord.pages.dev/environment/#flood`*
+
+1/ Combined 37 years of JRC satellite floodplains (25 continental tiles, 1984-2020) with our 11-year MODIS bushfire WUI map and 30m Landsat urban heat map across 2,349 ABS suburbs (27.19M Australians).
+
+One surprise in the numbers: flood exposure alone is bimodal (rho = +0.099) - wealthy beachfront suburbs like Brighton (D10), Avalon-Palm Beach (D10), and St Kilda West (D8) sit alongside working-class river towns like Rockhampton City (D1) and Port Macquarie West (D3).
+
+2/ Stack all three hazards together (Flood + Bushfire + Urban Heat) and SEIFA Decile 1 takes the biggest hit by far:
+
+Decile 1 combined climate hazard score: 31.7
+Decile 10 combined climate hazard score: 22.0 (+44% gap)
+Total residents in the combined cliff (>=45): 3.48M across 255 suburbs (1.52M in SEIFA D1-3)
+
+3/ Search the Top 60 floodplain suburbs, Top 60 combined climate cliff suburbs, and SEIFA D1-10 breakdown here:
+https://openrecord.pages.dev/environment/#flood
+https://openrecord.pages.dev/dispatches/australia-floodplain-climate-uninsurability-atlas-2026/

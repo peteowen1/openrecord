@@ -490,6 +490,22 @@ def generate_all():
         highlight_strip="Search all 50 ANAO performance audits (direct anao.gov.au links), 12,320 FOI semantic themes & GiveWell risk breakdown.",
     )
 
+    make_desk_card(
+        filename="og-dispatch-35.jpg",
+        kicker="Dispatch 35 · Combined Climate Atlas",
+        kicker_col=CRIMSON,
+        title_lines=["3.48 Million Australians in the", "Climate Uninsurability Cliff"],
+        subtitle="37-yr JRC satellite floodplains × 11-yr MODIS bushfire WUI × 30m Landsat heat across 2,349 ABS suburbs",
+        stats=[
+            ("Combined Climate Cliff", "3.48M ppl", "255 suburbs (Flood + Fire + Heat ≥45)", CRIMSON),
+            ("SEIFA Decile 1 Score", "31.7 vs 22.0", "+44% higher combined hazard than D10", ORANGE),
+            ("High-Flood Suburbs", "1.22M ppl", "Bimodal: coastal D8–10 + river D1–3", NAVY),
+        ],
+        footer_src="Sources: JRC Global Surface Water (1984–2020) · NASA MODIS · Landsat 8/9 · ABS SEIFA 2021",
+        url_slug="environment/#flood",
+        highlight_strip="Search Top 60 Floodplain & Combined Climate Cliff suburbs live alongside SEIFA Decile 1–10 hazard breakdowns.",
+    )
+
     # 14-17. Convert our 4 verified flagship share cards into lightweight OG JPEGs with live domain
     import generate_share_cards as gsc
     old_out = gsc.OUT_DIR
