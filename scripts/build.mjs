@@ -23,6 +23,7 @@ const NAV_GROUPS = [
     activeKeys: ['dispatches'],
     items: [
       { label: 'All Dispatches & Investigations', sub: 'Original Australian data journalism & maps', href: '/dispatches/', dot: 'var(--accent)' },
+      { label: '3.48M in the Climate Uninsurability Cliff (Flood × Fire × Heat)', sub: '37-yr JRC satellite floodplains × MODIS fire × Landsat heat (2,349 SA2s)', href: '/dispatches/australia-floodplain-climate-uninsurability-atlas-2026/', dot: 'var(--pillar-environment)' },
       { label: '+3.3°C Hotter, 26pp Less Shade: AU Urban Heat Divide', sub: '50 Landsat 8/9 scenes × 1,128 suburbs · 134 Double-Jeopardy EDs', href: '/dispatches/australia-urban-heat-tree-canopy-divide-2026/', dot: 'var(--pillar-environment)' },
       { label: 'Bushfire Smoke vs Industrial Coal (11-Yr NASA MODIS)', sub: '920/yr coal/smelter deaths vs 78/yr smoke (11.8×) · 2.62M WUI cliff', href: '/dispatches/australia-bushfire-smoke-vs-industrial-pollution-2026/', dot: 'var(--pillar-environment)' },
       { label: '58 AU Methane Super-Emitters From Space (36.9 Mt GWP20)', sub: '4,798 Carbon Mapper plumes · Leak repair = 11.5×–29× batteries', href: '/dispatches/australia-satellite-methane-super-emitters-2026/', dot: 'var(--pillar-environment)' },
@@ -179,6 +180,7 @@ function resolveOgImage(canonicalPath, navKey) {
   if (canonicalPath.includes('nsw-ghost-housing-approvals-satellite-audit-2026')) return '/assets/og/og-dispatch-32.jpg';
   if (canonicalPath.includes('australia-parliament-hansard-donors-qlar-2026')) return '/assets/og/og-dispatch-33.jpg';
   if (canonicalPath.includes('australia-anao-audits-foi-givewell-llm-2026')) return '/assets/og/og-dispatch-34.jpg';
+  if (canonicalPath.includes('australia-floodplain-climate-uninsurability-atlas-2026')) return '/assets/og/og-dispatch-35.jpg';
   const byNav = {
     impact: '/assets/og/og-impact.jpg',
     local: '/assets/og/og-local.jpg',
@@ -2077,6 +2079,7 @@ const ENV_BODY = `
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-heat" data-tab="heat">6. Urban Heat &amp; Canopy (1,128 SA2s)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-bushfire" data-tab="bushfire">7. Bushfire Smoke &amp; WUI Cliff</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-methane" data-tab="methane">8. Satellite Methane (58 AU Sites)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-flood" data-tab="flood">9. Floodplain &amp; Climate Cliff (2,349 SA2s)</button>
       </div>
 
       <div id="env-status" class="desk-status"></div>
@@ -2420,6 +2423,50 @@ const ENV_BODY = `
           <table class="almanac-table" id="ch4-table">
             <thead id="ch4-thead"></thead>
             <tbody id="ch4-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-flood" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>37-Year JRC Global Surface Water (25 Continental Tiles, 1984–2020) × MODIS Bushfire WUI × Landsat Urban Heat:</strong> Maps episodic floodplain exposure and combined climate uninsurability across <strong>2,349 ABS SA2s (27.19M Australians)</strong>. Flood risk is bimodal (coastal D8–10 + regional riverine D1–3), while combined Flood + Fire + Heat risk hits SEIFA Decile 1 hardest (31.7 vs 22.0). Read <a href="/dispatches/australia-floodplain-climate-uninsurability-atlas-2026/">Dispatch 35 &rarr;</a>
+        </div>
+        <section class="stat-ledger" style="margin-top:0.85rem;margin-bottom:1.15rem;" aria-label="Floodplain and Climate Uninsurability headline metrics">
+          <div class="stat-cell">
+            <div class="stat-k">Combined Climate Cliff</div>
+            <div class="stat-v is-bad" id="kpi-fl-comb">—</div>
+            <div class="stat-sub" id="kpi-fl-comb-sub">Loading JRC Floodplain Atlas…</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">High-Flood Suburbs (≥35)</div>
+            <div class="stat-v is-accent" id="kpi-fl-hi">—</div>
+            <div class="stat-sub" id="kpi-fl-hi-sub">37-yr JRC floodplain + ICA basins</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Disadvantaged Combined Cliff</div>
+            <div class="stat-v is-bad" id="kpi-fl-d13">—</div>
+            <div class="stat-sub" id="kpi-fl-d13-sub">SEIFA D1–3 share of combined cliff</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Decile 1 vs Decile 10 Score</div>
+            <div class="stat-v is-bad" id="kpi-fl-d1">31.7 vs 22.0</div>
+            <div class="stat-sub" id="kpi-fl-d1-sub">+44% higher combined hazard in D1</div>
+          </div>
+        </section>
+        <div class="view-toggle-bar" role="group" aria-label="Floodplain view mode">
+          <span class="view-toggle-lbl">View:</span>
+          <button type="button" class="ctl-btn" data-fl-view="combined" aria-pressed="true">Top 60 Combined Climate Cliff</button>
+          <button type="button" class="ctl-btn" data-fl-view="flood" aria-pressed="false">Top 60 Satellite Floodplain Suburbs</button>
+          <button type="button" class="ctl-btn" data-fl-view="seifa" aria-pressed="false">By SEIFA Decile (D1–D10)</button>
+        </div>
+        <div class="controls-bar">
+          <input class="ctl-input" id="fl-search" type="search" placeholder="Search suburb, state, or decile (e.g. Rockhampton, Port Macquarie, Brighton, NSW)…">
+          <span class="ctl-count" id="fl-count">Loading…</span>
+        </div>
+        <div class="table-wrap">
+          <table class="almanac-table" id="fl-table">
+            <thead id="fl-thead"></thead>
+            <tbody id="fl-tbody"></tbody>
           </table>
         </div>
       </section>
@@ -5103,6 +5150,64 @@ function renderDispatchEmbed(kind, id) {
     });
     svg += `<text x="12" y="${H - 8}" font-family="var(--font-meta)" font-size="9.3" fill="var(--ink-muted)">Evidence tier mix across 230 grants (US$1.66B): 17.4% High (RCT), 47.4% Medium (Quasi-exp), 32.2% Low/Exploratory.</text></svg>`;
     return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">Primary Risk Flagged Across 230 GiveWell Grants (US$1.66B · Qwen2.5-14B Audit)</h3><p class="figure-sub">Unlike Commonwealth programs audited by ANAO, GiveWell explicitly documents its #1 uncertainty upfront on every grant.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Source: 230 GiveWell grant pages parsed at 100% valid JSON ($0 API cost)</span><span><a href="/spend/#anao-foi">Inspect GiveWell breakdown &rarr;</a></span></div></figure>`;
+  }
+
+  if (kind === 'chart' && id === 'flood-seifa-bimodal') {
+    const decs = [
+      { d: 1, fl: 7.5, cb: 31.7 }, { d: 2, fl: 7.7, cb: 19.7 }, { d: 3, fl: 9.4, cb: 23.6 },
+      { d: 4, fl: 7.9, cb: 19.4 }, { d: 5, fl: 9.8, cb: 24.0 }, { d: 6, fl: 8.6, cb: 21.0 },
+      { d: 7, fl: 9.3, cb: 23.9 }, { d: 8, fl: 9.6, cb: 22.0 }, { d: 9, fl: 10.7, cb: 21.6 },
+      { d: 10, fl: 10.5, cb: 22.0 },
+    ];
+    const W = 760, H = 270, l = 58, r = 24, t = 34, b = 46;
+    const pw = W - l - r, ph = H - t - b;
+    const y = (v) => t + ph - (v / 36) * ph;
+    const bw = pw / decs.length;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Flood hazard vs combined Flood+Fire+Heat climate uninsurability score across SEIFA deciles 1 to 10">`;
+    svg += `<text x="${l}" y="16" font-family="var(--font-meta)" font-size="9.6" font-weight="700" fill="#96281B">■ Combined Climate Cliff (Flood + Fire + Heat)</text><text x="${l + 305}" y="16" font-family="var(--font-meta)" font-size="9.6" font-weight="700" fill="#132A4A">■ Satellite Flood Hazard Alone (Bimodal, ρ=+0.099)</text>`;
+    for (const tv of [0, 10, 20, 30]) {
+      const yy = y(tv);
+      svg += `<line x1="${l}" y1="${yy.toFixed(1)}" x2="${W - r}" y2="${yy.toFixed(1)}" stroke="var(--rule)" stroke-dasharray="${tv === 0 ? 'none' : '3,3'}"/>`;
+      svg += `<text x="${l - 8}" y="${(yy + 4).toFixed(1)}" text-anchor="end" font-family="var(--font-meta)" font-size="9.6" fill="var(--ink-muted)">${tv}</text>`;
+    }
+    decs.forEach((row, i) => {
+      const cx = l + i * bw + bw / 2;
+      const hCb = (row.cb / 36) * ph, hFl = (row.fl / 36) * ph;
+      svg += `<rect x="${(cx - bw * 0.36).toFixed(1)}" y="${y(row.cb).toFixed(1)}" width="${(bw * 0.34).toFixed(1)}" height="${hCb.toFixed(1)}" fill="${row.d === 1 ? '#96281B' : '#C85A32'}" opacity="0.92"/>`;
+      svg += `<rect x="${(cx + bw * 0.02).toFixed(1)}" y="${y(row.fl).toFixed(1)}" width="${(bw * 0.34).toFixed(1)}" height="${hFl.toFixed(1)}" fill="#132A4A" opacity="0.9"/>`;
+      if (row.d === 1 || row.d === 9 || row.d === 10) {
+        svg += `<text x="${(cx - bw * 0.19).toFixed(1)}" y="${(y(row.cb) - 4).toFixed(1)}" text-anchor="middle" font-family="var(--font-meta)" font-size="8.8" font-weight="700" fill="#96281B">${row.cb.toFixed(1)}</text>`;
+        svg += `<text x="${(cx + bw * 0.19).toFixed(1)}" y="${(y(row.fl) - 4).toFixed(1)}" text-anchor="middle" font-family="var(--font-meta)" font-size="8.6" font-weight="700" fill="#132A4A">${row.fl.toFixed(1)}</text>`;
+      }
+      svg += `<text x="${cx.toFixed(1)}" y="${H - b + 16}" text-anchor="middle" font-family="var(--font-meta)" font-size="9.8" fill="var(--ink-muted)">D${row.d}</text>`;
+    });
+    svg += `<text x="${l}" y="${H - 8}" font-family="var(--font-meta)" font-size="9.2" fill="var(--ink-muted)">ABS SEIFA IRSD Decile (D1 = Most Disadvantaged → D10 = Most Advantaged). Pop-weighted across 2,349 SA2s.</text></svg>`;
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">Flood Alone Skews Coastal (D8–10), But Combined Flood + Fire + Heat Hits Decile 1 Hardest</h3><p class="figure-sub">SEIFA Decile 1 averages 31.7 on the combined climate uninsurability index (+44% above Decile 10 at 22.0).</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Source: 25 JRC Surface Water tiles × MODIS Bushfire × Landsat Urban Heat</span><span><a href="/environment/#flood">Inspect SEIFA decile table &rarr;</a></span></div></figure>`;
+  }
+
+  if (kind === 'chart' && id === 'flood-combined-cliff') {
+    const rows = [
+      { n: 'Port Macquarie – South (NSW · D6 · 17k)', s: 58.8, col: '#132A4A' },
+      { n: 'Rockhampton City (QLD · D1 · 3k)', s: 58.3, col: '#96281B' },
+      { n: 'Townsville – South (QLD · D7 · 6k)', s: 57.2, col: '#132A4A' },
+      { n: 'Yarrabah (QLD · D1 · 3k)', s: 52.8, col: '#96281B' },
+      { n: 'Mermaid Beach – Broadbeach (QLD · D7 · 16k)', s: 50.2, col: '#132A4A' },
+      { n: 'St Kilda – West (VIC · D8 · 16k)', s: 49.6, col: '#132A4A' },
+      { n: 'Brighton (VIC · D10 · 24k)', s: 49.4, col: '#132A4A' },
+      { n: 'Port Macquarie – West (NSW · D3 · 23k)', s: 49.3, col: '#96281B' },
+    ];
+    const W = 760, H = 285, l = 296, r = 75, t = 18, rh = 31;
+    const pw = W - l - r;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Top 8 Australian suburbs by 37-year JRC satellite floodplain hazard score">`;
+    rows.forEach((row, i) => {
+      const y = t + i * rh;
+      const w = (row.s / 66) * pw;
+      svg += `<text x="${l - 10}" y="${y + 14}" text-anchor="end" font-family="var(--font-ui)" font-size="10.2" font-weight="600" fill="var(--ink)">${row.n}</text>`;
+      svg += `<rect x="${l}" y="${y + 2}" width="${w.toFixed(1)}" height="18" fill="${row.col}" opacity="0.92"/>`;
+      svg += `<text x="${(l + w + 7).toFixed(1)}" y="${y + 15}" font-family="var(--font-meta)" font-size="10" font-weight="700" fill="${row.col}">${row.s.toFixed(1)} / 100</text>`;
+    });
+    svg += `<text x="12" y="${H - 8}" font-family="var(--font-meta)" font-size="9.2" fill="var(--ink-muted)">Crimson = SEIFA D1–3 working-class river/coastal towns; Navy = wealthier coastal/tidal suburbs.</text></svg>`;
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">Top 8 Populated Suburbs on Australia’s 37-Year JRC Satellite Floodplain Index</h3><p class="figure-sub">Highlighting the stark bimodal split between affluent beachfront suburbs and disadvantaged regional river towns.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Source: JRC Global Surface Water (1984–2020) × ABS SEIFA 2021</span><span><a href="/environment/#flood">Search all Top 60 Flood &amp; Combined suburbs &rarr;</a></span></div></figure>`;
   }
 
   return '';

@@ -1636,3 +1636,88 @@ async function loadMethane() {
 loadUrbanHeat();
 loadBushfire();
 loadMethane();
+
+// --- Tab 9: 37-Year JRC Satellite Floodplain & Combined Climate Uninsurability Atlas ---
+let flData = null;
+const flState = { view: 'combined', search: '' };
+
+function renderFlood() {
+  const thead = document.getElementById('fl-thead');
+  const tbody = document.getElementById('fl-tbody');
+  if (!thead || !tbody || !flData) return;
+  const q = flState.search.trim().toLowerCase();
+
+  if (flState.view === 'seifa') {
+    const rows = (flData.by_seifa_decile || []).filter((r) => !q || `d${r.decile} decile ${r.decile}`.includes(q));
+    setText('fl-count', `Showing ${fmtInt(rows.length)} ABS SEIFA IRSD deciles (2,349 SA2s)`);
+    thead.innerHTML = `<tr>
+      <th data-tip="ABS SEIFA Index of Relative Socio-economic Disadvantage decile (D1 = most disadvantaged, D10 = most advantaged).">ABS SEIFA IRSD Decile</th>
+      <th class="num" data-tip="Total 2024 population living in this SEIFA decile.">2024 Pop</th>
+      <th class="num" data-tip="Pop-weighted 37-year JRC satellite floodplain score (0–100).">Mean Flood Score</th>
+      <th class="num" data-tip="Pop-weighted Combined Climate Uninsurability Index (Flood + Bushfire + Urban Heat, 0–100).">Combined Climate Score</th>
+      <th class="num" data-tip="Residents living in high-flood suburbs (score ≥ 35) within this decile.">High-Flood Pop</th>
+    </tr>`;
+    tbody.innerHTML = rows.map((r) => `<tr>
+      <td><span class="cell-primary">SEIFA Decile ${r.decile}${r.decile === 1 ? ' (Most Disadvantaged)' : r.decile === 10 ? ' (Most Advantaged)' : ''}</span></td>
+      <td class="num cell-mono">${fmtInt(r.pop_2024)}</td>
+      <td class="num cell-mono">${fmtDec(r.mean_flood_score, 1)}</td>
+      <td class="num cell-mono" style="${r.decile === 1 ? 'color:var(--bad);font-weight:700' : ''}"><strong>${fmtDec(r.mean_combined_score, 1)}</strong></td>
+      <td class="num cell-mono">${fmtInt(r.high_flood_pop)}</td>
+    </tr>`).join('');
+    return;
+  }
+
+  const raw = flState.view === 'flood' ? (flData.top_60_flood_suburbs || []) : (flData.top_60_combined_climate_cliff || []);
+  const rows = raw.filter((r) => !q || `${r.sa2_name || ''} ${r.state || ''} ${r.catastrophe_basin || ''}`.toLowerCase().includes(q));
+  setText('fl-count', `Showing ${fmtInt(rows.length)} suburbs (${flState.view === 'flood' ? 'Top 60 Satellite Floodplain' : 'Top 60 Combined Flood+Fire+Heat'})`);
+  thead.innerHTML = `<tr>
+    <th data-tip="ABS SA2 suburb name, state, 2024 population, and ICA flood basin match (if any).">Suburb &amp; State</th>
+    <th class="num" data-tip="Combined Flood + Bushfire WUI + Urban Heat climate uninsurability index (0–100).">Combined Cliff</th>
+    <th class="num" data-tip="37-year JRC episodic floodplain hazard score (0–100).">Flood Score</th>
+    <th class="num" data-tip="Share of local land inundated at least once in 1984–2020 JRC Landsat water records (excluding permanent water).">JRC Flood %</th>
+    <th class="num" data-tip="11-year NASA MODIS Wildland-Urban Interface bushfire risk score (0–100).">Fire WUI</th>
+    <th class="num" data-tip="ABS SEIFA IRSD decile (D1 = most disadvantaged, D10 = most advantaged).">SEIFA</th>
+  </tr>`;
+  tbody.innerHTML = rows.map((r) => {
+    const dec = r.irsd_decile != null ? `D${Math.round(r.irsd_decile)}` : '—';
+    return `<tr>
+      <td><span class="cell-primary">${esc(r.sa2_name)}</span><span class="cell-sub">${esc(r.state)} · Pop ${fmtInt(r.pop_2024)}${r.catastrophe_basin ? ` · ${esc(r.catastrophe_basin)}` : ''}</span></td>
+      <td class="num cell-mono"><strong style="${r.combined_climate_cliff_score >= 70 ? 'color:var(--bad)' : ''}">${fmtDec(r.combined_climate_cliff_score, 1)}</strong></td>
+      <td class="num cell-mono" style="${r.flood_cliff_score >= 45 ? 'color:var(--bad);font-weight:700' : ''}">${fmtDec(r.flood_cliff_score, 1)}</td>
+      <td class="num cell-mono">${fmtPct(r.jrc_episodic_flood_pct, 1)}</td>
+      <td class="num cell-mono">${fmtDec(r.wui_fire_score, 1)}</td>
+      <td class="num cell-mono" style="${r.irsd_decile != null && r.irsd_decile <= 3 ? 'color:var(--bad);font-weight:700' : ''}">${dec}</td>
+    </tr>`;
+  }).join('');
+}
+
+async function loadFlood() {
+  try {
+    flData = await fetchJson('ausenv/flood_climate_cliff_2026.json');
+    const s = flData.summary || {};
+    setText('kpi-fl-comb', `${(s.combined_cliff_pop / 1e6).toFixed(2)}M ppl`);
+    setText('kpi-fl-comb-sub', `${fmtInt(s.combined_cliff_suburbs)} SA2s with combined score ≥45`);
+    setText('kpi-fl-hi', `${(s.high_flood_pop / 1e6).toFixed(2)}M ppl`);
+    setText('kpi-fl-hi-sub', `${fmtInt(s.high_flood_suburbs)} SA2s · bimodal ρ=${s.rho_seifa_flood}`);
+    setText('kpi-fl-d13', `${(s.combined_cliff_d13_pop / 1e6).toFixed(2)}M ppl`);
+    setText('kpi-fl-d13-sub', `${((s.combined_cliff_d13_pop / Math.max(1, s.combined_cliff_pop)) * 100).toFixed(1)}% of combined cliff sits in SEIFA D1–3`);
+
+    document.querySelectorAll('[data-fl-view]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        flState.view = btn.dataset.flView;
+        document.querySelectorAll('[data-fl-view]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        renderFlood();
+      });
+    });
+    document.getElementById('fl-search')?.addEventListener('input', (e) => {
+      flState.search = e.target.value;
+      renderFlood();
+    });
+    renderFlood();
+  } catch (err) {
+    const tbody = document.getElementById('fl-tbody');
+    if (tbody) tbody.innerHTML = `<tr><td colspan="6">Failed to load Floodplain Atlas feed: ${esc(err.message)}</td></tr>`;
+  }
+}
+
+loadFlood();

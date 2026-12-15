@@ -569,3 +569,22 @@ ANAO verdicts across 50 audits (151 formal recommendations):
 3/ Search all 50 ANAO audits (direct anao.gov.au links), 12,320 FOI themes (top 3: Tax/ATO 20.3%, Environment 14.2%, Ministerial Diaries 13.9%), and GiveWell risk categories here:
 https://openrecord.pages.dev/spend/#anao-foi
 https://openrecord.pages.dev/dispatches/australia-anao-audits-foi-givewell-llm-2026/
+
+---
+
+## Thread 35 - 3.48 Million Australians in the Climate Uninsurability Cliff (Dispatch 35)
+*Attach: `og-dispatch-35.jpg` - Link in Tweet 2: `https://openrecord.pages.dev/environment/#flood`*
+
+1/ Combined 37 years of JRC satellite floodplains (25 continental tiles, 1984-2020) with our 11-year MODIS bushfire WUI map and 30m Landsat urban heat map across 2,349 ABS suburbs (27.19M Australians).
+
+One surprise in the numbers: flood exposure alone is bimodal (rho = +0.099) - wealthy beachfront suburbs like Brighton (D10), Avalon-Palm Beach (D10), and St Kilda West (D8) sit alongside working-class river towns like Rockhampton City (D1) and Port Macquarie West (D3).
+
+2/ Stack all three hazards together (Flood + Bushfire + Urban Heat) and SEIFA Decile 1 takes the biggest hit by far:
+
+Decile 1 combined climate hazard score: 31.7
+Decile 10 combined climate hazard score: 22.0 (+44% gap)
+Total residents in the combined cliff (>=45): 3.48M across 255 suburbs (1.52M in SEIFA D1-3)
+
+3/ Search the Top 60 floodplain suburbs, Top 60 combined climate cliff suburbs, and SEIFA D1-10 breakdown here:
+https://openrecord.pages.dev/environment/#flood
+https://openrecord.pages.dev/dispatches/australia-floodplain-climate-uninsurability-atlas-2026/
