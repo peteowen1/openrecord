@@ -766,7 +766,7 @@ function renderNswDiaries() {
   if (ndState.view === 'donors') {
     let rows = (ndData.verified_donors || []).filter((r) => !q || `${r.org} ${r.sector} ${r.aec_canonical || ''}`.toLowerCase().includes(q));
     rows = sortBy(rows, ndState.sortKey, ndState.sortDir);
-    setText('nd-count', `Showing ${rows.length} verified AEC donor organisations`);
+    setText('nd-count', `Showing ${rows.length} matched diary orgs (${ndData.summary?.unique_verified_aec_donors || 199} unique AEC donors)`);
     tbody.innerHTML = rows.map((r) => `<tr>
       <td><span class="cell-primary">${esc(r.org)}</span><span class="cell-sub">AEC match: ${esc(r.aec_canonical || '')} · ${esc((r.sample_purpose || '').slice(0, 72))}</span></td>
       <td>${esc(r.sector)}</td>
