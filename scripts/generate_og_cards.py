@@ -276,10 +276,10 @@ def generate_all():
             "Australian Public Data, Cross-Linked",
             "and Measured in Human Wellbeing.",
         ],
-        subtitle="30 automated government registers, 36 original investigations, and 519 local council scorecards.",
+        subtitle="31 automated government registers, 38 original investigations, and 519 local council scorecards.",
         stats=[
-            ("Live Government Feeds", "30 Registers", "FOI, Hospitals, Housing, ATO, NGER, BITRE", NAVY),
-            ("Original Investigations", "36 Dispatches", "Charts, satellite maps & source links", FOREST),
+            ("Live Government Feeds", "31 Registers", "FOI, Hospitals, PHI, Housing, ATO, NGER", NAVY),
+            ("Original Investigations", "38 Dispatches", "Charts, satellite maps & source links", FOREST),
             ("Local Well-Being Atlas", "519 Councils", "12 official datasets per Australian LGA", CRIMSON),
         ],
         footer_src="Primary sources: ABS · AIHW · ATO · CER · BITRE · DFAT · ACNC · OAIC · NDIA · DSS",
@@ -697,6 +697,10 @@ def generate_all():
             with Image.open(p_in) as im:
                 im.convert("RGB").save(p_out, format="JPEG", quality=88, optimize=True)
             p_in.unlink()
+
+    # Generate all 8 custom chart-driven flagship cards (Dispatches 27, 28, 29, 30, 35, 36, 37, 38)
+    import generate_flagship_cards as gfc
+    gfc.generate_flagships()
 
     for p in sorted(OUT_DIR.glob("*.jpg")):
         print(f"OK {p.name:24s} {p.stat().st_size:>8,d} B")
