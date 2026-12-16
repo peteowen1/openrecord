@@ -8,7 +8,7 @@ const DIST = path.join(ROOT, 'dist');
 const DRAFTS_DIR = path.join(ROOT, 'content', 'drafts');
 const DISPATCHES_DIR = path.join(ROOT, 'content', 'dispatches');
 const SITE_URL = (process.env.PUBLICFIGURES_SITE_URL || process.env.OPENRECORD_SITE_URL || 'https://publicfigures.com.au').replace(/\/+$/, '');
-const ASSET_V = '44';
+const ASSET_V = '45';
 
 const INCLUDE_DRAFTS =
   process.argv.includes('--drafts') ||
@@ -23,6 +23,8 @@ const NAV_GROUPS = [
     activeKeys: ['dispatches'],
     items: [
       { label: 'All Dispatches & Investigations', sub: 'Original Australian data journalism & maps', href: '/dispatches/', dot: 'var(--accent)' },
+      { label: 'A$35B Private Health: 72.8% Excluded & A$1.74B Gaps', sub: 'APRA Sep 2026 PHI × AIHW waits · A$5.83B 3-yr profit · 2.6× state gap', href: '/dispatches/australia-private-health-insurance-gaps-apra-2026/', dot: 'var(--pillar-health)' },
+      { label: '2.57B Farmed Animals & the Moral-Weight Frontier', sub: '830.6M ABS land vs 1.74B uncounted prawns/fish · w* vs AMF', href: '/dispatches/australia-farmed-animals-moral-weight-qlar-2026/', dot: 'var(--pillar-impact)' },
       { label: '5.3× Panel Refusal Gap & 88.2% LEC Overturns (NSW)', sub: '2,577 NSW Planning Panels · 544 PDFs ($0.37) · 220 LEC appeals', href: '/dispatches/nsw-planning-panels-lec-appeals-2026/', dot: 'var(--pillar-housing)' },
       { label: '3.48M in the Climate Uninsurability Cliff (Flood × Fire × Heat)', sub: '37-yr JRC satellite floodplains × MODIS fire × Landsat heat (2,349 SA2s)', href: '/dispatches/australia-floodplain-climate-uninsurability-atlas-2026/', dot: 'var(--pillar-environment)' },
       { label: '+3.3°C Hotter, 26pp Less Shade: AU Urban Heat Divide', sub: '50 Landsat 8/9 scenes × 1,128 suburbs · 134 Double-Jeopardy EDs', href: '/dispatches/australia-urban-heat-tree-canopy-divide-2026/', dot: 'var(--pillar-environment)' },
@@ -84,6 +86,7 @@ const NAV_GROUPS = [
       { label: 'GP Bulk Billing by Council (506 LGAs)', sub: 'AIHW monthly rates (1984–Oct 2026) & Nov 2025 reform jump', href: '/health/#bulk-billing', dot: 'var(--pillar-health)' },
       { label: 'NDIS Budgets & Thin Markets (Sep 2026)', sub: '792,304 participants across 80 districts & 426 councils', href: '/health/#ndis', dot: 'var(--pillar-health)' },
       { label: 'PBS Drug Spending Explorer (FY 2025–26)', sub: 'A$14.17B across 334M scripts, ADHD +28% & top 250 medicines', href: '/health/#pbs', dot: 'var(--pillar-health)' },
+      { label: 'Private Health Insurance & Medical Gaps (APRA Sep 2026)', sub: 'A$35B revenue, 72.8% excluded policies & A$1.74B gap bills × AIHW', href: '/health/#phi', dot: 'var(--pillar-health)' },
       { label: 'Housing Supply & NSW Council Backlogs', sub: 'National 1.2M Accord pace & 128 NSW councils', href: '/housing/', dot: 'var(--pillar-housing)' },
       { label: 'Signed Rents & Bond Disputes (NSW & VIC)', sub: 'Real lodged leases (2021–2026) & landlord bond claims', href: '/housing/#rents', dot: 'var(--pillar-housing)' },
       { label: 'ASIC Builder & Corporate Insolvencies (Dec 2026)', sub: '15,484 construction collapses since 2021 × Housing Accord gap', href: '/housing/#insolvencies', dot: 'var(--pillar-housing)' },
@@ -185,6 +188,8 @@ function resolveOgImage(canonicalPath, navKey) {
   if (canonicalPath.includes('australia-anao-audits-foi-givewell-llm-2026')) return '/assets/og/og-dispatch-34.jpg';
   if (canonicalPath.includes('australia-floodplain-climate-uninsurability-atlas-2026')) return '/assets/og/og-dispatch-35.jpg';
   if (canonicalPath.includes('nsw-planning-panels-lec-appeals-2026')) return '/assets/og/og-dispatch-36.jpg';
+  if (canonicalPath.includes('australia-farmed-animals-moral-weight-qlar-2026')) return '/assets/og/og-dispatch-37.jpg';
+  if (canonicalPath.includes('australia-private-health-insurance-gaps-apra-2026')) return '/assets/og/og-dispatch-38.jpg';
   const byNav = {
     impact: '/assets/og/og-impact.jpg',
     local: '/assets/og/og-local.jpg',
@@ -541,7 +546,7 @@ const HOME_BODY = `
 
       <div class="section-rule-head">
         <h2>Original Data Dispatches</h2>
-        <a href="/dispatches/" style="color:var(--ink);font-weight:600;text-decoration:none;">All 36 Investigations &rarr;</a>
+        <a href="/dispatches/" style="color:var(--ink);font-weight:600;text-decoration:none;">All 38 Investigations &rarr;</a>
       </div>
 
       <section class="desk-trio dispatch-front-trio" aria-label="Featured Public Figures Dispatches">
@@ -578,6 +583,8 @@ const HOME_BODY = `
 
       <div class="note-strip" style="margin-top:-0.4rem;margin-bottom:2.1rem;display:flex;flex-wrap:wrap;gap:0.55rem 1.4rem;align-items:center;">
         <strong>More Dispatches:</strong>
+        <a href="/dispatches/australia-private-health-insurance-gaps-apra-2026/">38 · A$35B Private Health Gaps</a>
+        <a href="/dispatches/australia-farmed-animals-moral-weight-qlar-2026/">37 · 2.57B Farmed Animals</a>
         <a href="/dispatches/nsw-planning-panels-lec-appeals-2026/">36 · NSW Panels &amp; 88% LEC Wins</a>
         <a href="/dispatches/australia-floodplain-climate-uninsurability-atlas-2026/">35 · 3.48M Climate Cliff</a>
         <a href="/dispatches/australia-mysuper-fees-performance-apra-2026/">28 · A$1.33T Super Fee Trap</a>
@@ -1542,6 +1549,7 @@ const HEALTH_BODY = `
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-bulk-billing" data-tab="bulk-billing">3. GP Bulk Billing by Council (506)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-ndis" data-tab="ndis">4. NDIS Budgets &amp; Thin Markets (Sep 2026)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-pbs" data-tab="pbs">5. PBS Drug Spending (FY 2025–26)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-phi" data-tab="phi">6. Private Health &amp; Medical Gaps (APRA Sep 2026)</button>
       </div>
 
       <div id="health-status" class="desk-status"></div>
@@ -1736,6 +1744,51 @@ const HEALTH_BODY = `
           <table class="almanac-table" id="pbs-table">
             <thead id="pbs-thead"></thead>
             <tbody id="pbs-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-phi" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>APRA Quarterly Private Health Insurance Statistics (Sep 2026, released Nov 2026) × AIHW Public Hospitals:</strong> A$35.04B annual revenue, <strong>72.8% of hospital policies</strong> now carry reduced cover or exclusions (up from 36.4% in 2007), insurers booked <strong>A$5.83B in 3-year net profit</strong>, and just <strong>2.0% of specialist bills (&gt;200% MBS)</strong> caused 56.6% of Australia’s A$1.74B in-hospital out-of-pocket medical gaps. Read <a href="/dispatches/australia-private-health-insurance-gaps-apra-2026/">Dispatch 38 &rarr;</a>
+        </div>
+        <section class="stat-ledger" style="margin-top:0.85rem;margin-bottom:1.15rem;" aria-label="APRA PHI headline metrics">
+          <div class="stat-cell">
+            <div class="stat-k">Insurance Revenue (YE Sep 26)</div>
+            <div class="stat-v is-accent" id="kpi-phi-rev">—</div>
+            <div class="stat-sub" id="kpi-phi-rev-sub">Loading APRA Sep 2026…</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Excluded / Reduced Cover</div>
+            <div class="stat-v is-bad" id="kpi-phi-excl">—</div>
+            <div class="stat-sub" id="kpi-phi-excl-sub">Share of 6.30M hospital policies</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">In-Hospital Medical Gaps</div>
+            <div class="stat-v is-bad" id="kpi-phi-oop">—</div>
+            <div class="stat-sub" id="kpi-phi-oop-sub">Patient out-of-pocket (YE Sep 26)</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Hospital Coverage (Sep 26)</div>
+            <div class="stat-v" id="kpi-phi-cov">—</div>
+            <div class="stat-sub" id="kpi-phi-cov-sub">Population with private hospital cover</div>
+          </div>
+        </section>
+        <div class="view-toggle-bar" role="group" aria-label="APRA PHI explorer view">
+          <span class="view-toggle-lbl">View:</span>
+          <button type="button" class="ctl-btn" data-phi-view="states" aria-pressed="true">8 States: Coverage × Gaps × AIHW Waits</button>
+          <button type="button" class="ctl-btn" data-phi-view="tiers" aria-pressed="false">MBS Fee Gap Tiers (&gt;200% MBS)</button>
+          <button type="button" class="ctl-btn" data-phi-view="exclusions" aria-pressed="false">19-Yr Policy Exclusion Trend (2007–26)</button>
+          <span class="view-toggle-hint">Sources: APRA Sep 2026 PHI · AIHW MyHospitals</span>
+        </div>
+        <div class="controls-bar">
+          <input class="ctl-input" id="phi-search" type="search" placeholder="Filter state, gap tier, or year (e.g. ACT, NSW, 200%, 2026)…">
+          <span class="ctl-count" id="phi-count">Loading…</span>
+        </div>
+        <div class="table-wrap">
+          <table class="almanac-table" id="phi-table">
+            <thead id="phi-thead"></thead>
+            <tbody id="phi-tbody"></tbody>
           </table>
         </div>
       </section>
@@ -5330,6 +5383,109 @@ function renderDispatchEmbed(kind, id) {
     return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">Predicting Planning Panel Refusals Pre-Vote: Metadata vs Raw Council PDFs (OOS AUC)</h3><p class="figure-sub">Tabular portal fields barely beat chance (0.626); reading raw assessment PDFs lifts OOS AUC by +0.191 points to 0.817.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Source: Public Figures / aushousing v2 Benchmark · Gemini Decision-2</span><span><a href="/housing/#panels">View 44 Live Risk Scores &rarr;</a></span></div></figure>`;
   }
 
+  if (kind === 'chart' && id === 'animal-ledger-headcount') {
+    const rows = [
+      { n: 'Wild + Farmed Prawns (ABARES MC*)', v: 1450.1, txt: '~1,450M (uncounted in headcount!)', col: '#96281B' },
+      { n: 'Meat Chickens / Broilers (ABS exact)', v: 785.7, txt: '785.7M (94.6% of all land animals)', col: '#C85A32' },
+      { n: 'Wild + Farmed Finfish (ABARES MC*)', v: 292.5, txt: '~292.5M (incl. 19.0M Tas salmon)', col: '#B88428' },
+      { n: 'Lambs & Sheep (ABS exact)', v: 29.2, txt: '29.2M (21.8M lambs · 7.4M sheep)', col: '#586B85' },
+      { n: 'Cattle & Calves (ABS exact)', v: 10.0, txt: '10.0M (9.6M cattle · 0.4M calves)', col: '#586B85' },
+      { n: 'Pigs (ABS exact)', v: 5.8, txt: '5.8M', col: '#586B85' },
+    ];
+    const W = 760, H = 252, l = 252, r = 216, t = 18, rh = 34;
+    const pw = W - l - r;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Australia annual farmed and harvested animal headcount comparing ABS land slaughter with ABARES tonnage-converted prawns and finfish">`;
+    rows.forEach((row, i) => {
+      const y = t + i * rh;
+      const w = Math.max(4, (row.v / 1500) * pw);
+      svg += `<text x="${l - 10}" y="${y + 15}" text-anchor="end" font-family="var(--font-ui)" font-size="10.2" font-weight="${i < 3 ? '700' : '500'}" fill="var(--ink)">${row.n}</text>`;
+      svg += `<rect x="${l}" y="${y + 3}" width="${w.toFixed(1)}" height="19" fill="${row.col}" opacity="0.92"/>`;
+      svg += `<text x="${(l + w + 8).toFixed(1)}" y="${y + 16}" font-family="var(--font-meta)" font-size="9.6" font-weight="700" fill="${row.col}">${row.txt}</text>`;
+    });
+    svg += `<text x="12" y="${H - 8}" font-family="var(--font-meta)" font-size="9.1" fill="var(--ink-muted)">*ABARES reports seafood only in tonnes; P10–P90 Monte Carlo bands: Prawns 1,190M–1,771M · Finfish 184M–472M.</text></svg>`;
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">Australia’s 2.57 Billion Annual Animal Ledger (ABS Land Census vs Tonnage-Hidden Seafood)</h3><p class="figure-sub">Prawns and finfish outnumber all Australian land animals combined by more than 2-to-1, yet disappear behind tonnage reporting.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Sources: ABS Livestock Products (2025-Q4 to 2026-Q3) · ABARES Fisheries Monte Carlo</span><span><a href="/impact/#moral-weights">Open Moral-Weight Simulator &rarr;</a></span></div></figure>`;
+  }
+
+  if (kind === 'chart' && id === 'animal-breakeven-frontier') {
+    const bars = [
+      { n: 'Cage-Free Hens (at RP chicken med 0.332)', q: 64.8, col: '#1F6B4E', lbl: '64.8 QLARs/$1k (98.4% beats AMF · w*=0.057)' },
+      { n: 'GiveWell AMF Malaria Nets (10× Bar)', q: 11.12, col: '#132A4A', lbl: '11.1 QLARs/$1k (US$89.9/QLAR human benchmark)' },
+      { n: 'Shrimp Stunning SWP (at RP med 0.031)', q: 4.2, col: '#96281B', lbl: '4.2 QLARs/$1k (31.9% beats AMF · w*=0.082)' },
+      { n: 'GiveDirectly Direct Cash (1× Bar)', q: 1.11, col: '#586B85', lbl: '1.1 QLARs/$1k (baseline cash transfer)' },
+    ];
+    const W = 760, H = 205, l = 272, r = 248, t = 22, rh = 39;
+    const pw = W - l - r;
+    const xAmf = l + (11.12 / 70) * pw;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="QLARs per US$1,000 comparison between lapse-adjusted cage-free hens, shrimp stunning, and GiveWell AMF at Rethink Priorities median moral weights">`;
+    svg += `<line x1="${xAmf.toFixed(1)}" y1="14" x2="${xAmf.toFixed(1)}" y2="${H - 24}" stroke="#132A4A" stroke-dasharray="4,3" stroke-width="1.3"/>`;
+    bars.forEach((b, i) => {
+      const y = t + i * rh;
+      const w = Math.max(4, (b.q / 70) * pw);
+      svg += `<text x="${l - 10}" y="${y + 16}" text-anchor="end" font-family="var(--font-ui)" font-size="10.2" font-weight="${i < 2 ? '700' : '500'}" fill="var(--ink)">${b.n}</text>`;
+      svg += `<rect x="${l}" y="${y + 4}" width="${w.toFixed(1)}" height="19" fill="${b.col}" opacity="0.92"/>`;
+      svg += `<text x="${(l + w + 8).toFixed(1)}" y="${y + 17}" font-family="var(--font-meta)" font-size="9.5" font-weight="700" fill="${b.col}">${b.lbl}</text>`;
+    });
+    svg += `<text x="12" y="${H - 7}" font-family="var(--font-meta)" font-size="9.1" fill="var(--ink-muted)">50,000 Monte Carlo draws (impactverse Wave 10); Cage-Free includes 0.55–0.85 empirical AU/NZ &amp; APAC pledge-lapse haircut.</text></svg>`;
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">Animal Welfare vs GiveWell AMF at Rethink Priorities Median Weights (QLARs / US$1,000)</h3><p class="figure-sub">Lapse-adjusted cage-free hens clear AMF above w*=0.057; shrimp stunning sits below AMF at RP's 0.031 median and needs w*=0.082.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Sources: Rethink Priorities (2022) · GiveWell Oct 2026 · 22-Firm Pledge Audit</span><span><a href="/impact/#moral-weights">Drag the interactive sliders &rarr;</a></span></div></figure>`;
+  }
+
+  if (kind === 'chart' && id === 'phi-exclusion-creep') {
+    const pts = [
+      { yr: '2007', ex: 36.4, fu: 63.6 }, { yr: '2010', ex: 46.0, fu: 54.0 },
+      { yr: '2013', ex: 52.8, fu: 47.2 }, { yr: '2016', ex: 57.9, fu: 42.1 },
+      { yr: '2019', ex: 64.0, fu: 36.0 }, { yr: '2022', ex: 69.2, fu: 30.8 },
+      { yr: '2026', ex: 72.8, fu: 27.2 },
+    ];
+    const W = 760, H = 245, l = 52, r = 92, t = 28, b = 42;
+    const pw = W - l - r, ph = H - t - b;
+    const x = (i) => l + (i / (pts.length - 1)) * pw;
+    const y = (v) => t + ph - (v / 100) * ph;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="19-year shift in Australian private hospital policies from full cover to restricted or excluded cover 2007 to 2026">`;
+    for (const tv of [0, 25, 50, 75, 100]) {
+      const yy = y(tv);
+      svg += `<line x1="${l}" y1="${yy.toFixed(1)}" x2="${W - r}" y2="${yy.toFixed(1)}" stroke="var(--rule)" stroke-dasharray="${tv === 0 ? 'none' : '3,3'}"/>`;
+      svg += `<text x="${l - 8}" y="${(yy + 4).toFixed(1)}" text-anchor="end" font-family="var(--font-meta)" font-size="9.5" fill="var(--ink-muted)">${tv}%</text>`;
+    }
+    const pEx = pts.map((p, i) => `${x(i).toFixed(1)},${y(p.ex).toFixed(1)}`).join(' ');
+    const pFu = pts.map((p, i) => `${x(i).toFixed(1)},${y(p.fu).toFixed(1)}`).join(' ');
+    svg += `<polyline fill="none" stroke="#96281B" stroke-width="2.8" points="${pEx}"/>`;
+    svg += `<polyline fill="none" stroke="#1F6B4E" stroke-width="2.4" stroke-dasharray="5,3" points="${pFu}"/>`;
+    pts.forEach((p, i) => {
+      svg += `<circle cx="${x(i).toFixed(1)}" cy="${y(p.ex).toFixed(1)}" r="4" fill="#96281B"/>`;
+      svg += `<circle cx="${x(i).toFixed(1)}" cy="${y(p.fu).toFixed(1)}" r="3.5" fill="#1F6B4E"/>`;
+      svg += `<text x="${x(i).toFixed(1)}" y="${H - 14}" text-anchor="middle" font-family="var(--font-meta)" font-size="9.6" fill="var(--ink-muted)">${p.yr}</text>`;
+    });
+    svg += `<text x="${(x(pts.length - 1) + 8).toFixed(1)}" y="${(y(72.8) + 4).toFixed(1)}" font-family="var(--font-meta)" font-size="10" font-weight="700" fill="#96281B">72.8% Excl.</text>`;
+    svg += `<text x="${(x(pts.length - 1) + 8).toFixed(1)}" y="${(y(27.2) + 4).toFixed(1)}" font-family="var(--font-meta)" font-size="10" font-weight="700" fill="#1F6B4E">27.2% Full</text>`;
+    svg += '</svg>';
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">The 19-Year Policy Downgrade: Full Cover Collapsed From 63.6% to 27.2% (2007–2026)</h3><p class="figure-sub">Across 6.30 million active private hospital policies in September 2026, nearly three-quarters carry reduced cover or lifetime exclusions.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Source: APRA Quarterly PHI Membership &amp; Benefits (Sep 2026)</span><span><a href="/health/#phi">Inspect full annual trend &rarr;</a></span></div></figure>`;
+  }
+
+  if (kind === 'chart' && id === 'phi-state-gap-vs-wait') {
+    const rows = [
+      { s: 'ACT (54.8% cov · 223d pub wait)', p: 38.7, txt: '38.7% · A$109/serv', col: '#96281B' },
+      { s: 'NT (39.0% cov · 250d pub wait)', p: 26.5, txt: '26.5% · A$76/serv', col: '#C85A32' },
+      { s: 'NSW (47.5% cov · 282d pub wait)', p: 22.4, txt: '22.4% · A$625M OOP', col: '#C85A32' },
+      { s: 'QLD (42.2% cov · 232d pub wait)', p: 21.7, txt: '21.7% · A$395M OOP', col: '#B88428' },
+      { s: 'VIC (43.6% cov · 100d pub wait)', p: 17.5, txt: '17.5% · A$384M OOP', col: '#586B85' },
+      { s: 'WA (55.5% cov · 134d pub wait)', p: 17.1, txt: '17.1% · A$156M OOP', col: '#586B85' },
+      { s: 'SA (46.2% cov · 119d pub wait)', p: 15.0, txt: '15.0% · A$30/serv', col: '#1F6B4E' },
+      { s: 'TAS (42.9% cov · 213d pub wait)', p: 15.0, txt: '15.0% · A$37/serv', col: '#1F6B4E' },
+    ];
+    const W = 760, H = 285, l = 248, r = 135, t = 18, rh = 31;
+    const pw = W - l - r;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="State out-of-pocket medical gap share of billed in-hospital specialist charges YE Sep 2026">`;
+    rows.forEach((row, i) => {
+      const y = t + i * rh;
+      const w = (row.p / 42) * pw;
+      svg += `<text x="${l - 10}" y="${y + 15}" text-anchor="end" font-family="var(--font-ui)" font-size="10.2" font-weight="${i === 0 || i === 2 ? '700' : '500'}" fill="var(--ink)">${row.s}</text>`;
+      svg += `<rect x="${l}" y="${y + 3}" width="${w.toFixed(1)}" height="18" fill="${row.col}" opacity="0.92"/>`;
+      svg += `<text x="${(l + w + 8).toFixed(1)}" y="${y + 15}" font-family="var(--font-meta)" font-size="9.6" font-weight="700" fill="${row.col}">${row.txt}</text>`;
+    });
+    svg += `<text x="12" y="${H - 7}" font-family="var(--font-meta)" font-size="9.1" fill="var(--ink-muted)">Patient out-of-pocket medical gap as % of billed in-hospital charges (YE Sep 2026) paired with AIHW median public elective wait.</text></svg>`;
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">The 2.6× State Specialist Gap Divide Alongside AIHW Public Elective Waits</h3><p class="figure-sub">ACT has Australia’s #2 highest private hospital cover (54.8%) yet suffers 38.7% medical gaps alongside a 223-day public elective wait.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Sources: APRA Medical Gap (Sep 2026) × AIHW MyHospitals</span><span><a href="/health/#phi">Compare all 8 states &rarr;</a></span></div></figure>`;
+  }
+
   return '';
 }
 
@@ -5427,6 +5583,8 @@ function mdToHtml(md) {
 function buildDispatches() {
   if (!fs.existsSync(DISPATCHES_DIR)) return [];
   const preferredOrder = [
+    'australia-private-health-insurance-gaps-apra-2026.md',
+    'australia-farmed-animals-moral-weight-qlar-2026.md',
     'nsw-planning-panels-lec-appeals-2026.md',
     'australia-floodplain-climate-uninsurability-atlas-2026.md',
     'australia-solar-battery-rebate-divide-2026.md',

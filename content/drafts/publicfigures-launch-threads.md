@@ -616,3 +616,42 @@ Sutherland, Randwick, North Sydney, Northern Beaches, Inner West: 100%
 3/ Search 44 live pending NSW panel projects scored pre-vote, all 9 regional panels, and the Top 15 LEC councils here:
 https://publicfigures.com.au/housing/#panels
 https://publicfigures.com.au/dispatches/nsw-planning-panels-lec-appeals-2026/
+
+---
+
+## Thread 37 - 2.57 Billion Farmed Animals & the Break-Even Moral Weight vs Malaria Nets (Dispatch 37)
+*Attach: `og-dispatch-37.jpg` - Link in Tweet 2: `https://publicfigures.com.au/impact/#moral-weights`*
+
+1/ Live ABS slaughter records (2025-Q4 to 2026-Q3) count 830.6M land animals slaughtered in Australia per year - 94.6% (785.7M) are meat chickens.
+
+Because ABARES reports fisheries and aquaculture only in tonnes, aquatic animals never show up by headcount. Converting tonnage to individuals via Monte Carlo adds ~1.45B prawns (1.19B-1.77B) and ~292M finfish per year - ~1.74B animals hidden behind tonnage stats alone.
+
+2/ Put animal welfare charities on the same QLAR yardstick as GiveWell's Against Malaria Foundation (10x cash, ~US$89.9/QLAR) across 50,000 Monte Carlo draws, including an empirical cage-free pledge-slippage haircut (22 AU/NZ & APAC firms: AU/NZ 87.2% avg / 50% on-time vs APAC 55.8% / 10% on-time; Coles slipped +5y after bird flu):
+
+Lapse-adjusted cage-free hens: break-even moral weight w* = 0.057 (clears AMF in 98.4% of Rethink Priorities chicken draws)
+Shrimp humane stunning (SWP): break-even w* = 0.082 (clears AMF in 31.9% of draws; sits below AMF at RP's 0.031 median)
+
+3/ Rather than picking one set of moral weights, I put an interactive log-scale slider and pledge haircut simulator up here so you can test your own priors:
+https://publicfigures.com.au/impact/#moral-weights
+https://publicfigures.com.au/dispatches/australia-farmed-animals-moral-weight-qlar-2026/
+
+---
+
+## Thread 38 - A$35B in Private Health Insurance: 72.8% Excluded Policies & A$1.74B in Hidden Gaps (Dispatch 38)
+*Attach: `og-dispatch-38.jpg` - Link in Tweet 2: `https://publicfigures.com.au/health/#phi`*
+
+1/ Parsed APRA's brand-new September 2026 Private Health Insurance databases (Performance, Coverage, Medical Gap, and Policy Exclusions) and cross-joined all 8 states against AIHW public hospital waits.
+
+Full-cover private hospital policies collapsed from 63.6% in 2007 to 27.2% in September 2026 - 72.8% of all 6.30M policies now carry reduced cover or lifetime exclusions (WA 77.0%, VIC 76.0%, ACT 75.2%).
+
+Meanwhile industry revenue hit A$35.04B/yr (A$3.49B/yr management expenses) with A$5.83B in 3-year after-tax profits (Oct 2023 - Sep 2026).
+
+2/ Even when insured patients use their hospital cover, they paid A$1.74B out of pocket in specialist medical gaps over the past 12 months (20.0% of A$8.71B billed).
+
+The tail is extreme: just 2.0% of insured hospital medical services (874,306 "No Agreement" bills above 200% of the MBS fee) generated A$987.4M in patient out-of-pocket fees - averaging A$1,129 OOP per service and causing 56.6% of Australia's entire hospital gap bill.
+
+State out-of-pocket share varies 2.6x: ACT 38.7% (A$109/serv, despite 54.8% coverage and 223d public waits) vs SA and TAS at 15.0% (A$30-37/serv).
+
+3/ Explore all 8 states vs AIHW public elective waits, MBS gap tiers, and the 19-year exclusion trend here:
+https://publicfigures.com.au/health/#phi
+https://publicfigures.com.au/dispatches/australia-private-health-insurance-gaps-apra-2026/

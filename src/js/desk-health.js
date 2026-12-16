@@ -1009,3 +1009,120 @@ async function bootPbs() {
 boot();
 bootNdis();
 bootPbs();
+
+// --- Tab 6: Private Health Insurance & Medical Gaps (APRA Sep 2026 x AIHW) ---
+let phiData = null;
+const phiState = { view: 'states', search: '' };
+
+function renderPhi() {
+  const thead = document.getElementById('phi-thead');
+  const tbody = document.getElementById('phi-tbody');
+  if (!thead || !tbody || !phiData) return;
+  const q = phiState.search.trim().toLowerCase();
+
+  if (phiState.view === 'states') {
+    const rows = (phiData.states || []).filter((r) => !q || String(r.state || '').toLowerCase().includes(q));
+    setText('phi-count', `Showing ${rows.length} states/territories (APRA Sep 2026 × AIHW Public Hospitals)`);
+    thead.innerHTML = `<tr>
+      <th data-tip="Australian state or territory.">State</th>
+      <th class="num" data-tip="Share of state population with private hospital treatment cover (APRA Sep 2026).">Hospital Cover %</th>
+      <th class="num" data-tip="Share of private hospital policies with reduced cover or lifetime exclusions (APRA Sep 2026).">Excluded / Reduced</th>
+      <th class="num" data-tip="Patient out-of-pocket medical gap dollars as a % of total in-hospital specialist charges (YE Sep 2026).">Gap OOP %</th>
+      <th class="num" data-tip="Total in-hospital specialist out-of-pocket gap fees paid by insured patients (YE Sep 2026) and average per service.">Total OOP (Avg)</th>
+      <th class="num" data-tip="Share of insured in-hospital medical services billed under a No Gap Agreement (A$0 OOP).">No-Gap %</th>
+      <th class="num" data-tip="Median public hospital elective surgery wait (days) across reporting AIHW public hospitals in this state.">AIHW Public Wait</th>
+    </tr>`;
+    tbody.innerHTML = rows
+      .map(
+        (r) => `<tr>
+        <td><span class="cell-primary">${esc(r.state)}</span><span class="cell-sub">${fmtDec(r.insured_k, 0)}k insured · ${fmtDec(r.services_m, 2)}M services</span></td>
+        <td class="num cell-mono"><strong>${fmtPct(r.coverage_pct, 1)}</strong></td>
+        <td class="num cell-mono" style="${(r.restricted_excl_pct || 0) >= 75 ? 'color:var(--bad);font-weight:700' : ''}">${fmtPct(r.restricted_excl_pct, 1)}</td>
+        <td class="num cell-mono" style="${(r.oop_share_pct || 0) >= 22 ? 'color:var(--bad);font-weight:700' : (r.oop_share_pct || 99) <= 16 ? 'color:var(--good);font-weight:700' : ''}"><strong>${fmtPct(r.oop_share_pct, 1)}</strong></td>
+        <td class="num cell-mono">A$${fmtDec(r.oop_m, 1)}M <span class="cell-sub">A$${fmtDec(r.avg_oop_aud, 1)}/serv</span></td>
+        <td class="num cell-mono">${fmtPct(r.no_gap_pct, 1)}</td>
+        <td class="num cell-mono">${r.aihw_public_es_median_days != null ? `${fmtInt(r.aihw_public_es_median_days)}d` : '—'} <span class="cell-sub">ED ≤4h: ${r.aihw_public_ed4h_median_pct != null ? fmtPct(r.aihw_public_ed4h_median_pct, 0) : '—'}</span></td>
+      </tr>`
+      )
+      .join('');
+    return;
+  }
+
+  if (phiState.view === 'tiers') {
+    const rows = (phiData.gap_tiers || []).filter((r) => !q || `${r.gap_type} ${r.mbs_tier}`.toLowerCase().includes(q));
+    setText('phi-count', `Showing ${rows.length} MBS fee & gap agreement tiers (YE Sep 2026)`);
+    thead.innerHTML = `<tr>
+      <th data-tip="Insurer-specialist gap agreement type and billed fee bracket relative to the Medicare Benefits Schedule (MBS) Fee.">Gap Agreement &amp; MBS Fee Tier</th>
+      <th class="num" data-tip="Number of insured in-hospital medical services billed in this bracket (YE Sep 2026).">Services</th>
+      <th class="num" data-tip="Total specialist fees charged (A$M).">Total Billed</th>
+      <th class="num" data-tip="Total patient out-of-pocket medical gap dollars (A$M).">Patient OOP</th>
+      <th class="num" data-tip="Average patient out-of-pocket cost per billed service in this tier.">Avg OOP / Serv</th>
+      <th class="num" data-tip="Share of Australia's entire A$1.74B in-hospital medical gap bill.">% of All OOP</th>
+    </tr>`;
+    tbody.innerHTML = rows
+      .map(
+        (r) => `<tr>
+        <td><span class="cell-primary">${esc(r.gap_type)}</span><span class="cell-sub">${esc(r.mbs_tier)}</span></td>
+        <td class="num cell-mono">${fmtInt(r.services)}</td>
+        <td class="num cell-mono">A$${fmtDec(r.charged_m, 1)}M</td>
+        <td class="num cell-mono" style="${r.oop_m >= 500 ? 'color:var(--bad);font-weight:700' : ''}"><strong>A$${fmtDec(r.oop_m, 1)}M</strong></td>
+        <td class="num cell-mono" style="${r.avg_oop_aud >= 500 ? 'color:var(--bad);font-weight:700' : ''}">A$${fmtDec(r.avg_oop_aud, 0)}</td>
+        <td class="num cell-mono" style="${r.share_of_all_oop_pct >= 30 ? 'color:var(--bad);font-weight:700' : ''}">${fmtPct(r.share_of_all_oop_pct, 1)}</td>
+      </tr>`
+      )
+      .join('');
+    return;
+  }
+
+  const rows = (phiData.exclusion_trend || []).filter((r) => !q || String(r.period || '').toLowerCase().includes(q));
+  setText('phi-count', `Showing ${rows.length} annual snapshots (Jun 2007 – Sep 2026 APRA register)`);
+  thead.innerHTML = `<tr>
+    <th data-tip="APRA quarterly reporting snapshot (June 2007 baseline + September each year through 2026).">Snapshot</th>
+    <th class="num" data-tip="Total active Australian private hospital policies (millions).">Hospital Policies</th>
+    <th class="num" data-tip="Percentage of policies offering Full Cover with no exclusions or restrictions.">Full Cover %</th>
+    <th class="num" data-tip="Percentage of policies carrying reduced cover and/or lifetime exclusions.">Excluded / Reduced %</th>
+  </tr>`;
+  tbody.innerHTML = [...rows]
+    .reverse()
+    .map(
+      (r) => `<tr>
+      <td><span class="cell-primary cell-mono">${esc(r.period)}</span></td>
+      <td class="num cell-mono">${fmtDec(r.total_policies_m, 2)}M</td>
+      <td class="num cell-mono" style="${r.full_cover_pct <= 30 ? 'color:var(--bad);font-weight:700' : r.full_cover_pct >= 55 ? 'color:var(--good);font-weight:700' : ''}">${fmtPct(r.full_cover_pct, 1)}</td>
+      <td class="num cell-mono" style="${r.restricted_or_excl_pct >= 70 ? 'color:var(--bad);font-weight:700' : ''}"><strong>${fmtPct(r.restricted_or_excl_pct, 1)}</strong></td>
+    </tr>`
+    )
+    .join('');
+}
+
+async function bootPhi() {
+  document.querySelectorAll('[data-phi-view]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      phiState.view = btn.dataset.phiView;
+      document.querySelectorAll('[data-phi-view]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderPhi();
+    });
+  });
+  document.getElementById('phi-search')?.addEventListener('input', (e) => {
+    phiState.search = e.target.value;
+    renderPhi();
+  });
+  try {
+    phiData = await fetchJson('aushealth/apra_phi_sep2026.json');
+    const k = phiData.kpis || {};
+    setText('kpi-phi-rev', `A$${fmtDec(k.insurance_revenue_b, 2)}B`);
+    setText('kpi-phi-rev-sub', `Hosp payout ${fmtPct(k.hospital_payout_pct, 1)} · Extras ${fmtPct(k.extras_payout_pct, 1)} · Profit A$${fmtDec(k.profit_after_tax_ye26_b, 2)}B (3y: A$${fmtDec(k.profit_after_tax_3y_cum_b, 2)}B)`);
+    setText('kpi-phi-excl', fmtPct(k.restricted_excl_2026_pct, 1));
+    setText('kpi-phi-excl-sub', `Up from ${fmtPct(k.restricted_excl_2007_pct, 1)} in 2007 (Full cover fell 63.6% → 27.2%)`);
+    setText('kpi-phi-oop', `A$${fmtDec(k.total_oop_ye26_b, 2)}B`);
+    setText('kpi-phi-oop-sub', `${fmtPct(k.over200_share_of_oop_pct, 1)} from >200% MBS · 2.0% of bills = A$${fmtDec(k.over200_noagree_oop_m, 0)}M (56.6%)`);
+    setText('kpi-phi-cov', fmtPct(k.aus_hospital_coverage_pct, 1));
+    setText('kpi-phi-cov-sub', `${fmtDec(k.aus_insured_m, 2)}M insured · ACT 38.7% OOP vs SA 15.0% (2.6× gap)`);
+    renderPhi();
+  } catch (err) {
+    const tbody = document.getElementById('phi-tbody');
+    if (tbody) tbody.innerHTML = `<tr><td colspan="7">Failed to load APRA PHI dataset: ${esc(err.message)}</td></tr>`;
+  }
+}
+
+bootPhi();
