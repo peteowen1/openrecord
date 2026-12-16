@@ -8,7 +8,7 @@ const DIST = path.join(ROOT, 'dist');
 const DRAFTS_DIR = path.join(ROOT, 'content', 'drafts');
 const DISPATCHES_DIR = path.join(ROOT, 'content', 'dispatches');
 const SITE_URL = (process.env.PUBLICFIGURES_SITE_URL || process.env.OPENRECORD_SITE_URL || 'https://publicfigures.com.au').replace(/\/+$/, '');
-const ASSET_V = '46';
+const ASSET_V = '47';
 
 const INCLUDE_DRAFTS =
   process.argv.includes('--drafts') ||
@@ -6813,15 +6813,15 @@ const IMPACT_BODY = `
           <h3 style="font-family:var(--font-serif);font-size:1.15rem;margin:0 0 0.25rem;">Australian Annual Farmed-Animal Ledger — Headcount, Tonnage, Life-Years &amp; Live QLAR-eq (ABS 2025–26 × ABARES)</h3>
           <p style="font-size:0.84rem;color:var(--ink-muted);margin:0 0 0.75rem;">Official ABS quarterly slaughter records count <strong>830.6M land animals/yr</strong> (<strong>94.6% chickens</strong>), while ABARES reports seafood only in tonnes — hiding roughly <strong>1.45 billion prawns</strong> and <strong>292M finfish</strong> every year. Drag the Shrimp &amp; Chicken moral-weight sliders above to watch Australia’s total <strong>moral-weighted QLAR-equivalent life-years</strong> update live below.</p>
           <div class="table-wrap">
-            <table class="almanac-table">
-              <thead>
+            <table class="almanac-table" id="mw-ledger-table">
+              <thead id="mw-ledger-thead">
                 <tr>
-                  <th data-tip="Animal group across ABS Livestock Products (2025-Q4 to 2026-Q3) and ABARES fisheries/aquaculture Monte Carlo conversions, paired with primary welfare risk.">Species / Group &amp; Welfare Risk</th>
-                  <th class="num" data-tip="Annual individual animals slaughtered or harvested in Australia (millions).">Headcount</th>
-                  <th class="num" data-tip="Approximate annual Australian carcass/harvest output (thousand tonnes/yr).">Est. Volume</th>
-                  <th class="num" data-tip="Total animal life-years lived per year (Headcount × typical lifespan/farming duration).">Animal-Yrs / yr</th>
-                  <th class="num" data-tip="Moral weight relative to 1 human QLAR: Prawns &amp; Chickens update LIVE from the sliders above; other species use Rethink Priorities medians.">Moral Weight (w)</th>
-                  <th class="num" data-tip="Total moral-weighted animal life-years lived per year (Headcount × Lifespan × Active Moral Weight w). Multiply by net suffering/welfare fraction for net welfare QLARs.">Live QLAR-eq / yr</th>
+                  <th class="is-sortable" data-mw-sort="name" data-default-dir="asc" data-tip="Animal group across ABS Livestock Products (2025-Q4 to 2026-Q3) and ABARES fisheries/aquaculture Monte Carlo conversions, paired with primary welfare risk." tabindex="0">Species / Group &amp; Welfare Risk</th>
+                  <th class="num is-sortable" data-mw-sort="headM" data-default-dir="desc" data-tip="Annual individual animals slaughtered or harvested in Australia (millions)." tabindex="0">Headcount</th>
+                  <th class="num is-sortable" data-mw-sort="tonnesK" data-default-dir="desc" data-tip="Approximate annual Australian carcass/harvest output (thousand tonnes/yr)." tabindex="0">Est. Volume</th>
+                  <th class="num is-sortable" data-mw-sort="animYrsM" data-default-dir="desc" data-tip="Total animal life-years lived per year (Headcount × typical lifespan/farming duration)." tabindex="0">Animal-Yrs / yr</th>
+                  <th class="num is-sortable" data-mw-sort="w" data-default-dir="desc" data-tip="Moral weight relative to 1 human QLAR: Prawns &amp; Chickens update LIVE from the sliders above; other species use Rethink Priorities medians." tabindex="0">Moral Weight (w)</th>
+                  <th class="num is-sortable" data-mw-sort="qlarEqM" data-default-dir="desc" data-tip="Total moral-weighted animal life-years lived per year (Headcount × Lifespan × Active Moral Weight w). Multiply by net suffering/welfare fraction for net welfare QLARs." tabindex="0">Live QLAR-eq / yr ▼</th>
                 </tr>
               </thead>
               <tbody id="mw-ledger-tbody"></tbody>
