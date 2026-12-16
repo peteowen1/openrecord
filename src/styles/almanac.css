@@ -2587,6 +2587,8 @@ input.ql-range[type="range"]:focus-visible { outline: 2px solid var(--accent); o
   max-inline-size: 100%;
 }
 .dispatch-table-wrap table.almanac-table thead th {
+  position: static;
+  top: auto;
   white-space: normal;
   vertical-align: bottom;
 }
