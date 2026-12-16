@@ -150,7 +150,7 @@ code {
 .mast-wordmark {
   display: inline-flex;
   align-items: center;
-  gap: 0.52rem;
+  gap: 0.62rem;
   font-family: var(--font-display);
   font-weight: 700;
   font-size: clamp(1.42rem, 2.2vw, 1.82rem);
@@ -162,19 +162,21 @@ code {
 }
 .mast-wordmark:hover { color: var(--ink); }
 .mast-mark {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  object-fit: cover;
+  width: 46px;
+  height: 46px;
+  border-radius: 5px;
+  object-fit: contain;
   flex: 0 0 auto;
-  border: 1px solid var(--rule);
   display: block;
 }
 .mast-mark-dark { display: none; }
 [data-theme="dark"] .mast-mark-light { display: none; }
 [data-theme="dark"] .mast-mark-dark {
   display: block;
-  border-color: rgba(255, 255, 255, 0.18);
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
 }
 .mast-dot { color: var(--accent); }
 .mast-deck {
