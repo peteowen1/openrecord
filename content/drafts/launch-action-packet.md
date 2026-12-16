@@ -1,27 +1,25 @@
 # Public Figures & `impactverse` — Pete's Launch-Day Action Packet
 
-Everything technical is built, verified, and live on **https://publicfigures.com.au/** (**34 Dispatches · 46 production pages · 28 automated R2 feeds · 24 `1200×675` OG social cards · custom `OR.` favicon · 0 console errors**).
+Everything technical is built, verified, and live on **[publicfigures.com.au](https://publicfigures.com.au/)** (**35 Dispatches · 47 production pages · 29 automated R2 feeds · 25 Golden Wattle `1200×675` OG social cards · adaptive light/dark Golden Wattle favicons · Watchdog Magpie footer seal · 0 console errors**).
 
-> **New Wave 6–7 Flagship GPU Dispatches (Dispatches 29–34 — Live R2 Feeds & Explorers):**
+> **New Wave 6–8 Flagship GPU Dispatches (Dispatches 29–35 — Live R2 Feeds & Explorers):**
 > - **Dispatch 29 (`/environment/#heat`):** *+3.3°C Hotter, 26pp Less Shade: Satellite Audit of Australia’s Urban Heat Divide* (50 Landsat 8/9 scenes × 1,128 SA2s · 134 Double-Jeopardy EDs)
 > - **Dispatch 30 (`/environment/#bushfire`):** *Bushfire Smoke vs Industrial Coal: 11 Years of NASA Satellites Show Chronic Pollution Kills 11.8× More Australians* (920/yr coal/smelters vs 78/yr smoke · 2.62M WUI insurance cliff)
 > - **Dispatch 31 (`/environment/#methane`):** *58 Super-Emitters From Space: Australian Coal Mines & LNG Emit 36.9 Mt CO₂e/yr of Satellite-Tracked Methane* (4,798 Carbon Mapper plumes · 11.5×–29× QLARs/$1k vs home batteries)
 > - **Dispatch 32 (`/housing/#ghost`):** *Ghost Housing Approvals From Space: Auditing 25,901 Approved NSW Dwellings With 10m Sentinel-2 Vision*
 > - **Dispatch 33 (`/spend/#hansard`):** *33% Partisan Sparring, 0.4% Foreign Aid: Auditing 11,048 Federal Hansard Speeches Against AEC Donors & QLAR Impact*
 > - **Dispatch 34 (`/spend/#anao-foi`):** *0 Out of 50 Clean Passes: Auditing Federal ANAO Audits, 12,320 FOI Requests & US$1.66B in Global Aid Grants With Open-Weights AI*
+> - **Dispatch 35 (`/environment/#flood`):** *3.48M in the Climate Uninsurability Cliff: 37-Yr JRC Satellite Floodplains × MODIS Bushfire × Landsat Urban Heat*
 
 This packet holds every human action ready for you to review, tweak in your own voice, and fire when ready.
 
 ---
 
-## 1. Two-Minute Domain & Site Checklist
+## 1. Domain, Email & Autopilot Status (All Live!)
 
-- **Option A — Instant Free Subdomain (`https://publicfigures.com.au/`):**
-  - Already attached in Cloudflare Pages (`publicfigures.com.au`).
-  - Just log into Cloudflare DNS for `peteowen.dev` and add **1 record**:
-    - Type: `CNAME` · Name: `openrecord` · Target: `publicfigures.com.au` · Proxy status: **Proxied (orange cloud)**
-- **Option B — Permanent Domain (`https://publicfigures.com.au/`):**
-  - Register `publicfigures.com.au`, add it as a Custom Domain on the `openrecord` Cloudflare Pages project, and add repo variable `OPENRECORD_SITE_URL=https://publicfigures.com.au` in GitHub Actions so canonical URLs, RSS, and OG cards automatically flip to `publicfigures.com.au`.
+- **Domain & SSL:** Both [publicfigures.com.au](https://publicfigures.com.au/) and [www.publicfigures.com.au](https://www.publicfigures.com.au/) are live (`HTTP 200`, Cloudflare SSL active, proxied CNAMEs active).
+- **Email Routing & Auth:** `hello@publicfigures.com.au` forwards cleanly to `pete.owen1@hotmail.co.uk` (`MX`, `DKIM`, `SPF`, and `_dmarc` verified active).
+- **Social Handles:** `@publicfiguresau` claimed on X & Instagram (`ABN 12 492 339 317`).
 - **Autopilot Cron Status (All Live Feeds):**
   - `ausenv` (`weekly_env.yaml`, Mondays 08:00 UTC): NPI, NSW & National Schools, CER NGER Corporate Carbon × ATO, CER Solar PV & Home Batteries.
   - `aushealth` (`monthly_medicare_bulk_billing.yaml`, 2nd of month 07:00 UTC + `weekly_health.yaml`): AIHW Hospitals, Medicare GP Bulk Billing, NDIS, Council Squeeze, PBS Drugs, NSW BOCSAR & VIC CSA Family Violence, BITRE Road Deaths, and 12-register `local_wellbeing_dossier_v5.json`.
@@ -31,7 +29,7 @@ This packet holds every human action ready for you to review, tweak in your own 
 
 ## 2. Five-Day Launch Posting Calendar (X / LinkedIn / Bluesky / Substack Notes)
 
-Every full drafted thread is in `content/drafts/openrecord-launch-threads.md`, and every link now auto-unfurls with a bespoke `1200×675` editorial card (you can also attach the matching `src/assets/og/og-dispatch-*.jpg` image directly for maximum X engagement):
+Every full drafted thread is in `content/drafts/publicfigures-launch-threads.md`, and every link now auto-unfurls with a bespoke `1200×675` editorial card (you can also attach the matching `src/assets/og/og-dispatch-*.jpg` image directly for maximum X engagement):
 
 - **Day 1 (Flagship Pocketbook Hook — Highest Viral Potential):** **Thread 26** — *A$4.84B in 16 Months: Who Captured Australia's Home Battery Boom?*
   - Link: `https://publicfigures.com.au/cost/#solar` · Dispatch: `/dispatches/australia-solar-battery-rebate-divide-2026/`
