@@ -1,8 +1,8 @@
-/* Open Record — Interactive Australian Personal Tax & QLAR Impact Calculator
+/* Public Figures — Interactive Australian Personal Tax & QLAR Impact Calculator
  * Embeds seamlessly on both /impact/#my-impact and Dispatch 25 (/dispatches/australian-do-good-playbook-qlar-2026/).
  * Uses exact FY 2025-26 ATO Stage 3 resident tax brackets + 2% Medicare Levy, Federal Budget 2025-26
  * functional spending shares, DFAT IATI FY24-25 direct basic health share (0.041% of federal budget),
- * and Open Record / GiveWell marginal QLAR benchmarks (~A$135/QLAR global health vs ~A$55,000/QLAR AU health).
+ * and Public Figures / GiveWell marginal QLAR benchmarks (~A$135/QLAR global health vs ~A$55,000/QLAR AU health).
  */
 import { esc, fmtInt, fmtDec, fmtAud, fmtPct, initTooltips } from './core.js';
 
@@ -12,7 +12,7 @@ const TIPS = {
   medicare: 'Standard 2% federal levy on taxable income above A$32,500 (phased in from A$26,000) to help fund Medicare.',
   dfat: 'Department of Foreign Affairs & Trade — administers Australia\'s A$5.03B foreign aid budget (0.69% of federal spending). Only A$296.5M (0.0404% of federal spending) goes directly to basic health, malaria, vaccines & nutrition.',
   dgr: 'Deductible Gift Recipient — ATO-endorsed charity status letting you deduct donations of A$2+ from taxable income, refunding your marginal tax rate + 2% Medicare Levy.',
-  qlar: 'Quality-Adjusted Life-Year above Replacement — Open Record\'s core wellbeing unit. 1 QLAR = 1 extra year of healthy, secure life gained (by preventing premature death or severe illness/poverty).',
+  qlar: 'Quality-Adjusted Life-Year above Replacement — Public Figures\'s core wellbeing unit. 1 QLAR = 1 extra year of healthy, secure life gained (by preventing premature death or severe illness/poverty).',
   amf: 'Against Malaria Foundation (AMF) & GiveWell-recommended top charities — audited global-health programs (malaria bednets, seasonal malaria medicine, vaccines) costing ~A$135/QLAR (~A$7,000 per child life saved). Tax-deductible in Australia via DGR partners like Effective Altruism Australia.',
   auMargin: 'What an extra dollar buys at the margin inside Australia\'s already well-funded health system (~A$55,000/QLAR under health-economics/PBAC benchmarks — ~400x costlier per healthy life-year than top global health).',
   smc: 'Seasonal Malaria Chemoprevention — 4 monthly antimalarial pill courses protecting a child under 5 through the peak rainy season (~A$11/child).',
@@ -98,7 +98,7 @@ function renderCalcMarkup(root) {
         </summary>
         <div class="calc-explainer-body">
           <div class="calc-glossary-grid">
-            <div class="calc-glossary-item"><strong>QLAR (Quality-Adjusted Life-Year above Replacement):</strong> Open Record's core wellbeing metric. <strong>1 QLAR</strong> equals one extra year of healthy, secure life gained — either by preventing an early death or lifting someone out of severe illness or poverty.</div>
+            <div class="calc-glossary-item"><strong>QLAR (Quality-Adjusted Life-Year above Replacement):</strong> Public Figures's core wellbeing metric. <strong>1 QLAR</strong> equals one extra year of healthy, secure life gained — either by preventing an early death or lifting someone out of severe illness or poverty.</div>
             <div class="calc-glossary-item"><strong>DFAT &amp; DFAT Basic Health:</strong> The <em>Department of Foreign Affairs &amp; Trade</em> manages Australia's A$5.03B foreign aid budget (<strong>0.69%</strong> of federal spending). Only A$296.5M (<strong>0.0404%</strong> — ~A$9/yr on a A$100k salary) goes directly to basic health, malaria, vaccines &amp; nutrition.</div>
             <div class="calc-glossary-item"><strong>DGR (Deductible Gift Recipient):</strong> An ATO-endorsed charity status letting you deduct donations of A$2+ from your taxable income. At a 32% marginal rate (30% tax + 2% Medicare Levy), a A$1,000 gift only costs you <strong>A$680 out of pocket</strong>, while the charity receives the full A$1,000.</div>
             <div class="calc-glossary-item"><strong>AMF / GiveWell vs AU Health Margin:</strong> Top audited global-health charities like the <em>Against Malaria Foundation (AMF)</em> generate 1 QLAR for roughly <strong>A$135</strong> (~A$8 per bednet; tax-deductible in Australia via DGR partners like Effective Altruism Australia), vs roughly <strong>A$55,000/QLAR</strong> at Australia's already well-funded domestic health margin (~400× difference).</div>
@@ -243,8 +243,8 @@ function updateCalc(root) {
 
   const origin = typeof window !== 'undefined' && window.location?.origin?.startsWith('http')
     ? window.location.origin
-    : 'https://openrecord.pages.dev';
-  root._summaryText = `My Open Record FY25-26 Tax & Impact Check (A$${fmtInt(inc)} income):\n• ATO Tax + Medicare: ${fmtAud(t.totalTax)} (only A$${fmtDec(dfatBasicHealth, 2)}/yr goes to DFAT direct basic health/malaria/vaccines)\n• Giving ${fmtAud(give)} (${Math.round(gShare * 100)}% global health) costs ${fmtAud(netCost)} after-tax via DGR and creates ~${fmtDec(totalQlars, 1)} QLARs (~${fmtInt(nets)} malaria nets).\nCalculate yours: ${origin}/impact/#my-impact`;
+    : 'https://publicfigures.com.au';
+  root._summaryText = `My Public Figures FY25-26 Tax & Impact Check (A$${fmtInt(inc)} income):\n• ATO Tax + Medicare: ${fmtAud(t.totalTax)} (only A$${fmtDec(dfatBasicHealth, 2)}/yr goes to DFAT direct basic health/malaria/vaccines)\n• Giving ${fmtAud(give)} (${Math.round(gShare * 100)}% global health) costs ${fmtAud(netCost)} after-tax via DGR and creates ~${fmtDec(totalQlars, 1)} QLARs (~${fmtInt(nets)} malaria nets).\nCalculate yours: ${origin}/impact/#my-impact`;
 }
 
 export function mountPersonalImpactCalculators() {

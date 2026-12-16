@@ -5,16 +5,16 @@ date: "2026-12-12"
 desk: "Cross-Links"
 desk_href: "/crosslinks/#safety"
 read_time: "8 min read"
-kicker: "Open Record Investigation · Community Safety × Socio-Economic Disadvantage"
+kicker: "Public Figures Investigation · Community Safety × Socio-Economic Disadvantage"
 sources: "Source: NSW Bureau of Crime Statistics and Research (BOCSAR, DV Assault Regional Comparison Tool Jul 2016–Jun 2026) · Crime Statistics Agency Victoria (CSA, LGA Family Incidents Year Ending June 2026) · ABS SEIFA 2021 · DSS Sep 2026 · VGCCC FY25"
 hero_image: "/assets/desk-crosslinks-banner.jpg"
 hero_alt: "Woodcut broadsheet illustration representing cross-linked Australian public safety, housing, and socio-economic registers"
 lead_stat_label: "VIC & NSW SEIFA Gradient"
 lead_stat_value: "ρ = −0.81 / −0.74"
-lead_stat_sub: "Strongest socio-economic correlation across all 21 Open Record investigations — closely mirrored by JobSeeker (ρ = +0.78 NSW) & Rent Assistance (ρ = +0.73 VIC)."
+lead_stat_sub: "Strongest socio-economic correlation across all 21 Public Figures investigations — closely mirrored by JobSeeker (ρ = +0.78 NSW) & Rent Assistance (ρ = +0.73 VIC)."
 ---
 
-Across twenty previous investigations on Open Record — covering landlord bond confiscation, poker machines, hospital waits, school air pollution, NDIS thin markets, and federal income support — socio-economic disadvantage has appeared as a recurring thread. None of those gaps comes close to the steepness revealed when official **domestic and family violence records for the year ending June 2026** are joined against **ABS SEIFA 2021** and **DSS September 2026 welfare registers** across Australia’s two most populous states (207 councils, ~58% of the national population).
+Across twenty previous investigations on Public Figures — covering landlord bond confiscation, poker machines, hospital waits, school air pollution, NDIS thin markets, and federal income support — socio-economic disadvantage has appeared as a recurring thread. None of those gaps comes close to the steepness revealed when official **domestic and family violence records for the year ending June 2026** are joined against **ABS SEIFA 2021** and **DSS September 2026 welfare registers** across Australia’s two most populous states (207 councils, ~58% of the national population).
 
 > **Important methodological rule:** NSW BOCSAR records *criminal incidents of domestic-violence-related assault*, whereas Crime Statistics Agency Victoria (CSA) records *all police-attended family violence incidents* (a broader callout definition that includes non-criminal interventions). **Raw rates must never be compared across state borders.** Every trend, decile gradient, and correlation below is calculated strictly within its own state.
 
@@ -25,7 +25,7 @@ Across twenty previous investigations on Open Record — covering landlord bond 
 - **New South Wales (BOCSAR DV Assault Regional Comparison Tool, Jul 2016 – Jun 2026):** Police recorded **38,844 domestic-violence-related criminal assaults** in FY 2025–26 (`458.1` per 100,000 residents) — a **10-year record**, up **+35.1%** since FY 2016–17 (`28,755`) and rising **+5.0% per year** over the past five years. **Regional NSW** sits at **`633.7 / 100k`** (`+5.8%/yr` 5-yr trend, `18,517` assaults) — **`1.73×` Greater Sydney’s `365.6 / 100k`** (`+4.3%/yr`, `20,319` assaults).
 - **Victoria (CSA LGA Family Incidents, Year Ending June 2026):** Victoria Police attended **102,653 family violence incidents** (`~1,423.5 / 100k`), up **+13.4%** over four years from `90,536` in 2022, though easing **`−3.5%`** off FY 2024–25’s peak (`106,338`). Women accounted for **75.3%** of Affected Family Members, and **8,643 children aged 0–17** were recorded directly as Affected Family Members in FY 2025–26 alone. Just like NSW, **Western Police Region (`1,983.9 / 100k`)** ran **`1.73×`** higher than **North West Metro (`1,149.9 / 100k`)**.
 
-### 2. The Steepest Social Gradient Across All 21 Open Record Investigations
+### 2. The Steepest Social Gradient Across All 21 Public Figures Investigations
 
 When every council’s official June 2026 rate is matched against **ABS SEIFA 2021 IRSD** and **DSS September 2026 welfare counts**, the alignment is striking in both jurisdictions:
 
@@ -36,9 +36,9 @@ When every council’s official June 2026 rate is matched against **ABS SEIFA 20
 
 ### 3. Where Compounding Crises Stack Up in the Same Postcodes
 
-Cross-linking police data into Open Record’s [10-Register Local Community Lookup](/local/) exposes how environmental, financial, health, and safety pressures stack onto the exact same communities:
+Cross-linking police data into Public Figures’s [10-Register Local Community Lookup](/local/) exposes how environmental, financial, health, and safety pressures stack onto the exact same communities:
 
-| Council (State) | SEIFA | Jun 2026 Rate (/100k) | FY26 Incidents | Multi-Year Trend | Compounding Open Record Signals |
+| Council (State) | SEIFA | Jun 2026 Rate (/100k) | FY26 Incidents | Multi-Year Trend | Compounding Public Figures Signals |
 | :--- | :---: | :---: | :---: | :---: | :--- |
 | **Moree Plains** (NSW) | D3 | **2,434.5** | 312 | Stable | `5.31×` NSW rate; regional access distance |
 | **Broken Hill** (NSW) | D2 | **1,704.6** | 299 | Stable | `3.72×` NSW rate; high DSP & JobSeeker |

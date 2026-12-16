@@ -1,4 +1,4 @@
-# Open Record (`openrecord.au`)
+# Public Figures (`publicfigures.com.au`)
 
 Independent Australian public data, Freedom of Information records, and statistical almanac.
 

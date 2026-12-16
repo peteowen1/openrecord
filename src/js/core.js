@@ -1,4 +1,4 @@
-/* Open Record — shared UI, formatting, fetch, and SVG helpers */
+/* Public Figures — shared UI, formatting, fetch, and SVG helpers */
 
 export const DATA_BASE = 'https://data.inthegame.blog';
 
@@ -73,7 +73,7 @@ export function initChrome() {
     themeBtn.addEventListener('click', () => {
       const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
       document.documentElement.dataset.theme = next;
-      try { localStorage.setItem('openrecord-theme', next); } catch (_) {}
+      try { localStorage.setItem('publicfigures-theme', next); } catch (_) {}
       syncLabel();
     });
   }

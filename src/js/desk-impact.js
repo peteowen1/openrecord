@@ -1,4 +1,4 @@
-/* Open Record — Desk 07: Global & Australian Impact Ledger (QLAR) & ACNC Charities */
+/* Public Figures — Desk 07: Global & Australian Impact Ledger (QLAR) & ACNC Charities */
 import { esc, setText, initTabs, fetchJson, fmtInt, fmtDec, fmtAud, fmtPct, sortBy } from './core.js';
 import { mountPersonalImpactCalculators } from './impact-calc.js';
 

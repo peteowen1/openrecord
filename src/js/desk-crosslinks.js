@@ -1,4 +1,4 @@
-/* Open Record — Desk 08: Live Cross-Dataset Investigations */
+/* Public Figures — Desk 08: Live Cross-Dataset Investigations */
 import { esc, fetchJson, fmtInt, fmtDec, fmtAud, fmtPct, setText, initTabs, sortBy, bindSortHeaders } from './core.js';
 
 const LHD_COUNCILS = {

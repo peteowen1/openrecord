@@ -27,7 +27,7 @@ kpi4_sub: "23 of 42 Top-300 NPI operators (ATO 2024–25)"
 
 Australia publishes rich open datasets on public hospital workloads (through the AIHW MyHospitals API), industrial air emissions (through DCCEEW's National Pollutant Inventory), and corporate income tax paid by large companies (through the ATO's annual Corporate Tax Transparency release). Yet those three registries live in completely separate silos — rarely joined by geography or corporate entity.
 
-When Open Record ran an exact Haversine spatial join across all **663 active Australian public hospitals** and the **Top 300 NPI industrial polluters**, a striking geographic map emerged: **68 public hospitals sit within 15 km** of at least one major industrial emitter — and **17 sit within 5 km**.
+When Public Figures ran an exact Haversine spatial join across all **663 active Australian public hospitals** and the **Top 300 NPI industrial polluters**, a striking geographic map emerged: **68 public hospitals sit within 15 km** of at least one major industrial emitter — and **17 sit within 5 km**.
 
 {{map:hospitals-corridors}}
 

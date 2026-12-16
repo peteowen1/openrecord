@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Open Record — Australian public data & records (openrecord.au)",
+  "description": "Public Figures — The numbers behind Australian public life (publicfigures.com.au)",
   "scripts": {
     "build": "node scripts/build.mjs",
     "build:drafts": "node scripts/build.mjs --drafts",

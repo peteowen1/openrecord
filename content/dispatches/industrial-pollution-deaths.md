@@ -27,7 +27,7 @@ kpi4_sub: "Cuts industrial toll in half if ISP dates hold"
 
 When Australians talk about air pollution, we usually picture a single bad bushfire summer — orange skies over Sydney or Melbourne for six weeks, followed by years of clean blue air. What rarely enters the public debate is the permanent, quiet baseline of fine particulate pollution emitted day after day by Australia's industrial facilities, reported once a year inside the Commonwealth's National Pollutant Inventory (NPI).
 
-To estimate both **how many premature deaths** that industrial air pollution causes and **which communities carry the burden**, Open Record built a calibrated national spatial model combining every active air-emitting facility in the `2024/2025` NPI (`2,098` sites with positive `PM2.5`, `SO₂`, or `NOx` air emissions) against official `2024` ABS Estimated Resident Population across all `2,414` populated Australian SA2 communities (`27,189,291` people).
+To estimate both **how many premature deaths** that industrial air pollution causes and **which communities carry the burden**, Public Figures built a calibrated national spatial model combining every active air-emitting facility in the `2024/2025` NPI (`2,098` sites with positive `PM2.5`, `SO₂`, or `NOx` air emissions) against official `2024` ABS Estimated Resident Population across all `2,414` populated Australian SA2 communities (`27,189,291` people).
 
 The headline result is stark: industrial air emissions in Australia are linked to an estimated **~920 premature deaths every year** (uncertainty band: **598 to 1,333**), costing roughly **10,575 life-years (QLARs) annually**.
 

@@ -69,6 +69,6 @@ Compare all **50 Australian MySuper funds** live by fee, 10-year return, APRA te
 ---
 
 ### Honest Methodological Caveats
-- **Lifecycle Stage Selection:** APRA publishes lifecycle MySuper products across multiple age cohorts (`<50`, `50s`, `60+`). To compare apples-to-apples for a typical working-age accumulation member, Open Record pairs each lifecycle fund’s total assets, accounts, and statutory APRA Test score with its highest-growth accumulation stage (clearly labelled in the live explorer).
+- **Lifecycle Stage Selection:** APRA publishes lifecycle MySuper products across multiple age cohorts (`<50`, `50s`, `60+`). To compare apples-to-apples for a typical working-age accumulation member, Public Figures pairs each lifecycle fund’s total assets, accounts, and statutory APRA Test score with its highest-growth accumulation stage (clearly labelled in the live explorer).
 - **Past Returns Are Not Forecasts:** 10-year net returns cover 1 July 2016 – 30 June 2026 (a strong global equity decade that favoured high-growth allocations and unlisted asset valuations).
 - **Insurance & Choice Products Excluded:** APRA’s MySuper CPPP excludes default life/TPD insurance premiums and Choice/SMSF options (which hold even wider fee dispersion).

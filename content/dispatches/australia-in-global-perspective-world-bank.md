@@ -5,7 +5,7 @@ date: "2026-12-13"
 desk: "Impact Ledger"
 desk_href: "/impact/#global-perspective"
 read_time: "8 min read"
-kicker: "Open Record Global Perspective · Australia vs Peers, Middle-Income & Low-Income Nations"
+kicker: "Public Figures Global Perspective · Australia vs Peers, Middle-Income & Low-Income Nations"
 sources: "UN WPP · UN IGME (2024) · WHO GHO & Health Expenditure · OECD DAC (2025) · World Bank WDI (2025) · Global Carbon Project (2025) · UNODC — via Our World in Data"
 hero_image: "/assets/desk-impact-banner.jpg"
 hero_alt: "Woodcut editorial illustration comparing global human welfare standards against a sunlit replacement horizon"
@@ -14,14 +14,14 @@ lead_stat_value: "0.18% vs 0.49%"
 lead_stat_sub: "Australia ranks 10th of 11 wealthy peers on foreign aid generosity — just 4 km from PNG, where health spending is 58× lower and maternal mortality is 66× higher."
 ---
 
-Domestic public-data journalism is easy to misread without an external yardstick. On Open Record we regularly report serious Australian failures — overcrowded emergency departments, rising road deaths, coal-fired air pollution, and steep post-code inequality. Yet **how good or bad is Australia actually** when measured against comparable wealthy democracies (the UK, US, Canada, New Zealand, Sweden, Norway, Germany, France, Japan), middle-income neighbours (Indonesia, India, Brazil), and low-income countries (Papua New Guinea, Timor-Leste, Nigeria, Mozambique, Malawi)?
+Domestic public-data journalism is easy to misread without an external yardstick. On Public Figures we regularly report serious Australian failures — overcrowded emergency departments, rising road deaths, coal-fired air pollution, and steep post-code inequality. Yet **how good or bad is Australia actually** when measured against comparable wealthy democracies (the UK, US, Canada, New Zealand, Sweden, Norway, Germany, France, Japan), middle-income neighbours (Indonesia, India, Brazil), and low-income countries (Papua New Guinea, Timor-Leste, Nigeria, Mozambique, Malawi)?
 
 To keep every Australian number grounded in honest human-welfare perspective, we built the live [Australia in Global Perspective Ledger](/impact/#global-perspective) across **29 countries and income-group aggregates** using official UN, WHO, World Bank, OECD DAC (2025), and Global Carbon Project (2025) data. Three conclusions stand out immediately.
 
 ### 1. Where Australia Genuinely Excels Among Wealthy Democracies
 
 - **Longevity & health-system efficiency:** Australians live to an average of **83.9 years** — **2nd among all 11 peer democracies** behind only Japan (`84.7`), ahead of Sweden (`83.3`), France (`83.3`), Canada (`82.6`), New Zealand (`82.1`), Germany (`81.4`), the United Kingdom (`81.3`), and **4.6 full years longer than the United States (`79.3`)**. Australia achieves this while spending **US$7,691 PPP per person** on health — **43% less than the United States (`US$13,473`)** and less than Germany (`US$8,826`), Norway (`US$9,523`), and the Netherlands (`US$8,195`).
-- **Child survival & ambient air quality:** Under-5 mortality in Australia sits at **3.6 deaths per 1,000 live births** — nearly half the US rate (`6.5`) and 24% below the UK (`4.7`), though still 50% above Sweden (`2.4`) and Japan (`2.4`). National population-weighted ambient PM2.5 (`5.4 µg/m³`) is the cleanest among all 11 rich peers, even though Open Record’s [Industrial Mortality Map](/environment/) shows local coal and smelter plumes still cause ~920 preventable Australian deaths every year.
+- **Child survival & ambient air quality:** Under-5 mortality in Australia sits at **3.6 deaths per 1,000 live births** — nearly half the US rate (`6.5`) and 24% below the UK (`4.7`), though still 50% above Sweden (`2.4`) and Japan (`2.4`). National population-weighted ambient PM2.5 (`5.4 µg/m³`) is the cleanest among all 11 rich peers, even though Public Figures’s [Industrial Mortality Map](/environment/) shows local coal and smelter plumes still cause ~920 preventable Australian deaths every year.
 
 {{chart:global-health-efficiency}}
 

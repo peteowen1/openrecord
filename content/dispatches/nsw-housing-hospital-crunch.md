@@ -31,7 +31,7 @@ Just up the road in **Blacktown City Council** — inside the exact same Western
 
 In Australian public policy, housing supply and hospital crowding are debated in completely separate rooms. Housing advocates rightly warn that Australia is running well behind the National Housing Accord's `1.2 million` five-year target (`208,395` annual approvals nationwide = `86.8%` of the `240,000/yr` pace). Clinicians warn that emergency departments are locked in chronic ward bed-block. Almost nobody overlays the two maps.
 
-When Open Record joined **128 NSW councils' live OnlineDA dwelling pipelines** (60-day approvals + pending undecided backlog) against **AIHW MyHospitals presentation-weighted emergency performance** across all **13 NSW Local Health Districts**, the relationship jumped off the screen: **Spearman `ρ = −0.522`**. The exact NSW corridors queuing and approving the largest wave of new households are systematically the ones whose public hospitals are already the most congested.
+When Public Figures joined **128 NSW councils' live OnlineDA dwelling pipelines** (60-day approvals + pending undecided backlog) against **AIHW MyHospitals presentation-weighted emergency performance** across all **13 NSW Local Health Districts**, the relationship jumped off the screen: **Spearman `ρ = −0.522`**. The exact NSW corridors queuing and approving the largest wave of new households are systematically the ones whose public hospitals are already the most congested.
 
 ## The NSW Growth-Corridor Crunch Zone
 
@@ -52,7 +52,7 @@ Inspecting all 13 LHDs side by side (live and interactive on [Cross-Links Tab 1]
 
 ## Bed-Block — Not Just Front-Door Demand — Is the Real Choke Point
 
-Clicking into the full 18-metric hospital scorecards on Open Record's [Public Hospitals Desk](/health/) makes clear *why* these growth-corridor EDs are failing: it is not simply minor presentations crowding the triage desk.
+Clicking into the full 18-metric hospital scorecards on Public Figures's [Public Hospitals Desk](/health/) makes clear *why* these growth-corridor EDs are failing: it is not simply minor presentations crowding the triage desk.
 
 Across **Gosford (`12%`)**, **Maitland (`15%`)**, **Nepean (`15%`)**, **Liverpool (`17%`)**, and **Westmead (`17%`)**, fewer than one in five seriously ill emergency patients who require an inpatient ward bed gets admitted within four hours. When inpatient wards are at 98–100% occupancy, admitted patients back up inside the emergency department for 15 to 22 hours — simultaneously stalling ambulance offloads and stretching Category 3 elective surgery queues past 320 days (`Westmead 321d`, `Maitland 324d`).
 

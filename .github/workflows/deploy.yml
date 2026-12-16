@@ -1,4 +1,4 @@
-name: Build & Deploy Open Record
+name: Build & Deploy Public Figures
 
 on:
   push:

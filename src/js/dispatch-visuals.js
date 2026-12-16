@@ -1,4 +1,4 @@
-/* Open Record — Live Interactive Maps & Charts Embedded Inside Dispatches */
+/* Public Figures — Live Interactive Maps & Charts Embedded Inside Dispatches */
 import { esc, fetchJson, fmtInt, fmtDec, fmtPct } from './core.js';
 
 const SECTOR_META = {
