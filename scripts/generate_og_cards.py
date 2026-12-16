@@ -98,9 +98,9 @@ def draw_stat_box(ax, x, y, w, h, label, value, sub, val_col=INK):
     ax.text(x + 18, y + 16, sub, fontsize=9.4, fontfamily="DejaVu Sans", color=MUTED, va="bottom")
 
 
-def save_jpg(fig, filename: str):
+def save_jpg(fig, filename: str, dpi: int = 100):
     out = OUT_DIR / filename
-    fig.savefig(out, dpi=100, format="jpeg", pil_kwargs={"quality": 88, "optimize": True})
+    fig.savefig(out, dpi=dpi, format="jpeg", pil_kwargs={"quality": 90, "optimize": True})
     plt.close(fig)
 
 
@@ -132,6 +132,131 @@ def make_desk_card(
     ax.text(76, 118, highlight_strip, fontsize=11.4, fontfamily="DejaVu Sans", color=INK, va="center")
 
     save_jpg(fig, filename)
+
+
+def make_dispatch_26_card():
+    """High-contrast, chart-driven social & OG card for Dispatch 26 (A$4.84B Home Battery Boom)."""
+    fig = plt.figure(figsize=(12, 6.75), dpi=125, facecolor=BG)
+    ax = fig.add_axes([0, 0, 1, 1], facecolor=BG)
+    ax.set_xlim(0, 1200)
+    ax.set_ylim(0, 675)
+    ax.axis("off")
+
+    # Rich deep-navy masthead banner (pops on both light & dark X feeds)
+    ax.add_patch(patches.Rectangle((0, 608), 1200, 67, facecolor=NAVY, edgecolor="none"))
+    ax.add_patch(patches.Rectangle((0, 604), 1200, 4, facecolor="#D49B2A", edgecolor="none"))
+
+    word_x = 46
+    if _CIRC_ICON is not None:
+        ab = AnnotationBbox(OffsetImage(_CIRC_ICON, zoom=0.42), (68, 642), frameon=False)
+        ax.add_artist(ab)
+        ax.add_patch(patches.Circle((68, 642), 21.5, facecolor="none", edgecolor="#D49B2A", lw=1.3))
+        word_x = 102
+    ax.text(word_x, 642, "Public Figures.", fontsize=20.5, fontweight="bold", fontfamily="DejaVu Serif", color="#FAF7F0", va="center")
+    ax.text(word_x + 258, 641, "AUSTRALIAN PUBLIC DATA", fontsize=8.4, fontweight="bold", fontfamily="DejaVu Sans", color="#B9C6D8", va="center")
+
+    # Right header pill
+    ax.add_patch(patches.FancyBboxPatch((878, 626), 274, 31, boxstyle="round,pad=0.2,rounding_size=4", facecolor="#1F3E6B", edgecolor="#D49B2A", lw=1.0))
+    ax.text(1015, 641.5, "CER OCT 2026  ×  ABS SEIFA", fontsize=8.8, fontweight="bold", fontfamily="DejaVu Sans", color="#F5D37D", va="center", ha="center")
+
+    # Headline block
+    ax.text(46, 586, "Who Captured Australia’s A$4.84B Home Battery Boom?", fontsize=24.5, fontweight="bold", fontfamily="DejaVu Serif", color=INK, va="top")
+    ax.text(46, 545, "582,649 subsidised batteries (16.24 GWh · avg A$8,314) across 2,121 postcodes in 16 months · roof ownership splits rebates 3.53×.", fontsize=10.9, fontfamily="DejaVu Sans", color=MUTED, va="top")
+
+    # --- LEFT PANEL: 10-Decile Staircase Chart (x=46..690, y=72..514) ---
+    lx0, ly0, lw, lh = 46, 72, 644, 442
+    ax.add_patch(patches.Rectangle((lx0, ly0), lw, lh, facecolor="#F5F0E4", edgecolor=RULE, lw=1.2, zorder=1))
+    ax.add_patch(patches.Rectangle((lx0, ly0 + lh - 4), lw, 4, facecolor=CRIMSON, edgecolor="none", zorder=2))
+    ax.text(lx0 + 18, ly0 + lh - 18, "FEDERAL BATTERY SUBSIDY PER RESIDENT", fontsize=11.2, fontweight="bold", fontfamily="DejaVu Serif", color=INK, va="top", zorder=3)
+    ax.text(lx0 + 18, ly0 + lh - 39, "By ABS Economic Resources Decile (D1 = highest renters → D10 = detached homeowners)", fontsize=8.7, fontfamily="DejaVu Sans", color=MUTED, va="top", zorder=3)
+
+    decs = [
+        ("D1", 97, "#64748B"), ("D2", 132, "#64748B"),
+        ("D3", 150, "#2A7B5F"), ("D4", 164, "#2A7B5F"),
+        ("D5", 177, "#236B52"), ("D6", 188, "#1F6B4E"),
+        ("D7", 205, "#1A5C44"), ("D8", 220, "#17503C"),
+        ("D9", 238, "#C85A32"), ("D10", 343, CRIMSON),
+    ]
+    cx0, cx1 = lx0 + 54, lx0 + lw - 22
+    cy0, cy1 = ly0 + 56, ly0 + lh - 72
+    max_v = 385.0
+
+    # Gridlines strictly behind bars & badge
+    for tick in [0, 100, 200, 300]:
+        yy = cy0 + (tick / max_v) * (cy1 - cy0)
+        ax.plot([cx0, cx1], [yy, yy], color=RULE, ls=":" if tick > 0 else "-", lw=1.0, zorder=2)
+        ax.text(cx0 - 8, yy, f"${tick}", fontsize=8.5, fontfamily="DejaVu Sans Mono", color=MUTED, ha="right", va="center", zorder=3)
+
+    step = (cx1 - cx0) / len(decs)
+    bw = step * 0.68
+    bar_tops = []
+    for i, (lbl, val, col) in enumerate(decs):
+        bx = cx0 + i * step + (step - bw) / 2
+        bh = (val / max_v) * (cy1 - cy0)
+        ax.add_patch(patches.Rectangle((bx, cy0), bw, bh, facecolor=col, edgecolor="none", alpha=0.95, zorder=3))
+        if i == 9:
+            ax.add_patch(patches.Rectangle((bx, cy0), bw, bh, facecolor="none", edgecolor="#5E160E", lw=1.4, zorder=4))
+        ax.text(bx + bw / 2, cy0 + bh + 7, f"${val}", fontsize=9.2 if i in (0, 8, 9) else 8.4, fontweight="bold", fontfamily="DejaVu Sans Mono", color=col if i in (0, 8, 9) else INK, ha="center", va="bottom", zorder=4)
+        ax.text(bx + bw / 2, cy0 - 10, lbl, fontsize=8.8, fontweight="bold" if i in (0, 9) else "normal", fontfamily="DejaVu Sans", color=INK, ha="center", va="top", zorder=4)
+        bar_tops.append((bx + bw / 2, cy0 + bh))
+
+    # Dramatic curved callout arrow from D1 -> D10 + badge (strictly on top)
+    x_d1, y_d1 = bar_tops[0]
+    x_d10, y_d10 = bar_tops[9]
+    ax.annotate(
+        "",
+        xy=(x_d10 - 18, y_d10 - 10),
+        xytext=(x_d1 + 6, y_d1 + 36),
+        arrowprops=dict(arrowstyle="-|>,head_width=0.42,head_length=0.65", color=CRIMSON, lw=2.3, connectionstyle="arc3,rad=-0.24"),
+        zorder=5,
+    )
+    ax.add_patch(patches.FancyBboxPatch((lx0 + 132, ly0 + 278), 216, 54, boxstyle="round,pad=0.3,rounding_size=6", facecolor=CRIMSON, edgecolor="#FAF7F0", lw=1.6, zorder=6))
+    ax.text(lx0 + 240, ly0 + 313, "3.53× HIGHER", fontsize=13.6, fontweight="bold", fontfamily="DejaVu Serif", color="#FAF7F0", ha="center", va="center", zorder=7)
+    ax.text(lx0 + 240, ly0 + 291, "D10 A$343 vs D1 A$97/res", fontsize=8.4, fontweight="bold", fontfamily="DejaVu Sans", color="#F8D7D3", ha="center", va="center", zorder=7)
+
+    # Bottom tenure axis guide with generous middle whitespace
+    ax.text(cx0, ly0 + 16, "← Renters / Flats (D1–2: 11.4% of $)", fontsize=8.3, fontfamily="DejaVu Sans", color="#526073", va="center", zorder=4)
+    ax.text(cx1, ly0 + 16, "Detached Homeowners (D9–10: 29.3% of $) →", fontsize=8.3, fontweight="bold", fontfamily="DejaVu Sans", color=CRIMSON, ha="right", va="center", zorder=4)
+
+    # --- RIGHT PANEL: Top 6 Postcodes Leaderboard (x=710..1154, y=72..514) ---
+    rx0, ry0, rw, rh = 710, 72, 444, 442
+    ax.add_patch(patches.Rectangle((rx0, ry0), rw, rh, facecolor="#F5F0E4", edgecolor=RULE, lw=1.2, zorder=1))
+    ax.add_patch(patches.Rectangle((rx0, ry0 + rh - 4), rw, 4, facecolor=NAVY, edgecolor="none", zorder=2))
+    ax.text(rx0 + 18, ry0 + rh - 18, "TOP 6 POSTCODES BY TOTAL SUBSIDY", fontsize=11.0, fontweight="bold", fontfamily="DejaVu Serif", color=INK, va="top", zorder=3)
+    ax.text(rx0 + 18, ry0 + rh - 39, "Validated CER battery STCs (Jul 2025 – Oct 2026)", fontsize=8.7, fontfamily="DejaVu Sans", color=MUTED, va="top", zorder=3)
+
+    top6 = [
+        ("2765", "Riverstone / Marsden Pk (NSW)", 51.94, "4,691 batts · A$1,139/res · D10", CRIMSON),
+        ("3029", "Tarneit / Hoppers Cr (VIC)", 45.92, "4,391 batts · A$354/res · D7", FOREST),
+        ("2155", "Kellyville / Rouse Hill (NSW)", 44.95, "3,996 batts · A$594/res · D10", CRIMSON),
+        ("3030", "Werribee / Point Cook (VIC)", 33.43, "3,306 batts · A$280/res · D7", FOREST),
+        ("2153", "Baulkham Hills (NSW)", 27.96, "2,544 batts · A$446/res · D10", CRIMSON),
+        ("3064", "Craigieburn / Mickleham (VIC)", 27.85, "2,760 batts · A$243/res · D7", FOREST),
+    ]
+    bar_left = rx0 + 18
+    bar_max_w = rw - 118
+    y_cursor = ry0 + rh - 76
+    for pc, name, mil, sub, col in top6:
+        ax.text(bar_left, y_cursor, f"{pc}", fontsize=9.4, fontweight="bold", fontfamily="DejaVu Sans Mono", color=NAVY, va="top", zorder=3)
+        ax.text(bar_left + 44, y_cursor, name, fontsize=9.5, fontweight="bold", fontfamily="DejaVu Sans", color=INK, va="top", zorder=3)
+        bw_p = (mil / 55.0) * bar_max_w
+        ax.add_patch(patches.Rectangle((bar_left, y_cursor - 27), bw_p, 13, facecolor=col, edgecolor="none", alpha=0.94, zorder=3))
+        ax.text(bar_left + bw_p + 8, y_cursor - 20.5, f"A${mil:.1f}M", fontsize=9.5, fontweight="bold", fontfamily="DejaVu Sans Mono", color=col, va="center", zorder=4)
+        ax.text(bar_left, y_cursor - 32, sub, fontsize=7.9, fontfamily="DejaVu Sans", color=MUTED, va="top", zorder=3)
+        y_cursor -= 57
+
+    # Crisp color-matched bottom right legend
+    ax.add_patch(patches.Rectangle((rx0 + 18, ry0 + 12), 10, 10, facecolor=CRIMSON, edgecolor="none", zorder=3))
+    ax.text(rx0 + 33, ry0 + 17, "IER D10 detached suburbs", fontsize=8.1, fontweight="bold", fontfamily="DejaVu Sans", color=INK, va="center", zorder=3)
+    ax.add_patch(patches.Rectangle((rx0 + 216, ry0 + 12), 10, 10, facecolor=FOREST, edgecolor="none", zorder=3))
+    ax.text(rx0 + 231, ry0 + 17, "Outer-ring growth belts", fontsize=8.1, fontweight="bold", fontfamily="DejaVu Sans", color=INK, va="center", zorder=3)
+
+    # Footer bar
+    ax.plot([46, 1154], [52, 52], color=RULE, lw=1.1)
+    ax.text(46, 27, "Sources: Clean Energy Regulator (Oct 2026, A$38/STC) · ABS SEIFA 2021 (IER) · ATO FY24", fontsize=8.8, fontfamily="DejaVu Sans", color=MUTED, va="center")
+    ax.text(1154, 27, f"{DOMAIN}/cost/#solar", fontsize=10.4, fontweight="bold", fontfamily="DejaVu Sans Mono", color=NAVY, va="center", ha="right")
+
+    save_jpg(fig, "og-dispatch-26.jpg", dpi=125)
 
 
 def generate_all():
@@ -355,25 +480,8 @@ def generate_all():
         highlight_strip="From A$0-tax carbon giants and 1,306 road deaths to Australia's global aid rank — data built for real public impact.",
     )
 
-    # 12. Dispatch 26 — CER Solar & A$4.84B Home Battery Boom
-    make_desk_card(
-        filename="og-dispatch-26.jpg",
-        kicker="Dispatch 26 · CER Oct 2026 × ABS SEIFA IER",
-        kicker_col=ORANGE,
-        title_lines=[
-            "A$4.84 Billion in 16 Months: Who Captured",
-            "Australia’s Home Battery Boom?",
-        ],
-        subtitle="582,649 subsidised home batteries across 2,121 postcodes — a 3.5× federal subsidy divide between homeowners & renters.",
-        stats=[
-            ("Federal Battery Rebates", "A$4.84B", "582,649 units (16.24 GWh) · A$8,314 avg", NAVY),
-            ("IER Homeowner Gap", "3.53× Gap", "D10 A$343/res vs D1 A$97/res (ρ = +0.47)", CRIMSON),
-            ("#1 Postcode (NSW 2765)", "A$51.94M", "4,691 batteries in Marsden Park / Box Hill", FOREST),
-        ],
-        footer_src="Sources: Clean Energy Regulator (Oct 2026) · ABS SEIFA 2021 (IER & IRSD) · ATO FY24 Postcodes",
-        url_slug="cost/#solar",
-        highlight_strip="Explore all 2,121 postcodes & 458 councils live — and see why roof tenure, not just income, divides Australia's energy transition.",
-    )
+    # 12. Dispatch 26 — CER Solar & A$4.84B Home Battery Boom (Custom High-Contrast Chart Card)
+    make_dispatch_26_card()
 
     # 13. Dispatch 27 — Australia × 13 Pacific Neighbours
     make_desk_card(
