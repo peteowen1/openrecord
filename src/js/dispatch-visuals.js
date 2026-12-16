@@ -389,16 +389,16 @@ async function mountNswCrunchScatter(wrap) {
     'Western Sydney': { dx: 16, dy: 4, anch: 'start' },
     'Hunter New England': { dx: 15, dy: 4, anch: 'start' },
     'South Western Sydney': { dx: -14, dy: -11, anch: 'end' },
-    'Nepean Blue Mountains': { dx: -10, dy: 18, anch: 'end' },
+    'Nepean Blue Mountains': { dx: -13, dy: 4, anch: 'end' },
     'Central Coast': { dx: 11, dy: 14, anch: 'start' },
     'South Eastern Sydney': { dx: 14, dy: 4, anch: 'start' },
-    'Northern Sydney': { dx: 0, dy: -15, anch: 'middle' },
-    Sydney: { dx: 0, dy: -16, anch: 'middle' },
+    'Northern Sydney': { dx: 0, dy: -17, anch: 'middle' },
+    Sydney: { dx: 0, dy: 23, anch: 'middle' },
     'Illawarra Shoalhaven': { dx: 12, dy: 12, anch: 'start' },
     'Mid North Coast': { dx: -8, dy: -22, anch: 'end' },
     'Western NSW': { dx: -10, dy: 12, anch: 'end' },
-    Murrumbidgee: { dx: 10, dy: -12, anch: 'start' },
-    'Northern NSW': { dx: 10, dy: 10, anch: 'start' },
+    Murrumbidgee: { dx: -10, dy: 16, anch: 'end' },
+    'Northern NSW': { dx: 10, dy: -14, anch: 'start' },
   };
 
   for (const r of rows) {
