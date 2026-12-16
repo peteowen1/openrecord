@@ -1720,7 +1720,7 @@ function updateMalariaView() {
   rows = sortBy(rows, malState.sortKey, malState.sortDir);
   setText('mal-count', `Showing ${rows.length} of ${malData.provinces.length} African ADM1 provinces (gold highlight = funded by US$${malState.budgetM}M)`);
 
-  tbody.innerHTML = rows.slice(0, 150).map((p) => {
+  tbody.innerHTML = rows.map((p) => {
     const funded = alloc.fundedRanks.has(p.alloc_rank);
     const bg = funded ? 'background:rgba(245,197,66,0.14);' : '';
     return `<tr style="${bg}">
@@ -1767,8 +1767,12 @@ async function bootMalariaMap() {
     malData = await fetchJson('impactverse/africa_malaria_5km_allocation_2026.json');
     if (typeof window.L !== 'undefined' && malData.geojson) {
       malMap = window.L.map(mapEl, { zoomControl: true, scrollWheelZoom: false }).setView([1.5, 16.5], 3);
-      window.L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; OpenStreetMap &copy; CARTO · MAP Aug 2025 5km',
+      const dark = document.documentElement.dataset.theme === 'dark';
+      const baseUrl = dark
+        ? 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}'
+        : 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}';
+      window.L.tileLayer(baseUrl, {
+        attribution: 'Tiles &copy; Esri · MAP Aug 2025 5km · geoBoundaries ADM1',
         maxZoom: 8,
         minZoom: 2,
       }).addTo(malMap);

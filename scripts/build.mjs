@@ -8,7 +8,7 @@ const DIST = path.join(ROOT, 'dist');
 const DRAFTS_DIR = path.join(ROOT, 'content', 'drafts');
 const DISPATCHES_DIR = path.join(ROOT, 'content', 'dispatches');
 const SITE_URL = (process.env.PUBLICFIGURES_SITE_URL || process.env.OPENRECORD_SITE_URL || 'https://publicfigures.com.au').replace(/\/+$/, '');
-const ASSET_V = '50';
+const ASSET_V = '51';
 
 const INCLUDE_DRAFTS =
   process.argv.includes('--drafts') ||
@@ -1584,7 +1584,7 @@ const SPEND_BODY = `
           <span class="view-toggle-hint">Sources: NSW Cabinet Office (164 PDFs) × AEC Transparency Register</span>
         </div>
         <div class="controls-bar">
-          <input class="ctl-input" id="nd-search" type="search" placeholder="Search minister, organisation, donor, or lobby sector (e.g. Manildra, Minerals, HSU)…">
+          <input class="ctl-input" id="nd-search" type="search" placeholder="Search minister, org, donor, or sector (e.g. Manildra, HSU)…">
           <span class="ctl-count" id="nd-count">Loading…</span>
         </div>
         <div class="table-wrap">
@@ -1939,7 +1939,7 @@ const HEALTH_BODY = `
           <span class="view-toggle-hint">Sources: AIHW GEN (Jun 2026) · ACQSC (2023–26) · NPI Top-300</span>
         </div>
         <div class="controls-bar">
-          <input class="ctl-input" id="ac-search" type="search" placeholder="Search nursing home, suburb, provider, state, or polluter (e.g. Port Pirie, Morwell, Opal)…">
+          <input class="ctl-input" id="ac-search" type="search" placeholder="Search home, suburb, provider, or polluter (e.g. Morwell, Opal)…">
           <span class="ctl-count" id="ac-count">Loading…</span>
         </div>
         <div class="table-wrap">
@@ -6826,7 +6826,7 @@ const IMPACT_BODY = `
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-pacific" data-tab="pacific">7. Australia × Pacific (13)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-moral-weights" data-tab="moral-weights">8. Animal Moral-Weight Slider</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-malaria-map" data-tab="malaria-map">9. 5 km Malaria Aid Map (263 Provinces)</button>
-        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-method" data-tab="method">9. Methodology &amp; Caveats</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-method" data-tab="method">10. Methodology &amp; Caveats</button>
       </div>
 
       <section id="panel-leaderboard" class="tab-panel" role="tabpanel">
