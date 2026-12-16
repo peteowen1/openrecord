@@ -47,5 +47,5 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, '127.0.0.1', () => {
-  console.log(`Open Record dev server listening at http://127.0.0.1:${PORT}/`);
+  console.log(`Public Figures dev server listening at http://127.0.0.1:${PORT}/`);
 });

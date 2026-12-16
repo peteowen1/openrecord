@@ -1,70 +1,70 @@
 ---
-title: "Launch Threads for @openrecordau (X / LinkedIn)"
+title: "Launch Threads for @publicfiguresau (X / LinkedIn)"
 date: "2026-12-12"
 desk: "Distribution · 10 Flagship Dispatches"
-description: "Data-first, non-sensational launch thread drafts for @openrecordau paired with live interactive maps, simulators, and charts on openrecord.au."
+description: "Data-first, non-sensational launch thread drafts for @publicfiguresau paired with live interactive maps, simulators, and charts on publicfigures.com.au."
 ---
 
 ## Thread 1 — The Bond Divide (Dispatch 04 — Highest Viral Potential!)
 - **Post 1 (Hook + attach Bond Divide chart):** We analysed **1.03 million** official NSW Fair Trading rental bond records (2021–Nov 2026) and 26 years of Homes Victoria data. Two findings stood out: (1) Real signed NSW rents jumped **+50% (+A\$240/wk)** in 5 years. (2) There is an **11× postcode gap** in who loses their entire rental bond at lease end.
 - **Post 2:** Across 229,591 NSW bond refunds in Q1–Q3 2026, landlords claimed money on **37.5%** of bonds — and took **100% of the bond** on **13.4%** of exits. Look at the two Sydneys: `2066 Lane Cove`: **3.2%** lost in full (`2090 Cremorne`: **4.2%**). `2770 Mount Druitt`: **36.2%** lost in full (`2166 Cabramatta`: **35.4%**, `2144 Auburn`: **62.8%** any claim).
 - **Post 3 (Honest nuance — makes it credible):** Compare `2008 Chippendale` (student corridor, 10.5-month stay): **55.2%** any claim, yet only **6.9%** taken in full (classic cleaning deductions). In outer Western/SW Sydney, tenants stay *longer* (23–27 months) yet lose 100% of their bond 30–36% of the time — likely reflecting rent arrears after +50–83% rent jumps plus tribunal/language barriers.
-- **Post 4 (CTA):** Look up your own NSW postcode or Victorian suburb (actual signed leases, not asking rents) on Open Record: `openrecord.au/housing/#rents` and read the full breakdown at `openrecord.au/dispatches/nsw-rent-surge-bond-claims/`.
+- **Post 4 (CTA):** Look up your own NSW postcode or Victorian suburb (actual signed leases, not asking rents) on Public Figures: `publicfigures.com.au/housing/#rents` and read the full breakdown at `publicfigures.com.au/dispatches/nsw-rent-surge-bond-claims/`.
 
 ## Thread 2 — Australia's Hidden Industrial Death Toll (Dispatch 01)
 - **Post 1 (Hook + attach Eraring Primary Sources map screenshot):** How many premature deaths does Australia's industrial air pollution cause — and where? We spatial-joined all **2,098** active 2024/25 NPI air emitters with **27.19 million** Australians across 2,414 SA2 communities. Estimate: **~920 premature deaths/year** (range 598–1,333) — and **72%** come from just **23 coal power stations**.
 - **Post 2:** Because secondary sulfate PM2.5 travels 100+ km downwind, **Eraring Power Station** alone accounts for an estimated **~144 deaths/yr** (50% of its footprint reaches 89 km; 80% reaches 104 km — right across Newcastle, the Central Coast & Sydney). NSW bears **57%** of Australia's entire industrial toll.
 - **Post 3 (Actionable angle + Coal Closure chart):** Every 2-year coal reliability extension has a shadow health ledger. If AEMO's announced coal closure dates hold, Australia's industrial air-pollution death toll falls almost **in half (−455 lives/yr)** by 2035.
-- **Post 4 (Honest caveats + CTA):** Isotropic radial dispersion (calibrated to Ewald/Lethal Power) — excludes traffic, woodsmoke & bushfires. Explore the interactive pan-and-zoom map and click any power station to see its reach rings: `openrecord.au/environment/`
+- **Post 4 (Honest caveats + CTA):** Isotropic radial dispersion (calibrated to Ewald/Lethal Power) — excludes traffic, woodsmoke & bushfires. Explore the interactive pan-and-zoom map and click any power station to see its reach rings: `publicfigures.com.au/environment/`
 
 ## Thread 3 — 68 Public Hospitals Inside Pollution Corridors × ATO Tax (Dispatch 02)
 - **Post 1:** Exact coordinates for all **663** Australian public hospitals × Top **300** NPI industrial polluters: **68 public hospitals sit within 15 km** of a major industrial emitter (**17 within 5 km**).
 - **Post 2:** Latrobe Regional Hospital: `1,965 t PM2.5` within 15 km. Gladstone Hospital: `814 t PM2.5` across 8 sites. Wollongong Hospital (`72,765` ED visits/yr, 41% ED ≤4h): `4.3 km` from BlueScope Port Kembla (`42.6 t` benzene). Mount Isa Base (`1.1 km`) & Port Pirie (`1.9 km`): **92+ tonnes of Lead** right beside the hospital.
-- **Post 3:** Cross-linked against ATO 2024–25 Corporate Tax Transparency: **23 of 42 (55%)** matched Top-300 polluters paid **A\$0** federal corporate income tax (remembering tax is on net profit after capex write-offs — while state hospitals absorb the local caseload on day one). Interactive map + table: `openrecord.au/dispatches/hospitals-pollution-corridors/`
+- **Post 3:** Cross-linked against ATO 2024–25 Corporate Tax Transparency: **23 of 42 (55%)** matched Top-300 polluters paid **A\$0** federal corporate income tax (remembering tax is on net profit after capex write-offs — while state hospitals absorb the local caseload on day one). Interactive map + table: `publicfigures.com.au/dispatches/hospitals-pollution-corridors/`
 
 ## Thread 4 — NSW Housing Boom × Broken Emergency Rooms (Dispatch 03)
 - **Post 1 (Hook + attach 13-LHD Scatter Plot):** We joined **128 NSW councils' live DA dwelling pipelines** against **AIHW public hospital ED wait times** across all 13 NSW Local Health Districts. Correlation: **Spearman ρ = −0.52**. The exact corridors queuing the most new homes sit on Australia's most jammed emergency rooms.
-- **Post 2:** Western Sydney LHD has **13,580** active dwellings in the pipeline — while Westmead Hospital runs at **31% ED ≤4h**, **17% admitted ≤4h**, and a **22.2-hour** 90th-percentile stay. The takeaway isn't "stop building homes" — it's **bind hospital bed & nursing budgets to forward DA pipelines, not 5-year-old Census counts**. Live chart: `openrecord.au/dispatches/nsw-housing-hospital-crunch/`
+- **Post 2:** Western Sydney LHD has **13,580** active dwellings in the pipeline — while Westmead Hospital runs at **31% ED ≤4h**, **17% admitted ≤4h**, and a **22.2-hour** 90th-percentile stay. The takeaway isn't "stop building homes" — it's **bind hospital bed & nursing budgets to forward DA pipelines, not 5-year-old Census counts**. Live chart: `publicfigures.com.au/dispatches/nsw-housing-hospital-crunch/`
 
 ## Thread 5 — A$55,000 vs A$135: Australian Aid vs Health on One Yardstick (Dispatch 05)
 - **Post 1 (Hook + attach A$/QLAR log-scale ladder chart):** Australia spends **A$203.5 billion/yr** on public health (AIHW 2024–25) and **A$5.21 billion/yr** on foreign aid (DFAT 2026–27 — 0.17% of GNI, 24th of 33 OECD countries). Putting both on a single healthy-life-year yardstick (QLAR) exposes a **400× gap** in what one Australian dollar can buy.
 - **Post 2:** Australia's own PBAC implicitly pays **~A$55,000 per healthy life-year** for marginal new PBS drugs. Top-evidence global health (malaria chemoprevention, bednets, zero-dose vaccines, vitamin A) costs **~A$135 per QLAR**. Even inside DFAT's existing A$5.21B budget, AusTender tracks **A$369.3M** in contractor blowouts on a handful of managing-contractor chains.
-- **Post 3 (Interactive CTA):** Don't take our moral weights — set your own. Move the domestic-vs-overseas moral weight slider (`1×` to `100×`) and test redirecting 5–20% of DFAT's existing budget (A$0 extra tax) at `openrecord.au/dispatches/australia-aid-vs-health-qlar/`.
+- **Post 3 (Interactive CTA):** Don't take our moral weights — set your own. Move the domestic-vs-overseas moral weight slider (`1×` to `100×`) and test redirecting 5–20% of DFAT's existing budget (A$0 extra tax) at `publicfigures.com.au/dispatches/australia-aid-vs-health-qlar/`.
 
 ## Thread 6 — Where Australia's A$14.2B in Charity Donations Actually Goes (Dispatch 06)
 - **Post 1 (Hook + attach ACNC Donations chart):** We parsed all **54,233** reporting charities in the official **ACNC 2024 Annual Information Statement**. Australians donated **A$14.20 billion** — and charities sit on **A$330.45 billion in net assets** (A$505.5B gross). Here's where the money actually lands:
 - **Post 2:** Only **17.2% of donations (A$2.44B)** — and just **0.85% of total charity revenue (A$288.2B)** — leaves Australia as overseas grants. Meanwhile **Universities (A$80.6B)** and **Schools (A$48.2B)** hold **A$128.8B** in net assets: **38×** the entire International Aid sector (A$3.4B).
-- **Post 3:** Effective Altruism Australia (A$5.11M) + Against Malaria Foundation Australia (A$3.81M, 100% sent overseas) combined receive **A$8.92M** — **6 cents per A$100** donated in Australia. Search any charity, ABN, endowment, or executive (KMP) pay at `openrecord.au/impact/#charities` + full breakdown: `openrecord.au/dispatches/australia-charity-giving-acnc/`.
+- **Post 3:** Effective Altruism Australia (A$5.11M) + Against Malaria Foundation Australia (A$3.81M, 100% sent overseas) combined receive **A$8.92M** — **6 cents per A$100** donated in Australia. Search any charity, ABN, endowment, or executive (KMP) pay at `publicfigures.com.au/impact/#charities` + full breakdown: `publicfigures.com.au/dispatches/australia-charity-giving-acnc/`.
 
 ## Thread 7 — The A$3.68 Billion Charity Tax Subsidy (Dispatch 07 — Prime Viral Thread!)
 - **Post 1 (Hook + attach Taxpayer vs Rebate Bracket chart):** Private giving in Australia isn't purely private. Using 5 official **ATO Taxation Statistics 2023–24** workbooks, just two direct mechanisms — personal D9 gift rebates (**A$1.52B**) + cash refundable franking credits paid to charities (**A$2.16B**) — cost the Commonwealth **A$3.68 billion/yr** (71% of our entire foreign aid budget).
 - **Post 2:** The upside-down rebate: taxpayers earning **$180k+** are **6.1%** of lodgers, yet captured **52.4% (A$796.9M)** of personal gift rebates. Just **11,933 millionaires** (`$1M+`, 0.07% of taxpayers) collected **A$343M** in rebates — almost matching all **2.57 million** middle-income claimants (`$45k–$120k`) combined (**A$438.8M**). Toorak (`3142`) alone claimed **A$73.7M** (~A$33.1M rebate).
 - **Post 3:** Meanwhile **147 mega-charities** (>A$1M refund each) took **84.0% (A$1.82B)** of all charity franking cash cheques. Out of **34,197 DGRs**, **4,739** are school building funds vs **267** developing-country relief funds (18-to-1). And Australia's **A$17.53B** family & public ancillary foundations distributed **10.1% (A$153.8M)** to arts/culture vs **1.34% (A$20.5M)** to international affairs.
-- **Post 4 (CTA):** Look up all 34,197 DGR categories & Top 150 postcodes by charitable tax rebates: `openrecord.au/dispatches/australia-charity-tax-subsidy/`
+- **Post 4 (CTA):** Look up all 34,197 DGR categories & Top 150 postcodes by charitable tax rebates: `publicfigures.com.au/dispatches/australia-charity-tax-subsidy/`
 
 ## Thread 8 — 42,564 NSW Public Schoolchildren Near Major Industrial Polluters (Dispatch 08)
 - **Post 1 (Hook + attach 4.5× ICSEA Gradient chart):** We spatially joined all **2,210 NSW public schools** (exact coordinates, enrolments, ICSEA scores) against **2024/25 Top-300 NPI industrial polluters**. Result: **42,564 students across 127 public schools** attend school within **10 km** of a major industrial emitter (**9,379 within 5 km**).
 - **Post 2:** It doesn't hit equally. Schools with below-average **ICSEA (<1,000)** are **4.5× more likely** (`7.0%` vs `1.5%`) to sit within 10 km of a Top-300 polluter than advantaged schools (`1,100+`), with **3.8× higher nearby industrial PM2.5**. Median ICSEA drops **34 points** inside 5 km (`944` vs `978`).
 - **Post 3:** Six corridors carry 93% of exposed kids: **Port Kembla / BlueScope** (`15,197` students, 42.6 t Benzene), **Tomago Aluminium** (`11,176`), **Eraring & Vales Point coal** (`9,366` — 4 Lake Macquarie schools sit within 10 km of *both* stations: 58,000 t SO₂), and **Muswellbrook / Singleton coal** (`3,757`, ICSEA down to `819`, 519.6 t PM2.5).
-- **Post 4 (Honest caveat + CTA):** NPI measures annual airshed emissions, not playground µg/m³ (tall stacks vs low-level coal dust behave very differently). Look up any NSW public school across 5 / 10 / 15 km: `openrecord.au/crosslinks/#schools` & `openrecord.au/dispatches/nsw-schools-industrial-pollution/`.
+- **Post 4 (Honest caveat + CTA):** NPI measures annual airshed emissions, not playground µg/m³ (tall stacks vs low-level coal dust behave very differently). Look up any NSW public school across 5 / 10 / 15 km: `publicfigures.com.au/crosslinks/#schools` & `publicfigures.com.au/dispatches/nsw-schools-industrial-pollution/`.
 
 ## Thread 9 — One Year of Universal GP Bulk Billing: +9M Visits, +A$1.41B, A$157/Visit (Dispatch 09)
 - **Post 1 (Hook + attach State Dumbbell chart):** One full year after Medicare's Nov 2025 universal bulk-billing expansion, we parsed all **513 monthly slices (Feb 1984–Oct 2026)** across **506 Australian councils** from the AIHW. The real scorecard is far more nuanced than either party's talking points:
 - **Post 2:** The rebound was real: national GP bulk billing jumped **+5.8 pp** (`77.8% → 83.6%`), working-age adults (`16–64`) leaped **+8.9 pp** (`69.8% → 78.7%`), NT surged **+12.0 pp** to `90.7%`, and regional hubs exploded (**Kalgoorlie +18.1 pp**, **Mount Isa +16.9 pp**, **Darwin +16.9 pp**, **Bendigo +14.7 pp**).
 - **Post 3 (The A$156.63 number):** Annual bulk-billing incentives jumped **+A$1.41B** (`A$1.80B → A$3.21B`) while bulk-billed visits rose **+9.01M** = **A$156.63 in added federal incentives per newly bulk-billed visit** (~3.6× a standard GP rebate) — classic inframarginal leakage (though it also keeps existing bulk-billing clinics afloat).
-- **Post 4 (Hospital ED myth-buster + CTA):** Western Sydney councils (**Fairfield 99.0%**, **Cumberland 98.4%**, **Liverpool 98.0%**, **Blacktown 97.9%**) have Australia's *highest* GP bulk billing yet Australia's *worst* hospital ED waits — proving ED crowding is bed capacity & housing growth, not a bulk-billing shortage. Look up all 506 councils: `openrecord.au/health/#bulk-billing` & `openrecord.au/dispatches/medicare-bulk-billing-one-year/`.
+- **Post 4 (Hospital ED myth-buster + CTA):** Western Sydney councils (**Fairfield 99.0%**, **Cumberland 98.4%**, **Liverpool 98.0%**, **Blacktown 97.9%**) have Australia's *highest* GP bulk billing yet Australia's *worst* hospital ED waits — proving ED crowding is bed capacity & housing growth, not a bulk-billing shortage. Look up all 506 councils: `publicfigures.com.au/health/#bulk-billing` & `publicfigures.com.au/dispatches/medicare-bulk-billing-one-year/`.
 
 ## Thread 10 — The Accountability Triangle: Donors × Contracts × A$0 Tax × FOI Secrecy (Dispatch 10)
 - **Post 1 (Hook + attach Bipartisan Hedging chart):** Commonwealth integrity data lives in 4 separate silos. We joined them all by exact ABN: **AusTender amendments × 6 yrs of AEC party returns × ATO 2024–25 Corporate Tax × OAIC FOI refusals**.
 - **Post 2:** **22 suppliers** holding **A$5.98B** in amended federal contracts (`+A$485.7M` overruns) disclosed **A$3.21M** in AEC party receipts — split **53% Labor (A$1.70M) / 47% Coalition (A$1.51M)**. KPMG, Deloitte, Built, Optus & Telstra hedge right down the middle.
 - **Post 3:** Exact-ABN match to ATO 2024–25: **5 of 28** matched contractors paid **A$0** corporate income tax on **A$3.74B** combined income (`+A$82.7M` overruns) — led by **Hanwha Defense AU** (`A$4.70B` Defence contract, `+A$66.7M` overrun, `A$88k` AEC, `A$0` tax) + **Omni Executive** (`A$18,067` tax / `0.02%` on `A$101.5M` income, `+A$16M` overruns, `A$51.5k` AEC). Meanwhile **Defence** sits at **69.5% public-interest FOI refusal YTD**.
-- **Post 4 (Honest caveat + CTA):** Corporate tax is on net profit after capex write-offs (like Hanwha's Geelong factory) & AEC "receipts" include paid forums. Explore every ABN, donor & agency live: `openrecord.au/dispatches/accountability-triangle-donors-contracts-tax/`.
+- **Post 4 (Honest caveat + CTA):** Corporate tax is on net profit after capex write-offs (like Hanwha's Geelong factory) & AEC "receipts" include paid forums. Explore every ABN, donor & agency live: `publicfigures.com.au/dispatches/accountability-triangle-donors-contracts-tax/`.
 
 
 ---
 
 ## Thread 11 — Inside Australia's A$5.03B Foreign Aid Budget (DFAT IATI XML × QLAR)
-**URL:** `https://openrecord.au/dispatches/dfat-aid-projects-iati-audit/` · **Live Explorer:** `https://openrecord.au/impact/#aid-projects`
+**URL:** `https://publicfigures.com.au/dispatches/dfat-aid-projects-iati-audit/` · **Live Explorer:** `https://publicfigures.com.au/impact/#aid-projects`
 
 **Tweet 1 (Hook):**
 We parsed every single project inside DFAT's official IATI XML foreign aid register (989 active FY 2024–25 investments totalling A$5.034 billion).
@@ -85,12 +85,12 @@ Break down Australia's A$5.03B aid budget by OECD DAC 5-digit sector:
 **Tweet 3 (Reallocation + CTA):**
 Reallocating just 10% of existing ODA (A$503M) from overhead, in-Australia scholarships & governance into proven Tier 1 global health (Gavi, Global Fund, GiveWell-tier child survival) adds ~1.40M extra QLARs/yr (~17,500 child deaths averted equivalent) at zero added taxpayer cost.
 
-Search all 989 DFAT projects & managing contractors live: https://openrecord.au/impact/#aid-projects
+Search all 989 DFAT projects & managing contractors live: https://publicfigures.com.au/impact/#aid-projects
 
 ---
 
 ## Thread 12 — The A$68.9B NDIS Ledger & 29-Point Thin-Market Chasm (Sep 2026)
-**URL:** `https://openrecord.au/dispatches/ndis-plan-budgets-thin-markets/` · **Live Explorer:** `https://openrecord.au/health/#ndis`
+**URL:** `https://publicfigures.com.au/dispatches/ndis-plan-budgets-thin-markets/` · **Live Explorer:** `https://publicfigures.com.au/health/#ndis`
 
 **Tweet 1 (Hook):**
 Fresh September 2026 NDIS data is out:
@@ -105,12 +105,12 @@ Two structural truths hiding in the NDIA CSVs:
 1. Autism + Dev Delay = 55.0% of participants (435,906), yet just 27.3% of plan dollars (avg A$23k–A$47k vs A$141k–A$244k for complex adult disabilities).
 2. Remote thin markets: Darwin Remote (53% util), Wheat Belt (56%), Far North SA (57%) vs South Western Sydney (82%).
 
-Search all 80 Service Districts & 426 councils (5-yr growth): https://openrecord.au/health/#ndis
+Search all 80 Service Districts & 426 councils (5-yr growth): https://publicfigures.com.au/health/#ndis
 
 ---
 
 ## Thread 13 — A$8.62M a Day: Victoria's A$3.15B Pub & Club Pokies Map
-**URL:** `https://openrecord.au/dispatches/victoria-pokies-losses-venues/` · **Live Explorer:** `https://openrecord.au/cost/#pokies`
+**URL:** `https://publicfigures.com.au/dispatches/victoria-pokies-losses-venues/` · **Live Explorer:** `https://publicfigures.com.au/cost/#pokies`
 
 **Tweet 1 (Hook):**
 Even excluding Crown Casino, Victorians lost A$3.145 BILLION on suburban pub & club pokies in FY 2024–25 — A$8.62 million EVERY DAY (+3.8% YoY).
@@ -120,12 +120,12 @@ We audited all 483 Victorian venues from VGCCC records:
 • Commercial pubs extract 68% more per machine than clubs (A$148.6k vs A$88.4k)
 • Plough Hotel (Whittlesea) took A$26.25M alone
 
-Search every pub, RSL & council in Victoria: https://openrecord.au/cost/#pokies
+Search every pub, RSL & council in Victoria: https://publicfigures.com.au/cost/#pokies
 
 ---
 
 ## Thread 14 — A$175.1M in Federal MP & Senator Expenses (IPEA FY 2025–26)
-**URL:** `https://openrecord.au/dispatches/federal-mp-expenses-ipea-fy26/` · **Live Explorer:** `https://openrecord.au/spend/#mp-expenses`
+**URL:** `https://publicfigures.com.au/dispatches/federal-mp-expenses-ipea-fy26/` · **Live Explorer:** `https://publicfigures.com.au/spend/#mp-expenses`
 
 **Tweet 1 (Hook):**
 We stitched all 4 quarters of FY 2025–26 IPEA federal parliamentary expense extracts — 155,967 line items totalling A$175.12 MILLION across 280 offices.
@@ -137,13 +137,13 @@ Forget headlines about single cab rides — over 75% goes to 3 lines:
 
 Plus 6 former Prime Ministers billed A$1.64M in FY 2025–26 (Turnbull A$403k, Abbott A$355k, Howard A$354k, Keating, Rudd, Gillard).
 
-Look up your local MP or Senator live: https://openrecord.au/spend/#mp-expenses
+Look up your local MP or Senator live: https://publicfigures.com.au/spend/#mp-expenses
 
 
 ---
 
 ## Thread 15 — Two-Speed Australia: 409 Councils Joined Across NDIS, Bulk Billing & Pokies
-**URL:** `https://openrecord.au/dispatches/council-squeeze-two-speed-australia/` · **Live Explorer:** `https://openrecord.au/crosslinks/#squeeze`
+**URL:** `https://publicfigures.com.au/dispatches/council-squeeze-two-speed-australia/` · **Live Explorer:** `https://publicfigures.com.au/crosslinks/#squeeze`
 
 **Tweet 1 (Hook):**
 We joined 409 Australian councils across 3 official datasets: AIHW GP Bulk Billing (Oct 2026) × NDIA NDIS (Sep 2026) × VGCCC Victoria Pokies (FY 2024–25).
@@ -152,12 +152,12 @@ It exposes TWO distinct squeezes across Australia:
 1. 10 Regional Double Access Deserts (low GP bulk billing <75% AND thin NDIS markets ≤71% — Queanbeyan, Clarence, Mansfield, Moora, Lower Eyre)
 2. 36 Outer-Suburban Growth Belts (Melton +104% NDIS + A$95.7M pokies; Casey +73% + A$166.6M; Wyndham +80% + A$132.4M; ρ = +0.35 across VIC).
 
-Search all 409 joined councils live: https://openrecord.au/crosslinks/#squeeze
+Search all 409 joined councils live: https://publicfigures.com.au/crosslinks/#squeeze
 
 ---
 
 ## Thread 16 — Australia's A$14.17B PBS Drug Bill (FY 2025–26, 334M Scripts) × QLAR
-**URL:** `https://openrecord.au/dispatches/pbs-drug-spending-qlar-fy26/` · **Live Explorer:** `https://openrecord.au/health/#pbs`
+**URL:** `https://publicfigures.com.au/dispatches/pbs-drug-spending-qlar-fy26/` · **Live Explorer:** `https://publicfigures.com.au/health/#pbs`
 
 **Tweet 1 (Hook):**
 We parsed all 399,848 monthly dispensing records in the Dept of Health's FY 2025–26 PBS Date of Supply microdata (334.2 million scripts · A$14.17B published taxpayer cost + A$3.67B patient co-pays).
@@ -167,12 +167,12 @@ Three jaw-dropping numbers:
 • ADHD stimulant scripts surged +27.8% in ONE YEAR to 6.75 MILLION scripts (Vyvanse alone: 3.15M)
 • #1 drug Dupilumab (A$510.9M list price, +A$100M YoY) exceeds Australia's entire direct basic health foreign aid budget (A$296.5M) — even allowing for confidential SPA rebates.
 
-Search all 250 top PBS drugs live: https://openrecord.au/health/#pbs
+Search all 250 top PBS drugs live: https://publicfigures.com.au/health/#pbs
 
 ---
 
 ## Thread 17 — 245,612 Australian Schoolchildren Within 10 km of a Top-300 Polluter (ACARA 2026)
-**URL:** `https://openrecord.au/dispatches/australia-schools-pollution-segregation-2026/` · **Live Explorer:** `https://openrecord.au/crosslinks/#schools-national`
+**URL:** `https://publicfigures.com.au/dispatches/australia-schools-pollution-segregation-2026/` · **Live Explorer:** `https://publicfigures.com.au/crosslinks/#schools-national`
 
 **Tweet 1 (Hook):**
 We scaled our school pollution audit to EVERY SINGLE SCHOOL IN AUSTRALIA — all 9,784 Government, Catholic & Independent schools (4.21 million students, ACARA 2026) × NPI Top-300 industrial emitters.
@@ -185,13 +185,13 @@ The national socio-economic gap is 5.6×:
 
 Plus: Government schools (62.6% of kids) teach 79.2% of Bottom-SEA and 80.6% of Indigenous kids — while Independent schools (18.6% of kids, ICSEA 1094) teach 30.1% of Top-SEA kids at 11.6 students/FTE teacher.
 
-Search all 619 exposed Australian schools live: https://openrecord.au/crosslinks/#schools-national
+Search all 619 exposed Australian schools live: https://publicfigures.com.au/crosslinks/#schools-national
 
 
 ---
 
 ## Thread 18 — 15,484 Collapsed Builders Since 2021: ASIC Dec 2026 Insolvencies × Housing Accord
-**URL:** `https://openrecord.au/dispatches/asic-construction-insolvencies-housing/` · **Live Explorer:** `https://openrecord.au/housing/#insolvencies`
+**URL:** `https://publicfigures.com.au/dispatches/asic-construction-insolvencies-housing/` · **Live Explorer:** `https://publicfigures.com.au/housing/#insolvencies`
 
 **Tweet 1 (Hook):**
 Fresh ASIC insolvency data released 7 December 2026:
@@ -199,12 +199,12 @@ Fresh ASIC insolvency data released 7 December 2026:
 • 1 in every 4 corporate failures in FY26 (3,472 of 14,153) was a construction firm — right as housing approvals sit 31,605 homes/yr short of the 240k Housing Accord target.
 • Bonus forensic catch: 547 of Aug 2026's record 1,808 spike were 1 multi-SPV construction group wind-up under a single liquidator.
 
-Explore ASIC insolvencies by industry & state live: https://openrecord.au/housing/#insolvencies
+Explore ASIC insolvencies by industry & state live: https://publicfigures.com.au/housing/#insolvencies
 
 ---
 
 ## Thread 19 — Australia's 5-Pillar Well-Being Inequality Atlas + "My Local Record" (505 Councils)
-**URL:** `https://openrecord.au/dispatches/australia-wellbeing-inequality-atlas-seifa/` · **Look up your council:** `https://openrecord.au/local/`
+**URL:** `https://publicfigures.com.au/dispatches/australia-wellbeing-inequality-atlas-seifa/` · **Look up your council:** `https://publicfigures.com.au/local/`
 
 **Tweet 1 (Hook):**
 We merged official ABS SEIFA 2021 disadvantage deciles across FIVE live Australian well-being registers — and built a free lookup tool covering 505 Australian councils.
@@ -215,13 +215,13 @@ Here is how disadvantage actually shapes life in Australia (Decile 1 vs Decile 1
 • NDIS Inverse Care Law: 4.03% vs 2.16% need — YET 67.0% vs 74.7% plan utilisation!
 • Medicare GP Bulk Billing: 96.5% vs 68.7% (the one safety net that genuinely works progressively!)
 
-Look up your own council's Well-Being Report Card live: https://openrecord.au/local/
+Look up your own council's Well-Being Report Card live: https://publicfigures.com.au/local/
 
 
 ---
 
 ## Thread 20 — 1.44M on Rent Assistance & 926k on JobSeeker (Sep 2026): Australia's Financial Hardship Map
-**URL:** `https://openrecord.au/dispatches/dss-welfare-rent-assistance-pokies-sep2026/` · **Live Explorer:** `https://openrecord.au/cost/#welfare` · **My Local Record (9 Registers):** `https://openrecord.au/local/`
+**URL:** `https://publicfigures.com.au/dispatches/dss-welfare-rent-assistance-pokies-sep2026/` · **Live Explorer:** `https://publicfigures.com.au/cost/#welfare` · **My Local Record (9 Registers):** `https://publicfigures.com.au/local/`
 
 **Tweet 1 (Hook):**
 Fresh DSS payment demographics released 9 December 2026:
@@ -232,13 +232,13 @@ Fresh DSS payment demographics released 9 December 2026:
 Join that against Victoria's VGCCC pokies register:
 Pokies loss per resident correlates ρ = +0.53 with Rent Assistance % and ρ = +0.49 with JobSeeker %!
 
-Search all 547 councils & 150 federal electorates live — or look up your own council's complete 9-register Well-Being Report Card (Hospital ED, Bulk Billing, NDIS, DSS, Pollution, Pokies & Local MP): https://openrecord.au/local/
+Search all 547 councils & 150 federal electorates live — or look up your own council's complete 9-register Well-Being Report Card (Hospital ED, Bulk Billing, NDIS, DSS, Pollution, Pokies & Local MP): https://publicfigures.com.au/local/
 
 ---
 
 ## Thread 21: The Steepest Gradient in Australia — 141,000 Family Violence Reports (NSW & VIC, YE June 2026)
 
-1/ Across 21 investigations on Open Record, nothing tracks socio-economic disadvantage as tightly as domestic & family violence.
+1/ Across 21 investigations on Public Figures, nothing tracks socio-economic disadvantage as tightly as domestic & family violence.
 
 We joined Year-Ending-June-2026 NSW BOCSAR DV criminal assaults (38,844 cases) & VIC CSA police family incidents (102,653 callouts) against ABS SEIFA & DSS welfare across 198 councils. 🧵
 
@@ -259,9 +259,9 @@ Within each state:
 • Blacktown (NSW, 2,673) & Casey (VIC, 6,822; 538 kids) carry the largest outer-metro raw volumes.
 
 5/ Click any of Australia's 514 mapped councils on our new interactive My Local Record map (10 merged official registers), or read Dispatch 21 in full:
-👉 https://openrecord.au/dispatches/australia-family-violence-disadvantage-2026/
-👉 https://openrecord.au/local/
-👉 https://openrecord.au/crosslinks/#safety
+👉 https://publicfigures.com.au/dispatches/australia-family-violence-disadvantage-2026/
+👉 https://publicfigures.com.au/local/
+👉 https://publicfigures.com.au/crosslinks/#safety
 
 ---
 
@@ -269,7 +269,7 @@ Within each state:
 
 1/ Domestic data needs global perspective. How well is Australia *actually* doing vs the UK, US, EU & Sweden — and vs middle-income & low-income neighbours?
 
-We built a live 29-country benchmark ledger on Open Record using official UN, WHO, World Bank & 2025 OECD DAC data. 🧵
+We built a live 29-country benchmark ledger on Public Figures using official UN, WHO, World Bank & 2025 OECD DAC data. 🧵
 
 2/ Where Australia shines:
 • Life expectancy: 83.9 yrs (#2 of 11 rich peers, +4.6 yrs longer than the US at 79.3y, ahead of the UK at 81.3y) — while spending 43% LESS per person on health than the US (US$7,691 vs US$13,473 PPP).
@@ -286,8 +286,8 @@ We built a live 29-country benchmark ledger on Open Record using official UN, WH
 • Under-5 mortality: AU 3.6 vs PNG 39.4 (11×), Low-Income 64.7 (18×), Nigeria 115.6 (32×).
 
 5/ Explore all 29 countries & income groups live:
-👉 https://openrecord.au/dispatches/australia-in-global-perspective-world-bank/
-👉 https://openrecord.au/impact/#global-perspective
+👉 https://publicfigures.com.au/dispatches/australia-in-global-perspective-world-bank/
+👉 https://publicfigures.com.au/impact/#global-perspective
 
 ---
 
@@ -311,9 +311,9 @@ Australia's rate (4.75/100k) is far safer than the US (12.7) or PNG (12.6) — y
 • 43% happen on 100+ km/h highways; 39% are motorcyclists, pedestrians & cyclists.
 
 5/ Explore all 480+ councils, check your local road toll on our 11-register interactive Australia map, or compare any two councils side-by-side:
-👉 https://openrecord.au/dispatches/australia-road-trauma-vision-zero-2026/
-👉 https://openrecord.au/crosslinks/#roads
-👉 https://openrecord.au/local/
+👉 https://publicfigures.com.au/dispatches/australia-road-trauma-vision-zero-2026/
+👉 https://publicfigures.com.au/crosslinks/#roads
+👉 https://publicfigures.com.au/local/
 
 ---
 
@@ -334,8 +334,8 @@ Across 261 exact-ABN matches, 99 A$0-tax firms emitted 93.3 Mt — 41.0% of all 
 4/ Global perspective: AGL's single-year Scope 1 carbon (30.44 Mt) equals the ENTIRE annual carbon footprint of 108.7 MILLION people in Low-Income Countries. All 398 NGER firms combined = 1.05 BILLION low-income citizens.
 
 5/ Accelerating coal retirements delivers a triple welfare dividend: ~660 Australian lives/yr saved from PM2.5 + 245k schoolchildren protected + ~100 Mt/yr global carbon eliminated. Search all 150 top emitters live:
-👉 https://openrecord.au/dispatches/australia-corporate-carbon-tax-global-footprint-2025/
-👉 https://openrecord.au/environment/#carbon
+👉 https://publicfigures.com.au/dispatches/australia-corporate-carbon-tax-global-footprint-2025/
+👉 https://publicfigures.com.au/environment/#carbon
 
 ---
 
@@ -359,15 +359,15 @@ Where do Australian citizens, donors & policymakers hold the highest leverage to
 • Salaried rural NDIS teams + regional family-violence crisis housing + FOI sunlight.
 
 5/ Read the full Playbook & explore all 25 investigations + 519-council interactive map:
-👉 https://openrecord.au/dispatches/australian-do-good-playbook-qlar-2026/
-👉 https://openrecord.au/impact/#global-perspective
-👉 https://openrecord.au/local/
+👉 https://publicfigures.com.au/dispatches/australian-do-good-playbook-qlar-2026/
+👉 https://publicfigures.com.au/impact/#global-perspective
+👉 https://publicfigures.com.au/local/
 
 
 ---
 
 ## Thread 26 — A\$4.84B in 16 Months: Who Captured Australia's Home Battery Boom? (Dispatch 26)
-*Attach: `og-dispatch-26.jpg` · Link: `https://openrecord.pages.dev/dispatches/australia-solar-battery-rebate-divide-2026/`*
+*Attach: `og-dispatch-26.jpg` · Link: `https://publicfigures.com.au/dispatches/australia-solar-battery-rebate-divide-2026/`*
 
 1/ Between July 2025 and October 2026, Australians installed **582,649 federal-subsidised home batteries** (`16.24 GWh`, avg **27.9 kWh**).
 
@@ -384,12 +384,12 @@ That's a **3.53× per-capita subsidy gap**. Top 2 deciles captured **29.3% (A\$1
 Yet outer-ring mortgage belts like Tarneit (3029, A\$45.9M) & Liverpool (2170, A\$23.4M) surged too — while CBD apartment towers & low-income renters were locked out.
 
 4/ Search all 2,121 postcodes & 458 councils live (plus the new **Home Batteries** layer on My Local Record):
-👉 https://openrecord.pages.dev/cost/#solar
+👉 https://publicfigures.com.au/cost/#solar
 
 ---
 
 ## Thread 27 — 28.8× Their Carbon, 3.5% Basic Health: Australia × 13 Pacific Neighbours (Dispatch 27)
-*Attach: `og-dispatch-27.jpg` · Link: `https://openrecord.pages.dev/dispatches/australia-pacific-climate-cyclone-aid-2026/`*
+*Attach: `og-dispatch-27.jpg` · Link: `https://publicfigures.com.au/dispatches/australia-pacific-climate-cyclone-aid-2026/`*
 
 1/ Australia spends **A\$2.17 BILLION/yr** on Pacific & Timor-Leste aid (43% of our entire foreign aid budget).
 
@@ -404,13 +404,13 @@ Even ONE A\$0-tax Australian electricity company (**AGL Energy, 30.4 Mt**) emits
 Upgrading to **1 km WorldPop + Day-1 NASA IMERG rainfall** cuts missed disasters to **33–37%** (+US\$20M into real emergencies at zero extra premium).
 
 Explore all 13 Pacific nations + the full cyclone audit:
-👉 https://openrecord.pages.dev/impact/#pacific
+👉 https://publicfigures.com.au/impact/#pacific
 
 
 ---
 
 ## Thread 28 — A\$1.33 Trillion in Default Super: 80% of MySuper Funds Trail a Simple Index (Dispatch 28)
-*Attach: `og-dispatch-28.jpg` · Link: `https://openrecord.pages.dev/dispatches/australia-mysuper-fees-performance-apra-2026/`*
+*Attach: `og-dispatch-28.jpg` · Link: `https://publicfigures.com.au/dispatches/australia-mysuper-fees-performance-apra-2026/`*
 
 1/ Every Australian worker pays 12% of their wage into super — yet most stay in their employer's default MySuper fund.
 
@@ -426,12 +426,12 @@ The real trap is funds charging **A\$500–A\$595/yr** while delivering **bottom
 4/ Over 30 years (A\$50k start + A\$10k/yr SG), the spread between `6.45%` and `9.27%` compounds to **A\$966,000** — driven by both fees and young workers sitting in 68%-growth balanced funds instead of lifecycle growth allocations.
 
 Check all 50 MySuper funds live (zero ads or commissions):
-👉 https://openrecord.pages.dev/cost/#super
+👉 https://publicfigures.com.au/cost/#super
 
 ---
 
 ## Thread 29 - Australia's Urban Heat Divide From Space (Dispatch 29)
-*Attach: `og-dispatch-29.jpg` - Link in Tweet 2: `https://openrecord.pages.dev/environment/#heat`*
+*Attach: `og-dispatch-29.jpg` - Link in Tweet 2: `https://publicfigures.com.au/environment/#heat`*
 
 1/ Processed 50 NASA Landsat 8/9 summer thermal scenes across Australia's five biggest cities (1,128 ABS suburbs, 16.34M people) and joined them to SEIFA disadvantage and nearest hospital ED waits.
 
@@ -451,13 +451,13 @@ Brisbane: -0.22C (CBD core is hottest while outer fringes still have dense bushl
 3/ Cross-joining to AIHW MyHospitals flags 134 suburbs (2.17M people) combining high urban heat, SEIFA D1-4 disadvantage, and a nearest public ED seeing <=55% of patients within 4 hours (Edensor Park & Fairfield West near Fairfield Hospital at 47%; Gawler South in Adelaide at 46.6C and 8.3% canopy).
 
 Have a mess around with all 1,128 suburbs and the tree-cooling estimates here:
-https://openrecord.pages.dev/environment/#heat
-https://openrecord.pages.dev/dispatches/australia-urban-heat-tree-canopy-divide-2026/
+https://publicfigures.com.au/environment/#heat
+https://publicfigures.com.au/dispatches/australia-urban-heat-tree-canopy-divide-2026/
 
 ---
 
 ## Thread 30 - Bushfire Smoke vs Industrial Coal Pollution (Dispatch 30)
-*Attach: `og-dispatch-30.jpg` - Link in Tweet 2: `https://openrecord.pages.dev/environment/#bushfire`*
+*Attach: `og-dispatch-30.jpg` - Link in Tweet 2: `https://publicfigures.com.au/environment/#bushfire`*
 
 1/ Streamed 11 years of NASA MODIS burned-area satellite tiles across Australia (1,216 scenes, 2015-2025, 5.01M km2 burned) and calibrated a smoke-plume mortality model to the 2019-20 Black Summer anchor (417 deaths, MJA 2020).
 
@@ -478,13 +478,13 @@ Even Black Summer's acute peak (417 deaths across 2019-20) sits well below one n
 3/ On the property side, 298 suburbs (2.62M Australians) sit in high-risk Wildland-Urban Interface fire zones - and 44% of that population (1.15M people) is in the bottom three SEIFA deciles (Orbost, Kempsey Surrounds, Kununurra, Tenterfield, Batemans Bay).
 
 Full suburb and state tables up here if you want a look:
-https://openrecord.pages.dev/environment/#bushfire
-https://openrecord.pages.dev/dispatches/australia-bushfire-smoke-vs-industrial-pollution-2026/
+https://publicfigures.com.au/environment/#bushfire
+https://publicfigures.com.au/dispatches/australia-bushfire-smoke-vs-industrial-pollution-2026/
 
 ---
 
 ## Thread 31 - 58 Australian Methane Super-Emitters From Space (Dispatch 31)
-*Attach: `og-dispatch-31.jpg` - Link in Tweet 2: `https://openrecord.pages.dev/environment/#methane`*
+*Attach: `og-dispatch-31.jpg` - Link in Tweet 2: `https://publicfigures.com.au/environment/#methane`*
 
 1/ Pulled 4,798 pure CH4 satellite plumes from Carbon Mapper (including all 295 Australian detections) and clustered repeat overpasses into persistent super-emitter sites.
 
@@ -501,13 +501,13 @@ Landfill gas capture ($14/t): 0.38 QLARs/$1k
 Still trails GiveWell global health (AMF 11.1, SMC 10.5) for philanthropic dollars, but inside an Australian climate budget it is one of the highest-return levers going.
 
 3/ All 58 Australian sites, Top 50 global sites, and persistence caveats up here:
-https://openrecord.pages.dev/environment/#methane
-https://openrecord.pages.dev/dispatches/australia-satellite-methane-super-emitters-2026/
+https://publicfigures.com.au/environment/#methane
+https://publicfigures.com.au/dispatches/australia-satellite-methane-super-emitters-2026/
 
 ---
 
 ## Thread 32 - Ghost Housing Approvals From Space (Dispatch 32)
-*Attach: `og-dispatch-32.jpg` - Link in Tweet 2: `https://openrecord.pages.dev/housing/#ghost`*
+*Attach: `og-dispatch-32.jpg` - Link in Tweet 2: `https://publicfigures.com.au/housing/#ghost`*
 
 1/ Tested whether free 10m Sentinel-2 satellite imagery + DINOv2 vision can audit "ghost" housing approvals across NSW.
 
@@ -522,13 +522,13 @@ Matched April 2021 vs April 2026 imagery across 327 approved >=10-dwelling NSW D
 Active 2026 earthworks and cranes stand out sharply at 10m resolution, while completed inner-city infill apartments (grey roof replacing grey roof) blend back into urban fabric. So 68.3% is an upper bound mixing stalled projects with settled dense infill, and Blacktown greenfield builds show up cleanest (26.1% confirmed active).
 
 3/ Council breakdown and site-level table here:
-https://openrecord.pages.dev/housing/#ghost
-https://openrecord.pages.dev/dispatches/nsw-ghost-housing-approvals-satellite-audit-2026/
+https://publicfigures.com.au/housing/#ghost
+https://publicfigures.com.au/dispatches/nsw-ghost-housing-approvals-satellite-audit-2026/
 
 ---
 
 ## Thread 33 - 11,048 Federal Hansard Speeches vs AEC Donors & QLAR Impact (Dispatch 33)
-*Attach: `og-dispatch-33.jpg` - Link in Tweet 2: `https://openrecord.pages.dev/spend/#hansard`*
+*Attach: `og-dispatch-33.jpg` - Link in Tweet 2: `https://publicfigures.com.au/spend/#hansard`*
 
 1/ Embedded all 11,048 real 2026 Federal Hansard speeches (3,838 Question Time speeches across 227 MPs & Senators) and ran a local open-weights LLM stance audit on 180 speeches covering major AEC donor sectors.
 
@@ -546,13 +546,13 @@ Fossil Fuels & Mining (A$12.0M AEC receipts, incl. A$4.0M Mining & Energy Union)
 Gambling & Pokies (A$1.4M) got 0.0% Pro-Industry and 86.7% Pro-Reform - yet almost zero Question Time (0.6%). Nobody praises pokies on the floor; it just stays off the agenda.
 
 3/ Full Question Time topic breakdown, donor splits (flagging union vs corporate receipts explicitly), and audited speech samples here:
-https://openrecord.pages.dev/spend/#hansard
-https://openrecord.pages.dev/dispatches/australia-parliament-hansard-donors-qlar-2026/
+https://publicfigures.com.au/spend/#hansard
+https://publicfigures.com.au/dispatches/australia-parliament-hansard-donors-qlar-2026/
 
 ---
 
 ## Thread 34 - 0/50 Clean ANAO Passes, 12,320 FOIs & US$1.66B in GiveWell Grants (Dispatch 34)
-*Attach: `og-dispatch-34.jpg` - Link in Tweet 2: `https://openrecord.pages.dev/spend/#anao-foi`*
+*Attach: `og-dispatch-34.jpg` - Link in Tweet 2: `https://publicfigures.com.au/spend/#anao-foi`*
 
 1/ Ran local Qwen2.5-14B ($0 API cost, 100% valid JSON) across the 50 most recent live ANAO federal performance audits (Jun 2025 - Dec 2026), 12,320 federal FOI disclosure requests, and 230 GiveWell global health grant pages (US$1.66B).
 
@@ -567,13 +567,13 @@ ANAO verdicts across 50 audits (151 formal recommendations):
 2/ Interesting contrast with GiveWell's US$1.66B grant database: only 17.4% (40/230) of GiveWell grants are RCT-backed and 57.8% (133/230) list weak evidence as their #1 risk - the difference is they publish every uncertainty and counterfactual upfront instead of burying it.
 
 3/ Search all 50 ANAO audits (direct anao.gov.au links), 12,320 FOI themes (top 3: Tax/ATO 20.3%, Environment 14.2%, Ministerial Diaries 13.9%), and GiveWell risk categories here:
-https://openrecord.pages.dev/spend/#anao-foi
-https://openrecord.pages.dev/dispatches/australia-anao-audits-foi-givewell-llm-2026/
+https://publicfigures.com.au/spend/#anao-foi
+https://publicfigures.com.au/dispatches/australia-anao-audits-foi-givewell-llm-2026/
 
 ---
 
 ## Thread 35 - 3.48 Million Australians in the Climate Uninsurability Cliff (Dispatch 35)
-*Attach: `og-dispatch-35.jpg` - Link in Tweet 2: `https://openrecord.pages.dev/environment/#flood`*
+*Attach: `og-dispatch-35.jpg` - Link in Tweet 2: `https://publicfigures.com.au/environment/#flood`*
 
 1/ Combined 37 years of JRC satellite floodplains (25 continental tiles, 1984-2020) with our 11-year MODIS bushfire WUI map and 30m Landsat urban heat map across 2,349 ABS suburbs (27.19M Australians).
 
@@ -586,5 +586,5 @@ Decile 10 combined climate hazard score: 22.0 (+44% gap)
 Total residents in the combined cliff (>=45): 3.48M across 255 suburbs (1.52M in SEIFA D1-3)
 
 3/ Search the Top 60 floodplain suburbs, Top 60 combined climate cliff suburbs, and SEIFA D1-10 breakdown here:
-https://openrecord.pages.dev/environment/#flood
-https://openrecord.pages.dev/dispatches/australia-floodplain-climate-uninsurability-atlas-2026/
+https://publicfigures.com.au/environment/#flood
+https://publicfigures.com.au/dispatches/australia-floodplain-climate-uninsurability-atlas-2026/

@@ -1,6 +1,6 @@
-# Open Record & `impactverse` — Pete's Launch-Day Action Packet
+# Public Figures & `impactverse` — Pete's Launch-Day Action Packet
 
-Everything technical is built, verified, and live on **https://openrecord.pages.dev/** (**34 Dispatches · 46 production pages · 28 automated R2 feeds · 24 `1200×675` OG social cards · custom `OR.` favicon · 0 console errors**).
+Everything technical is built, verified, and live on **https://publicfigures.com.au/** (**34 Dispatches · 46 production pages · 28 automated R2 feeds · 24 `1200×675` OG social cards · custom `OR.` favicon · 0 console errors**).
 
 > **New Wave 6–7 Flagship GPU Dispatches (Dispatches 29–34 — Live R2 Feeds & Explorers):**
 > - **Dispatch 29 (`/environment/#heat`):** *+3.3°C Hotter, 26pp Less Shade: Satellite Audit of Australia’s Urban Heat Divide* (50 Landsat 8/9 scenes × 1,128 SA2s · 134 Double-Jeopardy EDs)
@@ -16,12 +16,12 @@ This packet holds every human action ready for you to review, tweak in your own 
 
 ## 1. Two-Minute Domain & Site Checklist
 
-- **Option A — Instant Free Subdomain (`https://openrecord.peteowen.dev/`):**
-  - Already attached in Cloudflare Pages (`openrecord.peteowen.dev`).
+- **Option A — Instant Free Subdomain (`https://publicfigures.com.au/`):**
+  - Already attached in Cloudflare Pages (`publicfigures.com.au`).
   - Just log into Cloudflare DNS for `peteowen.dev` and add **1 record**:
-    - Type: `CNAME` · Name: `openrecord` · Target: `openrecord.pages.dev` · Proxy status: **Proxied (orange cloud)**
-- **Option B — Permanent Domain (`https://openrecord.au/`):**
-  - Register `openrecord.au`, add it as a Custom Domain on the `openrecord` Cloudflare Pages project, and add repo variable `OPENRECORD_SITE_URL=https://openrecord.au` in GitHub Actions so canonical URLs, RSS, and OG cards automatically flip to `openrecord.au`.
+    - Type: `CNAME` · Name: `openrecord` · Target: `publicfigures.com.au` · Proxy status: **Proxied (orange cloud)**
+- **Option B — Permanent Domain (`https://publicfigures.com.au/`):**
+  - Register `publicfigures.com.au`, add it as a Custom Domain on the `openrecord` Cloudflare Pages project, and add repo variable `OPENRECORD_SITE_URL=https://publicfigures.com.au` in GitHub Actions so canonical URLs, RSS, and OG cards automatically flip to `publicfigures.com.au`.
 - **Autopilot Cron Status (All Live Feeds):**
   - `ausenv` (`weekly_env.yaml`, Mondays 08:00 UTC): NPI, NSW & National Schools, CER NGER Corporate Carbon × ATO, CER Solar PV & Home Batteries.
   - `aushealth` (`monthly_medicare_bulk_billing.yaml`, 2nd of month 07:00 UTC + `weekly_health.yaml`): AIHW Hospitals, Medicare GP Bulk Billing, NDIS, Council Squeeze, PBS Drugs, NSW BOCSAR & VIC CSA Family Violence, BITRE Road Deaths, and 12-register `local_wellbeing_dossier_v5.json`.
@@ -34,15 +34,15 @@ This packet holds every human action ready for you to review, tweak in your own 
 Every full drafted thread is in `content/drafts/openrecord-launch-threads.md`, and every link now auto-unfurls with a bespoke `1200×675` editorial card (you can also attach the matching `src/assets/og/og-dispatch-*.jpg` image directly for maximum X engagement):
 
 - **Day 1 (Flagship Pocketbook Hook — Highest Viral Potential):** **Thread 26** — *A$4.84B in 16 Months: Who Captured Australia's Home Battery Boom?*
-  - Link: `https://openrecord.pages.dev/cost/#solar` · Dispatch: `/dispatches/australia-solar-battery-rebate-divide-2026/`
+  - Link: `https://publicfigures.com.au/cost/#solar` · Dispatch: `/dispatches/australia-solar-battery-rebate-divide-2026/`
 - **Day 2 (Interactive Viral Tool):** **Thread 25** — *Where Your ATO Tax Goes — & Your Personal QLAR Impact Multiplier (FY25–26 Stage 3 Calculator)*
-  - Link: `https://openrecord.pages.dev/impact/#my-impact` · Dispatch: `/dispatches/australian-do-good-playbook-qlar-2026/`
+  - Link: `https://publicfigures.com.au/impact/#my-impact` · Dispatch: `/dispatches/australian-do-good-playbook-qlar-2026/`
 - **Day 3 (Accountability Bombshell):** **Thread 24** — *41% of Big-Corporate Carbon Pays A$0 Tax (CER NGER 2024–25 × ATO exact ABN join)*
-  - Link: `https://openrecord.pages.dev/environment/#carbon` · Dispatch: `/dispatches/australia-corporate-carbon-tax-global-footprint-2025/`
+  - Link: `https://publicfigures.com.au/environment/#carbon` · Dispatch: `/dispatches/australia-corporate-carbon-tax-global-footprint-2025/`
 - **Day 4 (Everyone's Pocketbook):** **Thread 28** — *A$1.33 Trillion in Default Super: 80% of MySuper Funds Trail a Simple Index (APRA Aug 2026)*
-  - Link: `https://openrecord.pages.dev/cost/#super` · Dispatch: `/dispatches/australia-mysuper-fees-performance-apra-2026/`
+  - Link: `https://publicfigures.com.au/cost/#super` · Dispatch: `/dispatches/australia-mysuper-fees-performance-apra-2026/`
 - **Day 5 (Local & Regional Impact):** **My Local Record (`/local/`)** + **Thread 27** (*28.8× Their Carbon, 3.5% Basic Health: Australia × 13 Pacific Neighbours*)
-  - Links: `https://openrecord.pages.dev/local/` & `https://openrecord.pages.dev/impact/#pacific`
+  - Links: `https://publicfigures.com.au/local/` & `https://publicfigures.com.au/impact/#pacific`
 
 ---
 
@@ -62,8 +62,8 @@ I just finished an open-data cross-join of the Clean Energy Regulator's postcode
 - **Top single postcode:** `2765` (Riverstone / Marsden Park / Box Hill, NSW — IER D10) collected **A$51.94M** across 4,691 batteries. Interestingly, raw income vs solar is actually negative (ρ = −0.359) because CBD apartment towers lack roofs while outer-ring mortgage belts (Tarneit `3029`, A$45.9M; Liverpool `2170`, A$23.4M) surged too — showing tenure/roof access is the real dividing line.
 
 Live searchable postcode explorer + full methodology & caveats (incl. 2021 population denominator note for greenfield growth areas):
-https://openrecord.pages.dev/cost/#solar
-https://openrecord.pages.dev/dispatches/australia-solar-battery-rebate-divide-2026/
+https://publicfigures.com.au/cost/#solar
+https://publicfigures.com.au/dispatches/australia-solar-battery-rebate-divide-2026/
 
 Happy to share the clean CSV/JSON or run any state/electorate cut if useful.
 
@@ -77,11 +77,11 @@ Pete Owen
 
 Hi [Name],
 
-I've built a free, ad-free Australian public-data register called **Open Record** (`https://openrecord.pages.dev/`) that cross-links 22 official government releases (FOI disclosure logs, AIHW hospitals, BITRE road deaths, NSW BOCSAR / VIC CSA family violence, CER NGER, ATO corporate tax, DFAT IATI, APRA MySuper, DSS welfare).
+I've built a free, ad-free Australian public-data register called **Public Figures** (`https://publicfigures.com.au/`) that cross-links 22 official government releases (FOI disclosure logs, AIHW hospitals, BITRE road deaths, NSW BOCSAR / VIC CSA family violence, CER NGER, ATO corporate tax, DFAT IATI, APRA MySuper, DSS welfare).
 
 Two recent cross-joins that might interest your desk:
-1. **CER NGER 2024–25 × ATO Corporate Tax (exact 11-digit ABN join across 398 corporations):** 99 matched firms paying **A$0 ATO corporate tax** emitted **93.3 Mt Scope 1 CO₂ (41.0% of matched corporate emissions)** — led by AGL Energy (30.4 Mt, A$0 due to legal write-downs/losses) and EnergyAustralia (17.6 Mt, A$0), alongside multi-billion taxpayers like Chevron (A$2.91B) and Woodside (A$1.06B). Total 398-firm Scope 1 (`294.6 Mt`) equals the annual CO₂ of **1.05 billion low-income citizens**. Explorer: https://openrecord.pages.dev/environment/#carbon
-2. **My Local Record (519 councils × 12 registers):** Interactive lookup & side-by-side comparison linking ABS SEIFA, nearest hospital ED wait, GP bulk billing, NDIS utilisation, DSS Rent Assistance, BITRE road trauma, NSW/VIC family violence, schools within 10 km of NPI polluters, and CER home batteries: https://openrecord.pages.dev/local/
+1. **CER NGER 2024–25 × ATO Corporate Tax (exact 11-digit ABN join across 398 corporations):** 99 matched firms paying **A$0 ATO corporate tax** emitted **93.3 Mt Scope 1 CO₂ (41.0% of matched corporate emissions)** — led by AGL Energy (30.4 Mt, A$0 due to legal write-downs/losses) and EnergyAustralia (17.6 Mt, A$0), alongside multi-billion taxpayers like Chevron (A$2.91B) and Woodside (A$1.06B). Total 398-firm Scope 1 (`294.6 Mt`) equals the annual CO₂ of **1.05 billion low-income citizens**. Explorer: https://publicfigures.com.au/environment/#carbon
+2. **My Local Record (519 councils × 12 registers):** Interactive lookup & side-by-side comparison linking ABS SEIFA, nearest hospital ED wait, GP bulk billing, NDIS utilisation, DSS Rent Assistance, BITRE road trauma, NSW/VIC family violence, schools within 10 km of NPI polluters, and CER home batteries: https://publicfigures.com.au/local/
 
 All pipelines are reproducible from primary agency files with caveats noted upfront. Feel free to use or cite anything directly.
 
@@ -95,13 +95,13 @@ Pete Owen
 
 Hi [Name],
 
-I parsed APRA's August 2026 Comprehensive Product Performance Package (all 50 MySuper funds, A$1.33T, 15.89M accounts, ~A$11.16B/yr in fees) into an ad-free, commission-free comparison table (`https://openrecord.pages.dev/cost/#super`):
+I parsed APRA's August 2026 Comprehensive Product Performance Package (all 50 MySuper funds, A$1.33T, 15.89M accounts, ~A$11.16B/yr in fees) into an ad-free, commission-free comparison table (`https://publicfigures.com.au/cost/#super`):
 
 - **80.4% (37 of 46)** of MySuper funds trailed APRA's passive Simple Reference Portfolio over 10 years.
 - **3.53M accounts (A$250.3B)** sit in 15 funds with a negative Performance Test margin (`< 0 bps`), including BUSSQ's statutory Fail (`−52.2 bps`).
 - **Nuanced fee trap:** Hostplus charges the highest A$50k fee (`A$655/yr` vs Vanguard `A$245/yr`) yet still posted `8.70% p.a.` net (`+79 bps` margin) — whereas Australian Ethical (`A$595`, `6.99%`), First Super (`A$560`, `7.25%`), Prime Super (`A$505`, `7.00%`), and MLC (`A$500`, `7.29%`) charged top-tier fees alongside bottom-quartile net returns.
 
-Full write-up (with explicit lifecycle growth-allocation caveats): https://openrecord.pages.dev/dispatches/australia-mysuper-fees-performance-apra-2026/
+Full write-up (with explicit lifecycle growth-allocation caveats): https://publicfigures.com.au/dispatches/australia-mysuper-fees-performance-apra-2026/
 
 Cheers,
 Pete Owen
@@ -115,7 +115,7 @@ Hi [Name],
 
 I ran an 11-year NASA MODIS burned-area audit across Australia (1,216 scenes, 2015-2025) calibrated to the MJA 2020 Black Summer mortality anchor (417 deaths) and compared it side-by-side against our NPI industrial coal and smelter PM2.5 mortality model. Across 2015-2025, bushfire smoke averages ~78 premature deaths/yr (49/yr outside Black Summer), compared to ~920 premature deaths every single year from industrial coal and smelters (NSW 524 vs 36, VIC 185 vs 5, QLD 138 vs 18). On the property side, 298 high-risk WUI suburbs (2.62M residents) skew disadvantaged (44% in SEIFA Deciles 1-3).
 
-I also processed 50 Landsat 8/9 summer thermal scenes across Australia's five biggest cities (1,128 suburbs) showing a +3.3C heat gap and -26.4pp canopy gap between SEIFA D1 and D10 that holds after controlling for coastal distance in Adelaide, Sydney, Melbourne, and Perth. Both interactive suburb tables and caveats are up here if useful: https://openrecord.pages.dev/environment/#bushfire and https://openrecord.pages.dev/environment/#heat
+I also processed 50 Landsat 8/9 summer thermal scenes across Australia's five biggest cities (1,128 suburbs) showing a +3.3C heat gap and -26.4pp canopy gap between SEIFA D1 and D10 that holds after controlling for coastal distance in Adelaide, Sydney, Melbourne, and Perth. Both interactive suburb tables and caveats are up here if useful: https://publicfigures.com.au/environment/#bushfire and https://publicfigures.com.au/environment/#heat
 
 Let me know if you want the clean CSV/JSON or any state cuts.
 
@@ -131,7 +131,7 @@ Hi [Name],
 
 I clustered all 295 Australian pure-CH4 satellite plumes from Carbon Mapper (out of 4,798 global plumes) into 58 persistent super-emitter sites. Conservatively annualised, those 58 clusters total 12.76 Mt CO2e/yr on GWP100 (36.92 Mt/yr on 20-year GWP20), with 75% coming from NSW and QLD coal mines led by Appin/Illawarra (979 kt/yr GWP100), Mandalong (1.28 Mt/yr across two clusters), Hunter Valley (max single plume 11,336 kg/hr), and Bowen Basin (1.69 Mt/yr), plus Pilbara/Gorgon LNG (735 kt/yr).
 
-Using IEA abatement costs, plugging coal-mine and O&G methane leaks delivers 11.5x to 29x more QLARs per dollar than Australia's uncapped home battery rebate. Live searchable table with coordinates and persistence caveats is up here: https://openrecord.pages.dev/environment/#methane
+Using IEA abatement costs, plugging coal-mine and O&G methane leaks delivers 11.5x to 29x more QLARs per dollar than Australia's uncapped home battery rebate. Live searchable table with coordinates and persistence caveats is up here: https://publicfigures.com.au/environment/#methane
 
 Happy to flick over the underlying cluster table if useful.
 
@@ -147,11 +147,11 @@ Full technical note already drafted at `C:\dev\impactverse\analysis\malaria-seas
 
 ## 4. Ready-to-Review EA Forum / Effective Altruism Australia Post Draft
 
-**Title:** *Open Record: An Australian Public-Data Almanac + Interactive QLAR Ledger, Stage 3 Tax Calculator, and Pacific Aid Audit*
+**Title:** *Public Figures: An Australian Public-Data Almanac + Interactive QLAR Ledger, Stage 3 Tax Calculator, and Pacific Aid Audit*
 
 **Draft Body (edit into your own voice before posting):**
 
-Over the past few weeks I've been building **Open Record** (https://openrecord.pages.dev/) — an ad-free, open-source Australian public-data register combining **22 automated government feeds** with an **Effective Altruism / human-wellbeing lens**.
+Over the past few weeks I've been building **Public Figures** (https://publicfigures.com.au/) — an ad-free, open-source Australian public-data register combining **22 automated government feeds** with an **Effective Altruism / human-wellbeing lens**.
 
 The core motivation was simple: most Australian public-policy debates stay trapped in single-agency silos (and ignore the rest of the world), while EA discussions can sometimes feel disconnected from concrete domestic policy and local data. I wanted one place where an everyday Australian could check their local hospital ED wait time *and* immediately see how Australia's foreign aid, corporate carbon, and personal giving stack up globally on the exact same human-welfare metric.
 

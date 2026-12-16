@@ -72,7 +72,7 @@ Nobody is arguing that Australians should stop supporting local hospices, commun
 
 Yet the marginal impact opportunity inside Australia's **A$14.20 billion** private giving pool is staggering. Shifting just **5% (`A$710 million/year`)** — for instance, redirecting half of the annual donations currently flowing to wealthy university endowments, private school building funds, and cultural institutions into independently evaluated global health interventions (`~A$135 / QLAR`, such as **Fred Hollows cataract surgery, Against Malaria Foundation bednets, Gavi zero-dose child vaccination, and regional lead abatement**) — would generate roughly **5.2 million extra healthy life-years (QLARs) every single year**, equivalent to averting **~150,000 premature deaths or restoring millions of blind eyes annually**.
 
-You can search Australia's **Top 200 Charities by Donations**, **Top 150 Overseas Aid Grantmakers**, **Top 150 Net Assets / Endowments**, and **Top 150 Key Management Personnel (Executive) Pay** directly on Open Record's [Australian Charities Explorer](/impact/#charities).
+You can search Australia's **Top 200 Charities by Donations**, **Top 150 Overseas Aid Grantmakers**, **Top 150 Net Assets / Endowments**, and **Top 150 Key Management Personnel (Executive) Pay** directly on Public Figures's [Australian Charities Explorer](/impact/#charities).
 
 ## Honest Caveats & Accounting Notes
 

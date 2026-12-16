@@ -7,8 +7,8 @@ const SRC = path.join(ROOT, 'src');
 const DIST = path.join(ROOT, 'dist');
 const DRAFTS_DIR = path.join(ROOT, 'content', 'drafts');
 const DISPATCHES_DIR = path.join(ROOT, 'content', 'dispatches');
-const SITE_URL = (process.env.OPENRECORD_SITE_URL || 'https://openrecord.pages.dev').replace(/\/+$/, '');
-const ASSET_V = '42';
+const SITE_URL = (process.env.OPENRECORD_SITE_URL || 'https://publicfigures.com.au').replace(/\/+$/, '');
+const ASSET_V = '43';
 
 const INCLUDE_DRAFTS =
   process.argv.includes('--drafts') ||
@@ -197,7 +197,7 @@ function resolveOgImage(canonicalPath, navKey) {
 }
 
 function renderPage({ title, description, canonicalPath, navKey, body, script = null, noindex = false, extraHead = '', extraBodyEnd = '', ogImage = null }) {
-  const fullTitle = canonicalPath === '/' ? 'Open Record — Australian public data & records' : `${title} — Open Record`;
+  const fullTitle = canonicalPath === '/' ? 'Public Figures — The numbers behind Australian public life.' : `${title} — Public Figures`;
   const ogImgPath = ogImage || resolveOgImage(canonicalPath, navKey);
   const ogImgUrl = `${SITE_URL}${ogImgPath}`;
   const navGroups = [
@@ -233,7 +233,7 @@ function renderPage({ title, description, canonicalPath, navKey, body, script = 
   <title>${escHtml(fullTitle)}</title>
   <meta name="description" content="${escHtml(description)}">
   ${noindex ? '<meta name="robots" content="noindex, nofollow">' : `<link rel="canonical" href="${SITE_URL}${canonicalPath}">`}
-  <meta property="og:site_name" content="Open Record">
+  <meta property="og:site_name" content="Public Figures">
   <meta property="og:title" content="${escHtml(fullTitle)}">
   <meta property="og:description" content="${escHtml(description)}">
   <meta property="og:type" content="website">
@@ -246,18 +246,23 @@ function renderPage({ title, description, canonicalPath, navKey, body, script = 
   <meta name="twitter:title" content="${escHtml(fullTitle)}">
   <meta name="twitter:description" content="${escHtml(description)}">
   <meta name="twitter:image" content="${ogImgUrl}">
-  <meta name="twitter:site" content="@openrecordau">
-  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-  <link rel="alternate" type="application/rss+xml" title="Open Record" href="/feed.xml">
+  <meta name="twitter:site" content="@publicfiguresau">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/icon-light-32.png" media="(prefers-color-scheme: light)">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/icon-dark-32.png" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/png" sizes="64x64" href="/assets/brand/icon-light-64.png" media="(prefers-color-scheme: light)">
+  <link rel="icon" type="image/png" sizes="64x64" href="/assets/brand/icon-dark-64.png" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/assets/brand/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/brand/icon-light-180.png">
+  <link rel="alternate" type="application/rss+xml" title="Public Figures" href="/feed.xml">
   <link rel="preload" href="/fonts/source-serif-4-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/libre-franklin-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles/fonts.css">
-  <link rel="stylesheet" href="/styles/almanac.css?v=42">
+  <link rel="stylesheet" href="/styles/almanac.css?v=43">
   ${extraHead}
   <script>
     (function () {
       try {
-        var saved = localStorage.getItem('openrecord-theme');
+        var saved = localStorage.getItem('publicfigures-theme') || localStorage.getItem('openrecord-theme');
         if (saved === 'dark' || saved === 'light') document.documentElement.dataset.theme = saved;
       } catch (_) {}
     })();
@@ -268,7 +273,7 @@ function renderPage({ title, description, canonicalPath, navKey, body, script = 
     INCLUDE_DRAFTS
       ? `<div class="draft-ribbon">
     <div class="wrap">
-      <span><strong>DEV PREVIEW BUILD</strong> — includes unpublished working notes (excluded from production openrecord.au).</span>
+      <span><strong>DEV PREVIEW BUILD</strong> — includes unpublished working notes (excluded from production publicfigures.com.au).</span>
       <a href="/drafts/">Working notes &rarr;</a>
     </div>
   </div>`
@@ -289,8 +294,12 @@ function renderPage({ title, description, canonicalPath, navKey, body, script = 
   <header class="masthead">
     <div class="mast-top">
       <div class="mast-id">
-        <a class="mast-wordmark" href="/">Open Record<span class="mast-dot">.</span></a>
-        <span class="mast-deck">Australian public data &amp; records</span>
+        <a class="mast-wordmark" href="/">
+          <img class="mast-mark mast-mark-light" src="/assets/brand/icon-light-64.png" width="34" height="34" alt="" aria-hidden="true">
+          <img class="mast-mark mast-mark-dark" src="/assets/brand/icon-dark-64.png" width="34" height="34" alt="" aria-hidden="true">
+          <span>Public Figures<span class="mast-dot">.</span></span>
+        </a>
+        <span class="mast-deck">The numbers behind Australian public life.</span>
       </div>
       <div class="mast-controls">
         <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle dark mode">Dark</button>
@@ -311,9 +320,12 @@ ${body}
   <footer class="colophon">
     <div class="wrap">
       <div class="colophon-grid">
-        <div>
-          <h2>Open Record</h2>
-          <p style="margin:0;line-height:1.55">Independent Australian public-data almanac and Freedom of Information archive. Every table, indicator, and chart is rebuilt automatically from primary government releases and open APIs, with source links and downloadable CSVs.</p>
+        <div class="colophon-brand">
+          <img class="colophon-seal" src="/assets/brand/colophon-magpie.png" width="56" height="56" alt="Public Figures Watchdog Magpie press seal" loading="lazy">
+          <div>
+            <h2>Public Figures</h2>
+            <p style="margin:0;line-height:1.55">The numbers behind Australian public life. Official records, open data and reporting rebuilt automatically from primary government releases and open APIs, with source links and downloadable CSVs.</p>
+          </div>
         </div>
         <div>
           <h2>Data Desks</h2>
@@ -333,23 +345,24 @@ ${body}
           <h2>Colophon &amp; Links</h2>
           <ul>
             <li><a href="/about/">Methodology &amp; Data Provenance</a></li>
-            <li><a href="https://x.com/openrecordau" target="_blank" rel="noopener">X / @openrecordau</a></li>
-            <li><a href="https://www.instagram.com/openrecordau/" target="_blank" rel="noopener">Instagram / @openrecordau</a></li>
+            <li><a href="https://x.com/publicfiguresau" target="_blank" rel="noopener">X / @publicfiguresau</a></li>
+            <li><a href="https://www.instagram.com/publicfiguresau/" target="_blank" rel="noopener">Instagram / @publicfiguresau</a></li>
+            <li><a href="mailto:hello@publicfigures.com.au">hello@publicfigures.com.au</a></li>
             <li><a href="https://inthegame.blog/" target="_blank" rel="noopener">Companion site: In The Game (Sports &amp; Elections)</a></li>
             <li><a href="/feed.xml">RSS Feed</a></li>
           </ul>
         </div>
       </div>
       <div class="colophon-base">
-        <span>Published by Pete Owen · Primary source data © Commonwealth of Australia &amp; State agencies (CC BY 4.0 where applicable).</span>
-        <span>openrecord.au</span>
+        <span>Published by Pete Owen (ABN 12 492 339 317) · Primary source data © Commonwealth of Australia &amp; State agencies (CC BY 4.0 where applicable).</span>
+        <span>publicfigures.com.au</span>
       </div>
     </div>
   </footer>
 
   ${extraBodyEnd}
-  <script type="module" src="/js/core.js?v=42"></script>
-  ${script ? `<script type="module" src="/js/${script}?v=42"></script>` : ''}
+  <script type="module" src="/js/core.js?v=43"></script>
+  ${script ? `<script type="module" src="/js/${script}?v=43"></script>` : ''}
 </body>
 </html>
 `;
@@ -529,7 +542,7 @@ const HOME_BODY = `
         <a href="/dispatches/" style="color:var(--ink);font-weight:600;text-decoration:none;">All 28 Investigations &rarr;</a>
       </div>
 
-      <section class="desk-trio dispatch-front-trio" aria-label="Featured Open Record Dispatches">
+      <section class="desk-trio dispatch-front-trio" aria-label="Featured Public Figures Dispatches">
         <article class="desk-col">
           <a href="/dispatches/australia-solar-battery-rebate-divide-2026/" class="plate-wrap" aria-label="Read A$4.84 Billion in 16 Months: Who Captured Australia's Home Battery Boom">
             <img class="plate-img" src="/assets/desk-cost.jpg?v=2" alt="Woodcut editorial illustration of rooftop solar panels, electricity pylons, and household bills" loading="lazy">
@@ -704,11 +717,11 @@ const HOME_BODY = `
         </svg>
         <div>
           <h2>Primary public records — zero ads, zero paywalls, zero affiliate bias.</h2>
-          <p>Every desk on Open Record rebuilds automatically from official Australian government APIs, disclosure logs, and peer-reviewed global datasets, with direct links back to every source document and downloadable CSV/JSON.</p>
+          <p>Every desk on Public Figures rebuilds automatically from official Australian government APIs, disclosure logs, and peer-reviewed global datasets, with direct links back to every source document and downloadable CSV/JSON.</p>
         </div>
         <div class="wip-utility-actions">
           <a class="btn-wip-outline" href="/about/">Methodology &amp; Sources &rarr;</a>
-          <a class="btn-wip-outline" href="https://x.com/openrecordau" target="_blank" rel="noopener">Follow @openrecordau</a>
+          <a class="btn-wip-outline" href="https://x.com/publicfiguresau" target="_blank" rel="noopener">Follow @publicfiguresau</a>
         </div>
       </section>
     </div>
@@ -2477,15 +2490,15 @@ const ABOUT_BODY = `
     <div class="wrap prose-main">
       <header class="prose-head">
         <span class="kicker">Charter &amp; Provenance</span>
-        <h1>About Open Record</h1>
+        <h1>About Public Figures</h1>
         <p class="prose-standfirst">An independent Australian public-data register built so journalists, researchers, and citizens can inspect official government records without hunting through broken PDFs or ad-funded comparison tables.</p>
       </header>
 
       <div class="prose-body">
-        <p>Australia publishes an extraordinary amount of public-interest data — inside agency Freedom of Information disclosure logs, quarterly statutory returns, procurement feeds, hospital scorecards, and open banking registries — yet most of it remains fragmented, inconsistently formatted, or locked inside scanned documents. Open Record collects, verifies, and publishes these primary sources in one fast, citation-ready register.</p>
+        <p>Australia publishes an extraordinary amount of public-interest data — inside agency Freedom of Information disclosure logs, quarterly statutory returns, procurement feeds, hospital scorecards, and open banking registries — yet most of it remains fragmented, inconsistently formatted, or locked inside scanned documents. Public Figures collects, verifies, and publishes these primary sources in one fast, citation-ready register.</p>
 
         <h2>Editorial independence</h2>
-        <p>Open Record is independently built and maintained by Pete Owen. It carries no display advertising, no sponsored placements, no referral commissions on mortgages or energy plans, and no government or corporate funding. Every number links back to its original official document or API release so readers can verify claims directly at the source.</p>
+        <p>Public Figures is independently built and maintained by Pete Owen. It carries no display advertising, no sponsored placements, no referral commissions on mortgages or energy plans, and no government or corporate funding. Every number links back to its original official document or API release so readers can verify claims directly at the source.</p>
 
         <h2>Data pipelines &amp; update cadence (22 live registers · 28 Dispatches)</h2>
         <ul>
@@ -2501,7 +2514,7 @@ const ABOUT_BODY = `
         </ul>
 
         <h2>Corrections &amp; contact</h2>
-        <p>Spotted an upstream agency data error, a mis-matched corporate entity, or a broken source link? Reach out on X (<a href="https://x.com/openrecordau" target="_blank" rel="noopener">@openrecordau</a>) or Instagram (<a href="https://www.instagram.com/openrecordau/" target="_blank" rel="noopener">@openrecordau</a>). Corrections are logged transparently and fixed upstream in the automated pipelines.</p>
+        <p>Spotted an upstream agency data error, a mis-matched corporate entity, or a broken source link? Reach out on X (<a href="https://x.com/publicfiguresau" target="_blank" rel="noopener">@publicfiguresau</a>) or Instagram (<a href="https://www.instagram.com/publicfiguresau/" target="_blank" rel="noopener">@publicfiguresau</a>). Corrections are logged transparently and fixed upstream in the automated pipelines.</p>
       </div>
     </div>
 `;
@@ -2607,7 +2620,7 @@ function renderDispatchEmbed(kind, id) {
         <p class="figure-sub">Estimated annual premature deaths (central estimate), national share, and per-capita rate per 100,000 residents across all 2,414 ABS SA2 communities.</p>
       </figcaption>
       <div class="figure-svg-wrap">${svg}</div>
-      <div class="figure-foot"><span>Source: Open Record Spatial Model (2024/25 NPI × ABS 2024 SA2 ERP)</span><span>National total: ~920/yr (598–1,333)</span></div>
+      <div class="figure-foot"><span>Source: Public Figures Spatial Model (2024/25 NPI × ABS 2024 SA2 ERP)</span><span>National total: ~920/yr (598–1,333)</span></div>
     </figure>`;
   }
 
@@ -2646,7 +2659,7 @@ function renderDispatchEmbed(kind, id) {
         <p class="figure-sub">Modeled annual industrial PM2.5 premature deaths (bars) and 0.65×–1.45× uncertainty bands (whiskers) if AEMO 2024 ISP retirement dates hold.</p>
       </figcaption>
       <div class="figure-svg-wrap">${svg}</div>
-      <div class="figure-foot"><span>Source: AEMO 2024 ISP retirement schedule × Open Record NPI Mortality Model</span><span>Holds non-coal industry constant</span></div>
+      <div class="figure-foot"><span>Source: AEMO 2024 ISP retirement schedule × Public Figures NPI Mortality Model</span><span>Holds non-coal industry constant</span></div>
     </figure>`;
   }
 
@@ -2780,7 +2793,7 @@ function renderDispatchEmbed(kind, id) {
         <p class="figure-sub">Comparing overall ED 4-hour throughput (ochre) against admitted-patient 4-hour bed-block (crimson) and 90th-percentile ED stay across NSW's five growth-corridor anchor hospitals.</p>
       </figcaption>
       <div class="figure-svg-wrap">${svg}</div>
-      <div class="figure-foot"><span>Source: AIHW MyHospitals API (Open Record Hospitals Desk)</span><span><a href="/health/">Inspect all 663 public hospitals &rarr;</a></span></div>
+      <div class="figure-foot"><span>Source: AIHW MyHospitals API (Public Figures Hospitals Desk)</span><span><a href="/health/">Inspect all 663 public hospitals &rarr;</a></span></div>
     </figure>`;
   }
 
@@ -3205,7 +3218,7 @@ function renderDispatchEmbed(kind, id) {
         <p class="figure-sub">Enrolled FTE public-school students within 10 km of a Top-300 NPI facility, paired with each corridor's median school ICSEA and dominant pollutant source.</p>
       </figcaption>
       <div class="figure-svg-wrap">${svg}</div>
-      <div class="figure-foot"><span>Source: Open Record Spatial Join (NSW Education × NPI 2024/25)</span><span><a href="/crosslinks/#schools">Search all 230 exposed schools &rarr;</a></span></div>
+      <div class="figure-foot"><span>Source: Public Figures Spatial Join (NSW Education × NPI 2024/25)</span><span><a href="/crosslinks/#schools">Search all 230 exposed schools &rarr;</a></span></div>
     </figure>`;
   }
 
@@ -3339,7 +3352,7 @@ function renderDispatchEmbed(kind, id) {
         <p class="figure-sub">Disclosed AEC Transparency Register party receipts (FY 2019–20 to FY 2024–25) among the 22 AusTender suppliers matched to A$5.98B in amended Commonwealth contracts.</p>
       </figcaption>
       <div class="figure-svg-wrap">${svg}</div>
-      <div class="figure-foot"><span>Source: AEC Transparency Register × AusTender OCDS (Open Record exact-entity join)</span><span><a href="/spend/">Explore AusTender × AEC &rarr;</a></span></div>
+      <div class="figure-foot"><span>Source: AEC Transparency Register × AusTender OCDS (Public Figures exact-entity join)</span><span><a href="/spend/">Explore AusTender × AEC &rarr;</a></span></div>
     </figure>`;
   }
 
@@ -4260,7 +4273,7 @@ function renderDispatchEmbed(kind, id) {
     svg += '</svg>';
     return `<figure class="figure-block dispatch-figure">
       <figcaption class="figure-head">
-        <h3 class="figure-title">The Steepest Socio-Economic Gradient on Open Record: Family Violence by ABS SEIFA Decile</h3>
+        <h3 class="figure-title">The Steepest Socio-Economic Gradient on Public Figures: Family Violence by ABS SEIFA Decile</h3>
         <p class="figure-sub">Median LGA rate drops 6.5× from Decile 1 to Decile 10 in NSW (1,223 → 189/100k) and 3.2× from Decile 3 to Decile 10 in Victoria (2,574 → 793/100k).</p>
       </figcaption>
       <div class="figure-svg-wrap">${svg}</div>
@@ -4595,7 +4608,7 @@ function renderDispatchEmbed(kind, id) {
         <p class="figure-sub">Logarithmic scale makes both worlds legible at once: global health &amp; aid reallocation operate 50×–300× higher per dollar, while coal retirement and Vision Zero highways lead domestic Australian impact.</p>
       </figcaption>
       <div class="figure-svg-wrap">${svg}</div>
-      <div class="figure-foot"><span>Source: Open Record Primary Pipelines (DFAT IATI, ACNC, CER NGER, NPI, BITRE)</span><span><a href="/impact/">Explore full 43-cause QLAR Ledger &rarr;</a></span></div>
+      <div class="figure-foot"><span>Source: Public Figures Primary Pipelines (DFAT IATI, ACNC, CER NGER, NPI, BITRE)</span><span><a href="/impact/">Explore full 43-cause QLAR Ledger &rarr;</a></span></div>
     </figure>`;
   }
 
@@ -4634,7 +4647,7 @@ function renderDispatchEmbed(kind, id) {
         <p class="figure-sub">Top-right sweet spot pairs immediate individual &amp; legislative tractability with the largest verified annual life-year gains.</p>
       </figcaption>
       <div class="figure-svg-wrap">${svg}</div>
-      <div class="figure-foot"><span>Source: Open Record Synthesis (27 Dispatches · 21 Automated Feeds)</span><span><a href="/local/">Inspect your local community &rarr;</a></span></div>
+      <div class="figure-foot"><span>Source: Public Figures Synthesis (27 Dispatches · 21 Automated Feeds)</span><span><a href="/local/">Inspect your local community &rarr;</a></span></div>
     </figure>`;
   }
 
@@ -4761,7 +4774,7 @@ function renderDispatchEmbed(kind, id) {
         <p class="figure-sub">Replacing coarse wind-only boxes with 1 km WorldPop outer-island exposure + Day-1 satellite rainfall cuts missed disasters by a quarter to a third at zero added premium.</p>
       </figcaption>
       <div class="figure-svg-wrap">${svg}</div>
-      <div class="figure-foot"><span>Source: Open Record / impactverse Cyclone Trigger M4 (IBTrACS × IMERG × ERA5 × WorldPop 1km)</span><span><a href="/impact/#pacific">Inspect full Pacific table &rarr;</a></span></div>
+      <div class="figure-foot"><span>Source: Public Figures / impactverse Cyclone Trigger M4 (IBTrACS × IMERG × ERA5 × WorldPop 1km)</span><span><a href="/impact/#pacific">Inspect full Pacific table &rarr;</a></span></div>
     </figure>`;
   }
 
@@ -4898,7 +4911,7 @@ function renderDispatchEmbed(kind, id) {
       svg += `<text x="${(l + wr + 6).toFixed(1)}" y="${y + 24}" font-family="var(--font-meta)" font-size="9.2" fill="#132A4A">−${row.r.toFixed(2)}°C cool roofs</text>`;
     });
     svg += `<text x="12" y="${H - 8}" font-family="var(--font-meta)" font-size="9.4" fill="var(--ink-muted)">Spatial ConvNet (OOS R²=0.782) estimated cooling; combined interventions avert ~89 of 469 urban-heat deaths/yr.</text></svg>`;
-    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">Estimated Summer Cooling: +15pp Tree Canopy vs Cool Roofs (GPU Spatial ConvNet)</h3><p class="figure-sub">Tree canopy delivers the largest cooling across arid &amp; temperate capitals; cool roofs add extra relief in Adelaide, Perth &amp; Sydney.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Source: Open Record Urban Heat GPU Model (NVIDIA L4)</span><span><a href="/environment/#heat">Filter 134 Double-Jeopardy suburbs &rarr;</a></span></div></figure>`;
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">Estimated Summer Cooling: +15pp Tree Canopy vs Cool Roofs (GPU Spatial ConvNet)</h3><p class="figure-sub">Tree canopy delivers the largest cooling across arid &amp; temperate capitals; cool roofs add extra relief in Adelaide, Perth &amp; Sydney.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Source: Public Figures Urban Heat GPU Model (NVIDIA L4)</span><span><a href="/environment/#heat">Filter 134 Double-Jeopardy suburbs &rarr;</a></span></div></figure>`;
   }
 
   if (kind === 'chart' && id === 'bushfire-vs-industrial') {
@@ -4954,7 +4967,7 @@ function renderDispatchEmbed(kind, id) {
       svg += `<text x="${(l + ws + 6).toFixed(1)}" y="${y + 23}" font-family="var(--font-meta)" font-size="9.2" fill="#C85A32">${row.sm.toFixed(1)}/yr smoke</text>`;
     });
     svg += '</svg>';
-    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">State-by-State Annual Mortality: Chronic Industrial PM2.5 vs 11-Year Bushfire Smoke</h3><p class="figure-sub">In NSW (524 vs 36), VIC (185 vs 5), and QLD (138 vs 18), year-round coal/smelter pollution dominates total air-quality deaths.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Source: Open Record MODIS Bushfire Plume Model × NPI Mortality Model</span><span><a href="/environment/#bushfire">Full state &amp; suburb tables &rarr;</a></span></div></figure>`;
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">State-by-State Annual Mortality: Chronic Industrial PM2.5 vs 11-Year Bushfire Smoke</h3><p class="figure-sub">In NSW (524 vs 36), VIC (185 vs 5), and QLD (138 vs 18), year-round coal/smelter pollution dominates total air-quality deaths.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Source: Public Figures MODIS Bushfire Plume Model × NPI Mortality Model</span><span><a href="/environment/#bushfire">Full state &amp; suburb tables &rarr;</a></span></div></figure>`;
   }
 
   if (kind === 'chart' && id === 'methane-top-au') {
@@ -5004,7 +5017,7 @@ function renderDispatchEmbed(kind, id) {
       svg += `<text x="${(l + w + 7).toFixed(1)}" y="${y + 15}" font-family="var(--font-meta)" font-size="10" font-weight="700" fill="${row.col}">${row.q.toFixed(2)} QLARs</text>`;
     });
     svg += `<text x="12" y="${H - 8}" font-family="var(--font-meta)" font-size="9.3" fill="var(--ink-muted)">Estimated QLARs per US$1,000 (Bressler 2021 carbon mortality + UNEP ozone co-benefit vs GiveWell 2026 benchmarks).</text></svg>`;
-    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">Methane Leak-Plugging vs Home Batteries vs GiveWell (QLARs per US$1,000)</h3><p class="figure-sub">Plugging coal &amp; O&amp;G methane leaks beats uncapped home batteries by 11.5×–29×, while global health still leads philanthropic QLARs.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Source: IEA Global Methane Tracker 2024 × Open Record QLAR Ledger</span><span><a href="/environment/#methane">Compare in Methane Explorer &rarr;</a></span></div></figure>`;
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">Methane Leak-Plugging vs Home Batteries vs GiveWell (QLARs per US$1,000)</h3><p class="figure-sub">Plugging coal &amp; O&amp;G methane leaks beats uncapped home batteries by 11.5×–29×, while global health still leads philanthropic QLARs.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Source: IEA Global Methane Tracker 2024 × Public Figures QLAR Ledger</span><span><a href="/environment/#methane">Compare in Methane Explorer &rarr;</a></span></div></figure>`;
   }
 
   if (kind === 'chart' && id === 'ghost-housing-years') {
@@ -5053,7 +5066,7 @@ function renderDispatchEmbed(kind, id) {
       svg += `<text x="${(l + wb + wg + 7).toFixed(1)}" y="${y + 15}" font-family="var(--font-meta)" font-size="9.6" font-weight="700" fill="var(--ink)">${row.g.toLocaleString('en-AU')} ≤P80</text>`;
     });
     svg += '</svg>';
-    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">Top 6 NSW Councils by Audited Multi-Dwelling Approvals (Green = &gt;P95 Active · Slate = ≤P80)</h3><p class="figure-sub">Greenfield growth council Blacktown records the highest confirmed macro-construction share (26.1% of dwellings).</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Source: Open Record Sentinel-2 Ghost Housing Audit</span><span><a href="/housing/#ghost">Open Council Table &rarr;</a></span></div></figure>`;
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">Top 6 NSW Councils by Audited Multi-Dwelling Approvals (Green = &gt;P95 Active · Slate = ≤P80)</h3><p class="figure-sub">Greenfield growth council Blacktown records the highest confirmed macro-construction share (26.1% of dwellings).</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Source: Public Figures Sentinel-2 Ghost Housing Audit</span><span><a href="/housing/#ghost">Open Council Table &rarr;</a></span></div></figure>`;
   }
 
   if (kind === 'chart' && id === 'hansard-qt-airtime') {
@@ -5380,7 +5393,7 @@ function buildDispatches() {
           </div>
           <div class="ql-wip-plate">
             <h1>${escHtml(m.title)}</h1>
-            <p class="ql-wip-byline"><strong>${escHtml(m.kicker || 'Open Record Dispatch')}</strong> &nbsp;·&nbsp; ${escHtml(m.date || '')} &nbsp;·&nbsp; ${escHtml(m.read_time || '5 min read')} &nbsp;·&nbsp; By Pete Owen</p>
+            <p class="ql-wip-byline"><strong>${escHtml(m.kicker || 'Public Figures Dispatch')}</strong> &nbsp;·&nbsp; ${escHtml(m.date || '')} &nbsp;·&nbsp; ${escHtml(m.read_time || '5 min read')} &nbsp;·&nbsp; By Pete Owen</p>
             <hr class="ql-wip-rule">
             <p class="ql-wip-dek">${escHtml(m.subtitle || '')}</p>
             <hr class="ql-wip-rule">
@@ -5404,14 +5417,14 @@ function buildDispatches() {
           <aside class="dispatch-cta-band">
             <div>
               <div class="finding-k">Inspect the Underlying Primary Data</div>
-              <p style="margin:0.25rem 0 0;color:var(--ink-soft);">Every table, map, and statistic in this dispatch updates automatically from primary government feeds on Open Record.</p>
+              <p style="margin:0.25rem 0 0;color:var(--ink-soft);">Every table, map, and statistic in this dispatch updates automatically from primary government feeds on Public Figures.</p>
             </div>
             ${m.cta_href ? `<a class="ql-wip-btn" href="${escHtml(m.cta_href)}">${escHtml(m.cta_label || 'Open Interactive Desk')} &rarr;</a>` : ''}
           </aside>
 
-          <section class="dispatch-more" aria-label="More Open Record Dispatches">
+          <section class="dispatch-more" aria-label="More Public Figures Dispatches">
             <div class="section-rule-head" style="margin-top:2rem;">
-              <h2>More Open Record Dispatches</h2>
+              <h2>More Public Figures Dispatches</h2>
               <a href="/dispatches/" style="color:var(--ink);font-weight:600;text-decoration:none;">View all &rarr;</a>
             </div>
             <div class="dispatch-more-grid">${others}</div>
@@ -5481,7 +5494,7 @@ function buildDispatches() {
     'dispatches/index.html',
     renderPage({
       title: 'Dispatches & Investigations',
-      description: 'Original Australian public-data investigations from Open Record: industrial air-pollution mortality, public hospitals in pollution corridors, and NSW housing vs hospital capacity.',
+      description: 'Original Australian public-data investigations from Public Figures: industrial air-pollution mortality, public hospitals in pollution corridors, and NSW housing vs hospital capacity.',
       canonicalPath: '/dispatches/',
       navKey: 'dispatches',
       body: `<div class="wrap desk-main">
@@ -5556,7 +5569,7 @@ function buildDrafts() {
       navKey: 'drafts',
       body: `<div class="wrap prose-main">
         <header class="prose-head">
-          <span class="kicker kicker-brass">DEV PREVIEW ONLY · EXCLUDED FROM OPENRECORD.AU</span>
+          <span class="kicker kicker-brass">DEV PREVIEW ONLY · EXCLUDED FROM PUBLICFIGURES.COM.AU</span>
           <h1>Working Notes &amp; Story Ideas</h1>
           <p class="prose-standfirst">Structured bullet findings, verified stats, and caveats for Pete to turn into essays in his own voice. Never shipped to production.</p>
         </header>
@@ -5583,7 +5596,7 @@ const CROSSLINKS_BODY = `
           <h1>Cross-Dataset Australian Investigations</h1>
           <p class="ql-wip-byline"><strong>Desk 08 · Original Live Cross-Joins</strong> &nbsp;·&nbsp; Housing × Hospitals &nbsp;·&nbsp; Pollution × Hospitals &nbsp;·&nbsp; FOI × Blowouts &nbsp;·&nbsp; ATO Tax × Contractors</p>
           <hr class="ql-wip-rule">
-          <p class="ql-wip-dek">Live, auto-updating joins across official government datasets that agencies publish in separate silos — computed directly from Open Record’s primary AIHW, NSW OnlineDA, NPI, OAIC, AusTender, AEC, and 2024–25 ATO Corporate Tax feeds.</p>
+          <p class="ql-wip-dek">Live, auto-updating joins across official government datasets that agencies publish in separate silos — computed directly from Public Figures’s primary AIHW, NSW OnlineDA, NPI, OAIC, AusTender, AEC, and 2024–25 ATO Corporate Tax feeds.</p>
           <hr class="ql-wip-rule">
           <div class="ql-wip-foot">
             <span class="ql-wip-sources">Sources: AIHW · NSW OnlineDA · NPI · OAIC · AusTender · AEC · ATO 2024–25</span>
@@ -5969,7 +5982,7 @@ const CROSSLINKS_BODY = `
           <div class="stat-cell">
             <div class="stat-k">SEIFA Disadvantage Link</div>
             <div class="stat-v is-bad" id="kpi-fv-rho">—</div>
-            <div class="stat-sub" id="kpi-fv-rho-sub">Steepest correlation on Open Record</div>
+            <div class="stat-sub" id="kpi-fv-rho-sub">Steepest correlation on Public Figures</div>
           </div>
           <div class="stat-cell">
             <div class="stat-k">DSS Hardship Overlap</div>
@@ -6458,7 +6471,7 @@ const IMPACT_BODY = `
         </div>
 
         <div class="figure-block" style="padding:1rem 1.15rem;">
-          <h3 style="font-family:var(--font-serif);font-size:1.15rem;margin:0 0 0.25rem;">Open Record / impactverse South Pacific Parametric Cyclone Trigger Audit (2004–2026)</h3>
+          <h3 style="font-family:var(--font-serif);font-size:1.15rem;margin:0 0 0.25rem;">Public Figures / impactverse South Pacific Parametric Cyclone Trigger Audit (2004–2026)</h3>
           <p style="font-size:0.86rem;color:var(--ink-muted);margin:0 0 0.75rem;">Across 422 storm passes and 30 IFRC-verified disasters, coarse city maps miss <strong>73.3%</strong> of outer-island disasters (115,568 exposed in Fiji Cyclone Bina; 89,271 in Vanuatu Cyclone Lola). Adding 1 km WorldPop + Day-1 NASA IMERG rainfall cuts missed payouts without raising premiums.</p>
           <div class="table-wrap" id="pac-cyclone-table"></div>
         </div>
@@ -6578,7 +6591,7 @@ const PAGES = [
   {
     out: 'index.html',
     canonicalPath: '/',
-    title: 'Open Record',
+    title: 'Public Figures',
     description: 'Independent Australian public data & records: FOI archive, housing approvals, AusTender spending, public hospitals, cost of living, and industrial pollution.',
     navKey: 'home',
     body: HOME_BODY,
@@ -6673,7 +6686,7 @@ const PAGES = [
     out: 'about/index.html',
     canonicalPath: '/about/',
     title: 'About & Methodology',
-    description: 'Editorial charter, open-data provenance, and automated update schedules for Open Record.',
+    description: 'Editorial charter, open-data provenance, and automated update schedules for Public Figures.',
     navKey: 'about',
     body: ABOUT_BODY,
   },
@@ -6735,9 +6748,9 @@ writeOut(
   `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
   <channel>
-    <title>Open Record</title>
+    <title>Public Figures</title>
     <link>${SITE_URL}/</link>
-    <description>Australian public data &amp; records — FOI, housing, public spending, hospitals, cost of living, environment, and original data dispatches.</description>
+    <description>The numbers behind Australian public life. Official records, open data and reporting — FOI, housing, public spending, hospitals, cost of living, environment, and original data dispatches.</description>
     <language>en-AU</language>
     <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
 ${rssItems}
@@ -6746,7 +6759,13 @@ ${rssItems}
 `
 );
 
+// Also copy root /favicon.ico for crawlers & legacy browsers
+const rootFaviconSrc = path.join(SRC, 'assets', 'brand', 'favicon.ico');
+if (fs.existsSync(rootFaviconSrc)) {
+  fs.copyFileSync(rootFaviconSrc, path.join(DIST, 'favicon.ico'));
+}
+
 const ms = (performance.now() - t0).toFixed(0);
 console.log(
-  `Built Open Record -> dist/ in ${ms}ms (${PAGES.length + dispatches.length + 1} pages${INCLUDE_DRAFTS ? ` + ${draftCount} dev draft(s)` : ', production — 0 drafts'})`
+  `Built Public Figures -> dist/ in ${ms}ms (${PAGES.length + dispatches.length + 1} pages${INCLUDE_DRAFTS ? ` + ${draftCount} dev draft(s)` : ', production — 0 drafts'})`
 );

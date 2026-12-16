@@ -1,12 +1,12 @@
 ---
 title: "The Australian Do-Good Playbook: 10 Data-Backed Ways Australia Can Save the Most Lives & QLARs at Home and Worldwide"
-subtitle: "Synthesising 24 Open Record investigations, 11 merged Australian public registers, and 29-country global benchmarks into one quantitative roadmap for where Australian citizens, donors, and policymakers hold the highest leverage."
+subtitle: "Synthesising 24 Public Figures investigations, 11 merged Australian public registers, and 29-country global benchmarks into one quantitative roadmap for where Australian citizens, donors, and policymakers hold the highest leverage."
 date: "2026-12-13"
 desk: "Impact Ledger"
 desk_href: "/impact/"
 read_time: "9 min read"
-kicker: "Open Record Synthesis · Australian Influence × Global & Domestic Human Welfare"
-sources: "Open Record Unified Archive (24 Dispatches · 19 Automated R2 Feeds: DFAT IATI, ACNC, ATO, OECD DAC, WHO, UN WPP/IGME, BITRE, AIHW, NDIA, DSS, CER NGER, NPI, ACARA, NSW BOCSAR, VIC CSA, VGCCC, OAIC, AusTender)"
+kicker: "Public Figures Synthesis · Australian Influence × Global & Domestic Human Welfare"
+sources: "Public Figures Unified Archive (24 Dispatches · 19 Automated R2 Feeds: DFAT IATI, ACNC, ATO, OECD DAC, WHO, UN WPP/IGME, BITRE, AIHW, NDIA, DSS, CER NGER, NPI, ACARA, NSW BOCSAR, VIC CSA, VGCCC, OAIC, AusTender)"
 hero_image: "/assets/desk-impact-banner.jpg"
 hero_alt: "Woodcut editorial illustration of figures ascending toward a sunlit replacement horizon representing human welfare"
 lead_stat_label: "Quantified Annual Upside"
@@ -59,7 +59,7 @@ Here are the **10 highest-leverage, evidence-backed ways Australia can improve h
 - **The Lever:** Replace pure fee-for-service in thin markets with salaried/block-funded regional allied-health teams and telehealth hubs so approved disability budgets actually turn into therapy.
 
 #### 8. Target Regional Crisis Housing & Safe-Exit Support in Family-Violence Hotspots
-- **The Data:** Across 198 NSW & VIC councils (`141,497` reports in YE June 2026, including `8,643` VIC children 0–17, [Dispatch 21](/dispatches/australia-family-violence-disadvantage-2026/)), family violence shows the **steepest socio-economic gradient on Open Record** (`ρ = −0.81` VIC SEIFA; `ρ = +0.78` NSW JobSeeker; `1.73×` higher in regional vs metro).
+- **The Data:** Across 198 NSW & VIC councils (`141,497` reports in YE June 2026, including `8,643` VIC children 0–17, [Dispatch 21](/dispatches/australia-family-violence-disadvantage-2026/)), family violence shows the **steepest socio-economic gradient on Public Figures** (`ρ = −0.81` VIC SEIFA; `ρ = +0.78` NSW JobSeeker; `1.73×` higher in regional vs metro).
 - **The Lever:** Prioritise regional crisis refuges, rapid rental-bond exit grants, and integrated men’s behavioural programs in compounding hotspots like **East Gippsland, Latrobe, Mildura, Tamworth, Kempsey, and Moree Plains**.
 
 #### 9. Tie Public Hospital Bed Capacity Directly to Approved Housing Pipelines
@@ -84,7 +84,7 @@ Enter your taxable income and annual giving below to see exactly where your fede
 
 ### Where to Start Today
 
-| Who You Are | Highest-Leverage First Action | Open Record Tool |
+| Who You Are | Highest-Leverage First Action | Public Figures Tool |
 | :--- | :--- | :--- |
 | **Individual Donor / Citizen** | Direct even 1–5% of annual giving to AMF / GiveWell-tier global health (`~A$135/QLAR`) + check your local council & federal MP’s record | [My Local Record (519 Councils)](/local/) · [Impact Ledger](/impact/) |
 | **Australian Journalist / Researcher** | Pull primary-verified numbers from our 19 live R2 feeds (zero paywall, open code) on regional road trauma, school pollution, DFAT aid, and NGER carbon | [Cross-Links Hub (10 Joins)](/crosslinks/) · [Global Perspective](/impact/#global-perspective) |

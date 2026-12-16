@@ -8,7 +8,7 @@ status: "working-notes"
 
 # Australia's Hidden Industrial Death Toll (~920/yr)
 
-> **Status:** Working notes for Open Record / In The Game flagship dispatch. Live interactive map and coal-closure trajectory are already live on `/environment/`.
+> **Status:** Working notes for Public Figures / In The Game flagship dispatch. Live interactive map and coal-closure trajectory are already live on `/environment/`.
 
 ## Headline Numbers (2024/25 NPI × ABS 2024 SA2 ERP)
 - **Total attributable industrial air-pollution deaths:** **~920 premature deaths/year** (uncertainty band: **598 – 1,333 / yr**), equivalent to **~10,575 QLARs / life-years lost every year**.

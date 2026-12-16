@@ -1,9 +1,9 @@
 """Generate crisp 1200x675 (16:9) OpenGraph / Twitter editorial social preview cards
-for Open Record's homepage, desks, and flagship Dispatches into src/assets/og/.
+for Public Figures' homepage, desks, and flagship Dispatches into src/assets/og/.
 
-Uses the exact Open Record Works-in-Progress broadsheet palette (cream paper, navy double
-rules, serif headlines, 3 KPI stat boxes, and clean source footer) and exports lightweight
-high-quality JPEGs (~60-110 KB each) for fast social unfurling.
+Uses the exact Public Figures archival broadsheet palette (cream paper, navy double
+rules, Golden Wattle lollipop emblem, serif headlines, 3 KPI stat boxes, and clean
+source footer) and exports lightweight high-quality JPEGs (~60-110 KB each).
 """
 
 from __future__ import annotations
@@ -14,12 +14,28 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
+from matplotlib.offsetbox import AnnotationBbox, OffsetImage
+from PIL import Image, ImageDraw
 
 # Disable matplotlib $...$ math parsing so A$ / US$ render cleanly
 plt.rcParams["text.parse_math"] = False
 
 OUT_DIR = Path(__file__).resolve().parent.parent / "src" / "assets" / "og"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
+BRAND_ICON = Path(__file__).resolve().parent.parent / "src" / "assets" / "brand" / "icon-light-192.png"
+
+
+def _load_circular_icon():
+    if not BRAND_ICON.exists():
+        return None
+    im = Image.open(BRAND_ICON).convert("RGBA").resize((96, 96), Image.Resampling.LANCZOS)
+    mask = Image.new("L", (96, 96), 0)
+    ImageDraw.Draw(mask).ellipse((0, 0, 95, 95), fill=255)
+    im.putalpha(mask)
+    return im
+
+
+_CIRC_ICON = _load_circular_icon()
 
 BG = "#FAF7F0"
 PANEL = "#F2EDE1"
@@ -33,7 +49,7 @@ GOLD = "#B88428"
 FOREST = "#1F6B4E"
 SLATE = "#586B85"
 
-DOMAIN = "openrecord.pages.dev"
+DOMAIN = "publicfigures.com.au"
 
 
 def make_canvas(kicker: str, kicker_col: str, title_lines: list[str], subtitle: str, footer_src: str, url_slug: str):
@@ -47,11 +63,17 @@ def make_canvas(kicker: str, kicker_col: str, title_lines: list[str], subtitle: 
     ax.add_patch(patches.Rectangle((0, 667), 1200, 8, facecolor=NAVY, edgecolor="none"))
     ax.add_patch(patches.Rectangle((0, 661), 1200, 2, facecolor=NAVY, edgecolor="none"))
 
-    # Masthead & badge
-    ax.text(52, 624, "Open Record.", fontsize=22, fontweight="bold", fontfamily="DejaVu Serif", color=INK, va="center")
-    ax.text(308, 623, "AUSTRALIAN PUBLIC DATA & RECORDS", fontsize=9.2, fontweight="bold", fontfamily="DejaVu Sans", color=MUTED, va="center")
-    ax.text(1148, 624, kicker.upper(), fontsize=9.6, fontweight="bold", fontfamily="DejaVu Sans", color=kicker_col, va="center", ha="right")
-    ax.plot([52, 1148], [598, 598], color=RULE, lw=1.2)
+    # Masthead & Golden Wattle emblem
+    word_x = 52
+    if _CIRC_ICON is not None:
+        ab = AnnotationBbox(OffsetImage(_CIRC_ICON, zoom=0.40), (72, 626), frameon=False)
+        ax.add_artist(ab)
+        ax.add_patch(patches.Circle((72, 626), 20.5, facecolor="none", edgecolor=RULE, lw=1.0))
+        word_x = 104
+    ax.text(word_x, 626, "Public Figures.", fontsize=21.5, fontweight="bold", fontfamily="DejaVu Serif", color=INK, va="center")
+    ax.text(word_x + 286, 625, "THE NUMBERS BEHIND AUSTRALIAN PUBLIC LIFE", fontsize=8.4, fontweight="bold", fontfamily="DejaVu Sans", color=MUTED, va="center")
+    ax.text(1148, 626, kicker.upper(), fontsize=9.2, fontweight="bold", fontfamily="DejaVu Sans", color=kicker_col, va="center", ha="right")
+    ax.plot([52, 1148], [596, 596], color=RULE, lw=1.2)
 
     # Headline
     y = 556
@@ -122,11 +144,11 @@ def generate_all():
             "Australian Public Data, Cross-Linked",
             "and Measured in Human Wellbeing.",
         ],
-        subtitle="19 automated government registers, 25 original investigations, and 519 local council scorecards.",
+        subtitle="29 automated government registers, 35 original investigations, and 519 local council scorecards.",
         stats=[
-            ("Live Government Feeds", "19 Registers", "FOI, Hospitals, Housing, ATO, NGER, BITRE", NAVY),
-            ("Original Investigations", "25 Dispatches", "Charts, maps & verifiable source links", FOREST),
-            ("Local Well-Being Atlas", "519 Councils", "11 official datasets per Australian LGA", CRIMSON),
+            ("Live Government Feeds", "29 Registers", "FOI, Hospitals, Housing, ATO, NGER, BITRE", NAVY),
+            ("Original Investigations", "35 Dispatches", "Charts, satellite maps & source links", FOREST),
+            ("Local Well-Being Atlas", "519 Councils", "12 official datasets per Australian LGA", CRIMSON),
         ],
         footer_src="Primary sources: ABS · AIHW · ATO · CER · BITRE · DFAT · ACNC · OAIC · NDIA · DSS",
         url_slug="",
@@ -319,7 +341,7 @@ def generate_all():
         kicker="25 Original Data Investigations",
         kicker_col=NAVY,
         title_lines=[
-            "Open Record Dispatches: Deep-Dive",
+            "Public Figures Dispatches: Deep-Dive",
             "Australian & Global Data Journalism.",
         ],
         subtitle="Every investigation pairs interactive charts & maps with reproducible primary government datasets and honest caveats.",
@@ -328,7 +350,7 @@ def generate_all():
             ("Interactive Visuals", "Maps & SVGs", "Zoomable Leaflet maps + live calculators", FOREST),
             ("Honest Caveats", "100% Open", "Exact formulas, limitations & source links", ORANGE),
         ],
-        footer_src="Sources: Open Record Archive — ABS · AIHW · ATO · CER · BITRE · DFAT · ACNC · WHO · World Bank",
+        footer_src="Sources: Public Figures Archive — ABS · AIHW · ATO · CER · BITRE · DFAT · ACNC · WHO · World Bank",
         url_slug="dispatches/",
         highlight_strip="From A$0-tax carbon giants and 1,306 road deaths to Australia's global aid rank — data built for real public impact.",
     )
@@ -368,7 +390,7 @@ def generate_all():
             ("DFAT Pacific Aid Mix", "3.5% Health", "A$55.8M basic health vs 21.8% governance", ORANGE),
             ("Cyclone Trigger Fix", "50% → 33%", "WorldPop 1km + IMERG cuts missed disasters", FOREST),
         ],
-        footer_src="Sources: DFAT IATI FY25 · Global Carbon Project · UN/WHO · Open Record / impactverse M4",
+        footer_src="Sources: DFAT IATI FY25 · Global Carbon Project · UN/WHO · Public Figures / impactverse M4",
         url_slug="impact/#pacific",
         highlight_strip="Inspect all 13 Pacific nations & our Day-1 satellite cyclone trigger that closes the 73% outer-island blindspot.",
     )
@@ -516,10 +538,10 @@ def generate_all():
 
     def patched_canvas(kicker, kicker_col, title_lines, subtitle, footer_src, url_slug):
         fig, ax = orig_make(kicker, kicker_col, title_lines, subtitle, footer_src, url_slug)
-        # Replace openrecord.au/... text object with live openrecord.pages.dev/...
+        # Replace publicfigures.com.au/... text object with live publicfigures.com.au/...
         for txt in ax.texts:
-            if txt.get_text().startswith("openrecord.au/"):
-                txt.set_text(txt.get_text().replace("openrecord.au/", f"{DOMAIN}/"))
+            if txt.get_text().startswith("publicfigures.com.au/"):
+                txt.set_text(txt.get_text().replace("publicfigures.com.au/", f"{DOMAIN}/"))
         return fig, ax
 
     gsc.make_canvas = patched_canvas

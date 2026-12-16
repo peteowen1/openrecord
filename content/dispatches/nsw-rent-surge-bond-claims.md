@@ -27,7 +27,7 @@ kpi4_sub: "10.5 mos in student Chippendale (2008)"
 
 Almost every headline about Australia's rental crisis is built from real-estate portal *asking* rents — advertised prices on listings before a lease is ever signed. Far less attention is paid to the statutory ledgers state governments already publish: every single private residential rental bond lodged and refunded by law.
 
-Open Record harvested **801,466 official NSW Fair Trading bond lodgements** (covering calendar years 2021, 2025, and June–November 2026), **229,591 Q1–Q3 2026 NSW bond refunds**, and **26 years of Homes Victoria RTBA moving annual suburb medians** (`Mar 2000` through `Jun 2026`). Together, they reveal two stories: a steep, broad-based **50% jump in actual signed rents since 2021**, and a stark, rarely reported **postcode divide in who actually gets their rental bond back**.
+Public Figures harvested **801,466 official NSW Fair Trading bond lodgements** (covering calendar years 2021, 2025, and June–November 2026), **229,591 Q1–Q3 2026 NSW bond refunds**, and **26 years of Homes Victoria RTBA moving annual suburb medians** (`Mar 2000` through `Jun 2026`). Together, they reveal two stories: a steep, broad-based **50% jump in actual signed rents since 2021**, and a stark, rarely reported **postcode divide in who actually gets their rental bond back**.
 
 ## Two Sydneys at the End of a Lease
 
@@ -74,7 +74,7 @@ At the postcode and suburb level, some communities experienced shocks far beyond
 - **Biggest NSW dollar jumps (`100+` leases):** **`2036` Chifley/Eastgardens** (`+A$500/wk`), **`2017` Waterloo / Zetland** (`+A$440/wk`, `A$610 → A$1,050/wk` across `3,289` leases), **`2025` Woollahra** (`+A$422/wk`), **`2068` Castlecrag / Northbridge** (`+A$405/wk`), **`2107` Avalon** (`+A$405/wk`, now `A$1,300/wk`), and **`2018` Eastlakes / Rosebery** (`+A$390/wk`).
 - **Biggest Victoria five-year surges (`Jun 2021 → Jun 2026`):** Inner Melbourne apartment hubs that briefly dipped during 2020–21 border closures rebounded violently — **`CBD–St Kilda Rd`** (`+83.8%`, `A$370 → A$680/wk`), **`Docklands`** (`+82.5%`, `A$400 → A$730/wk`), **`Southbank`** (`+75.0%`), and **`Carlton–Parkville`** (`+70.8%`), alongside regional **`Morwell`** (`+60.0%`, `A$250 → A$400/wk`).
 
-You can look up any of **427 NSW postcodes** and **146 Victorian suburbs** — and sort by 5-year surge, landlord bond-claim rate, or median stay — on Open Record's [Signed Rents & Bond Disputes Explorer](/housing/#rents).
+You can look up any of **427 NSW postcodes** and **146 Victorian suburbs** — and sort by 5-year surge, landlord bond-claim rate, or median stay — on Public Figures's [Signed Rents & Bond Disputes Explorer](/housing/#rents).
 
 ## Honest Caveats & What the Bond Registry Can't See
 

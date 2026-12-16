@@ -1,4 +1,4 @@
-"""Generate 4 publication-grade 1200x675 (16:9) Open Record editorial social share cards
+"""Generate 4 publication-grade 1200x675 (16:9) Public Figures editorial social share cards
 for Pete's flagship launch threads (Dispatches 22, 23, 24, and 25).
 
 Outputs crisp PNGs to:
@@ -45,7 +45,7 @@ def make_canvas(kicker: str, kicker_col: str, title_lines: list[str], subtitle: 
     ax.add_patch(patches.Rectangle((0, 661), 1200, 2, facecolor=NAVY, edgecolor="none"))
 
     # Masthead & badge
-    ax.text(52, 624, "Open Record.", fontsize=22, fontweight="bold", fontfamily="DejaVu Serif", color=INK, va="center")
+    ax.text(52, 624, "Public Figures.", fontsize=22, fontweight="bold", fontfamily="DejaVu Serif", color=INK, va="center")
     ax.text(308, 623, "AUSTRALIAN PUBLIC DATA & RECORDS", fontsize=9.2, fontweight="bold", fontfamily="DejaVu Sans", color=MUTED, va="center")
     ax.text(1148, 624, kicker.upper(), fontsize=9.8, fontweight="bold", fontfamily="DejaVu Sans", color=kicker_col, va="center", ha="right")
     ax.plot([52, 1148], [598, 598], color=RULE, lw=1.2)
@@ -60,7 +60,7 @@ def make_canvas(kicker: str, kicker_col: str, title_lines: list[str], subtitle: 
     # Footer bar
     ax.plot([52, 1148], [56, 56], color=RULE, lw=1.2)
     ax.text(52, 29, footer_src, fontsize=9.2, fontfamily="DejaVu Sans", color=MUTED, va="center")
-    ax.text(1148, 29, f"openrecord.au/{url_slug}", fontsize=10.8, fontweight="bold", fontfamily="DejaVu Sans Mono", color=NAVY, va="center", ha="right")
+    ax.text(1148, 29, f"publicfigures.com.au/{url_slug}", fontsize=10.8, fontweight="bold", fontfamily="DejaVu Sans Mono", color=NAVY, va="center", ha="right")
     return fig, ax
 
 
@@ -222,7 +222,7 @@ def card_25_dogood_playbook():
             "10 Data-Backed Ways to Save 1.4M–5.0M QLARs/Yr",
         ],
         subtitle="Synthesising 19 live government feeds & 29 global benchmarks into where Australians hold maximum leverage.",
-        footer_src="Sources: Open Record Archive (DFAT IATI, ACNC, ATO, NGER, NPI, BITRE, NDIA, BOCSAR)",
+        footer_src="Sources: Public Figures Archive (DFAT IATI, ACNC, ATO, NGER, NPI, BITRE, NDIA, BOCSAR)",
         url_slug="impact/#my-impact",
     )
     draw_stat_box(ax, 52, 314, 336, 108, "Global Aid Reallocation", "+1.4M QLARs/yr", "Shift 10% DFAT to health (A$0 extra tax)", FOREST)

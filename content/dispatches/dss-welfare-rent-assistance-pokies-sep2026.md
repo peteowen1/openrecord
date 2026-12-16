@@ -42,7 +42,7 @@ Across major Australian councils (`≥15,000` residents), rent assistance and un
 
 ## 2. The Pokies × Rent Assistance Overlap (`Spearman ρ = +0.526`)
 
-Joining September 2026 DSS council rates against **FY 2024–25 VGCCC Victoria pub & club pokies losses per resident** produces one of the strongest empirical correlations anywhere on Open Record:
+Joining September 2026 DSS council rates against **FY 2024–25 VGCCC Victoria pub & club pokies losses per resident** produces one of the strongest empirical correlations anywhere on Public Figures:
 
 - **Pokies loss per resident × Commonwealth Rent Assistance %:** **Spearman ρ = +0.526** across all 70 Victorian councils.
 - **Pokies loss per resident × JobSeeker %:** **Spearman ρ = +0.487**.

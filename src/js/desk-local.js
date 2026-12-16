@@ -1,4 +1,4 @@
-/* Open Record — My Local Record: Unified 519-Council Community Well-Being Dossier + Interactive Map */
+/* Public Figures — My Local Record: Unified 519-Council Community Well-Being Dossier + Interactive Map */
 import { esc, fetchJson, fmtInt, fmtDec, fmtAud, fmtPct, setText } from './core.js';
 
 let dossier = null;
