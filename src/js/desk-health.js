@@ -1125,4 +1125,178 @@ async function bootPhi() {
   }
 }
 
+/* ── Tab 7: Australian Aged Care Homes (June 2026) × NPI Polluters × ACQSC Banning Orders ── */
+let acData = null;
+const acState = { view: 'npi', search: '', sortKey: 'npi_pm25_t', sortDir: 'desc' };
+
+const AC_VIEWS = {
+  npi: {
+    defaultSort: 'npi_pm25_t',
+    cols: [
+      { key: 'name', label: 'Aged Care Home & Suburb', num: false, dir: 'asc', tip: 'Residential aged care home within 10 km of a Top-300 NPI industrial emitter (AIHW June 2026).' },
+      { key: 'owner', label: 'Ownership', num: false, dir: 'asc', tip: 'For-Profit, Not-for-Profit (religious/charitable/community), or Government operator.' },
+      { key: 'beds', label: 'Beds', num: true, dir: 'desc', tip: 'Operational residential aged care beds at 30 June 2026.' },
+      { key: 'closest_npi_km', label: 'Dist (km)', num: true, dir: 'asc', tip: 'Straight-line distance to the nearest Top-300 NPI industrial facility.' },
+      { key: 'npi_pm25_t', label: '10km PM2.5 (t)', num: true, dir: 'desc', tip: 'Combined annual PM2.5 tonnes emitted by Top-300 NPI facilities within 10 km.' },
+      { key: 'npi_lead_kg', label: '10km Lead (kg)', num: true, dir: 'desc', tip: 'Combined annual Lead (kg) emitted by Top-300 NPI facilities within 10 km.' },
+    ],
+  },
+  providers: {
+    defaultSort: 'beds',
+    cols: [
+      { key: 'provider', label: 'Registered Provider (Top 100 of 661)', num: false, dir: 'asc', tip: 'Approved aged care provider entity (AIHW GEN 30 June 2026).' },
+      { key: 'owner', label: 'Ownership', num: false, dir: 'asc', tip: 'For-Profit, Not-for-Profit, or Government classification.' },
+      { key: 'homes', label: 'Homes', num: true, dir: 'desc', tip: 'Number of residential aged care homes operated across Australia.' },
+      { key: 'beds', label: 'Operational Beds', num: true, dir: 'desc', tip: 'Total operational residential beds at 30 June 2026.' },
+      { key: 'share_pct', label: 'AU Bed Share', num: true, dir: 'desc', tip: 'Percentage of Australia’s 226,165 operational aged care beds.' },
+      { key: 'npi_homes', label: '10km NPI Homes', num: true, dir: 'desc', tip: 'Number of this provider’s homes sitting within 10 km of a Top-300 NPI polluter.' },
+    ],
+  },
+  states: {
+    defaultSort: 'bans_per_10k_beds',
+    cols: [
+      { key: 'state', label: 'State / Territory', num: false, dir: 'asc', tip: 'Australian state or territory.' },
+      { key: 'homes', label: 'Homes', num: true, dir: 'desc', tip: 'Residential aged care homes (30 June 2026).' },
+      { key: 'beds', label: 'Beds', num: true, dir: 'desc', tip: 'Operational residential beds (30 June 2026).' },
+      { key: 'fp_pct', label: 'For-Profit %', num: true, dir: 'desc', tip: 'Share of state beds operated by For-Profit companies.' },
+      { key: 'npi_beds', label: '10km NPI Beds', num: true, dir: 'desc', tip: 'Operational beds located within 10 km of a Top-300 industrial emitter.' },
+      { key: 'bans', label: 'Worker Bans', num: true, dir: 'desc', tip: 'Total ACQSC Code of Conduct worker banning orders on the live register (2023–2026).' },
+      { key: 'bans_per_10k_beds', label: 'Bans / 10k Beds', num: true, dir: 'desc', tip: 'ACQSC banning orders normalised per 10,000 operational beds.' },
+    ],
+  },
+  seifa: {
+    defaultSort: 'decile',
+    cols: [
+      { key: 'decile', label: 'ABS SEIFA Wealth Decile', num: false, dir: 'asc', tip: 'ABS SEIFA 2021 IRSD national decile (D1 = most disadvantaged, D10 = most advantaged).' },
+      { key: 'homes', label: 'Homes', num: true, dir: 'desc', tip: 'Residential aged care homes in councils of this SEIFA decile.' },
+      { key: 'beds', label: 'Operational Beds', num: true, dir: 'desc', tip: 'Total operational beds in this SEIFA decile.' },
+      { key: 'fp_pct', label: 'For-Profit Bed %', num: true, dir: 'desc', tip: 'Share of beds run by For-Profit operators (peaks at 48.2% in D9 vs 18.4% in D5).' },
+      { key: 'npi_pct', label: '10km NPI Exposed %', num: true, dir: 'desc', tip: 'Share of beds within 10 km of a Top-300 industrial polluter (0.0% in D10).' },
+    ],
+  },
+};
+
+function renderAgedCare() {
+  if (!acData) return;
+  const thead = document.getElementById('ac-thead');
+  const tbody = document.getElementById('ac-tbody');
+  if (!thead || !tbody) return;
+  const cfg = AC_VIEWS[acState.view] || AC_VIEWS.npi;
+  const q = acState.search.trim().toLowerCase();
+
+  thead.innerHTML = `<tr>${cfg.cols.map((c) => {
+    const active = acState.sortKey === c.key;
+    const arrow = active ? (acState.sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+    return `<th class="${c.num ? 'num ' : ''}is-sortable" data-ac-sort="${esc(c.key)}" data-default-dir="${c.dir}" data-tip="${esc(c.tip)}" tabindex="0">${esc(c.label)}${arrow}</th>`;
+  }).join('')}</tr>`;
+  thead.querySelectorAll('th[data-ac-sort]').forEach((th) => {
+    const trigger = () => {
+      const k = th.dataset.acSort;
+      if (acState.sortKey === k) acState.sortDir = acState.sortDir === 'asc' ? 'desc' : 'asc';
+      else {
+        acState.sortKey = k;
+        acState.sortDir = th.dataset.defaultDir || 'desc';
+      }
+      renderAgedCare();
+    };
+    th.addEventListener('click', trigger);
+    th.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        trigger();
+      }
+    });
+  });
+
+  if (acState.view === 'npi') {
+    let rows = (acData.npi_exposed_homes || []).filter((r) => !q || `${r.name} ${r.suburb} ${r.state} ${r.provider} ${r.closest_npi || ''}`.toLowerCase().includes(q));
+    rows = sortBy(rows, acState.sortKey, acState.sortDir);
+    setText('ac-count', `Showing ${rows.length} nursing homes within 10 km of a Top-300 NPI polluter`);
+    tbody.innerHTML = rows.map((r) => `<tr>
+      <td><span class="cell-primary">${esc(r.name)}</span><span class="cell-sub">${esc(r.suburb)}, ${esc(r.state)} ${esc(r.postcode)} · ${esc(r.provider)} · Near ${esc(r.closest_npi || '')}</span></td>
+      <td>${esc(r.owner)}</td>
+      <td class="num cell-mono"><strong>${fmtInt(r.beds)}</strong></td>
+      <td class="num cell-mono">${r.closest_npi_km != null ? `${r.closest_npi_km.toFixed(1)} km` : '—'}</td>
+      <td class="num cell-mono" style="${r.npi_pm25_t >= 200 ? 'color:var(--bad);font-weight:700' : ''}">${fmtDec(r.npi_pm25_t, 1)} t</td>
+      <td class="num cell-mono" style="${r.npi_lead_kg >= 500 ? 'color:var(--bad);font-weight:700' : ''}">${fmtInt(Math.round(r.npi_lead_kg))} kg</td>
+    </tr>`).join('');
+    return;
+  }
+
+  if (acState.view === 'providers') {
+    let rows = (acData.top_providers || []).filter((r) => !q || `${r.provider} ${r.owner} ${(r.states || []).join(' ')}`.toLowerCase().includes(q));
+    rows = sortBy(rows, acState.sortKey, acState.sortDir);
+    setText('ac-count', `Showing ${rows.length} largest aged care providers (Top 10 = 30.4% of AU beds)`);
+    tbody.innerHTML = rows.map((r) => `<tr>
+      <td><span class="cell-primary">${esc(r.provider)}</span><span class="cell-sub">Operating in ${(r.states || []).join(', ')}</span></td>
+      <td style="${r.owner === 'For-Profit' ? 'color:var(--bad);font-weight:600' : ''}">${esc(r.owner)}</td>
+      <td class="num cell-mono">${fmtInt(r.homes)}</td>
+      <td class="num cell-mono"><strong>${fmtInt(r.beds)}</strong></td>
+      <td class="num cell-mono">${r.share_pct.toFixed(2)}%</td>
+      <td class="num cell-mono">${fmtInt(r.npi_homes)}</td>
+    </tr>`).join('');
+    return;
+  }
+
+  if (acState.view === 'states') {
+    let rows = (acData.by_state || []).filter((r) => !q || r.state.toLowerCase().includes(q));
+    rows = sortBy(rows, acState.sortKey, acState.sortDir);
+    setText('ac-count', `Showing ${rows.length} states & territories`);
+    tbody.innerHTML = rows.map((r) => `<tr>
+      <td><span class="cell-primary">${esc(r.state)}</span><span class="cell-sub">NFP ${r.nfp_pct.toFixed(1)}% · Gov ${r.gov_pct.toFixed(1)}%</span></td>
+      <td class="num cell-mono">${fmtInt(r.homes)}</td>
+      <td class="num cell-mono">${fmtInt(r.beds)}</td>
+      <td class="num cell-mono" style="${r.fp_pct >= 40 ? 'color:var(--bad);font-weight:700' : ''}">${r.fp_pct.toFixed(1)}%</td>
+      <td class="num cell-mono">${fmtInt(r.npi_beds)} <span class="cell-sub">${r.npi_homes} homes</span></td>
+      <td class="num cell-mono"><strong>${fmtInt(r.bans)}</strong></td>
+      <td class="num cell-mono" style="${r.bans_per_10k_beds >= 35 ? 'color:var(--bad);font-weight:700' : ''}">${r.bans_per_10k_beds.toFixed(1)}</td>
+    </tr>`).join('');
+    return;
+  }
+
+  let rows = (acData.by_seifa_decile || []).filter((r) => !q || `d${r.decile}`.includes(q));
+  rows = sortBy(rows, acState.sortKey, acState.sortDir);
+  setText('ac-count', `Showing ${rows.length} ABS SEIFA wealth deciles (D1 most disadvantaged → D10 most advantaged)`);
+  tbody.innerHTML = rows.map((r) => `<tr>
+    <td><span class="cell-primary">SEIFA Decile ${r.decile}</span><span class="cell-sub">${r.decile <= 3 ? 'Most disadvantaged councils' : r.decile >= 8 ? 'Most advantaged councils' : 'Middle socioeconomic councils'}</span></td>
+    <td class="num cell-mono">${fmtInt(r.homes)}</td>
+    <td class="num cell-mono"><strong>${fmtInt(r.beds)}</strong></td>
+    <td class="num cell-mono" style="${r.fp_pct >= 40 ? 'color:var(--bad);font-weight:700' : r.fp_pct <= 25 ? 'color:var(--good);font-weight:700' : ''}">${r.fp_pct.toFixed(1)}%</td>
+    <td class="num cell-mono" style="${r.npi_pct >= 10 ? 'color:var(--bad);font-weight:700' : r.npi_pct === 0 ? 'color:var(--good);font-weight:700' : ''}">${r.npi_pct.toFixed(1)}%</td>
+  </tr>`).join('');
+}
+
+async function bootAgedCare() {
+  document.querySelectorAll('[data-ac-view]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      acState.view = btn.dataset.acView;
+      acState.sortKey = AC_VIEWS[acState.view].defaultSort;
+      acState.sortDir = acState.view === 'seifa' ? 'asc' : 'desc';
+      document.querySelectorAll('[data-ac-view]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderAgedCare();
+    });
+  });
+  document.getElementById('ac-search')?.addEventListener('input', (e) => {
+    acState.search = e.target.value;
+    renderAgedCare();
+  });
+  try {
+    acData = await fetchJson('aushealth/aged_care_homes_2026.json');
+    const s = acData.summary || {};
+    setText('kpi-ac-homes', fmtInt(s.total_homes));
+    setText('kpi-ac-homes-sub', `${fmtInt(s.total_beds)} beds · ${s.nfp_bed_pct}% NFP · ${s.for_profit_bed_pct}% For-Profit`);
+    setText('kpi-ac-bans', `${s.banning_orders_by_year?.['2026'] || 288} (+110%)`);
+    setText('kpi-ac-bans-sub', `${fmtInt(s.banning_orders_total)} total since 2023 · ${s.banning_orders_perm_pct}% permanent`);
+    setText('kpi-ac-npi', `${fmtInt(s.npi_10km_beds)} beds`);
+    setText('kpi-ac-npi-sub', `${s.npi_10km_homes} nursing homes (${s.npi_10km_bed_pct}% of AU)`);
+    setText('kpi-ac-top10', `${s.top10_provider_bed_share_pct}%`);
+    setText('kpi-ac-top10-sub', `Top 20 = ${s.top20_provider_bed_share_pct}% across ${s.total_providers} providers`);
+    renderAgedCare();
+  } catch (err) {
+    const tbody = document.getElementById('ac-tbody');
+    if (tbody) tbody.innerHTML = `<tr><td colspan="6">Failed to load Aged Care dataset: ${esc(err.message)}</td></tr>`;
+  }
+}
+
 bootPhi();
+bootAgedCare();

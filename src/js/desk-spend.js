@@ -680,6 +680,183 @@ async function bootServicesAustralia() {
   }
 }
 
+/* ── Tab 7: NSW Ministerial Diaries (2025-26) × AEC Political Donors ── */
+let ndData = null;
+const ndState = { view: 'donors', search: '', sortKey: 'meetings', sortDir: 'desc' };
+
+const ND_VIEWS = {
+  donors: {
+    defaultSort: 'meetings',
+    cols: [
+      { key: 'org', label: 'Verified AEC Donor Organisation', num: false, dir: 'asc', tip: 'External organisation verified by Qwen2.5-7B-Instruct against AEC 6-year party receipt returns.' },
+      { key: 'sector', label: 'Lobby Sector', num: false, dir: 'asc', tip: 'Industry / stakeholder sector classified via GPU Qwen2.5-7B-Instruct + BAAI/bge-small.' },
+      { key: 'meetings', label: 'Meetings', num: true, dir: 'desc', tip: 'Total scheduled NSW cabinet ministerial meetings (Q1 2025 – Q3 2026).' },
+      { key: 'ministers', label: 'Ministers', num: true, dir: 'desc', tip: 'Number of distinct NSW cabinet ministers met.' },
+      { key: 'aec_total_aud', label: '6-Yr AEC Total', num: true, dir: 'desc', tip: 'Total declared political party receipts over 6 financial years (AEC Transparency Register).' },
+      { key: 'aec_labor_aud', label: 'Labor / Coalition', num: true, dir: 'desc', tip: 'Breakdown of AEC receipts to Labor vs Coalition branches.' },
+    ],
+  },
+  ministers: {
+    defaultSort: 'generic_purpose_pct',
+    cols: [
+      { key: 'minister', label: 'NSW Cabinet Minister', num: false, dir: 'asc', tip: 'Minister and portfolio across Q1 2025 – Q3 2026 diary disclosures.' },
+      { key: 'meetings', label: 'Meetings', num: true, dir: 'desc', tip: 'Total scheduled external meetings disclosed across 2025–2026.' },
+      { key: 'donor_pct', label: 'Donor Share', num: true, dir: 'desc', tip: 'Percentage of meetings involving a verified AEC political donor.' },
+      { key: 'generic_purpose_pct', label: 'Generic Dodge %', num: true, dir: 'desc', tip: 'Share of meetings listing generic boilerplate (e.g. "Discussion on portfolio related matters") instead of specific topics.' },
+      { key: 'top_sector', label: 'Top Sector', num: false, dir: 'asc', tip: 'Most frequent stakeholder sector in this minister’s diary.' },
+      { key: 'top_org', label: '#1 Most-Met Org', num: false, dir: 'asc', tip: 'Single external organisation with the most face-to-face meetings.' },
+    ],
+  },
+  sectors: {
+    defaultSort: 'meetings',
+    cols: [
+      { key: 'sector', label: 'Stakeholder / Lobby Sector', num: false, dir: 'asc', tip: 'One of 12 lobby sectors classified across 7,152 external organisations.' },
+      { key: 'meetings', label: 'Meetings', num: true, dir: 'desc', tip: 'Total NSW cabinet meetings involving at least one organisation from this sector.' },
+      { key: 'share_pct', label: 'Diary Share', num: true, dir: 'desc', tip: 'Share of all 6,616 cabinet meetings.' },
+      { key: 'unique_orgs', label: 'Unique Orgs', num: true, dir: 'desc', tip: 'Distinct external organisations classified in this sector.' },
+      { key: 'donor_share_pct', label: 'Donor Mtg %', num: true, dir: 'desc', tip: 'Share of sector meetings involving a verified AEC political donor.' },
+      { key: 'donor_aud', label: 'Matched AEC $', num: true, dir: 'desc', tip: 'Combined 6-year AEC political receipts of matched organisations in this sector.' },
+    ],
+  },
+  orgs: {
+    defaultSort: 'meetings',
+    cols: [
+      { key: 'org', label: 'External Organisation (Top 250)', num: false, dir: 'asc', tip: 'Most-frequent external organisations across 164 NSW Ministerial Diary PDFs.' },
+      { key: 'sector', label: 'Lobby Sector', num: false, dir: 'asc', tip: 'GPU-classified industry or stakeholder sector.' },
+      { key: 'meetings', label: 'Meetings', num: true, dir: 'desc', tip: 'Total NSW cabinet meetings across Q1 2025 – Q3 2026.' },
+      { key: 'ministers', label: 'Ministers', num: true, dir: 'desc', tip: 'Distinct NSW cabinet ministers met.' },
+      { key: 'quarters', label: 'Quarters', num: true, dir: 'desc', tip: 'Number of quarters (out of 7) with disclosed cabinet meetings.' },
+      { key: 'aec_total_aud', label: 'AEC Receipts', num: true, dir: 'desc', tip: 'Verified 6-year AEC political party receipts (— if not a matched donor).' },
+    ],
+  },
+};
+
+function renderNswDiaries() {
+  if (!ndData) return;
+  const thead = document.getElementById('nd-thead');
+  const tbody = document.getElementById('nd-tbody');
+  if (!thead || !tbody) return;
+  const cfg = ND_VIEWS[ndState.view] || ND_VIEWS.donors;
+  const q = ndState.search.trim().toLowerCase();
+
+  thead.innerHTML = `<tr>${cfg.cols.map((c) => {
+    const active = ndState.sortKey === c.key;
+    const arrow = active ? (ndState.sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+    return `<th class="${c.num ? 'num ' : ''}is-sortable" data-nd-sort="${esc(c.key)}" data-default-dir="${c.dir}" data-tip="${esc(c.tip)}" tabindex="0">${esc(c.label)}${arrow}</th>`;
+  }).join('')}</tr>`;
+  thead.querySelectorAll('th[data-nd-sort]').forEach((th) => {
+    const trigger = () => {
+      const k = th.dataset.ndSort;
+      if (ndState.sortKey === k) ndState.sortDir = ndState.sortDir === 'asc' ? 'desc' : 'asc';
+      else {
+        ndState.sortKey = k;
+        ndState.sortDir = th.dataset.defaultDir || 'desc';
+      }
+      renderNswDiaries();
+    };
+    th.addEventListener('click', trigger);
+    th.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        trigger();
+      }
+    });
+  });
+
+  if (ndState.view === 'donors') {
+    let rows = (ndData.verified_donors || []).filter((r) => !q || `${r.org} ${r.sector} ${r.aec_canonical || ''}`.toLowerCase().includes(q));
+    rows = sortBy(rows, ndState.sortKey, ndState.sortDir);
+    setText('nd-count', `Showing ${rows.length} verified AEC donor organisations`);
+    tbody.innerHTML = rows.map((r) => `<tr>
+      <td><span class="cell-primary">${esc(r.org)}</span><span class="cell-sub">AEC match: ${esc(r.aec_canonical || '')} · ${esc((r.sample_purpose || '').slice(0, 72))}</span></td>
+      <td>${esc(r.sector)}</td>
+      <td class="num cell-mono" style="${r.meetings >= 20 ? 'color:var(--bad);font-weight:700' : 'font-weight:700'}">${fmtInt(r.meetings)}</td>
+      <td class="num cell-mono">${fmtInt(r.ministers)}</td>
+      <td class="num cell-mono" style="${r.aec_total_aud >= 500000 ? 'color:var(--bad);font-weight:700' : ''}">${fmtAud(r.aec_total_aud)}</td>
+      <td class="num cell-mono"><span style="color:var(--bad)">L ${fmtAud(r.aec_labor_aud)}</span> <span class="cell-sub">C ${fmtAud(r.aec_coalition_aud)}</span></td>
+    </tr>`).join('');
+    return;
+  }
+
+  if (ndState.view === 'ministers') {
+    let rows = (ndData.ministers || []).filter((r) => !q || `${r.minister} ${r.top_sector} ${r.top_org}`.toLowerCase().includes(q));
+    rows = sortBy(rows, ndState.sortKey, ndState.sortDir);
+    setText('nd-count', `Showing ${rows.length} NSW cabinet ministers (2025–2026)`);
+    tbody.innerHTML = rows.map((r) => {
+      const gCls = r.generic_purpose_pct >= 70 ? 'color:var(--bad);font-weight:700' : r.generic_purpose_pct >= 25 ? 'color:var(--warn);font-weight:700' : 'color:var(--good);font-weight:700';
+      const dCls = r.donor_pct >= 20 ? 'color:var(--bad);font-weight:700' : '';
+      return `<tr>
+        <td><span class="cell-primary">${esc(r.minister)}</span></td>
+        <td class="num cell-mono">${fmtInt(r.meetings)}</td>
+        <td class="num cell-mono" style="${dCls}">${r.donor_pct.toFixed(1)}% <span class="cell-sub">${fmtInt(r.donor_meetings)} mtgs</span></td>
+        <td class="num cell-mono" style="${gCls}">${r.generic_purpose_pct.toFixed(1)}%</td>
+        <td>${esc(r.top_sector)}</td>
+        <td>${esc(r.top_org)}</td>
+      </tr>`;
+    }).join('');
+    return;
+  }
+
+  if (ndState.view === 'sectors') {
+    let rows = (ndData.sectors || []).filter((r) => !q || r.sector.toLowerCase().includes(q));
+    rows = sortBy(rows, ndState.sortKey, ndState.sortDir);
+    setText('nd-count', `Showing ${rows.length} stakeholder & lobby sectors`);
+    tbody.innerHTML = rows.map((r) => `<tr>
+      <td><span class="cell-primary">${esc(r.sector)}</span><span class="cell-sub">${fmtInt(r.matched_donors)} verified AEC donors in sector</span></td>
+      <td class="num cell-mono"><strong>${fmtInt(r.meetings)}</strong></td>
+      <td class="num cell-mono">${r.share_pct.toFixed(1)}%</td>
+      <td class="num cell-mono">${fmtInt(r.unique_orgs)}</td>
+      <td class="num cell-mono" style="${r.donor_share_pct >= 25 ? 'color:var(--bad);font-weight:700' : ''}">${r.donor_share_pct.toFixed(1)}%</td>
+      <td class="num cell-mono">${fmtAud(r.donor_aud)}</td>
+    </tr>`).join('');
+    return;
+  }
+
+  let rows = (ndData.top_orgs || []).filter((r) => !q || `${r.org} ${r.sector}`.toLowerCase().includes(q));
+  rows = sortBy(rows, ndState.sortKey, ndState.sortDir);
+  setText('nd-count', `Showing ${rows.length} most-active external organisations`);
+  tbody.innerHTML = rows.map((r) => `<tr>
+    <td><span class="cell-primary">${esc(r.org)}</span><span class="cell-sub">${esc((r.sample_purpose || '').slice(0, 80))}</span></td>
+    <td>${esc(r.sector)}</td>
+    <td class="num cell-mono"><strong>${fmtInt(r.meetings)}</strong></td>
+    <td class="num cell-mono">${fmtInt(r.ministers)}</td>
+    <td class="num cell-mono">${fmtInt(r.quarters)} / 7</td>
+    <td class="num cell-mono" style="${r.aec_total_aud > 0 ? 'color:var(--bad);font-weight:700' : 'color:var(--ink-muted)'}">${r.aec_total_aud > 0 ? fmtAud(r.aec_total_aud) : '—'}</td>
+  </tr>`).join('');
+}
+
+async function bootNswDiaries() {
+  document.querySelectorAll('[data-nd-view]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      ndState.view = btn.dataset.ndView;
+      ndState.sortKey = ND_VIEWS[ndState.view].defaultSort;
+      ndState.sortDir = 'desc';
+      document.querySelectorAll('[data-nd-view]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderNswDiaries();
+    });
+  });
+  document.getElementById('nd-search')?.addEventListener('input', (e) => {
+    ndState.search = e.target.value;
+    renderNswDiaries();
+  });
+  try {
+    ndData = await fetchJson('ausspend/nsw_ministerial_diaries_2026.json');
+    const s = ndData.summary || {};
+    setText('kpi-nd-mtgs', fmtInt(s.total_meetings));
+    setText('kpi-nd-mtgs-sub', `${s.total_pdfs} PDFs · ${s.ministers_tracked} ministers · ${fmtInt(s.unique_external_orgs)} orgs`);
+    setText('kpi-nd-donors', `${fmtInt(s.unique_verified_aec_donors)} (${fmtAud(s.matched_aec_donor_aud)})`);
+    setText('kpi-nd-donors-sub', `${fmtInt(s.donor_meetings)} cabinet meetings (${s.donor_meeting_pct}%)`);
+    setText('kpi-nd-gen', `${s.generic_purpose_pct}%`);
+    setText('kpi-nd-sec', 'Tech 40.8% / Unions 32.9%');
+    setText('kpi-nd-sec-sub', 'Mining/Energy 23.6% · Transport 22.1%');
+    renderNswDiaries();
+  } catch (err) {
+    const tbody = document.getElementById('nd-tbody');
+    if (tbody) tbody.innerHTML = `<tr><td colspan="6">Failed to load NSW Ministerial Diaries feed: ${esc(err.message)}</td></tr>`;
+  }
+}
+
 bootHansard();
 bootAnaoFoi();
 bootServicesAustralia();
+bootNswDiaries();

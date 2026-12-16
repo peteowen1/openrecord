@@ -1601,4 +1601,197 @@ function bootAnimalMoralWeightLab() {
   update();
 }
 
+/* ── Tab 9: Interactive 18-Country 5 km Africa Malaria Aid Allocation Map (Leaflet + Live Budget Slider) ── */
+let malData = null;
+let malMap = null;
+let malGeoLayer = null;
+const malState = { budgetM: 100, search: '', sortKey: 'alloc_rank', sortDir: 'asc' };
+
+const MAL_COLS = [
+  { key: 'alloc_rank', label: 'Priority #', num: true, dir: 'asc', tip: 'Marginal allocation priority rank across all 263 ADM1 provinces (1 = highest expected × cash).' },
+  { key: 'province', label: 'Province & Country', num: false, dir: 'asc', tip: 'Official geoBoundaries ADM1 province/state across 18 high-burden African nations.' },
+  { key: 'itn_xcash', label: 'Expected × Cash', num: true, dir: 'desc', tip: 'Expected cost-effectiveness relative to unconditional cash transfers (GiveWell bar = 10×).' },
+  { key: 'prob_ge_10x', label: 'P(≥10×)', num: true, dir: 'desc', tip: 'Probability across 50,000 GPU Monte Carlo draws that this province clears GiveWell’s 10× bar.' },
+  { key: 'est_deaths_yr', label: 'Deaths / yr', num: true, dir: 'desc', tip: 'Annual P. falciparum malaria deaths summed from MAP Aug 2025 5 km mortality count pixels.' },
+  { key: 'campaign_3yr_usd_m', label: '3-Yr Cost', num: true, dir: 'desc', tip: 'Estimated 3-year universal ITN bednet campaign budget for this province (US$M).' },
+  { key: 'cum_budget_m', label: 'Cum. Budget', num: true, dir: 'asc', tip: 'Cumulative 3-year spend required to reach this province in priority order (US$M).' },
+];
+
+function malColor(x) {
+  if (x >= 32) return '#6E0D0D';
+  if (x >= 25) return '#A6281B';
+  if (x >= 18) return '#D4622A';
+  if (x >= 13) return '#E0A13B';
+  if (x >= 10) return '#7BA68E';
+  return '#CBD9CF';
+}
+
+function computeMalariaAlloc(budgetM) {
+  const provs = malData?.provinces || [];
+  let rem = budgetM;
+  let totQlar = 0;
+  let totXw = 0;
+  let fundedN = 0;
+  let fundedDeaths = 0;
+  const fundedRanks = new Set();
+  for (const p of provs) {
+    if (rem <= 0) break;
+    const spend = Math.min(rem, p.campaign_3yr_usd_m);
+    totQlar += spend * 1000 * p.qlar_per_1k;
+    totXw += spend * p.itn_xcash;
+    fundedDeaths += p.est_deaths_yr * (spend / Math.max(0.01, p.campaign_3yr_usd_m));
+    fundedRanks.add(p.alloc_rank);
+    rem -= spend;
+    fundedN += 1;
+  }
+  // Country-flat baseline for exact same budgetM
+  const byCountry = [...provs].sort((a, b) => b.gw_country_xcash - a.gw_country_xcash);
+  let remF = budgetM;
+  let totQFlat = 0;
+  let totXFlat = 0;
+  for (const p of byCountry) {
+    if (remF <= 0) break;
+    const spend = Math.min(remF, p.campaign_3yr_usd_m);
+    totQFlat += spend * 1000 * (p.gw_country_xcash * 1.112);
+    totXFlat += spend * p.gw_country_xcash;
+    remF -= spend;
+  }
+  const avgX = totXw / Math.max(1, budgetM);
+  const avgXFlat = totXFlat / Math.max(1, budgetM);
+  const liftPct = 100 * (avgX / Math.max(0.01, avgXFlat) - 1);
+  return { avgX, avgXFlat, liftPct, totQlar, extraQlars: totQlar - totQFlat, fundedN, fundedDeaths, fundedRanks };
+}
+
+function updateMalariaView() {
+  if (!malData) return;
+  const alloc = computeMalariaAlloc(malState.budgetM);
+  setText('mal-budget-val', malState.budgetM >= 1000 ? 'US$1.0B' : `US$${malState.budgetM}M`);
+  setText('mal-kpi-xcash', `${alloc.avgX.toFixed(1)}× cash`);
+  setText('mal-kpi-xcash-sub', `vs ${alloc.avgXFlat.toFixed(1)}× country-level allocation`);
+  setText('mal-kpi-lift', `+${alloc.liftPct.toFixed(1)}%`);
+  setText('mal-kpi-lift-sub', `+${fmtInt(Math.round(alloc.extraQlars))} extra QLARs from same budget`);
+  setText('mal-kpi-provs', `${alloc.fundedN} / ${malData.provinces.length}`);
+  setText('mal-kpi-provs-sub', `${fmtInt(Math.round(alloc.fundedDeaths))} annual malaria deaths covered`);
+  setText('mal-kpi-qlars', `${(alloc.totQlar / 1e6).toFixed(2)}M QLARs`);
+  setText('mal-kpi-qlars-sub', `~US$${Math.round((malState.budgetM * 1e6) / Math.max(1, alloc.totQlar))}/QLAR`);
+
+  if (malGeoLayer) {
+    malGeoLayer.setStyle((feat) => {
+      const pr = feat.properties || {};
+      const funded = alloc.fundedRanks.has(pr.rank);
+      return {
+        fillColor: malColor(pr.xcash || 0),
+        fillOpacity: funded ? 0.92 : 0.42,
+        color: funded ? '#F5C542' : '#2E3A46',
+        weight: funded ? 2.1 : 0.65,
+      };
+    });
+  }
+
+  const thead = document.getElementById('mal-thead');
+  const tbody = document.getElementById('mal-tbody');
+  if (!thead || !tbody) return;
+  thead.innerHTML = `<tr>${MAL_COLS.map((c) => {
+    const active = malState.sortKey === c.key;
+    const arrow = active ? (malState.sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+    return `<th class="${c.num ? 'num ' : ''}is-sortable" data-mal-sort="${esc(c.key)}" data-default-dir="${c.dir}" data-tip="${esc(c.tip)}" tabindex="0">${esc(c.label)}${arrow}</th>`;
+  }).join('')}</tr>`;
+  thead.querySelectorAll('th[data-mal-sort]').forEach((th) => {
+    const trigger = () => {
+      const k = th.dataset.malSort;
+      if (malState.sortKey === k) malState.sortDir = malState.sortDir === 'asc' ? 'desc' : 'asc';
+      else {
+        malState.sortKey = k;
+        malState.sortDir = th.dataset.defaultDir || 'desc';
+      }
+      updateMalariaView();
+    };
+    th.addEventListener('click', trigger);
+    th.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        trigger();
+      }
+    });
+  });
+
+  const q = malState.search.trim().toLowerCase();
+  let rows = (malData.provinces || []).filter((p) => !q || `${p.province} ${p.country} ${p.iso3}`.toLowerCase().includes(q));
+  rows = sortBy(rows, malState.sortKey, malState.sortDir);
+  setText('mal-count', `Showing ${rows.length} of ${malData.provinces.length} African ADM1 provinces (gold highlight = funded by US$${malState.budgetM}M)`);
+
+  tbody.innerHTML = rows.slice(0, 150).map((p) => {
+    const funded = alloc.fundedRanks.has(p.alloc_rank);
+    const bg = funded ? 'background:rgba(245,197,66,0.14);' : '';
+    return `<tr style="${bg}">
+      <td class="num cell-mono"><strong>#${p.alloc_rank}</strong>${funded ? ' <span style="color:var(--good);font-weight:700">★</span>' : ''}</td>
+      <td><span class="cell-primary">${esc(p.province)}</span><span class="cell-sub">${esc(p.country)} (${esc(p.iso3)}) · P10–P90: ${p.xcash_p10.toFixed(1)}–${p.xcash_p90.toFixed(1)}× · ${p.map_rate_100k.toFixed(0)}/100k</span></td>
+      <td class="num cell-mono" style="${p.itn_xcash >= 20 ? 'color:var(--bad);font-weight:700' : p.itn_xcash >= 10 ? 'color:var(--good);font-weight:700' : ''}">${p.itn_xcash.toFixed(1)}×</td>
+      <td class="num cell-mono">${p.prob_ge_10x.toFixed(0)}%</td>
+      <td class="num cell-mono">${fmtInt(Math.round(p.est_deaths_yr))}</td>
+      <td class="num cell-mono">$${p.campaign_3yr_usd_m.toFixed(1)}M</td>
+      <td class="num cell-mono">$${p.cum_budget_m.toFixed(1)}M</td>
+    </tr>`;
+  }).join('');
+}
+
+async function bootMalariaMap() {
+  const slider = document.getElementById('mal-budget-slider');
+  const mapEl = document.getElementById('mal-leaflet-map');
+  if (!slider || !mapEl) return;
+
+  slider.addEventListener('input', () => {
+    malState.budgetM = Number(slider.value);
+    document.querySelectorAll('[data-mal-budget]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.malBudget) === malState.budgetM)));
+    updateMalariaView();
+  });
+  document.querySelectorAll('[data-mal-budget]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      malState.budgetM = Number(btn.dataset.malBudget);
+      slider.value = String(malState.budgetM);
+      document.querySelectorAll('[data-mal-budget]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      updateMalariaView();
+    });
+  });
+  document.getElementById('mal-search')?.addEventListener('input', (e) => {
+    malState.search = e.target.value;
+    updateMalariaView();
+  });
+
+  // Invalidate Leaflet size when Malaria Map tab becomes visible
+  document.querySelector('[data-tab="malaria-map"]')?.addEventListener('click', () => {
+    setTimeout(() => { if (malMap) malMap.invalidateSize(); }, 80);
+  });
+
+  try {
+    malData = await fetchJson('impactverse/africa_malaria_5km_allocation_2026.json');
+    if (typeof window.L !== 'undefined' && malData.geojson) {
+      malMap = window.L.map(mapEl, { zoomControl: true, scrollWheelZoom: false }).setView([1.5, 16.5], 3);
+      window.L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; OpenStreetMap &copy; CARTO · MAP Aug 2025 5km',
+        maxZoom: 8,
+        minZoom: 2,
+      }).addTo(malMap);
+      malGeoLayer = window.L.geoJSON(malData.geojson, {
+        onEachFeature: (feat, layer) => {
+          const pr = feat.properties || {};
+          layer.bindPopup(
+            `<strong>#${pr.rank} ${esc(pr.province)} (${esc(pr.country)})</strong><br>` +
+            `Expected ITN Return: <strong>${Number(pr.xcash).toFixed(1)}× cash</strong> (${Number(pr.qlar_1k).toFixed(1)} QLARs/$1k)<br>` +
+            `P10–P90 Range: ${Number(pr.p10).toFixed(1)}–${Number(pr.p90).toFixed(1)}× · P(≥10×): ${Number(pr.prob10x).toFixed(0)}%<br>` +
+            `MAP Deaths/yr: <strong>${fmtInt(pr.deaths_yr)}</strong> (${Number(pr.rate_100k).toFixed(0)}/100k)<br>` +
+            `3-Yr Campaign Cost: US$${Number(pr.cost_m).toFixed(1)}M (Cum: US$${Number(pr.cum_m).toFixed(1)}M)`
+          );
+        },
+      }).addTo(malMap);
+      setTimeout(() => { if (malMap) malMap.invalidateSize(); }, 180);
+    }
+    updateMalariaView();
+  } catch (err) {
+    const tbody = document.getElementById('mal-tbody');
+    if (tbody) tbody.innerHTML = `<tr><td colspan="7">Failed to load 5 km Malaria Allocation dataset: ${esc(err.message)}</td></tr>`;
+  }
+}
+
 boot();
+bootMalariaMap();
