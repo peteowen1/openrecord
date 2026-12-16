@@ -1416,7 +1416,7 @@ function bootAnimalMoralWeightLab() {
         svg += `<text x="${l - 10}" y="${y + 13}" text-anchor="end" font-family="var(--font-ui)" font-size="10.4" font-weight="600" fill="var(--ink)">${esc(b.label)}</text>`;
         svg += `<text x="${l - 10}" y="${y + 25}" text-anchor="end" font-family="var(--font-meta)" font-size="8.7" fill="var(--ink-muted)">${esc(b.sub)}</text>`;
         svg += `<rect x="${l}" y="${y + 4}" width="${w.toFixed(1)}" height="19" fill="${b.col}" opacity="0.92"/>`;
-        svg += `<text x="${(l + w + 8).toFixed(1)}" y="${y + 17}" font-family="var(--font-meta)" font-size="10.2" font-weight="700" fill="${b.col}">${b.q >= 100 ? b.q.toFixed(0) : b.q >= 10 ? b.q.toFixed(1) : b.q.toFixed(2)} QLARs/$1k</text>`;
+        svg += `<text x="${(l + w + 8).toFixed(1)}" y="${y + 17}" font-family="var(--font-meta)" font-size="10.2" font-weight="700" fill="${b.col}" style="paint-order:stroke;stroke:var(--paper,#FBF8F1);stroke-width:4px;stroke-linejoin:round;">${b.q >= 100 ? b.q.toFixed(0) : b.q >= 10 ? b.q.toFixed(1) : b.q.toFixed(2)} QLARs/$1k</text>`;
       });
       svg += `<text x="12" y="${H - 6}" font-family="var(--font-meta)" font-size="9.1" fill="var(--ink-muted)">Calibrated to 50,000-draw Monte Carlo (impactverse Wave 10): SWP P10–P90 break-even w* = 0.047–0.144; Cage-Free w* = 0.031–0.108.</text></svg>`;
       svgHost.innerHTML = svg;

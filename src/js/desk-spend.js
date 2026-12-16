@@ -455,5 +455,231 @@ async function bootAnaoFoi() {
   }
 }
 
+/* ── Tab 6: Services Australia — Centrelink Phone Waits, Backlogs, Service Centres & Councils ── */
+let saData = null;
+const saState = {
+  view: 'telephony',
+  search: '',
+  sortKey: 'failed',
+  sortDir: 'desc',
+};
+
+const SA_VIEW_CONFIG = {
+  telephony: {
+    defaultSort: 'failed',
+    cols: [
+      { key: 'line', label: 'Phone Queue / Service Line', num: false, dir: 'asc', tip: 'Official Services Australia telephony line (Q1 2026–27, Jul–Sep 2026).' },
+      { key: 'handled', label: 'Handled Calls', num: true, dir: 'desc', tip: 'Total calls entering this line during Q1 2026–27.' },
+      { key: 'congestion', label: 'Robot-Blocked', num: true, dir: 'desc', tip: 'Congestion messages played telling callers the queue is full and disconnecting them.' },
+      { key: 'terminated', label: 'Hung Up on Hold', num: true, dir: 'desc', tip: 'Calls terminated by the customer while waiting in the queue.' },
+      { key: 'fail_pct', label: 'Fail Rate', num: true, dir: 'desc', tip: 'Share of handled calls either robot-blocked (congestion) or terminated by customer on hold.' },
+      { key: 'asa_sec', label: 'Avg Wait (ASA)', num: true, dir: 'desc', tip: 'Average Speed of Answer (mm:ss) for calls answered by a Service Officer.' },
+    ],
+  },
+  claims: {
+    defaultSort: 'over_std',
+    cols: [
+      { key: 'programme', label: 'Payment / Workstream', num: false, dir: 'asc', tip: 'Social Security, Child Support, or Health claim/work category (Q1 2026–27).' },
+      { key: 'received', label: 'Received (Q1)', num: true, dir: 'desc', tip: 'New claims or work items lodged during Jul–Sep 2026.' },
+      { key: 'on_hand', label: 'On Hand', num: true, dir: 'desc', tip: 'Unfinished claims/items still awaiting determination at quarter end.' },
+      { key: 'over_std', label: 'Over Standard', num: true, dir: 'desc', tip: 'On-hand claims exceeding Services Australia official timeliness standard.' },
+      { key: 'pct_over_std', label: '% Over Std', num: true, dir: 'desc', tip: 'Percentage of on-hand claims currently past official timeliness standard.' },
+      { key: 'over_200d', label: '>200 Days', num: true, dir: 'desc', tip: 'Claims waiting more than 200 days (Social Security sheet; — for Child Support/Health).' },
+    ],
+  },
+  centres: {
+    defaultSort: 'abandon_pct',
+    cols: [
+      { key: 'centre', label: 'Service Centre (318 Offices)', num: false, dir: 'asc', tip: 'Services Australia walk-in Service Centre (Q1 2026–27 face-to-face contacts).' },
+      { key: 'daily_avg', label: 'Avg / Day', num: true, dir: 'desc', tip: 'Average daily face-to-face customer contacts during Q1 2026–27.' },
+      { key: 'total_contacts', label: 'Total Visits', num: true, dir: 'desc', tip: 'Total walk-in visits handled in Jul–Sep 2026 (Social Security + Health).' },
+      { key: 'ss_contacts', label: 'Centrelink Visits', num: true, dir: 'desc', tip: 'Face-to-face contacts for Social Security & Welfare.' },
+      { key: 'abandoned', label: 'Walkouts', num: true, dir: 'desc', tip: 'Customers who left the Service Centre before being served (abandoned contacts).' },
+      { key: 'abandon_pct', label: 'Walkout %', num: true, dir: 'desc', tip: 'Percentage of total face-to-face visitors who walked out unserved (AU avg: 2.35%).' },
+    ],
+  },
+  lgas: {
+    defaultSort: 'avg_days',
+    cols: [
+      { key: 'lga', label: 'Council (LGA) & State', num: false, dir: 'asc', tip: 'Local Government Area matched against ABS SEIFA 2021 disadvantage & DSS Age Pension share.' },
+      { key: 'seifa_decile', label: 'SEIFA', num: true, dir: 'asc', tip: 'ABS SEIFA 2021 IRSD decile (D1 = most disadvantaged, D10 = most advantaged).' },
+      { key: 'received', label: 'Claims (Q1)', num: true, dir: 'desc', tip: 'Social Security claims received from residents of this council in Q1 2026–27.' },
+      { key: 'claims_per_1k', label: 'Per 1k Pop', num: true, dir: 'desc', tip: 'Quarterly claims received per 1,000 residents (correlates ρ = −0.71 with SEIFA).' },
+      { key: 'pct_over_std', label: '% Over Std', num: true, dir: 'desc', tip: 'Share of on-hand claims in this LGA exceeding official timeliness standard.' },
+      { key: 'avg_days', label: 'Avg Days', num: true, dir: 'desc', tip: 'Average days to process completed claims (higher in Age Pension–heavy councils, ρ = +0.46).' },
+    ],
+  },
+  trend: {
+    defaultSort: 'idx',
+    cols: [
+      { key: 'idx', label: 'Quarter & Period', num: false, dir: 'desc', tip: 'Services Australia quarterly operational reporting window (Q3 2023–24 to Q1 2026–27).' },
+      { key: 'agency_congestion', label: 'Blocked Calls', num: true, dir: 'desc', tip: 'Robot congestion messages disconnecting callers (3.82M peak → 295k trough → 1.33M rebound).' },
+      { key: 'ssw_asa_min', label: 'SSW Wait (min)', num: true, dir: 'desc', tip: 'Centrelink Social Security & Welfare Average Speed of Answer in minutes (blank where sub-line was folded into Agency).' },
+      { key: 'ss_on_hand', label: 'SS On Hand', num: true, dir: 'desc', tip: 'Social Security claims on hand at quarter end.' },
+      { key: 'ss_over_std', label: 'SS Over Std', num: true, dir: 'desc', tip: 'Social Security claims exceeding timeliness standard at quarter end.' },
+      { key: 'csp_over_std', label: 'CSP Over Std', num: true, dir: 'desc', tip: 'Child Support work items exceeding timeliness standard at quarter end.' },
+    ],
+  },
+};
+
+function renderServicesAustralia() {
+  if (!saData) return;
+  const thead = document.getElementById('sa-thead');
+  const tbody = document.getElementById('sa-tbody');
+  if (!thead || !tbody) return;
+  const cfg = SA_VIEW_CONFIG[saState.view] || SA_VIEW_CONFIG.telephony;
+  const q = saState.search.trim().toLowerCase();
+
+  thead.innerHTML = `<tr>${cfg.cols.map((c) => {
+    const active = saState.sortKey === c.key;
+    const arrow = active ? (saState.sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+    return `<th class="${c.num ? 'num ' : ''}is-sortable" data-sa-sort="${esc(c.key)}" data-default-dir="${c.dir}" data-tip="${esc(c.tip)}" tabindex="0">${esc(c.label)}${arrow}</th>`;
+  }).join('')}</tr>`;
+  thead.querySelectorAll('th[data-sa-sort]').forEach((th) => {
+    const trigger = () => {
+      const k = th.dataset.saSort;
+      if (saState.sortKey === k) saState.sortDir = saState.sortDir === 'asc' ? 'desc' : 'asc';
+      else {
+        saState.sortKey = k;
+        saState.sortDir = th.dataset.defaultDir || 'desc';
+      }
+      renderServicesAustralia();
+    };
+    th.addEventListener('click', trigger);
+    th.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        trigger();
+      }
+    });
+  });
+
+  if (saState.view === 'telephony') {
+    let rows = (saData.telephony_lines_q1_2627 || []).filter((r) => !q || r.line.toLowerCase().includes(q));
+    rows = sortBy(rows, saState.sortKey, saState.sortDir);
+    setText('sa-count', `Showing ${rows.length} telephony lines (Q1 2026–27)`);
+    tbody.innerHTML = rows.map((r) => {
+      const failCls = r.fail_pct >= 30 ? 'color:var(--bad);font-weight:700' : r.fail_pct >= 15 ? 'color:var(--warn);font-weight:700' : '';
+      const asaCls = r.asa_sec >= 1800 ? 'color:var(--bad);font-weight:700' : r.asa_sec <= 180 && r.asa_sec > 0 ? 'color:var(--good);font-weight:700' : '';
+      return `<tr>
+        <td><span class="cell-primary">${esc(r.line)}</span><span class="cell-sub">${fmtInt(r.answered_officer)} answered by officer · ${fmtInt(r.self_managed)} self-managed</span></td>
+        <td class="num cell-mono">${fmtInt(r.handled)}</td>
+        <td class="num cell-mono" style="${r.congestion >= 50000 ? 'color:var(--bad);font-weight:700' : ''}">${fmtInt(r.congestion)}</td>
+        <td class="num cell-mono">${fmtInt(r.terminated)}</td>
+        <td class="num cell-mono" style="${failCls}">${r.fail_pct.toFixed(1)}%</td>
+        <td class="num cell-mono" style="${asaCls}">${esc(r.asa_str)}</td>
+      </tr>`;
+    }).join('');
+    return;
+  }
+
+  if (saState.view === 'claims') {
+    const ss = (saData.social_security_claims_q1_2627 || []).map((r) => ({ ...r, stream: 'Social Security' }));
+    const csp = (saData.child_support_work_q1_2627 || []).map((r) => ({
+      programme: `Child Support — ${r.category}`,
+      received: r.received,
+      on_hand: r.on_hand,
+      over_std: r.over_std,
+      pct_over_std: r.pct_over_std,
+      over_200d: null,
+      stream: 'Child Support',
+    }));
+    const hlth = (saData.health_claims_q1_2627 || []).map((r) => ({ ...r, over_200d: null, stream: 'Health / Aged Care' }));
+    let rows = [...ss, ...csp, ...hlth].filter((r) => !q || r.programme.toLowerCase().includes(q) || r.stream.toLowerCase().includes(q));
+    rows = sortBy(rows, saState.sortKey, saState.sortDir);
+    setText('sa-count', `Showing ${rows.length} claim & workstream queues (Q1 2026–27)`);
+    tbody.innerHTML = rows.map((r) => {
+      const pctCls = (r.pct_over_std || 0) >= 40 ? 'color:var(--bad);font-weight:700' : (r.pct_over_std || 0) >= 25 ? 'color:var(--warn);font-weight:700' : '';
+      return `<tr>
+        <td><span class="cell-primary">${esc(r.programme)}</span><span class="cell-sub">${esc(r.stream)}</span></td>
+        <td class="num cell-mono">${fmtInt(r.received)}</td>
+        <td class="num cell-mono">${fmtInt(r.on_hand)}</td>
+        <td class="num cell-mono" style="${r.over_std >= 2000 ? 'color:var(--bad);font-weight:700' : ''}">${fmtInt(r.over_std)}</td>
+        <td class="num cell-mono" style="${pctCls}">${r.pct_over_std != null ? `${r.pct_over_std.toFixed(1)}%` : '—'}</td>
+        <td class="num cell-mono" style="${(r.over_200d || 0) >= 100 ? 'color:var(--bad);font-weight:700' : ''}">${r.over_200d != null ? fmtInt(r.over_200d) : '—'}</td>
+      </tr>`;
+    }).join('');
+    return;
+  }
+
+  if (saState.view === 'centres') {
+    let rows = (saData.f2f_centres_q1_2627 || []).filter((r) => !q || r.centre.toLowerCase().includes(q));
+    rows = sortBy(rows, saState.sortKey, saState.sortDir);
+    setText('sa-count', `Showing ${rows.length} Services Australia Service Centres (Q1 2026–27)`);
+    tbody.innerHTML = rows.slice(0, 200).map((r) => {
+      const wCls = r.abandon_pct >= 5 ? 'color:var(--bad);font-weight:700' : r.abandon_pct >= 3 ? 'color:var(--warn);font-weight:700' : '';
+      return `<tr>
+        <td><span class="cell-primary">${esc(r.centre)}</span><span class="cell-sub">${fmtInt(r.health_contacts)} health/Medicare visits</span></td>
+        <td class="num cell-mono">${fmtInt(r.daily_avg)}</td>
+        <td class="num cell-mono">${fmtInt(r.total_contacts)}</td>
+        <td class="num cell-mono">${fmtInt(r.ss_contacts)}</td>
+        <td class="num cell-mono">${fmtInt(r.abandoned)}</td>
+        <td class="num cell-mono" style="${wCls}">${r.abandon_pct.toFixed(2)}%</td>
+      </tr>`;
+    }).join('');
+    return;
+  }
+
+  if (saState.view === 'lgas') {
+    let rows = (saData.lgas_q1_2627 || []).filter((r) => !q || `${r.lga} ${r.state}`.toLowerCase().includes(q));
+    rows = sortBy(rows, saState.sortKey, saState.sortDir);
+    setText('sa-count', `Showing ${Math.min(rows.length, 200)} of ${rows.length} councils (ρ = −0.71 demand vs SEIFA · ρ = +0.46 days vs Age Pension %)`);
+    tbody.innerHTML = rows.slice(0, 200).map((r) => `<tr>
+      <td><span class="cell-primary">${esc(r.lga)} (${esc(r.state)})</span><span class="cell-sub">${fmtInt(r.on_hand)} on hand · ${fmtInt(r.completed)} completed${r.age_pct != null ? ` · ${r.age_pct.toFixed(1)}% Age Pension` : ''}</span></td>
+      <td class="num cell-mono">${r.seifa_decile != null ? `D${r.seifa_decile}` : '—'}</td>
+      <td class="num cell-mono">${fmtInt(r.received)}</td>
+      <td class="num cell-mono">${r.claims_per_1k != null ? r.claims_per_1k.toFixed(1) : '—'}</td>
+      <td class="num cell-mono" style="${(r.pct_over_std || 0) >= 20 ? 'color:var(--bad);font-weight:700' : ''}">${r.pct_over_std != null ? `${r.pct_over_std.toFixed(1)}%` : '—'}</td>
+      <td class="num cell-mono" style="${r.avg_days >= 21 ? 'color:var(--bad);font-weight:700' : ''}">${r.avg_days.toFixed(1)}d</td>
+    </tr>`).join('');
+    return;
+  }
+
+  let rows = (saData.quarterly_trend || []).map((r, i) => ({ ...r, idx: i })).filter((r) => !q || `${r.quarter} ${r.period}`.toLowerCase().includes(q));
+  rows = sortBy(rows, saState.sortKey, saState.sortDir);
+  setText('sa-count', `Showing ${rows.length} consecutive quarters (Jan 2024 – Sep 2026)`);
+  tbody.innerHTML = rows.map((r) => `<tr>
+    <td><span class="cell-primary">${esc(r.quarter)}</span><span class="cell-sub">${esc(r.period)}</span></td>
+    <td class="num cell-mono" style="${r.agency_congestion >= 1000000 ? 'color:var(--bad);font-weight:700' : r.agency_congestion <= 350000 ? 'color:var(--good);font-weight:700' : ''}">${fmtInt(r.agency_congestion)}</td>
+    <td class="num cell-mono">${r.ssw_asa_min > 0 ? `${r.ssw_asa_min.toFixed(1)}m` : '—'}</td>
+    <td class="num cell-mono">${fmtInt(r.ss_on_hand)}</td>
+    <td class="num cell-mono" style="${r.ss_over_std >= 40000 ? 'color:var(--bad);font-weight:700' : ''}">${fmtInt(r.ss_over_std)}</td>
+    <td class="num cell-mono">${fmtInt(r.csp_over_std)}</td>
+  </tr>`).join('');
+}
+
+async function bootServicesAustralia() {
+  document.querySelectorAll('[data-sa-view]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      saState.view = btn.dataset.saView;
+      saState.sortKey = SA_VIEW_CONFIG[saState.view].defaultSort;
+      saState.sortDir = 'desc';
+      document.querySelectorAll('[data-sa-view]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderServicesAustralia();
+    });
+  });
+  document.getElementById('sa-search')?.addEventListener('input', (e) => {
+    saState.search = e.target.value;
+    renderServicesAustralia();
+  });
+  try {
+    saData = await fetchJson('ausspend/services_australia_q1_2627.json');
+    const s = saData.summary || {};
+    setText('kpi-sa-fail', `${(s.agency_failed / 1e6).toFixed(2)}M`);
+    setText('kpi-sa-fail-sub', `${s.agency_fail_pct}% of 12.7M calls (${s.ssw_fail_pct}% Centrelink)`);
+    setText('kpi-sa-cong', `${s.congestion_surge_vs_q2_2526_x}×`);
+    setText('kpi-sa-cong-sub', `${(s.agency_congestion / 1e6).toFixed(2)}M blocked vs 295k trough`);
+    setText('kpi-sa-back', `${s.csp_over_std_pct}% CSP`);
+    setText('kpi-sa-back-sub', `${fmtInt(s.csp_over_std)} Child Support · ${fmtInt(s.ss_over_std)} SS (${fmtInt(s.ss_over_200d)} >200d)`);
+    setText('kpi-sa-f2f', fmtInt(s.f2f_abandoned));
+    setText('kpi-sa-f2f-sub', `${s.f2f_abandon_pct}% of 2.52M visits · Alice Springs 6.6%`);
+    renderServicesAustralia();
+  } catch (err) {
+    const tbody = document.getElementById('sa-tbody');
+    if (tbody) tbody.innerHTML = `<tr><td colspan="6">Failed to load Services Australia feed: ${esc(err.message)}</td></tr>`;
+  }
+}
+
 bootHansard();
 bootAnaoFoi();
+bootServicesAustralia();
