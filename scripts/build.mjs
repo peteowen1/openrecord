@@ -247,17 +247,15 @@ function renderPage({ title, description, canonicalPath, navKey, body, script = 
   <meta name="twitter:description" content="${escHtml(description)}">
   <meta name="twitter:image" content="${ogImgUrl}">
   <meta name="twitter:site" content="@publicfiguresau">
-  <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/icon-light-32.png" media="(prefers-color-scheme: light)">
-  <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/icon-dark-32.png" media="(prefers-color-scheme: dark)">
-  <link rel="icon" type="image/png" sizes="64x64" href="/assets/brand/icon-light-64.png" media="(prefers-color-scheme: light)">
-  <link rel="icon" type="image/png" sizes="64x64" href="/assets/brand/icon-dark-64.png" media="(prefers-color-scheme: dark)">
-  <link rel="icon" href="/assets/brand/favicon.ico" sizes="any">
-  <link rel="apple-touch-icon" sizes="180x180" href="/assets/brand/icon-light-180.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/icon-dark-32.png?v=2">
+  <link rel="icon" type="image/png" sizes="64x64" href="/assets/brand/icon-dark-64.png?v=2">
+  <link rel="icon" href="/assets/brand/favicon.ico?v=2" sizes="any">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/brand/icon-light-180.png?v=2">
   <link rel="alternate" type="application/rss+xml" title="Public Figures" href="/feed.xml">
   <link rel="preload" href="/fonts/source-serif-4-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/libre-franklin-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles/fonts.css">
-  <link rel="stylesheet" href="/styles/almanac.css?v=43">
+  <link rel="stylesheet" href="/styles/almanac.css?v=44">
   ${extraHead}
   <script>
     (function () {
@@ -295,8 +293,8 @@ function renderPage({ title, description, canonicalPath, navKey, body, script = 
     <div class="mast-top">
       <div class="mast-id">
         <a class="mast-wordmark" href="/">
-          <img class="mast-mark mast-mark-light" src="/assets/brand/icon-light-64.png" width="34" height="34" alt="" aria-hidden="true">
-          <img class="mast-mark mast-mark-dark" src="/assets/brand/icon-dark-64.png" width="34" height="34" alt="" aria-hidden="true">
+          <img class="mast-mark mast-mark-light" src="/assets/brand/icon-light-mark.png?v=2" width="46" height="46" alt="" aria-hidden="true">
+          <img class="mast-mark mast-mark-dark" src="/assets/brand/icon-dark-192.png?v=2" width="44" height="44" alt="" aria-hidden="true">
           <span>Public Figures<span class="mast-dot">.</span></span>
         </a>
         <span class="mast-deck">The numbers behind Australian public life.</span>
