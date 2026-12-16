@@ -1340,6 +1340,15 @@ function bootAnimalMoralWeightLab() {
   // Log-scale slider helpers (slider value is log10(w) from -3.0 [0.001] to 0.0 [1.0])
   const valFromLog = (v) => Math.pow(10, Number(v));
   const fmtW = (w) => (w >= 0.1 ? w.toFixed(3) : w >= 0.01 ? w.toFixed(3) : w.toFixed(4));
+  const mwSort = { sortKey: 'qlarEqM', sortDir: 'desc' };
+  const MW_COLS = [
+    { key: 'name', label: 'Species / Group & Welfare Risk', num: false, dir: 'asc', tip: 'Animal group across ABS Livestock Products (2025-Q4 to 2026-Q3) and ABARES fisheries/aquaculture Monte Carlo conversions, paired with primary welfare risk.' },
+    { key: 'headM', label: 'Headcount', num: true, dir: 'desc', tip: 'Annual individual animals slaughtered or harvested in Australia (millions).' },
+    { key: 'tonnesK', label: 'Est. Volume', num: true, dir: 'desc', tip: 'Approximate annual Australian carcass/harvest output (thousand tonnes/yr).' },
+    { key: 'animYrsM', label: 'Animal-Yrs / yr', num: true, dir: 'desc', tip: 'Total animal life-years lived per year (Headcount × typical lifespan/farming duration).' },
+    { key: 'w', label: 'Moral Weight (w)', num: true, dir: 'desc', tip: 'Moral weight relative to 1 human QLAR: Prawns & Chickens update LIVE from the sliders above; other species use Rethink Priorities medians.' },
+    { key: 'qlarEqM', label: 'Live QLAR-eq / yr', num: true, dir: 'desc', tip: 'Total moral-weighted animal life-years lived per year (Headcount × Lifespan × Active Moral Weight w). Multiply by net suffering/welfare fraction for net welfare QLARs.' },
+  ];
 
   function update() {
     const wShrimp = valFromLog(slShrimp.value);
@@ -1505,9 +1514,38 @@ function bootAnimalMoralWeightLab() {
       const totTonnes = computed.reduce((a, b) => a + b.tonnesK, 0);
       const totAnimYrs = computed.reduce((a, b) => a + b.animYrsM, 0);
       const totQlarEq = computed.reduce((a, b) => a + b.qlarEqM, 0);
+      const sortedSpecies = sortBy(computed, mwSort.sortKey, mwSort.sortDir);
+
+      const ledgerThead = document.getElementById('mw-ledger-thead');
+      if (ledgerThead) {
+        ledgerThead.innerHTML = `<tr>${MW_COLS.map((c) => {
+          const active = mwSort.sortKey === c.key;
+          const arrow = active ? (mwSort.sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+          const ariaSort = active ? ` aria-sort="${mwSort.sortDir === 'asc' ? 'ascending' : 'descending'}"` : '';
+          return `<th class="${c.num ? 'num ' : ''}is-sortable" data-mw-sort="${esc(c.key)}" data-default-dir="${c.dir}" data-tip="${esc(c.tip)}" tabindex="0"${ariaSort}>${esc(c.label)}${arrow}</th>`;
+        }).join('')}</tr>`;
+        ledgerThead.querySelectorAll('th[data-mw-sort]').forEach((th) => {
+          const trigger = () => {
+            const k = th.dataset.mwSort;
+            if (mwSort.sortKey === k) mwSort.sortDir = mwSort.sortDir === 'asc' ? 'desc' : 'asc';
+            else {
+              mwSort.sortKey = k;
+              mwSort.sortDir = th.dataset.defaultDir || 'desc';
+            }
+            update();
+          };
+          th.addEventListener('click', trigger);
+          th.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Enter' || ev.key === ' ') {
+              ev.preventDefault();
+              trigger();
+            }
+          });
+        });
+      }
 
       ledgerTbody.innerHTML =
-        computed
+        sortedSpecies
           .map((s) => {
             const share = (100 * s.qlarEqM) / Math.max(0.01, totQlarEq);
             const wBadge = s.wLive
