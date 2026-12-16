@@ -25,14 +25,22 @@ OUT_DIR.mkdir(parents=True, exist_ok=True)
 BRAND_ICON = Path(__file__).resolve().parent.parent / "src" / "assets" / "brand" / "icon-light-192.png"
 
 
-def _load_circular_icon():
+def _load_circular_icon(pad_ratio: float = 0.22):
+    """Load the Golden Wattle emblem with generous inner padding so the circular mask
+    NEVER clips the L-shaped chart axes or outer blooms."""
     if not BRAND_ICON.exists():
         return None
-    im = Image.open(BRAND_ICON).convert("RGBA").resize((96, 96), Image.Resampling.LANCZOS)
-    mask = Image.new("L", (96, 96), 0)
-    ImageDraw.Draw(mask).ellipse((0, 0, 95, 95), fill=255)
-    im.putalpha(mask)
-    return im
+    size = 192
+    im = Image.open(BRAND_ICON).convert("RGBA")
+    inner = int(round(size * (1.0 - 2.0 * pad_ratio)))
+    im_small = im.resize((inner, inner), Image.Resampling.LANCZOS)
+    canvas = Image.new("RGBA", (size, size), (247, 244, 236, 255))
+    off = (size - inner) // 2
+    canvas.paste(im_small, (off, off), im_small)
+    mask = Image.new("L", (size, size), 0)
+    ImageDraw.Draw(mask).ellipse((2, 2, size - 3, size - 3), fill=255)
+    canvas.putalpha(mask)
+    return canvas
 
 
 _CIRC_ICON = _load_circular_icon()
@@ -63,13 +71,12 @@ def make_canvas(kicker: str, kicker_col: str, title_lines: list[str], subtitle: 
     ax.add_patch(patches.Rectangle((0, 667), 1200, 8, facecolor=NAVY, edgecolor="none"))
     ax.add_patch(patches.Rectangle((0, 661), 1200, 2, facecolor=NAVY, edgecolor="none"))
 
-    # Masthead & Golden Wattle emblem
+    # Masthead & Golden Wattle emblem (exact data coordinates, zero cropping)
     word_x = 52
     if _CIRC_ICON is not None:
-        ab = AnnotationBbox(OffsetImage(_CIRC_ICON, zoom=0.40), (72, 626), frameon=False)
-        ax.add_artist(ab)
-        ax.add_patch(patches.Circle((72, 626), 20.5, facecolor="none", edgecolor=RULE, lw=1.0))
-        word_x = 104
+        ax.imshow(_CIRC_ICON, extent=[52, 96, 604, 648], zorder=4)
+        ax.add_patch(patches.Circle((74, 626), 22.0, facecolor="none", edgecolor=RULE, lw=1.1, zorder=5))
+        word_x = 108
     ax.text(word_x, 626, "Public Figures.", fontsize=21.5, fontweight="bold", fontfamily="DejaVu Serif", color=INK, va="center")
     ax.text(word_x + 286, 625, "THE NUMBERS BEHIND AUSTRALIAN PUBLIC LIFE", fontsize=8.4, fontweight="bold", fontfamily="DejaVu Sans", color=MUTED, va="center")
     ax.text(1148, 626, kicker.upper(), fontsize=9.2, fontweight="bold", fontfamily="DejaVu Sans", color=kicker_col, va="center", ha="right")
@@ -143,21 +150,21 @@ def make_dispatch_26_card():
     ax.axis("off")
 
     # Rich deep-navy masthead banner (pops on both light & dark X feeds)
-    ax.add_patch(patches.Rectangle((0, 608), 1200, 67, facecolor=NAVY, edgecolor="none"))
-    ax.add_patch(patches.Rectangle((0, 604), 1200, 4, facecolor="#D49B2A", edgecolor="none"))
+    ax.add_patch(patches.Rectangle((0, 606), 1200, 69, facecolor=NAVY, edgecolor="none", zorder=1))
+    ax.add_patch(patches.Rectangle((0, 602), 1200, 4, facecolor="#D49B2A", edgecolor="none", zorder=2))
 
     word_x = 46
     if _CIRC_ICON is not None:
-        ab = AnnotationBbox(OffsetImage(_CIRC_ICON, zoom=0.42), (68, 642), frameon=False)
-        ax.add_artist(ab)
-        ax.add_patch(patches.Circle((68, 642), 21.5, facecolor="none", edgecolor="#D49B2A", lw=1.3))
-        word_x = 102
-    ax.text(word_x, 642, "Public Figures.", fontsize=20.5, fontweight="bold", fontfamily="DejaVu Serif", color="#FAF7F0", va="center")
-    ax.text(word_x + 258, 641, "AUSTRALIAN PUBLIC DATA", fontsize=8.4, fontweight="bold", fontfamily="DejaVu Sans", color="#B9C6D8", va="center")
+        # Exact data-coordinate placement: 46x46 circle centered vertically at y=640.5 inside y=606..675
+        ax.imshow(_CIRC_ICON, extent=[46, 92, 617.5, 663.5], zorder=4)
+        ax.add_patch(patches.Circle((69, 640.5), 23.0, facecolor="none", edgecolor="#D49B2A", lw=1.4, zorder=5))
+        word_x = 106
+    ax.text(word_x, 640.5, "Public Figures.", fontsize=20.5, fontweight="bold", fontfamily="DejaVu Serif", color="#FAF7F0", va="center", zorder=4)
+    ax.text(word_x + 258, 639.5, "AUSTRALIAN PUBLIC DATA", fontsize=8.4, fontweight="bold", fontfamily="DejaVu Sans", color="#B9C6D8", va="center", zorder=4)
 
     # Right header pill
-    ax.add_patch(patches.FancyBboxPatch((878, 626), 274, 31, boxstyle="round,pad=0.2,rounding_size=4", facecolor="#1F3E6B", edgecolor="#D49B2A", lw=1.0))
-    ax.text(1015, 641.5, "CER OCT 2026  ×  ABS SEIFA", fontsize=8.8, fontweight="bold", fontfamily="DejaVu Sans", color="#F5D37D", va="center", ha="center")
+    ax.add_patch(patches.FancyBboxPatch((878, 625), 274, 31, boxstyle="round,pad=0.2,rounding_size=4", facecolor="#1F3E6B", edgecolor="#D49B2A", lw=1.0, zorder=3))
+    ax.text(1015, 640.5, "CER OCT 2026  ×  ABS SEIFA", fontsize=8.8, fontweight="bold", fontfamily="DejaVu Sans", color="#F5D37D", va="center", ha="center", zorder=4)
 
     # Headline block
     ax.text(46, 586, "Who Captured Australia’s A$4.84B Home Battery Boom?", fontsize=24.5, fontweight="bold", fontfamily="DejaVu Serif", color=INK, va="top")
