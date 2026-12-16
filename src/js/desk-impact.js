@@ -608,6 +608,7 @@ const ACNC_VIEWS = {
     cols: [
       { key: 'name', label: 'Charity & Sector', dir: 'asc', tip: 'Official ACNC registered charity name, ABN, sector, and state (2024 AIS).' },
       { key: 'donations', label: 'Donations', num: true, tip: 'Public donations and bequests reported in the 2024 ACNC Annual Information Statement.' },
+      { key: 'est_qlars', label: 'Est. QLARs / yr', num: true, tip: 'Indicative healthy life-years (QLARs/yr) estimated from donations & overseas grants using sector cost-per-QLAR tiers (e.g. ~A$135/QLAR AMF/EAA/Fred Hollows, ~A$600 MSF/UNICEF, ~A$1,800 general intl aid, ~A$25k–40k AU welfare/health, ~A$150k cultural/endowment). Hover any value for exact tier & AMF opportunity cost.' },
       { key: 'revenue', label: 'Total Revenue', num: true, tip: 'Total annual revenue including government grants, fees, investments, and donations.' },
       { key: 'grants_os', label: 'Overseas Grants', num: true, tip: 'Grants and donations distributed outside Australia. Charities operating direct overseas programs (e.g. Fred Hollows) book spend under operating expenses rather than grants.' },
       { key: 'net_assets', label: 'Net Assets', num: true, tip: 'Net balance-sheet assets (total assets minus liabilities) at FY2024 close.' },
@@ -621,6 +622,7 @@ const ACNC_VIEWS = {
     cols: [
       { key: 'name', label: 'Charity & Sector', dir: 'asc', tip: 'Registered charity distributing grants and donations outside Australia (ACNC 2024 AIS).' },
       { key: 'grants_os', label: 'Overseas Grants', num: true, tip: 'Annual grants and donations sent outside Australia in FY2024.' },
+      { key: 'est_qlars', label: 'Est. QLARs / yr', num: true, tip: 'Indicative annual QLARs from overseas grants using evidence/sector benchmarks (~A$135/QLAR top global health, ~A$600 frontline medical/child aid, ~A$1,800 general intl aid). Hover any cell for exact assumption.' },
       { key: 'os_share_pct', label: '% of Exp', num: true, tip: 'Overseas grants as a share of total annual expenses.' },
       { key: 'donations', label: 'Donations', num: true, tip: 'Public donations and bequests received in FY2024.' },
       { key: 'expenses', label: 'Total Expenses', num: true, tip: 'Total annual expenses reported in FY2024.' },
@@ -635,6 +637,7 @@ const ACNC_VIEWS = {
       { key: 'name', label: 'Charity & Sector', dir: 'asc', tip: 'Registered charity ranked by FY2024 net balance-sheet assets.' },
       { key: 'net_assets', label: 'Net Assets', num: true, tip: 'Net balance-sheet assets (total assets minus liabilities) at FY2024 close.' },
       { key: 'donations', label: 'Donations', num: true, tip: 'Public donations and bequests received in FY2024.' },
+      { key: 'est_qlars', label: 'Est. QLARs / yr', num: true, tip: 'Indicative annual QLARs from public donations (with AMF opportunity-cost comparison on hover).' },
       { key: 'revenue', label: 'Total Revenue', num: true, tip: 'Total annual revenue in FY2024.' },
       { key: 'gov_rev', label: 'Gov Funding', num: true, tip: 'Direct Australian government grants and funding reported in FY2024.' },
     ],
@@ -649,6 +652,7 @@ const ACNC_VIEWS = {
       { key: 'kmp_paid', label: 'Total KMP Pay', num: true, tip: 'Total remuneration paid to Key Management Personnel (executives) in FY2024.' },
       { key: 'kmp_n', label: 'KMP Count', num: true, tip: 'Number of paid Key Management Personnel reported by the charity.' },
       { key: 'kmp_avg', label: 'Avg / KMP', num: true, tip: 'Average annual remuneration per Key Management Person (Total KMP Pay divided by KMP Count).' },
+      { key: 'est_qlars', label: 'Est. QLARs / yr', num: true, tip: 'Indicative annual QLARs from donations/overseas grants for scale context.' },
       { key: 'revenue', label: 'Total Revenue', num: true, tip: 'Total annual charity revenue in FY2024 for scale context.' },
     ],
   },
@@ -669,6 +673,7 @@ const ACNC_VIEWS = {
     cols: [
       { key: 'postcode', label: 'Postcode & Region (SA4)', dir: 'asc', tip: 'Australian postcode and ABS Statistical Area 4 ranked by total D9 charitable gift deductions claimed in 2023–24.' },
       { key: 'gifts_aud', label: 'Total Gifts Claimed', num: true, tip: 'Total personal tax-deductible gifts and donations claimed on 2023–24 individual income tax returns.' },
+      { key: 'amf_qlars', label: 'AMF Equiv. QLARs', num: true, tip: 'Healthy life-years (QLARs) that this postcode’s annual charitable gifts would create if directed to top global health (~A$135/QLAR).' },
       { key: 'avg_gift_aud', label: 'Avg / Claimant', num: true, tip: 'Mean charitable gift claimed per donating taxpayer in this postcode.' },
       { key: 'est_rebate_aud', label: 'Est. Tax Rebate', num: true, tip: 'Estimated federal income tax revenue forgone based on postcode average taxable income bracket.' },
       { key: 'avg_income_aud', label: 'Avg Taxable Income', num: true, tip: 'Mean taxable income across all individual lodgers in this postcode (ATO 2023–24).' },
@@ -676,7 +681,82 @@ const ACNC_VIEWS = {
   },
 };
 
+function estimateCharityQlar(r) {
+  const nm = String(r.name || '');
+  const sec = String(r.sector || '');
+  const don = Number(r.donations || 0);
+  const os = Number(r.grants_os || 0);
+  const baseAmt = Math.max(don, os);
+
+  let audPerQlar = 35000;
+  let tier = 'Domestic General';
+  let tone = 'muted';
+
+  if (/against malaria|effective altruism|fred hollows|givedirectly|malaria consortium|helen keller|sightsavers|evidence action|new incentives/i.test(nm)) {
+    audPerQlar = 135;
+    tier = 'Top-Evidence Global Health (~A$135/QLAR)';
+    tone = 'good';
+  } else if (/medecins sans frontieres|unicef|wateraid|rotary australia world|oxfam|save the children|plan international|caritas|cbm australia|tearfund|red cross|care australia|unhcr/i.test(nm)) {
+    audPerQlar = 650;
+    tier = 'Frontline Global Health / Relief (~A$650/QLAR)';
+    tone = 'good';
+  } else if (/international|overseas|world vision|compassion|childfund|latter-day saint charities|islamic relief|human appeal|mercy|adara/i.test(`${nm} ${sec}`) || (os > 0 && os >= don * 0.4)) {
+    audPerQlar = 1800;
+    tier = 'General International Aid (~A$1,800/QLAR)';
+    tone = 'good';
+  } else if (/animal|rspca|voiceless|animals australia/i.test(`${nm} ${sec}`)) {
+    audPerQlar = 12000;
+    tier = 'Domestic Animal Welfare (~A$12k/QLAR-eq*)';
+    tone = 'neutral';
+  } else if (/social|welfare|smith family|salvation army|st vincent|foodbank|mission australia|lifeline|beyond blue|headspace|anglicare|uniting|brotherhood|benevolent/i.test(`${nm} ${sec}`)) {
+    audPerQlar = 25000;
+    tier = 'AU Domestic Welfare / Mental Health (~A$25k/QLAR)';
+    tone = 'neutral';
+  } else if (/health|hospital|medical|cancer|heart|research institute|garvan|wehi|baker|murdoch children|telethon|royal flying doctor|st john/i.test(`${nm} ${sec}`)) {
+    audPerQlar = 45000;
+    tier = 'AU Domestic Health & Research (~A$45k/QLAR)';
+    tone = 'neutral';
+  } else if (/art|museum|gallery|opera|symphony|university|school|college|grammar|church|diocese|synagogue|mosque|sport|foundation|trust/i.test(`${nm} ${sec}`)) {
+    audPerQlar = 150000;
+    tier = 'Cultural / Education / Religious (largely non-QLAR; ~A$150k/QLAR)';
+    tone = 'bad';
+  }
+
+  // Weight overseas grants at international tier + domestic remainder at domestic tier when mixed
+  let estQlars = 0;
+  if (os > 0 && audPerQlar > 1800) {
+    const domPart = Math.max(0, don - os);
+    estQlars = os / 1800 + domPart / audPerQlar;
+    tier = `Mixed (${fmtAud(os)} overseas @ ~A$1.8k + domestic @ ~A$${Math.round(audPerQlar / 1000)}k)`;
+    tone = os >= don * 0.25 ? 'good' : tone;
+  } else {
+    estQlars = baseAmt / audPerQlar;
+  }
+
+  const amfEquiv = baseAmt / 135;
+  return { estQlars, amfEquiv, audPerQlar, tier, tone, baseAmt };
+}
+
+function fmtShortQlar(v) {
+  if (!v || v <= 0) return '—';
+  if (v >= 1e6) return `${(v / 1e6).toFixed(2)}M`;
+  if (v >= 10000) return `${(v / 1000).toFixed(1)}k`;
+  if (v >= 1000) return `${(v / 1000).toFixed(2)}k`;
+  if (v >= 10) return fmtInt(Math.round(v));
+  return v.toFixed(1);
+}
+
 function fmtAcncCell(r, key) {
+  if (key === 'est_qlars') {
+    const q = r._qlar || estimateCharityQlar(r);
+    const colStyle = q.tone === 'good' ? 'color:var(--good);font-weight:700' : q.tone === 'bad' ? 'color:var(--ink-muted)' : 'font-weight:700';
+    const tip = `Indicative sector estimate (not a charity audit): ${q.tier}. Counterfactual: if ${fmtAud(q.baseAmt)} went to top global health (AMF ~A$135/QLAR), it would create ~${fmtShortQlar(q.amfEquiv)} QLARs/yr.`;
+    return `<span style="${colStyle}" tabindex="0" data-tip="${esc(tip)}">~${fmtShortQlar(q.estQlars)}</span><span class="cell-sub">AMF eq: ${fmtShortQlar(q.amfEquiv)}</span>`;
+  }
+  if (key === 'amf_qlars') {
+    const amf = (Number(r.gifts_aud || 0)) / 135;
+    return `<strong style="color:var(--good)" tabindex="0" data-tip="If 100% of this postcode's ${fmtAud(r.gifts_aud)} in annual charitable gifts went to GiveWell/AMF-tier global health (~A$135/QLAR).">${fmtShortQlar(amf)}</strong>`;
+  }
   if (key === 'grants_os') {
     if ((!r.grants_os || r.grants_os <= 0) && r.intl_prog) {
       return `<span style="color:var(--ink-muted)" data-tip="Operates overseas programs directly — international spending is recorded under operating expenses rather than external grants.">Direct intl.</span>`;
@@ -702,7 +782,13 @@ function renderAcnc() {
   let raw = [];
   if (cfg.source === 'acnc') {
     if (!ACNC) return;
-    raw = ACNC[cfg.listKey] || [];
+    raw = (ACNC[cfg.listKey] || []).map((row) => {
+      if (row.est_qlars == null) {
+        const q = estimateCharityQlar(row);
+        return { ...row, _qlar: q, est_qlars: q.estQlars };
+      }
+      return row;
+    });
   } else if (cfg.source === 'dgr') {
     if (!DGR_TAX) {
       tbody.innerHTML = '<tr><td colspan="3" style="color:var(--ink-muted)">Loading ATO 2023–24 DGR categories…</td></tr>';
@@ -711,10 +797,10 @@ function renderAcnc() {
     raw = DGR_TAX.dgr?.categories || [];
   } else if (cfg.source === 'postcodes') {
     if (!DGR_TAX) {
-      tbody.innerHTML = '<tr><td colspan="5" style="color:var(--ink-muted)">Loading ATO 2023–24 postcode gift rebates…</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="6" style="color:var(--ink-muted)">Loading ATO 2023–24 postcode gift rebates…</td></tr>';
       return;
     }
-    raw = DGR_TAX.top_postcodes || [];
+    raw = (DGR_TAX.top_postcodes || []).map((row) => ({ ...row, amf_qlars: Number(row.gifts_aud || 0) / 135 }));
   }
 
   const q = acncState.search.trim().toLowerCase();
@@ -1325,6 +1411,126 @@ function bootAnimalMoralWeightLab() {
       });
       svg += `<text x="12" y="${H - 6}" font-family="var(--font-meta)" font-size="9.1" fill="var(--ink-muted)">Calibrated to 50,000-draw Monte Carlo (impactverse Wave 10): SWP P10–P90 break-even w* = 0.047–0.144; Cage-Free w* = 0.031–0.108.</text></svg>`;
       svgHost.innerHTML = svg;
+    }
+
+    // Live slider-linked Australian Farmed-Animal Ledger (Headcount, Volume, Lifespan, Animal-Yrs & Moral-Weighted QLAR-eq/yr)
+    const ledgerTbody = document.getElementById('mw-ledger-tbody');
+    if (ledgerTbody) {
+      const species = [
+        {
+          name: 'Wild + Farmed Prawns',
+          headM: 1450.1,
+          headTxt: '~1,450M',
+          tonnesK: 30,
+          tonnesTxt: '~30k t',
+          lifeYr: 0.38,
+          lifeLbl: '~4.5 mo',
+          w: wShrimp,
+          wLive: true,
+          risk: 'Eyestalk ablation & ice-slurry slaughter · ABARES MC (1.19–1.77B)',
+          bad: true,
+        },
+        {
+          name: 'Meat Chickens (Broilers)',
+          headM: 785.7,
+          headTxt: '785.7M',
+          tonnesK: 1414,
+          tonnesTxt: '~1,414k t',
+          lifeYr: 0.11,
+          lifeLbl: '~40 days',
+          w: wChicken,
+          wLive: true,
+          risk: 'Fast-growth broiler leg/heart stress · ABS exact (94.6% of land)',
+          bad: false,
+        },
+        {
+          name: 'Wild + Farmed Finfish',
+          headM: 292.5,
+          headTxt: '~292.5M',
+          tonnesK: 219,
+          tonnesTxt: '~219k t',
+          lifeYr: 1.5,
+          lifeLbl: '~1.5 yrs',
+          w: 0.056,
+          wLive: false,
+          risk: 'Air/ice asphyxiation & sea-cage crowding · ABARES MC (incl. 19M salmon)',
+          bad: false,
+        },
+        {
+          name: 'Lambs & Sheep',
+          headM: 29.2,
+          headTxt: '29.2M',
+          tonnesK: 750,
+          tonnesTxt: '~750k t',
+          lifeYr: 1.45,
+          lifeLbl: '~1.5 yrs',
+          w: 0.4,
+          wLive: false,
+          risk: 'Mulesing, weather exposure & live export · ABS exact (21.8M + 7.4M)',
+          bad: false,
+        },
+        {
+          name: 'Cattle & Calves',
+          headM: 10.0,
+          headTxt: '10.0M',
+          tonnesK: 2550,
+          tonnesTxt: '~2,550k t',
+          lifeYr: 2.2,
+          lifeLbl: '~2.2 yrs',
+          w: 0.45,
+          wLive: false,
+          risk: 'Feedlot heat stress & castration/dehorning · ABS exact (9.6M + 0.4M)',
+          bad: false,
+        },
+        {
+          name: 'Pigs',
+          headM: 5.8,
+          headTxt: '5.8M',
+          tonnesK: 460,
+          tonnesTxt: '~460k t',
+          lifeYr: 0.48,
+          lifeLbl: '~6 mo',
+          w: 0.515,
+          wLive: false,
+          risk: 'Farrowing crates & CO₂ gas stunning · ABS exact (2025–26)',
+          bad: false,
+        },
+      ];
+      const computed = species.map((s) => {
+        const animYrsM = s.headM * s.lifeYr;
+        const qlarEqM = animYrsM * s.w;
+        return { ...s, animYrsM, qlarEqM };
+      });
+      const totHead = computed.reduce((a, b) => a + b.headM, 0);
+      const totTonnes = computed.reduce((a, b) => a + b.tonnesK, 0);
+      const totAnimYrs = computed.reduce((a, b) => a + b.animYrsM, 0);
+      const totQlarEq = computed.reduce((a, b) => a + b.qlarEqM, 0);
+
+      ledgerTbody.innerHTML =
+        computed
+          .map((s) => {
+            const share = (100 * s.qlarEqM) / Math.max(0.01, totQlarEq);
+            const wBadge = s.wLive
+              ? `<strong style="color:var(--accent)" data-tip="Linked live to the slider above.">${fmtW(s.w)}×</strong>`
+              : `<span style="color:var(--ink-muted)" data-tip="Rethink Priorities median moral weight (fixed reference).">${s.w.toFixed(3)}×</span>`;
+            return `<tr>
+              <td><span class="cell-primary">${esc(s.name)}</span><span class="cell-sub">${esc(s.risk)}</span></td>
+              <td class="num cell-mono" style="${s.bad ? 'color:var(--bad);font-weight:700' : 'font-weight:700'}">${esc(s.headTxt)}</td>
+              <td class="num cell-mono">${esc(s.tonnesTxt)}</td>
+              <td class="num cell-mono">${s.animYrsM >= 100 ? s.animYrsM.toFixed(0) : s.animYrsM.toFixed(1)}M yrs <span class="cell-sub">${esc(s.lifeLbl)} avg</span></td>
+              <td class="num cell-mono">${wBadge}</td>
+              <td class="num cell-mono" style="${share >= 25 ? 'color:var(--bad);font-weight:700' : 'font-weight:700'}">${s.qlarEqM >= 10 ? s.qlarEqM.toFixed(1) : s.qlarEqM.toFixed(2)}M <span class="cell-sub">${share.toFixed(1)}% of AU total</span></td>
+            </tr>`;
+          })
+          .join('') +
+        `<tr style="background:rgba(19,42,74,0.06);font-weight:700;">
+          <td><span class="cell-primary">Total Australian Farmed &amp; Harvested Ledger</span><span class="cell-sub">830.6M ABS land + ~1,742.6M ABARES aquatic (updates live with sliders above)</span></td>
+          <td class="num cell-mono">~${(totHead / 1000).toFixed(2)}B</td>
+          <td class="num cell-mono">~${(totTonnes / 1000).toFixed(2)}M t</td>
+          <td class="num cell-mono">${(totAnimYrs / 1000).toFixed(2)}B yrs</td>
+          <td class="num cell-mono">—</td>
+          <td class="num cell-mono" style="color:var(--accent)">${totQlarEq.toFixed(1)}M QLAR-eq</td>
+        </tr>`;
     }
   }
 

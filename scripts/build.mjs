@@ -8,7 +8,7 @@ const DIST = path.join(ROOT, 'dist');
 const DRAFTS_DIR = path.join(ROOT, 'content', 'drafts');
 const DISPATCHES_DIR = path.join(ROOT, 'content', 'dispatches');
 const SITE_URL = (process.env.PUBLICFIGURES_SITE_URL || process.env.OPENRECORD_SITE_URL || 'https://publicfigures.com.au').replace(/\/+$/, '');
-const ASSET_V = '45';
+const ASSET_V = '46';
 
 const INCLUDE_DRAFTS =
   process.argv.includes('--drafts') ||
@@ -6529,7 +6529,7 @@ const IMPACT_BODY = `
 
       <section id="panel-charities" class="tab-panel" role="tabpanel" hidden>
         <div class="note-strip">
-          <strong>Official ACNC 2024 Register &amp; ATO 2023–24 Tax Subsidies:</strong> Search <strong>54,233 reporting charities</strong> (A$14.20B donations · A$2.44B overseas grants · A$330.45B net assets), all <strong>34,197 DGR tax categories</strong>, and the <strong>Top 150 postcodes by charitable tax rebates</strong>. Read <a href="/dispatches/australia-charity-giving-acnc/">Dispatch 06</a> &amp; <a href="/dispatches/australia-charity-tax-subsidy/">Dispatch 07 &rarr;</a>
+          <strong>Official ACNC 2024 Register &amp; ATO 2023–24 Tax Subsidies:</strong> Search <strong>54,233 reporting charities</strong> (A$14.20B donations · A$2.44B overseas grants · A$330.45B net assets), all <strong>34,197 DGR tax categories</strong>, and the <strong>Top 150 postcodes by charitable tax rebates</strong> — now paired with sortable <strong>Est. QLARs/yr</strong> (indicative sector-tier healthy life-years + AMF opportunity-cost counterfactual on hover). Read <a href="/dispatches/australia-charity-giving-acnc/">Dispatch 06</a> &amp; <a href="/dispatches/australia-charity-tax-subsidy/">Dispatch 07 &rarr;</a>
         </div>
 
         <section class="stat-ledger" style="margin-top:0.85rem;margin-bottom:1.15rem;" aria-label="ACNC 2024 headline metrics">
@@ -6809,50 +6809,44 @@ const IMPACT_BODY = `
           <div class="figure-svg-wrap" id="mw-compare-svg"></div>
         </div>
 
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.15rem;">
-          <div class="figure-block" style="padding:1rem 1.15rem;">
-            <h3 style="font-family:var(--font-serif);font-size:1.12rem;margin:0 0 0.25rem;">Australian Annual Farmed-Animal Ledger (ABS 2025–26 × ABARES)</h3>
-            <p style="font-size:0.83rem;color:var(--ink-muted);margin:0 0 0.7rem;">Official ABS quarterly slaughter records count <strong>830.6M land animals/yr</strong> (<strong>94.6% chickens</strong>), while ABARES reports seafood only in tonnes — hiding roughly <strong>1.45 billion prawns</strong> and <strong>292M finfish</strong> every year.</p>
-            <div class="table-wrap">
-              <table class="almanac-table">
-                <thead>
-                  <tr>
-                    <th data-tip="Animal group across ABS Livestock Products (2025-Q4 to 2026-Q3) and ABARES fisheries/aquaculture Monte Carlo conversions.">Species / Group</th>
-                    <th class="num" data-tip="Annual individual animals slaughtered or harvested in Australia (millions).">Annual Headcount</th>
-                    <th data-tip="Official register source or Monte Carlo P10–P90 conversion band.">Source / Uncertainty</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr><td><strong>Wild + Farmed Prawns</strong></td><td class="num cell-mono" style="color:var(--bad);font-weight:700">~1,450M</td><td class="cell-sub">ABARES tonnes MC (P10–P90: 1,190M–1,771M)</td></tr>
-                  <tr><td><strong>Meat Chickens (Broilers)</strong></td><td class="num cell-mono"><strong>785.7M</strong></td><td class="cell-sub">ABS SDMX exact (94.6% of all land animals)</td></tr>
-                  <tr><td><strong>Wild + Farmed Finfish</strong></td><td class="num cell-mono">~292.5M</td><td class="cell-sub">ABARES tonnes MC (incl. 19.0M Tas salmonids)</td></tr>
-                  <tr><td>Lambs &amp; Sheep</td><td class="num cell-mono">29.2M</td><td class="cell-sub">ABS SDMX exact (21.8M lambs + 7.4M sheep)</td></tr>
-                  <tr><td>Cattle &amp; Calves</td><td class="num cell-mono">10.0M</td><td class="cell-sub">ABS SDMX exact (9.6M cattle + 0.4M calves)</td></tr>
-                  <tr><td>Pigs</td><td class="num cell-mono">5.8M</td><td class="cell-sub">ABS SDMX exact (2025-Q4 to 2026-Q3)</td></tr>
-                </tbody>
-              </table>
-            </div>
+        <div class="figure-block" style="padding:1rem 1.15rem;margin-bottom:1.15rem;">
+          <h3 style="font-family:var(--font-serif);font-size:1.15rem;margin:0 0 0.25rem;">Australian Annual Farmed-Animal Ledger — Headcount, Tonnage, Life-Years &amp; Live QLAR-eq (ABS 2025–26 × ABARES)</h3>
+          <p style="font-size:0.84rem;color:var(--ink-muted);margin:0 0 0.75rem;">Official ABS quarterly slaughter records count <strong>830.6M land animals/yr</strong> (<strong>94.6% chickens</strong>), while ABARES reports seafood only in tonnes — hiding roughly <strong>1.45 billion prawns</strong> and <strong>292M finfish</strong> every year. Drag the Shrimp &amp; Chicken moral-weight sliders above to watch Australia’s total <strong>moral-weighted QLAR-equivalent life-years</strong> update live below.</p>
+          <div class="table-wrap">
+            <table class="almanac-table">
+              <thead>
+                <tr>
+                  <th data-tip="Animal group across ABS Livestock Products (2025-Q4 to 2026-Q3) and ABARES fisheries/aquaculture Monte Carlo conversions, paired with primary welfare risk.">Species / Group &amp; Welfare Risk</th>
+                  <th class="num" data-tip="Annual individual animals slaughtered or harvested in Australia (millions).">Headcount</th>
+                  <th class="num" data-tip="Approximate annual Australian carcass/harvest output (thousand tonnes/yr).">Est. Volume</th>
+                  <th class="num" data-tip="Total animal life-years lived per year (Headcount × typical lifespan/farming duration).">Animal-Yrs / yr</th>
+                  <th class="num" data-tip="Moral weight relative to 1 human QLAR: Prawns &amp; Chickens update LIVE from the sliders above; other species use Rethink Priorities medians.">Moral Weight (w)</th>
+                  <th class="num" data-tip="Total moral-weighted animal life-years lived per year (Headcount × Lifespan × Active Moral Weight w). Multiply by net suffering/welfare fraction for net welfare QLARs.">Live QLAR-eq / yr</th>
+                </tr>
+              </thead>
+              <tbody id="mw-ledger-tbody"></tbody>
+            </table>
           </div>
+        </div>
 
-          <div class="figure-block" style="padding:1rem 1.15rem;">
-            <h3 style="font-family:var(--font-serif);font-size:1.12rem;margin:0 0 0.25rem;">Corporate Cage-Free Egg Pledge Survival (22 AU/NZ &amp; APAC Firms)</h3>
-            <p style="font-size:0.83rem;color:var(--ink-muted);margin:0 0 0.7rem;">Corporate welfare pledges routinely slip — Avian Influenza pushed Coles branded shell eggs from <strong>2025 &rarr; 2030 (+5 yrs)</strong>. Factoring empirical fulfilment (0.55–0.85) prevents overstating campaign ROI.</p>
-            <div class="table-wrap">
-              <table class="almanac-table">
-                <thead>
-                  <tr>
-                    <th data-tip="Geographic cohort of tracked retail, QSR, hospitality &amp; foodservice cage-free egg commitments.">Region / Cohort</th>
-                    <th class="num" data-tip="Number of tracked corporate commitments.">Firms</th>
-                    <th class="num" data-tip="Mean reported 2025 cage-free fulfilment percentage.">2025 Avg</th>
-                    <th class="num" data-tip="Share of firms meeting their original deadline on time at 100%.">On-Time %</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr><td><strong>Australia &amp; New Zealand</strong><span class="cell-sub">Coles/Woolworths own-brand 100%; branded slipped 2–5y</span></td><td class="num cell-mono">12</td><td class="num cell-mono" style="color:var(--good);font-weight:700">87.2%</td><td class="num cell-mono">50.0%</td></tr>
-                  <tr><td><strong>Asia-Pacific Regional</strong><span class="cell-sub">Unilever 100%; hotels/QSRs 15%–72% (3–5y slips)</span></td><td class="num cell-mono">10</td><td class="num cell-mono" style="color:var(--bad);font-weight:700">55.8%</td><td class="num cell-mono" style="color:var(--bad)">10.0%</td></tr>
-                </tbody>
-              </table>
-            </div>
+        <div class="figure-block" style="padding:1rem 1.15rem;">
+          <h3 style="font-family:var(--font-serif);font-size:1.12rem;margin:0 0 0.25rem;">Corporate Cage-Free Egg Pledge Survival (22 AU/NZ &amp; APAC Firms)</h3>
+          <p style="font-size:0.83rem;color:var(--ink-muted);margin:0 0 0.7rem;">Corporate welfare pledges routinely slip — Avian Influenza pushed Coles branded shell eggs from <strong>2025 &rarr; 2030 (+5 yrs)</strong>. Factoring empirical fulfilment (0.55–0.85) prevents overstating campaign ROI. Read <a href="/dispatches/australia-farmed-animals-moral-weight-qlar-2026/">Dispatch 37 &rarr;</a></p>
+          <div class="table-wrap">
+            <table class="almanac-table">
+              <thead>
+                <tr>
+                  <th data-tip="Geographic cohort of tracked retail, QSR, hospitality &amp; foodservice cage-free egg commitments.">Region / Cohort</th>
+                  <th class="num" data-tip="Number of tracked corporate commitments.">Firms</th>
+                  <th class="num" data-tip="Mean reported 2025 cage-free fulfilment percentage.">2025 Avg</th>
+                  <th class="num" data-tip="Share of firms meeting their original deadline on time at 100%.">On-Time %</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>Australia &amp; New Zealand</strong><span class="cell-sub">Coles/Woolworths own-brand 100%; branded slipped 2–5y</span></td><td class="num cell-mono">12</td><td class="num cell-mono" style="color:var(--good);font-weight:700">87.2%</td><td class="num cell-mono">50.0%</td></tr>
+                <tr><td><strong>Asia-Pacific Regional</strong><span class="cell-sub">Unilever 100%; hotels/QSRs 15%–72% (3–5y slips)</span></td><td class="num cell-mono">10</td><td class="num cell-mono" style="color:var(--bad);font-weight:700">55.8%</td><td class="num cell-mono" style="color:var(--bad)">10.0%</td></tr>
+              </tbody>
+            </table>
           </div>
         </div>
       </section>
