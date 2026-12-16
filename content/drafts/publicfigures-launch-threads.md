@@ -588,3 +588,31 @@ Total residents in the combined cliff (>=45): 3.48M across 255 suburbs (1.52M in
 3/ Search the Top 60 floodplain suburbs, Top 60 combined climate cliff suburbs, and SEIFA D1-10 breakdown here:
 https://publicfigures.com.au/environment/#flood
 https://publicfigures.com.au/dispatches/australia-floodplain-climate-uninsurability-atlas-2026/
+
+---
+
+## Thread 36 - 5.3x Panel Refusal Gap & 88.2% Court Overturn Rate in NSW Planning (Dispatch 36)
+*Attach: `og-dispatch-36.jpg` - Link in Tweet 2: `https://publicfigures.com.au/housing/#panels`*
+
+1/ Pulled all 2,577 NSW Regional and Sydney Planning Panel matters (2019-2026) and paired them with 220 NSW Land and Environment Court Class 1 appeals (Jul-Dec 2026).
+
+Across 2,415 binary panel decisions (285 refused, 11.8%), refusal rates vary 5.3x depending on the panel:
+Hunter and Central Coast: 18.4%
+Sydney South: 18.3%
+Sydney Central City: 15.3%
+Sydney Eastern City: 5.4%
+Western Regional: 3.5%
+
+Median wait from lodgement to determination is 275 days (320 days for refused projects, 572 days at P90).
+
+2/ Portal metadata alone barely predicts refusals (0.626 out-of-sample AUC). Scoring 544 raw pre-vote Council Assessment PDFs across 18 rubrics with Gemini Decision-2 (US$0.37 total) lifted 2025-26 OOS AUC to 0.817 - and uncovered 4 refused inner-Sydney affordable-housing projects (North Sydney, Woollahra, Hornsby, Mosman) hidden behind generic titles like "Residential" or "Residential Flat Building".
+
+And when projects go to the Land and Environment Court:
+88.2% (194/220) end with development consent granted (72.7% settled via s34 conciliation; 56.7% in contested hearings)
+Woollahra: 17/18 (94.4%)
+Ku-ring-gai: 17/19 (89.5%)
+Sutherland, Randwick, North Sydney, Northern Beaches, Inner West: 100%
+
+3/ Search 44 live pending NSW panel projects scored pre-vote, all 9 regional panels, and the Top 15 LEC councils here:
+https://publicfigures.com.au/housing/#panels
+https://publicfigures.com.au/dispatches/nsw-planning-panels-lec-appeals-2026/

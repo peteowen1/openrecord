@@ -1211,6 +1211,7 @@ async function boot() {
   loadGlobalBench();
   loadPacific();
   mountPersonalImpactCalculators();
+  bootAnimalMoralWeightLab();
   try {
     const res = await fetch('/assets/qlar_causes_v1.json');
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -1236,6 +1237,124 @@ async function boot() {
     const tbody = document.getElementById('qlar-tbody');
     if (tbody) tbody.innerHTML = `<tr><td colspan="7">Failed to load QLAR dataset: ${esc(err.message)}</td></tr>`;
   }
+}
+
+function bootAnimalMoralWeightLab() {
+  const slShrimp = document.getElementById('mw-shrimp');
+  const slChicken = document.getElementById('mw-chicken');
+  const slFulfil = document.getElementById('mw-fulfil');
+  if (!slShrimp || !slChicken || !slFulfil) return;
+
+  // Exact Wave 10 Monte Carlo medians (50,000 draws; AMF 10x = US$89.9/QLAR = 11.123 QLARs/$1k)
+  const AMF_QLAR_1K = 1000 / 89.9;
+  const CASH_QLAR_1K = AMF_QLAR_1K / 10.0;
+  const SHRIMP_RAW_YRS_1K = 135.1; // median raw shrimp-equivalent yrs/$1k -> break-even w* = 0.0823
+  const HEN_RAW_YRS_1K_100PCT = 195.2 / 0.70; // 278.86 un-haircutted -> at 70% fulfilment = 195.2, w* = 0.0570
+
+  // Log-scale slider helpers (slider value is log10(w) from -3.0 [0.001] to 0.0 [1.0])
+  const valFromLog = (v) => Math.pow(10, Number(v));
+  const fmtW = (w) => (w >= 0.1 ? w.toFixed(3) : w >= 0.01 ? w.toFixed(3) : w.toFixed(4));
+
+  function update() {
+    const wShrimp = valFromLog(slShrimp.value);
+    const wChicken = valFromLog(slChicken.value);
+    const fulfilPct = Number(slFulfil.value);
+    const fulfil = fulfilPct / 100;
+
+    setText('mw-shrimp-val', `${fmtW(wShrimp)}× human`);
+    setText('mw-chicken-val', `${fmtW(wChicken)}× human`);
+    setText('mw-fulfil-val', `${fulfilPct}%`);
+
+    for (const el of [slShrimp, slChicken, slFulfil]) {
+      el.style.setProperty('--attr-min', el.min);
+      el.style.setProperty('--attr-max', el.max);
+      el.style.setProperty('--control-value', el.value);
+    }
+
+    const qShrimp = SHRIMP_RAW_YRS_1K * wShrimp;
+    const xCashShrimp = qShrimp / CASH_QLAR_1K;
+    const beShrimp = AMF_QLAR_1K / SHRIMP_RAW_YRS_1K; // 0.0823
+
+    const henYrsAdj = HEN_RAW_YRS_1K_100PCT * fulfil;
+    const qHen = henYrsAdj * wChicken;
+    const xCashHen = qHen / CASH_QLAR_1K;
+    const beHen = AMF_QLAR_1K / henYrsAdj;
+
+    setText('mw-kpi-shrimp', `${qShrimp >= 10 ? qShrimp.toFixed(1) : qShrimp.toFixed(2)} QLARs`);
+    setText(
+      'mw-kpi-shrimp-sub',
+      `${xCashShrimp.toFixed(1)}× cash · ${qShrimp >= AMF_QLAR_1K ? 'BEATS AMF 10×' : `Below AMF (${(AMF_QLAR_1K / Math.max(0.01, qShrimp)).toFixed(1)}× gap)`}`
+    );
+    const shEl = document.getElementById('mw-kpi-shrimp');
+    if (shEl) shEl.className = `stat-v ${qShrimp >= AMF_QLAR_1K ? 'is-good' : 'is-bad'}`;
+
+    setText('mw-kpi-hen', `${qHen >= 10 ? qHen.toFixed(1) : qHen.toFixed(2)} QLARs`);
+    setText(
+      'mw-kpi-hen-sub',
+      `${xCashHen.toFixed(1)}× cash · ${qHen >= AMF_QLAR_1K ? 'BEATS AMF 10×' : 'Below AMF 10×'} (break-even w*=${beHen.toFixed(3)})`
+    );
+    const henEl = document.getElementById('mw-kpi-hen');
+    if (henEl) henEl.className = `stat-v ${qHen >= AMF_QLAR_1K ? 'is-good' : 'is-bad'}`;
+
+    setText('mw-kpi-be-shrimp', `w* = ${beShrimp.toFixed(3)}`);
+    setText('mw-kpi-be-hen', `w* = ${beHen.toFixed(3)}`);
+
+    // Render live comparison SVG
+    const svgHost = document.getElementById('mw-compare-svg');
+    if (svgHost) {
+      const bars = [
+        { label: 'Cage-Free Hens (Lapse-Adj.)', q: qHen, sub: `${xCashHen.toFixed(1)}× cash · w=${fmtW(wChicken)} · ${fulfilPct}% pledge`, col: qHen >= AMF_QLAR_1K ? '#1F6B4E' : '#C85A32' },
+        { label: 'Shrimp Stunning (SWP)', q: qShrimp, sub: `${xCashShrimp.toFixed(1)}× cash · w=${fmtW(wShrimp)}`, col: qShrimp >= AMF_QLAR_1K ? '#1F6B4E' : '#96281B' },
+        { label: 'GiveWell AMF Malaria Nets (10× Bar)', q: AMF_QLAR_1K, sub: '10.0× cash · US$89.9/QLAR (human benchmark)', col: '#132A4A' },
+        { label: 'GiveDirectly Direct Cash (1× Bar)', q: CASH_QLAR_1K, sub: '1.0× cash baseline', col: '#586B85' },
+      ];
+      const maxQ = Math.max(20, ...bars.map((b) => b.q)) * 1.15;
+      const W = 780, H = 196, l = 252, r = 135, t = 22, rh = 39;
+      const pw = W - l - r;
+      const amfX = l + (AMF_QLAR_1K / maxQ) * pw;
+      let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Live comparison of animal welfare QLARs per US$1,000 against GiveWell AMF benchmark">`;
+      svg += `<line x1="${amfX.toFixed(1)}" y1="12" x2="${amfX.toFixed(1)}" y2="${H - 22}" stroke="#132A4A" stroke-width="1.4" stroke-dasharray="4,3"/>`;
+      svg += `<text x="${(amfX + 4).toFixed(1)}" y="14" font-family="var(--font-meta)" font-size="9.2" font-weight="700" fill="#132A4A">AMF 10× (11.1)</text>`;
+      bars.forEach((b, i) => {
+        const y = t + i * rh;
+        const w = Math.max(3, (b.q / maxQ) * pw);
+        svg += `<text x="${l - 10}" y="${y + 13}" text-anchor="end" font-family="var(--font-ui)" font-size="10.4" font-weight="600" fill="var(--ink)">${esc(b.label)}</text>`;
+        svg += `<text x="${l - 10}" y="${y + 25}" text-anchor="end" font-family="var(--font-meta)" font-size="8.7" fill="var(--ink-muted)">${esc(b.sub)}</text>`;
+        svg += `<rect x="${l}" y="${y + 4}" width="${w.toFixed(1)}" height="19" fill="${b.col}" opacity="0.92"/>`;
+        svg += `<text x="${(l + w + 8).toFixed(1)}" y="${y + 17}" font-family="var(--font-meta)" font-size="10.2" font-weight="700" fill="${b.col}">${b.q >= 100 ? b.q.toFixed(0) : b.q >= 10 ? b.q.toFixed(1) : b.q.toFixed(2)} QLARs/$1k</text>`;
+      });
+      svg += `<text x="12" y="${H - 6}" font-family="var(--font-meta)" font-size="9.1" fill="var(--ink-muted)">Calibrated to 50,000-draw Monte Carlo (impactverse Wave 10): SWP P10–P90 break-even w* = 0.047–0.144; Cage-Free w* = 0.031–0.108.</text></svg>`;
+      svgHost.innerHTML = svg;
+    }
+  }
+
+  [slShrimp, slChicken, slFulfil].forEach((el) => el.addEventListener('input', update));
+  document.querySelectorAll('[data-mw-preset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const p = btn.dataset.mwPreset;
+      document.querySelectorAll('[data-mw-preset]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      if (p === 'rp') {
+        slShrimp.value = String(Math.log10(0.031).toFixed(3));
+        slChicken.value = String(Math.log10(0.332).toFixed(3));
+        slFulfil.value = '70';
+      } else if (p === 'breakeven') {
+        slShrimp.value = String(Math.log10(0.0823).toFixed(3));
+        slChicken.value = String(Math.log10(0.0570).toFixed(3));
+        slFulfil.value = '70';
+      } else if (p === 'conservative') {
+        slShrimp.value = String(Math.log10(0.005).toFixed(3));
+        slChicken.value = String(Math.log10(0.040).toFixed(3));
+        slFulfil.value = '55';
+      } else if (p === 'high') {
+        slShrimp.value = String(Math.log10(0.150).toFixed(3));
+        slChicken.value = String(Math.log10(0.500).toFixed(3));
+        slFulfil.value = '87';
+      }
+      update();
+    });
+  });
+
+  update();
 }
 
 boot();
