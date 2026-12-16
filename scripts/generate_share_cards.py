@@ -2,7 +2,7 @@
 for Pete's flagship launch threads (Dispatches 22, 23, 24, and 25).
 
 Outputs crisp PNGs to:
-  C:/dev/openrecord/content/drafts/share-cards/
+  C:/dev/publicfigures/content/drafts/share-cards/
 """
 
 from __future__ import annotations
