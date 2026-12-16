@@ -663,6 +663,88 @@ def card_38_phi():
     save_card(fig, "og-dispatch-38.jpg")
 
 
+def card_39_services_australia():
+    fig, ax = make_navy_canvas(
+        pill="SERVICES AUSTRALIA Q1 26–27",
+        title="2.62M Failed Calls & a 4.5× Centrelink Congestion Rebound",
+        subtitle="11 quarters through Sep 2026 (released 8 Dec 2026): 1.33M robot-blocked calls, 37× wait gap & 52.9% overdue Child Support.",
+        footer_src="Sources: Services Australia Quarterly Operational Data (Q3 23–24 to Q1 26–27, 8 Dec 2026) · ABS SEIFA 2021",
+        url_slug="spend/#services-australia",
+    )
+
+    # Left panel: 11-quarter Centrelink Congestion Surge (bar chart)
+    lx, ly, lw, lh = 46, 72, 622, 442
+    draw_panel(ax, lx, ly, lw, lh, CRIMSON, "Blocked Centrelink Calls Across 11 Quarters (2024–26)", "Post-surge relief faded: robot-blocked congestion rebounded 4.51× in 9 months")
+
+    pts = [
+        ("Q3\n23-24", 3.823, CRIMSON),
+        ("Q4\n23-24", 2.319, ORANGE),
+        ("Q1\n24-25", 0.803, SLATE),
+        ("Q2\n24-25", 0.234, FOREST),
+        ("Q3\n24-25", 0.466, SLATE),
+        ("Q4\n24-25", 0.458, SLATE),
+        ("Q1\n25-26", 0.544, SLATE),
+        ("Q2\n25-26", 0.295, FOREST),
+        ("Q3\n25-26", 0.647, GOLD),
+        ("Q4\n25-26", 1.006, ORANGE),
+        ("Q1\n26-27", 1.330, CRIMSON),
+    ]
+    cx0, cx1 = lx + 50, lx + lw - 20
+    cy0, cy1 = ly + 72, ly + lh - 74
+    max_v = 4.25
+    for tv in [0, 1, 2, 3, 4]:
+        yy = cy0 + (tv / max_v) * (cy1 - cy0)
+        ax.plot([cx0, cx1], [yy, yy], color=RULE, ls=":" if tv > 0 else "-", lw=1.0, zorder=2)
+        ax.text(cx0 - 8, yy, f"{tv}M", fontsize=8.4, fontfamily="DejaVu Sans Mono", color=MUTED, ha="right", va="center", zorder=3)
+
+    step = (cx1 - cx0) / len(pts)
+    bw = step * 0.68
+    for i, (ql, val, col) in enumerate(pts):
+        xm = cx0 + (i + 0.5) * step
+        bh = (val / max_v) * (cy1 - cy0)
+        ax.add_patch(patches.Rectangle((xm - bw / 2, cy0), bw, bh, facecolor=col, alpha=0.93, zorder=3))
+        if i in (0, 1, 3, 7, 9, 10):
+            lbl = f"{val:.2f}M" if val >= 1.0 else f"{int(round(val * 1000))}k"
+            ax.text(xm, cy0 + bh + 5, lbl, fontsize=8.0, fontweight="bold", fontfamily="DejaVu Sans Mono", color=col, ha="center", va="bottom", zorder=4)
+        ax.text(xm, cy0 - 8, ql, fontsize=7.3, fontweight="bold" if i in (0, 7, 10) else "normal", fontfamily="DejaVu Sans", color=INK, ha="center", va="top", zorder=4)
+
+    ax.add_patch(patches.FancyBboxPatch((lx + 265, ly + 264), 312, 54, boxstyle="round,pad=0.3,rounding_size=6", facecolor=CRIMSON, edgecolor="#FAF7F0", lw=1.4, zorder=6))
+    ax.text(lx + 421, ly + 300, "4.51× SURGE IN 9 MONTHS", fontsize=11.6, fontweight="bold", fontfamily="DejaVu Serif", color="#FAF7F0", ha="center", va="center", zorder=7)
+    ax.text(lx + 421, ly + 278, "295k (Q2 25–26) → 1.33M blocked (Q1 26–27)", fontsize=8.0, fontweight="bold", fontfamily="DejaVu Sans", color="#F8D7D3", ha="center", va="center", zorder=7)
+
+    ax.text(lx + 18, ly + 18, "Plus 1.29M hang-ups on hold = 2.62M failed calls (24.9% fail rate on Centrelink).", fontsize=8.0, fontfamily="DejaVu Sans", color=MUTED, va="center", zorder=3)
+
+    # Right panel: 37× Phone Wait Divide + Backlog Box
+    rx, ry, rw, rh = 688, 72, 466, 442
+    draw_panel(ax, rx, ry, rw, rh, NAVY, "The 37× Phone Wait Divide (Q1 26–27)", "Average Speed of Answer (min) · Citizens vs Providers")
+
+    queues = [
+        ("Older Australians", 38.9, "38m 56s", CRIMSON),
+        ("Disability & Carers", 37.3, "37m 19s", CRIMSON),
+        ("Youth & Students", 35.7, "35m 43s", ORANGE),
+        ("Families & Parenting", 33.6, "33m 35s · 54% fail", CRIMSON),
+        ("Employment (JobSeeker)", 30.7, "30m 42s · 43% fail", ORANGE),
+        ("Child Support", 20.4, "20m 25s", GOLD),
+        ("Medicare Customer", 13.5, "13m 28s · 0 blk", SLATE),
+        ("Health PBS (Pharm.)", 1.05, "1m 03s (37× faster)", FOREST),
+    ]
+    bx0 = rx + 162
+    max_w = rw - 294
+    for i, (nm, mins, txt, col) in enumerate(queues):
+        yc = ry + 356 - i * 33
+        ax.text(bx0 - 10, yc, nm, fontsize=8.4, fontweight="bold" if i in (0, 3, 7) else "normal", fontfamily="DejaVu Sans", color=INK, ha="right", va="center", zorder=3)
+        w = max(5, (mins / 42.0) * max_w)
+        ax.add_patch(patches.Rectangle((bx0, yc - 8.5), w, 17, facecolor=col, alpha=0.93, zorder=3))
+        ax.text(bx0 + w + 7, yc, txt, fontsize=8.0, fontweight="bold", fontfamily="DejaVu Sans Mono", color=col, va="center", zorder=4)
+
+    ax.add_patch(patches.Rectangle((rx + 18, ry + 16), rw - 36, 74, facecolor="#FAF7F0", edgecolor=RULE, lw=1.0, zorder=2))
+    ax.add_patch(patches.Rectangle((rx + 18, ry + 16), 6, 74, facecolor=NAVY, zorder=3))
+    ax.text(rx + 34, ry + 81, "OVERDUE BACKLOGS & WALKOUTS (Q1 26–27)", fontsize=7.9, fontweight="bold", fontfamily="DejaVu Sans", color=MUTED, va="top", zorder=3)
+    ax.text(rx + 34, ry + 60, "52.9% Child Support · 1,224 Seniors >200d", fontsize=11.6, fontweight="bold", fontfamily="DejaVu Serif", color=CRIMSON, va="top", zorder=3)
+    ax.text(rx + 34, ry + 34, "51% Hardship Childcare · 59,110 walkouts across 318 offices.", fontsize=7.9, fontfamily="DejaVu Sans", color=INK, va="top", zorder=3)
+    save_card(fig, "og-dispatch-39.jpg")
+
+
 def generate_flagships():
     card_27_pacific()
     card_28_mysuper()
@@ -672,6 +754,7 @@ def generate_flagships():
     card_36_nsw_panels()
     card_37_animal_welfare()
     card_38_phi()
+    card_39_services_australia()
 
 
 if __name__ == "__main__":

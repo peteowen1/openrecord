@@ -8,7 +8,7 @@ const DIST = path.join(ROOT, 'dist');
 const DRAFTS_DIR = path.join(ROOT, 'content', 'drafts');
 const DISPATCHES_DIR = path.join(ROOT, 'content', 'dispatches');
 const SITE_URL = (process.env.PUBLICFIGURES_SITE_URL || process.env.OPENRECORD_SITE_URL || 'https://publicfigures.com.au').replace(/\/+$/, '');
-const ASSET_V = '48';
+const ASSET_V = '49';
 
 const INCLUDE_DRAFTS =
   process.argv.includes('--drafts') ||
@@ -23,6 +23,7 @@ const NAV_GROUPS = [
     activeKeys: ['dispatches'],
     items: [
       { label: 'All Dispatches & Investigations', sub: 'Original Australian data journalism & maps', href: '/dispatches/', dot: 'var(--accent)' },
+      { label: '2.62M Failed Calls: Services Australia 4.5× Rebound', sub: 'Q1 26–27 Centrelink congestion (1.33M) · 37× wait divide · 318 offices', href: '/dispatches/services-australia-centrelink-wait-backlog-2026/', dot: 'var(--pillar-spend)' },
       { label: 'A$35B Private Health: 72.8% Excluded & A$1.74B Gaps', sub: 'APRA Sep 2026 PHI × AIHW waits · A$5.83B 3-yr profit · 2.6× state gap', href: '/dispatches/australia-private-health-insurance-gaps-apra-2026/', dot: 'var(--pillar-health)' },
       { label: '2.57B Farmed Animals & the Moral-Weight Frontier', sub: '830.6M ABS land vs 1.74B uncounted prawns/fish · w* vs AMF', href: '/dispatches/australia-farmed-animals-moral-weight-qlar-2026/', dot: 'var(--pillar-impact)' },
       { label: '5.3× Panel Refusal Gap & 88.2% LEC Overturns (NSW)', sub: '2,577 NSW Planning Panels · 544 PDFs ($0.37) · 220 LEC appeals', href: '/dispatches/nsw-planning-panels-lec-appeals-2026/', dot: 'var(--pillar-housing)' },
@@ -72,6 +73,7 @@ const NAV_GROUPS = [
       { label: 'FOI Commons & Agency Secrecy', sub: '228 agencies, 5,723 verified FOI tables & ANAO audits', href: '/foi/', dot: 'var(--pillar-foi)' },
       { label: 'AusTender Blowouts & Political Donors', sub: 'Federal contract overruns × 6 yrs of AEC returns', href: '/spend/', dot: 'var(--pillar-spend)' },
       { label: 'Federal MP Expenses (IPEA FY 2025–26)', sub: 'Search all 280 MPs, Senators & former PMs (A$175.1M)', href: '/spend/#mp-expenses', dot: 'var(--pillar-spend)' },
+      { label: 'Centrelink & Services Australia Waits (Q1 26–27)', sub: '2.62M failed calls, 52.9% overdue Child Support & 318 offices', href: '/spend/#services-australia', dot: 'var(--pillar-spend)' },
       { label: 'ATO 2024–25 Corporate Tax Cross-Link', sub: '4,298 entities matched to contractors & polluters', href: '/crosslinks/#tax', dot: 'var(--pillar-crosslinks)' },
       { label: 'FOI Secrecy × Contract Blowouts', sub: 'Accountability quadrant across 43 federal agencies', href: '/crosslinks/#secrecy', dot: 'var(--pillar-foi)' },
     ],
@@ -190,6 +192,7 @@ function resolveOgImage(canonicalPath, navKey) {
   if (canonicalPath.includes('nsw-planning-panels-lec-appeals-2026')) return '/assets/og/og-dispatch-36.jpg';
   if (canonicalPath.includes('australia-farmed-animals-moral-weight-qlar-2026')) return '/assets/og/og-dispatch-37.jpg';
   if (canonicalPath.includes('australia-private-health-insurance-gaps-apra-2026')) return '/assets/og/og-dispatch-38.jpg';
+  if (canonicalPath.includes('services-australia-centrelink-wait-backlog-2026')) return '/assets/og/og-dispatch-39.jpg';
   const byNav = {
     impact: '/assets/og/og-impact.jpg',
     local: '/assets/og/og-local.jpg',
@@ -583,6 +586,7 @@ const HOME_BODY = `
 
       <div class="note-strip" style="margin-top:-0.4rem;margin-bottom:2.1rem;display:flex;flex-wrap:wrap;gap:0.55rem 1.4rem;align-items:center;">
         <strong>More Dispatches:</strong>
+        <a href="/dispatches/services-australia-centrelink-wait-backlog-2026/">39 · 2.62M Failed Centrelink Calls</a>
         <a href="/dispatches/australia-private-health-insurance-gaps-apra-2026/">38 · A$35B Private Health Gaps</a>
         <a href="/dispatches/australia-farmed-animals-moral-weight-qlar-2026/">37 · 2.57B Farmed Animals</a>
         <a href="/dispatches/nsw-planning-panels-lec-appeals-2026/">36 · NSW Panels &amp; 88% LEC Wins</a>
@@ -1288,6 +1292,7 @@ const SPEND_BODY = `
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-mp-expenses" data-tab="mp-expenses">3. MP Expenses (IPEA FY 2025–26)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-hansard" data-tab="hansard">4. Hansard × Donors &amp; QLAR (11k Speeches)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-anao-foi" data-tab="anao-foi">5. ANAO Audits (50) &amp; FOI Themes (12k)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-services-australia" data-tab="services-australia">6. Centrelink &amp; Services Australia (Q1 26–27)</button>
       </div>
 
       <div id="spend-status" class="desk-status"></div>
@@ -1481,6 +1486,53 @@ const SPEND_BODY = `
           <table class="almanac-table" id="an-table">
             <thead id="an-thead"></thead>
             <tbody id="an-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-services-australia" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>Services Australia Service Delivery Operational Data (Q3 2023–24 to Q1 2026–27 · Released 8 Dec 2026):</strong> Robot-blocked congestion calls surged <strong>4.51× in 9 months</strong> back to <strong>1,329,953</strong> alongside 1,287,194 hang-ups (<strong>2.62M failed calls</strong>), while Older Australians wait <strong>38m 56s</strong> vs 1m 03s on Health PBS. Read <a href="/dispatches/services-australia-centrelink-wait-backlog-2026/">Dispatch 39 &rarr;</a>
+        </div>
+        <section class="stat-ledger" style="margin-top:0.85rem;margin-bottom:1.15rem;" aria-label="Services Australia Q1 2026-27 headline metrics">
+          <div class="stat-cell">
+            <div class="stat-k">Failed Calls (Q1 26–27)</div>
+            <div class="stat-v is-bad" id="kpi-sa-fail">—</div>
+            <div class="stat-sub" id="kpi-sa-fail-sub">Loading Services Australia…</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Congestion Rebound</div>
+            <div class="stat-v is-bad" id="kpi-sa-cong">—</div>
+            <div class="stat-sub" id="kpi-sa-cong-sub">vs Q2 25–26 trough (295k)</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Overdue Backlogs</div>
+            <div class="stat-v is-accent" id="kpi-sa-back">—</div>
+            <div class="stat-sub" id="kpi-sa-back-sub">Child Support + Social Security</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Office Walkouts (318)</div>
+            <div class="stat-v" id="kpi-sa-f2f">—</div>
+            <div class="stat-sub" id="kpi-sa-f2f-sub">Face-to-face abandoned visits</div>
+          </div>
+        </section>
+        <div class="view-toggle-bar" role="group" aria-label="Services Australia view">
+          <span class="view-toggle-lbl">View:</span>
+          <button type="button" class="ctl-btn" data-sa-view="telephony" aria-pressed="true">Phone Lines (26)</button>
+          <button type="button" class="ctl-btn" data-sa-view="claims" aria-pressed="false">Payment Backlogs</button>
+          <button type="button" class="ctl-btn" data-sa-view="centres" aria-pressed="false">318 Service Centres</button>
+          <button type="button" class="ctl-btn" data-sa-view="lgas" aria-pressed="false">532 Councils (SEIFA)</button>
+          <button type="button" class="ctl-btn" data-sa-view="trend" aria-pressed="false">11-Quarter Trend</button>
+          <span class="view-toggle-hint">Source: Services Australia (data.gov.au, 8 Dec 2026) × ABS SEIFA</span>
+        </div>
+        <div class="controls-bar">
+          <input class="ctl-input" id="sa-search" type="search" placeholder="Search phone queue, payment, Service Centre, or council…">
+          <span class="ctl-count" id="sa-count">Loading…</span>
+        </div>
+        <div class="table-wrap">
+          <table class="almanac-table" id="sa-table">
+            <thead id="sa-thead"></thead>
+            <tbody id="sa-tbody"></tbody>
           </table>
         </div>
       </section>
@@ -5486,6 +5538,69 @@ function renderDispatchEmbed(kind, id) {
     return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">The 2.6× State Specialist Gap Divide Alongside AIHW Public Elective Waits</h3><p class="figure-sub">ACT has Australia’s #2 highest private hospital cover (54.8%) yet suffers 38.7% medical gaps alongside a 223-day public elective wait.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Sources: APRA Medical Gap (Sep 2026) × AIHW MyHospitals</span><span><a href="/health/#phi">Compare all 8 states &rarr;</a></span></div></figure>`;
   }
 
+  if (kind === 'chart' && id === 'sa-congestion-rebound') {
+    const pts = [
+      { q: 'Q3 23-24', c: 3.823, col: '#96281B' },
+      { q: 'Q4 23-24', c: 2.319, col: '#C85A32' },
+      { q: 'Q1 24-25', c: 0.803, col: '#586B85' },
+      { q: 'Q2 24-25', c: 0.234, col: '#1F6B4E' },
+      { q: 'Q3 24-25', c: 0.466, col: '#586B85' },
+      { q: 'Q4 24-25', c: 0.458, col: '#586B85' },
+      { q: 'Q1 25-26', c: 0.544, col: '#586B85' },
+      { q: 'Q2 25-26', c: 0.295, col: '#1F6B4E' },
+      { q: 'Q3 25-26', c: 0.647, col: '#B88428' },
+      { q: 'Q4 25-26', c: 1.006, col: '#C85A32' },
+      { q: 'Q1 26-27', c: 1.330, col: '#96281B' },
+    ];
+    const W = 760, H = 250, l = 56, r = 24, t = 28, b = 46;
+    const pw = W - l - r, ph = H - t - b;
+    const bw = pw / pts.length;
+    const y = (v) => t + ph - (v / 4.2) * ph;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Services Australia quarterly robot-blocked congestion calls from Q3 2023-24 to Q1 2026-27">`;
+    for (const tv of [0, 1, 2, 3, 4]) {
+      const yy = y(tv);
+      svg += `<line x1="${l}" y1="${yy.toFixed(1)}" x2="${W - r}" y2="${yy.toFixed(1)}" stroke="var(--rule)" stroke-dasharray="${tv === 0 ? 'none' : '3,3'}"/>`;
+      svg += `<text x="${l - 8}" y="${(yy + 4).toFixed(1)}" text-anchor="end" font-family="var(--font-meta)" font-size="9.5" fill="var(--ink-muted)">${tv}M</text>`;
+    }
+    pts.forEach((p, i) => {
+      const bx = l + i * bw + 7;
+      const w = bw - 14;
+      const yy = y(p.c);
+      const bh = y(0) - yy;
+      svg += `<rect x="${bx.toFixed(1)}" y="${yy.toFixed(1)}" width="${w.toFixed(1)}" height="${bh.toFixed(1)}" fill="${p.col}" opacity="0.92"/>`;
+      svg += `<text x="${(bx + w / 2).toFixed(1)}" y="${(yy - 5).toFixed(1)}" text-anchor="middle" font-family="var(--font-meta)" font-size="8.6" font-weight="700" fill="${p.col}">${p.c >= 1 ? p.c.toFixed(2) + 'M' : Math.round(p.c * 1000) + 'k'}</text>`;
+      svg += `<text x="${(bx + w / 2).toFixed(1)}" y="${H - 16}" text-anchor="middle" font-family="var(--font-meta)" font-size="8.4" fill="var(--ink-muted)">${p.q}</text>`;
+    });
+    svg += `<text x="12" y="${H - 3}" font-family="var(--font-meta)" font-size="8.9" fill="var(--ink-muted)">Robot-blocked congestion messages per quarter (Q3 23–24 to Q1 26–27). Up 4.51× in 9 months from 295k (Q2 25–26) to 1.33M (Q1 26–27).</text></svg>`;
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">The 4.5× Congestion Rebound: Blocked Centrelink Calls Across 11 Quarters (2024–2026)</h3><p class="figure-sub">Emergency hiring cut blocked calls from 3.82M (Q3 23–24) to 234k–295k — before a 9-month rebound to 1.33M in Q1 2026–27.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Source: Services Australia Quarterly Operational Data (8 Dec 2026)</span><span><a href="/spend/#services-australia">Inspect all 11 quarters &rarr;</a></span></div></figure>`;
+  }
+
+  if (kind === 'chart' && id === 'sa-wait-divide') {
+    const rows = [
+      { s: 'Older Australians (Age Pension)', m: 38.9, txt: '38m 56s · 32.0% failed', col: '#96281B' },
+      { s: 'Disability and Carers', m: 37.3, txt: '37m 19s · 38.2% failed', col: '#96281B' },
+      { s: 'Youth and Students', m: 35.7, txt: '35m 43s · 33.5% failed', col: '#C85A32' },
+      { s: 'Families and Parenting', m: 33.6, txt: '33m 35s · 54.4% failed (554k blocked)', col: '#96281B' },
+      { s: 'Employment Services (JobSeeker)', m: 30.7, txt: '30m 42s · 42.8% failed (454k blocked)', col: '#C85A32' },
+      { s: 'Child Support (Mainstream)', m: 20.4, txt: '20m 25s · 12.0% failed', col: '#B88428' },
+      { s: 'Medicare Customer', m: 13.5, txt: '13m 28s · 0 blocked', col: '#586B85' },
+      { s: 'Health Provider (Doctors/Clinics)', m: 5.6, txt: '5m 35s · 0 blocked', col: '#2D6A4F' },
+      { s: 'Health PBS (Pharmacists)', m: 1.05, txt: '1m 03s · 0 blocked (37× faster)', col: '#1F6B4E' },
+    ];
+    const W = 760, H = 310, l = 232, r = 195, t = 18, rh = 30;
+    const pw = W - l - r;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Services Australia Q1 2026-27 average speed of answer by phone queue">`;
+    rows.forEach((row, i) => {
+      const y = t + i * rh;
+      const w = Math.max(4, (row.m / 42) * pw);
+      svg += `<text x="${l - 10}" y="${y + 15}" text-anchor="end" font-family="var(--font-ui)" font-size="10.1" font-weight="${i <= 4 || i === 8 ? '700' : '500'}" fill="var(--ink)">${row.s}</text>`;
+      svg += `<rect x="${l}" y="${y + 3}" width="${w.toFixed(1)}" height="18" fill="${row.col}" opacity="0.92"/>`;
+      svg += `<text x="${(l + w + 8).toFixed(1)}" y="${y + 15}" font-family="var(--font-meta)" font-size="9.2" font-weight="700" fill="${row.col}">${row.txt}</text>`;
+    });
+    svg += `<text x="12" y="${H - 7}" font-family="var(--font-meta)" font-size="9.0" fill="var(--ink-muted)">Average Speed of Answer (ASA) &amp; combined failure rate (robot-blocked + customer hang-ups) in Q1 2026–27 (Jul–Sep 2026).</text></svg>`;
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">The 37× Phone Wait Divide: Age Pensioners &amp; Families vs Providers (Q1 2026–27)</h3><p class="figure-sub">More than half of Families &amp; Parenting calls failed (54.4%) while Older Australians waited 38m 56s — vs 1m 03s on Health PBS.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Source: Services Australia Q1 2026–27 Telephony Register</span><span><a href="/spend/#services-australia">Search all 26 queues &rarr;</a></span></div></figure>`;
+  }
+
   return '';
 }
 
@@ -5583,6 +5698,7 @@ function mdToHtml(md) {
 function buildDispatches() {
   if (!fs.existsSync(DISPATCHES_DIR)) return [];
   const preferredOrder = [
+    'services-australia-centrelink-wait-backlog-2026.md',
     'australia-private-health-insurance-gaps-apra-2026.md',
     'australia-farmed-animals-moral-weight-qlar-2026.md',
     'nsw-planning-panels-lec-appeals-2026.md',
