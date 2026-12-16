@@ -745,6 +745,208 @@ def card_39_services_australia():
     save_card(fig, "og-dispatch-39.jpg")
 
 
+def card_40_nsw_diaries():
+    fig, ax = make_navy_canvas(
+        pill="NSW CABINET DIARIES × AEC",
+        title="6,616 Cabinet Meetings, 199 Verified Donors & 80% Dodges",
+        subtitle="164 NSW Ministerial Diary PDFs (2025–26) audited with Qwen2.5-7B-Instruct × 6 yrs of AEC political receipts.",
+        footer_src="Sources: NSW Cabinet Office Diaries (164 PDFs, Q1 25–Q3 26) · AEC Receipts · Qwen2.5-7B-Instruct",
+        url_slug="spend/#nsw-diaries",
+    )
+
+    # Left panel: Transparency Dodge (Generic Non-Answer %)
+    lx, ly, lw, lh = 46, 72, 606, 442
+    draw_panel(ax, lx, ly, lw, lh, CRIMSON, "The Transparency Dodge: Generic Purpose % by Minister", "Boilerplate ('Discussion on portfolio related matters') vs specific topics")
+
+    mins = [
+        ("Michael Daley (AG)", 82.9, CRIMSON),
+        ("Yasmin Catley (Police)", 81.1, CRIMSON),
+        ("Steve Kamper (Lands)", 80.8, CRIMSON),
+        ("Prue Car (Dep. Premier)", 41.5, ORANGE),
+        ("Jihad Dib (Cust. Serv.)", 34.3, ORANGE),
+        ("David Harris (Gaming)", 22.0, GOLD),
+        ("Courtney Houssos (Fin.)", 18.8, GOLD),
+        ("Cabinet Avg (22 Mins)", 16.9, NAVY),
+        ("Scully / Park / Graham", 1.1, FOREST),
+    ]
+    bx0 = lx + 206
+    max_w = lw - 302
+    for i, (nm, pct, col) in enumerate(mins):
+        yc = ry_c = ly + 356 - i * 36
+        ax.text(bx0 - 10, yc, nm, fontsize=8.4, fontweight="bold" if i <= 2 or i == 7 else "normal", fontfamily="DejaVu Sans", color=INK, ha="right", va="center", zorder=3)
+        w = max(5, (pct / 90.0) * max_w)
+        ax.add_patch(patches.Rectangle((bx0, yc - 8.5), w, 17, facecolor=col, alpha=0.93, zorder=3))
+        ax.text(bx0 + w + 7, yc, f"{pct:.1f}%", fontsize=8.4, fontweight="bold", fontfamily="DejaVu Sans Mono", color=col, va="center", zorder=4)
+
+    ax.text(lx + 18, ly + 18, "John Graham (0.0% across 413 mtgs) & Ryan Park (1.7%) name specific topics.", fontsize=8.0, fontfamily="DejaVu Sans", color=MUTED, va="center", zorder=3)
+
+    # Right panel: Top Verified AEC Donors by Cabinet Access
+    rx, ry, rw, rh = 672, 72, 482, 442
+    draw_panel(ax, rx, ry, rw, rh, NAVY, "Top Verified AEC Donors by Access", "199 verified donors (A$63.35M AEC) held 783 meetings (11.8% of total)")
+
+    dons = [
+        ("Health Services Union", 58, "58 mtgs · A$1.38M", CRIMSON),
+        ("Manildra Group (12 mins)", 38, "38 mtgs · A$0.61M", CRIMSON),
+        ("Port of Newcastle", 33, "33 mtgs · A$40k", ORANGE),
+        ("Electrical Trades Union", 29, "29 mtgs · A$1.32M", CRIMSON),
+        ("United Workers Union", 24, "24 mtgs · A$8.68M", CRIMSON),
+        ("RTBU Rail & Bus Union", 24, "24 mtgs · A$0.20M", ORANGE),
+        ("IAG (Insurance, 9 mins)", 20, "20 mtgs · A$22k", GOLD),
+        ("Transurban (Toll Roads)", 17, "17 mtgs · A$0.26M", NAVY),
+    ]
+    bx1 = rx + 188
+    max_w2 = rw - 328
+    for i, (nm, m, txt, col) in enumerate(dons):
+        yc = ry + 356 - i * 33
+        ax.text(bx1 - 10, yc, nm, fontsize=8.3, fontweight="bold" if i <= 4 else "normal", fontfamily="DejaVu Sans", color=INK, ha="right", va="center", zorder=3)
+        w = max(5, (m / 62.0) * max_w2)
+        ax.add_patch(patches.Rectangle((bx1, yc - 8.0), w, 16, facecolor=col, alpha=0.93, zorder=3))
+        ax.text(bx1 + w + 7, yc, txt, fontsize=7.9, fontweight="bold", fontfamily="DejaVu Sans Mono", color=col, va="center", zorder=4)
+
+    ax.add_patch(patches.Rectangle((rx + 18, ry + 16), rw - 36, 72, facecolor="#FAF7F0", edgecolor=RULE, lw=1.0, zorder=2))
+    ax.add_patch(patches.Rectangle((rx + 18, ry + 16), 6, 72, facecolor=CRIMSON, zorder=3))
+    ax.text(rx + 34, ry + 79, "HIGHEST DONOR SHARE BY PORTFOLIO", fontsize=7.9, fontweight="bold", fontfamily="DejaVu Sans", color=MUTED, va="top", zorder=3)
+    ax.text(rx + 34, ry + 58, "Graham 26.2% · Mookhey 25.6%", fontsize=12.4, fontweight="bold", fontfamily="DejaVu Serif", color=CRIMSON, va="top", zorder=3)
+    ax.text(rx + 34, ry + 32, "Cotsis 23.0% · Scully 16.9% · Houssos #1 org: Minerals Council (21).", fontsize=7.8, fontfamily="DejaVu Sans", color=INK, va="top", zorder=3)
+    save_card(fig, "og-dispatch-40.jpg")
+
+
+def card_41_aged_care():
+    fig, ax = make_navy_canvas(
+        pill="AIHW AGED CARE × ACQSC × NPI",
+        title="2,596 Nursing Homes: Wealth Skew, Pollution & 2.1× Bans",
+        subtitle="226,165 beds (Jun 2026): 48.2% For-Profit in D9 vs 18.4% in D5, 11,975 beds near Top NPI & 288 bans in 2026.",
+        footer_src="Sources: AIHW GEN Aged Care Register (Jun 2026) · ACQSC Banning Orders · NPI Top-300 · ABS SEIFA",
+        url_slug="health/#aged-care",
+    )
+
+    # Left panel: For-Profit Bed Share by SEIFA Decile
+    lx, ly, lw, lh = 46, 72, 622, 442
+    draw_panel(ax, lx, ly, lw, lh, CRIMSON, "For-Profit Aged Care Bed Share by SEIFA Decile", "Wealthy D8–D10 hold 52% of AU beds & peak at 48.2% For-Profit (vs 18.4% D5)")
+
+    decs = [35.4, 34.5, 24.3, 21.7, 18.4, 36.4, 39.8, 41.7, 48.2, 41.0]
+    cx0, cx1 = lx + 48, lx + lw - 20
+    cy0, cy1 = ly + 66, ly + lh - 74
+    max_v = 56.0
+    for tv in [0, 15, 30, 45]:
+        yy = cy0 + (tv / max_v) * (cy1 - cy0)
+        ax.plot([cx0, cx1], [yy, yy], color=RULE, ls=":" if tv > 0 else "-", lw=1.0, zorder=2)
+        ax.text(cx0 - 8, yy, f"{tv}%", fontsize=8.4, fontfamily="DejaVu Sans Mono", color=MUTED, ha="right", va="center", zorder=3)
+    step = (cx1 - cx0) / 10
+    bw = step * 0.66
+    for i, val in enumerate(decs):
+        xm = cx0 + (i + 0.5) * step
+        bh = (val / max_v) * (cy1 - cy0)
+        col = CRIMSON if val >= 40 else (FOREST if val <= 25 else SLATE)
+        ax.add_patch(patches.Rectangle((xm - bw / 2, cy0), bw, bh, facecolor=col, alpha=0.93, zorder=3))
+        ax.text(xm, cy0 + bh + 5, f"{val:.1f}%", fontsize=7.8, fontweight="bold", fontfamily="DejaVu Sans Mono", color=col, ha="center", va="bottom", zorder=4)
+        ax.text(xm, cy0 - 10, f"D{i+1}", fontsize=8.4, fontweight="bold" if i in (4, 8, 9) else "normal", fontfamily="DejaVu Sans", color=INK, ha="center", va="top", zorder=4)
+
+    ax.add_patch(patches.FancyBboxPatch((lx + 114, ly + 296), 270, 52, boxstyle="round,pad=0.3,rounding_size=6", facecolor=NAVY, edgecolor="#FAF7F0", lw=1.4, zorder=6))
+    ax.text(lx + 249, ly + 331, "2.6× FOR-PROFIT SKEW", fontsize=11.0, fontweight="bold", fontfamily="DejaVu Serif", color="#FAF7F0", ha="center", va="center", zorder=7)
+    ax.text(lx + 249, ly + 310, "D9 wealthy: 48.2% vs D5: 18.4%", fontsize=7.9, fontweight="bold", fontfamily="DejaVu Sans", color="#B9C6D8", ha="center", va="center", zorder=7)
+    ax.text(lx + 18, ly + 18, "Top 10 chains hold 30.4% of beds (DPG/Opal 15.1k · Estia 9.9k · Bolton Clarke 8.7k).", fontsize=7.9, fontfamily="DejaVu Sans", color=MUTED, va="center", zorder=3)
+
+    # Right panel: 2.1x Banning Orders Surge + 11,975 Polluter-Exposed Beds
+    rx, ry, rw, rh = 688, 72, 466, 442
+    draw_panel(ax, rx, ry, rw, rh, NAVY, "ACQSC Worker Banning Orders (2023–2026)", "More than doubled in 2026 (+110%) · 56.2% (373/664) are permanent")
+
+    yrs = [("2023", 97, SLATE), ("2024", 142, GOLD), ("2025", 137, GOLD), ("2026", 288, CRIMSON)]
+    bx0, bx1 = rx + 50, rx + rw - 24
+    by0, by1 = ry + 154, ry + rh - 76
+    for tv in [0, 100, 200, 300]:
+        yy = by0 + (tv / 320.0) * (by1 - by0)
+        ax.plot([bx0, bx1], [yy, yy], color=RULE, ls=":" if tv > 0 else "-", lw=1.0, zorder=2)
+        ax.text(bx0 - 8, yy, str(tv), fontsize=8.2, fontfamily="DejaVu Sans Mono", color=MUTED, ha="right", va="center", zorder=3)
+    st_b = (bx1 - bx0) / 4
+    for i, (yr, n, col) in enumerate(yrs):
+        xm = bx0 + (i + 0.5) * st_b
+        bh = (n / 320.0) * (by1 - by0)
+        ax.add_patch(patches.Rectangle((xm - st_b * 0.3, by0), st_b * 0.6, bh, facecolor=col, alpha=0.93, zorder=3))
+        ax.text(xm, by0 + bh + 5, f"{n}" + (" (+110%)" if i == 3 else ""), fontsize=8.4, fontweight="bold", fontfamily="DejaVu Sans Mono", color=col, ha="center", va="bottom", zorder=4)
+        ax.text(xm, by0 - 10, yr, fontsize=8.8, fontweight="bold", fontfamily="DejaVu Sans", color=INK, ha="center", va="top", zorder=4)
+
+    ax.add_patch(patches.Rectangle((rx + 18, ry + 16), rw - 36, 94, facecolor="#FAF7F0", edgecolor=RULE, lw=1.0, zorder=2))
+    ax.add_patch(patches.Rectangle((rx + 18, ry + 16), 6, 94, facecolor=CRIMSON, zorder=3))
+    ax.text(rx + 34, ry + 101, "INDUSTRIAL POLLUTION EXPOSURE (10 KM NPI JOIN)", fontsize=7.9, fontweight="bold", fontfamily="DejaVu Sans", color=MUTED, va="top", zorder=3)
+    ax.text(rx + 34, ry + 80, "132 Nursing Homes · 11,975 Beds", fontsize=12.6, fontweight="bold", fontfamily="DejaVu Serif", color=CRIMSON, va="top", zorder=3)
+    ax.text(rx + 34, ry + 54, "0.0% in SEIFA D10 vs 17.9% in D4 · Morwell (1,213t PM2.5),", fontsize=7.9, fontfamily="DejaVu Sans", color=INK, va="top", zorder=3)
+    ax.text(rx + 34, ry + 36, "Mount Isa & Port Pirie (92t Lead), Port Kembla (501 beds).", fontsize=7.9, fontfamily="DejaVu Sans", color=INK, va="top", zorder=3)
+    save_card(fig, "og-dispatch-41.jpg")
+
+
+def card_42_malaria_5km():
+    fig, ax = make_navy_canvas(
+        pill="MAP 5 KM × GIVEWELL (GPU MC)",
+        title="Where Should the Next US$100M in Malaria Aid Go?",
+        subtitle="263 African provinces across 18 nations (631k deaths/yr): 5 km targeting lifts returns +21.4% (+655k extra QLARs).",
+        footer_src="Sources: Malaria Atlas Project (Aug 2025 5 km) · geoBoundaries ADM1 (263) · GiveWell Oct 2026 Anchors",
+        url_slug="impact/#malaria-map",
+    )
+
+    # Left panel: Targeted vs Country-Flat Allocation Curve ($50M -> $1B)
+    lx, ly, lw, lh = 46, 72, 616, 442
+    draw_panel(ax, lx, ly, lw, lh, CRIMSON, "5 km Province Targeting vs Country-Flat ($50M–$1.0B)", "Expected ITN cost-effectiveness (× direct cash · GiveWell bar = 10×)")
+
+    bs = [50, 100, 250, 500, 1000]
+    yt = [37.2, 33.4, 29.4, 25.6, 20.8]
+    yf = [31.1, 27.5, 22.8, 21.2, 18.8]
+    cx0, cx1 = lx + 64, lx + lw - 34
+    cy0, cy1 = ly + 66, ly + lh - 74
+    mx_y = lambda v: cy0 + ((v - 8.0) / 34.0) * (cy1 - cy0)
+
+    for tv in [10, 20, 30, 40]:
+        yy = mx_y(tv)
+        ax.plot([cx0, cx1], [yy, yy], color=FOREST if tv == 10 else RULE, ls="--" if tv == 10 else ":", lw=1.2 if tv == 10 else 0.9, zorder=2)
+        ax.text(cx0 - 8, yy, f"{tv}×", fontsize=8.4, fontfamily="DejaVu Sans Mono", color=FOREST if tv == 10 else MUTED, fontweight="bold" if tv == 10 else "normal", ha="right", va="center", zorder=3)
+
+    px = [cx0 + (i / (len(bs) - 1)) * (cx1 - cx0) for i in range(len(bs))]
+    pyt = [mx_y(v) for v in yt]
+    pyf = [mx_y(v) for v in yf]
+    ax.fill_between(px, pyf, pyt, color=CRIMSON, alpha=0.12, zorder=2)
+    ax.plot(px, pyt, "-o", color=CRIMSON, lw=2.8, markersize=6.5, zorder=4)
+    ax.plot(px, pyf, "--s", color=NAVY, lw=2.2, markersize=5.5, zorder=4)
+    for b, x, v1, v2 in zip(bs, px, yt, yf):
+        ax.text(x, mx_y(v1) + 10, f"{v1:.1f}×", fontsize=8.2, fontweight="bold", fontfamily="DejaVu Sans Mono", color=CRIMSON, ha="center", va="bottom", zorder=5)
+        ax.text(x, mx_y(v2) - 12, f"{v2:.1f}×", fontsize=8.0, fontweight="bold", fontfamily="DejaVu Sans Mono", color=NAVY, ha="center", va="top", zorder=5)
+        ax.text(x, cy0 - 12, "$1B" if b == 1000 else f"${b}M", fontsize=8.2, fontweight="bold", fontfamily="DejaVu Sans", color=INK, ha="center", va="top", zorder=4)
+
+    ax.add_patch(patches.FancyBboxPatch((lx + 275, ly + 286), 300, 54, boxstyle="round,pad=0.3,rounding_size=6", facecolor=CRIMSON, edgecolor="#FAF7F0", lw=1.4, zorder=6))
+    ax.text(lx + 425, ly + 322, "+21.4% ON NEXT $100M", fontsize=11.6, fontweight="bold", fontfamily="DejaVu Serif", color="#FAF7F0", ha="center", va="center", zorder=7)
+    ax.text(lx + 425, ly + 300, "+654,768 extra QLARs · +29.0% at $250M", fontsize=8.0, fontweight="bold", fontfamily="DejaVu Sans", color="#F8D7D3", ha="center", va="center", zorder=7)
+    ax.text(lx + 18, ly + 18, "Red = 5 km Province-Targeted · Navy dashed = Country-Flat · Green = 10× GiveWell bar.", fontsize=7.9, fontfamily="DejaVu Sans", color=MUTED, va="center", zorder=3)
+
+    # Right panel: Top Priority Provinces for the Next $100M
+    rx, ry, rw, rh = 682, 72, 472, 442
+    draw_panel(ax, rx, ry, rw, rh, NAVY, "Top Priority Provinces (Next $100M)", "Expected × Cash (50,000-draw GPU MC) · 194/263 clear 10× bar")
+
+    provs = [
+        ("Dossa & Maradi (Niger)", 43.1, "43.1× · 11.1k/yr", CRIMSON),
+        ("Atsimo-Atsinanana (Mad.)", 43.4, "43.4× · $1.1M", CRIMSON),
+        ("Mbomou / Sangha (CAR)", 39.8, "39.8× · $0.7M", CRIMSON),
+        ("Nampula (Mozambique)", 34.4, "34.4× · 3.6k/yr", ORANGE),
+        ("Zambézia (Mozambique)", 34.4, "34.4× · 4.1k/yr", ORANGE),
+        ("Nzerekore (Guinea)", 34.1, "34.1× · 3.2k/yr", ORANGE),
+        ("Boucle du Mouhoun (BFA)", 31.4, "31.4× · 4.7k/yr", GOLD),
+        ("Alibori (Benin)", 30.5, "30.5× · 1.6k/yr", GOLD),
+    ]
+    bx1 = rx + 190
+    max_w2 = rw - 322
+    for i, (nm, xval, txt, col) in enumerate(provs):
+        yc = ry + 356 - i * 33
+        ax.text(bx1 - 10, yc, nm, fontsize=8.3, fontweight="bold" if i <= 4 else "normal", fontfamily="DejaVu Sans", color=INK, ha="right", va="center", zorder=3)
+        w = (xval / 46.0) * max_w2
+        ax.add_patch(patches.Rectangle((bx1, yc - 8.0), w, 16, facecolor=col, alpha=0.93, zorder=3))
+        ax.text(bx1 + w + 7, yc, txt, fontsize=7.8, fontweight="bold", fontfamily="DejaVu Sans Mono", color=col, va="center", zorder=4)
+
+    ax.add_patch(patches.Rectangle((rx + 18, ry + 16), rw - 36, 72, facecolor="#FAF7F0", edgecolor=RULE, lw=1.0, zorder=2))
+    ax.add_patch(patches.Rectangle((rx + 18, ry + 16), 6, 72, facecolor=FOREST, zorder=3))
+    ax.text(rx + 34, ry + 79, "INTERACTIVE 263-PROVINCE CHOROPLETH LIVE", fontsize=7.9, fontweight="bold", fontfamily="DejaVu Sans", color=MUTED, va="top", zorder=3)
+    ax.text(rx + 34, ry + 58, "64 Provinces Clear 20× Cash", fontsize=12.4, fontweight="bold", fontfamily="DejaVu Serif", color=FOREST, va="top", zorder=3)
+    ax.text(rx + 34, ry + 32, "Drag the US$25M–$1.0B budget slider live on Public Figures.", fontsize=7.9, fontfamily="DejaVu Sans", color=INK, va="top", zorder=3)
+    save_card(fig, "og-dispatch-42.jpg")
+
+
 def generate_flagships():
     card_27_pacific()
     card_28_mysuper()
@@ -755,6 +957,9 @@ def generate_flagships():
     card_37_animal_welfare()
     card_38_phi()
     card_39_services_australia()
+    card_40_nsw_diaries()
+    card_41_aged_care()
+    card_42_malaria_5km()
 
 
 if __name__ == "__main__":

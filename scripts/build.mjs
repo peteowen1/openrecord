@@ -8,7 +8,7 @@ const DIST = path.join(ROOT, 'dist');
 const DRAFTS_DIR = path.join(ROOT, 'content', 'drafts');
 const DISPATCHES_DIR = path.join(ROOT, 'content', 'dispatches');
 const SITE_URL = (process.env.PUBLICFIGURES_SITE_URL || process.env.OPENRECORD_SITE_URL || 'https://publicfigures.com.au').replace(/\/+$/, '');
-const ASSET_V = '49';
+const ASSET_V = '50';
 
 const INCLUDE_DRAFTS =
   process.argv.includes('--drafts') ||
@@ -23,6 +23,9 @@ const NAV_GROUPS = [
     activeKeys: ['dispatches'],
     items: [
       { label: 'All Dispatches & Investigations', sub: 'Original Australian data journalism & maps', href: '/dispatches/', dot: 'var(--accent)' },
+      { label: 'Next US$100M in Malaria Aid: 5 km Satellite Map (263 Provinces)', sub: '18 African nations (631k deaths/yr) · +21.4% (+655k QLARs) via 5 km targeting', href: '/dispatches/global-malaria-aid-5km-allocation-map-2026/', dot: 'var(--pillar-impact)' },
+      { label: '2,596 Nursing Homes: Wealth Skew, Pollution & 2.1× Ban Surge', sub: '226k beds · 48% For-Profit in D9 · 11,975 beds near NPI · 288 bans in 2026', href: '/dispatches/australia-aged-care-homes-pollution-bans-2026/', dot: 'var(--pillar-health)' },
+      { label: 'NSW Cabinet Diaries: 6,616 Meetings, 199 Donors & 80% Dodge', sub: '164 PDFs (Qwen2.5-7B) · A$63.4M verified AEC donors · Daley/Catley/Kamper >80%', href: '/dispatches/nsw-ministerial-diaries-donors-2026/', dot: 'var(--pillar-spend)' },
       { label: '2.62M Failed Calls: Services Australia 4.5× Rebound', sub: 'Q1 26–27 Centrelink congestion (1.33M) · 37× wait divide · 318 offices', href: '/dispatches/services-australia-centrelink-wait-backlog-2026/', dot: 'var(--pillar-spend)' },
       { label: 'A$35B Private Health: 72.8% Excluded & A$1.74B Gaps', sub: 'APRA Sep 2026 PHI × AIHW waits · A$5.83B 3-yr profit · 2.6× state gap', href: '/dispatches/australia-private-health-insurance-gaps-apra-2026/', dot: 'var(--pillar-health)' },
       { label: '2.57B Farmed Animals & the Moral-Weight Frontier', sub: '830.6M ABS land vs 1.74B uncounted prawns/fish · w* vs AMF', href: '/dispatches/australia-farmed-animals-moral-weight-qlar-2026/', dot: 'var(--pillar-impact)' },
@@ -74,6 +77,7 @@ const NAV_GROUPS = [
       { label: 'AusTender Blowouts & Political Donors', sub: 'Federal contract overruns × 6 yrs of AEC returns', href: '/spend/', dot: 'var(--pillar-spend)' },
       { label: 'Federal MP Expenses (IPEA FY 2025–26)', sub: 'Search all 280 MPs, Senators & former PMs (A$175.1M)', href: '/spend/#mp-expenses', dot: 'var(--pillar-spend)' },
       { label: 'Centrelink & Services Australia Waits (Q1 26–27)', sub: '2.62M failed calls, 52.9% overdue Child Support & 318 offices', href: '/spend/#services-australia', dot: 'var(--pillar-spend)' },
+      { label: 'NSW Ministerial Diaries × AEC Donors (6,616 Meetings)', sub: '164 PDFs (2025–26) · 199 verified donors & transparency dodge', href: '/spend/#nsw-diaries', dot: 'var(--pillar-spend)' },
       { label: 'ATO 2024–25 Corporate Tax Cross-Link', sub: '4,298 entities matched to contractors & polluters', href: '/crosslinks/#tax', dot: 'var(--pillar-crosslinks)' },
       { label: 'FOI Secrecy × Contract Blowouts', sub: 'Accountability quadrant across 43 federal agencies', href: '/crosslinks/#secrecy', dot: 'var(--pillar-foi)' },
     ],
@@ -89,6 +93,7 @@ const NAV_GROUPS = [
       { label: 'NDIS Budgets & Thin Markets (Sep 2026)', sub: '792,304 participants across 80 districts & 426 councils', href: '/health/#ndis', dot: 'var(--pillar-health)' },
       { label: 'PBS Drug Spending Explorer (FY 2025–26)', sub: 'A$14.17B across 334M scripts, ADHD +28% & top 250 medicines', href: '/health/#pbs', dot: 'var(--pillar-health)' },
       { label: 'Private Health Insurance & Medical Gaps (APRA Sep 2026)', sub: 'A$35B revenue, 72.8% excluded policies & A$1.74B gap bills × AIHW', href: '/health/#phi', dot: 'var(--pillar-health)' },
+      { label: 'Australian Aged Care Homes, Pollution & Bans (June 2026)', sub: '2,596 homes, 226k beds, 132 near Top-300 NPI & 664 worker bans', href: '/health/#aged-care', dot: 'var(--pillar-health)' },
       { label: 'Housing Supply & NSW Council Backlogs', sub: 'National 1.2M Accord pace & 128 NSW councils', href: '/housing/', dot: 'var(--pillar-housing)' },
       { label: 'Signed Rents & Bond Disputes (NSW & VIC)', sub: 'Real lodged leases (2021–2026) & landlord bond claims', href: '/housing/#rents', dot: 'var(--pillar-housing)' },
       { label: 'ASIC Builder & Corporate Insolvencies (Dec 2026)', sub: '15,484 construction collapses since 2021 × Housing Accord gap', href: '/housing/#insolvencies', dot: 'var(--pillar-housing)' },
@@ -193,6 +198,9 @@ function resolveOgImage(canonicalPath, navKey) {
   if (canonicalPath.includes('australia-farmed-animals-moral-weight-qlar-2026')) return '/assets/og/og-dispatch-37.jpg';
   if (canonicalPath.includes('australia-private-health-insurance-gaps-apra-2026')) return '/assets/og/og-dispatch-38.jpg';
   if (canonicalPath.includes('services-australia-centrelink-wait-backlog-2026')) return '/assets/og/og-dispatch-39.jpg';
+  if (canonicalPath.includes('nsw-ministerial-diaries-donors-2026')) return '/assets/og/og-dispatch-40.jpg';
+  if (canonicalPath.includes('australia-aged-care-homes-pollution-bans-2026')) return '/assets/og/og-dispatch-41.jpg';
+  if (canonicalPath.includes('global-malaria-aid-5km-allocation-map-2026')) return '/assets/og/og-dispatch-42.jpg';
   const byNav = {
     impact: '/assets/og/og-impact.jpg',
     local: '/assets/og/og-local.jpg',
@@ -586,6 +594,9 @@ const HOME_BODY = `
 
       <div class="note-strip" style="margin-top:-0.4rem;margin-bottom:2.1rem;display:flex;flex-wrap:wrap;gap:0.55rem 1.4rem;align-items:center;">
         <strong>More Dispatches:</strong>
+        <a href="/dispatches/global-malaria-aid-5km-allocation-map-2026/">42 · 5 km Malaria Aid Map</a>
+        <a href="/dispatches/australia-aged-care-homes-pollution-bans-2026/">41 · 2,596 Nursing Homes</a>
+        <a href="/dispatches/nsw-ministerial-diaries-donors-2026/">40 · NSW Cabinet Diaries</a>
         <a href="/dispatches/services-australia-centrelink-wait-backlog-2026/">39 · 2.62M Failed Centrelink Calls</a>
         <a href="/dispatches/australia-private-health-insurance-gaps-apra-2026/">38 · A$35B Private Health Gaps</a>
         <a href="/dispatches/australia-farmed-animals-moral-weight-qlar-2026/">37 · 2.57B Farmed Animals</a>
@@ -1293,6 +1304,7 @@ const SPEND_BODY = `
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-hansard" data-tab="hansard">4. Hansard × Donors &amp; QLAR (11k Speeches)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-anao-foi" data-tab="anao-foi">5. ANAO Audits (50) &amp; FOI Themes (12k)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-services-australia" data-tab="services-australia">6. Centrelink &amp; Services Australia (Q1 26–27)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-nsw-diaries" data-tab="nsw-diaries">7. NSW Ministerial Diaries (6,616 Mtgs)</button>
       </div>
 
       <div id="spend-status" class="desk-status"></div>
@@ -1536,6 +1548,52 @@ const SPEND_BODY = `
           </table>
         </div>
       </section>
+
+      <section id="panel-nsw-diaries" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>NSW Cabinet Office Ministers’ Diary Disclosures (164 PDFs · Q1 2025 – Q3 2026) × AEC Political Donors:</strong> Parsed <strong>6,616 meetings</strong> across 22 NSW cabinet ministers and classified/verified <strong>199 AEC donors (A$63.35M in receipts · 783 meetings)</strong> using open-weights GPU AI (Qwen2.5-7B-Instruct + BAAI/bge-small). Read <a href="/dispatches/nsw-ministerial-diaries-donors-2026/">Dispatch 40 &rarr;</a>
+        </div>
+        <section class="stat-ledger" style="margin-top:0.85rem;margin-bottom:1.15rem;" aria-label="NSW Ministerial Diaries metrics">
+          <div class="stat-cell">
+            <div class="stat-k">Meetings Parsed</div>
+            <div class="stat-v is-accent" id="kpi-nd-mtgs">—</div>
+            <div class="stat-sub" id="kpi-nd-mtgs-sub">Loading 164 NSW diary PDFs…</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Verified AEC Donors</div>
+            <div class="stat-v is-bad" id="kpi-nd-donors">—</div>
+            <div class="stat-sub" id="kpi-nd-donors-sub">783 cabinet meetings (11.8%)</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Generic Purpose Dodge</div>
+            <div class="stat-v is-bad" id="kpi-nd-gen">—</div>
+            <div class="stat-sub" id="kpi-nd-gen-sub">Daley 82.9% · Catley 81.1% · Kamper 80.8%</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Top Donor Sector</div>
+            <div class="stat-v" id="kpi-nd-sec">—</div>
+            <div class="stat-sub" id="kpi-nd-sec-sub">Highest verified donor access share</div>
+          </div>
+        </section>
+        <div class="view-toggle-bar" role="group" aria-label="NSW Ministerial Diaries view">
+          <span class="view-toggle-lbl">View:</span>
+          <button type="button" class="ctl-btn" data-nd-view="donors" aria-pressed="true">199 Verified AEC Donors</button>
+          <button type="button" class="ctl-btn" data-nd-view="ministers" aria-pressed="false">22 NSW Ministers (Dodge %)</button>
+          <button type="button" class="ctl-btn" data-nd-view="sectors" aria-pressed="false">12 Lobby Sectors</button>
+          <button type="button" class="ctl-btn" data-nd-view="orgs" aria-pressed="false">Top 250 Organisations</button>
+          <span class="view-toggle-hint">Sources: NSW Cabinet Office (164 PDFs) × AEC Transparency Register</span>
+        </div>
+        <div class="controls-bar">
+          <input class="ctl-input" id="nd-search" type="search" placeholder="Search minister, organisation, donor, or lobby sector (e.g. Manildra, Minerals, HSU)…">
+          <span class="ctl-count" id="nd-count">Loading…</span>
+        </div>
+        <div class="table-wrap">
+          <table class="almanac-table" id="nd-table">
+            <thead id="nd-thead"></thead>
+            <tbody id="nd-tbody"></tbody>
+          </table>
+        </div>
+      </section>
     </div>
 `;
 
@@ -1602,6 +1660,7 @@ const HEALTH_BODY = `
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-ndis" data-tab="ndis">4. NDIS Budgets &amp; Thin Markets (Sep 2026)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-pbs" data-tab="pbs">5. PBS Drug Spending (FY 2025–26)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-phi" data-tab="phi">6. Private Health &amp; Medical Gaps (APRA Sep 2026)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-aged-care" data-tab="aged-care">7. Aged Care Homes &amp; Bans (2,596)</button>
       </div>
 
       <div id="health-status" class="desk-status"></div>
@@ -1841,6 +1900,52 @@ const HEALTH_BODY = `
           <table class="almanac-table" id="phi-table">
             <thead id="phi-thead"></thead>
             <tbody id="phi-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-aged-care" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>AIHW Aged Care Homes Register (30 June 2026 · 2,596 Homes / 226,165 Beds) × ACQSC Banning Orders × NPI Top-300 Polluters:</strong> For-profit chains hold <strong>48.2% of beds in wealthy D9</strong> vs 18.4% in D5, <strong>132 nursing homes (11,975 beds)</strong> sit within 10 km of a Top-300 polluter, and worker banning orders surged <strong>+110% in 2026 (288 bans)</strong>. Read <a href="/dispatches/australia-aged-care-homes-pollution-bans-2026/">Dispatch 41 &rarr;</a>
+        </div>
+        <section class="stat-ledger" style="margin-top:0.85rem;margin-bottom:1.15rem;" aria-label="Australian Aged Care headline metrics">
+          <div class="stat-cell">
+            <div class="stat-k">Aged Care Homes</div>
+            <div class="stat-v is-accent" id="kpi-ac-homes">—</div>
+            <div class="stat-sub" id="kpi-ac-homes-sub">Loading AIHW June 2026 register…</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">2026 Worker Bans</div>
+            <div class="stat-v is-bad" id="kpi-ac-bans">—</div>
+            <div class="stat-sub" id="kpi-ac-bans-sub">ACQSC Register of Banning Orders</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Within 10km of NPI</div>
+            <div class="stat-v is-bad" id="kpi-ac-npi">—</div>
+            <div class="stat-sub" id="kpi-ac-npi-sub">0.0% in SEIFA D10 vs 17.9% in D4</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Top 10 Providers</div>
+            <div class="stat-v" id="kpi-ac-top10">—</div>
+            <div class="stat-sub" id="kpi-ac-top10-sub">Opal/DPG &amp; Estia lead consolidation</div>
+          </div>
+        </section>
+        <div class="view-toggle-bar" role="group" aria-label="Aged Care explorer view">
+          <span class="view-toggle-lbl">View:</span>
+          <button type="button" class="ctl-btn" data-ac-view="npi" aria-pressed="true">132 Polluter-Exposed Homes</button>
+          <button type="button" class="ctl-btn" data-ac-view="providers" aria-pressed="false">Top 100 Providers (661 Total)</button>
+          <button type="button" class="ctl-btn" data-ac-view="states" aria-pressed="false">8 States &amp; Worker Bans</button>
+          <button type="button" class="ctl-btn" data-ac-view="seifa" aria-pressed="false">Wealth Deciles (D1–D10)</button>
+          <span class="view-toggle-hint">Sources: AIHW GEN (Jun 2026) · ACQSC (2023–26) · NPI Top-300</span>
+        </div>
+        <div class="controls-bar">
+          <input class="ctl-input" id="ac-search" type="search" placeholder="Search nursing home, suburb, provider, state, or polluter (e.g. Port Pirie, Morwell, Opal)…">
+          <span class="ctl-count" id="ac-count">Loading…</span>
+        </div>
+        <div class="table-wrap">
+          <table class="almanac-table" id="ac-table">
+            <thead id="ac-thead"></thead>
+            <tbody id="ac-tbody"></tbody>
           </table>
         </div>
       </section>
@@ -5601,6 +5706,150 @@ function renderDispatchEmbed(kind, id) {
     return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">The 37× Phone Wait Divide: Age Pensioners &amp; Families vs Providers (Q1 2026–27)</h3><p class="figure-sub">More than half of Families &amp; Parenting calls failed (54.4%) while Older Australians waited 38m 56s — vs 1m 03s on Health PBS.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Source: Services Australia Q1 2026–27 Telephony Register</span><span><a href="/spend/#services-australia">Search all 26 queues &rarr;</a></span></div></figure>`;
   }
 
+  if (kind === 'chart' && id === 'nsw-diary-sectors') {
+    const rows = [
+      { s: 'Charities, Social & Community', m: 1372, dp: 4.6, col: '#586B85' },
+      { s: 'Finance, Super & Consulting', m: 1051, dp: 18.0, col: '#132A4A' },
+      { s: 'Local Councils & Gov Bodies', m: 985, dp: 8.8, col: '#586B85' },
+      { s: 'Unions & Labour (A$22.7M AEC)', m: 843, dp: 32.9, col: '#96281B' },
+      { s: 'Transport & Infrastructure', m: 819, dp: 22.1, col: '#C85A32' },
+      { s: 'Mining, Fossil Fuels & Energy', m: 700, dp: 23.6, col: '#C85A32' },
+      { s: 'Property & Development', m: 692, dp: 16.3, col: '#B88428' },
+      { s: 'Tech, Data Centres & Media', m: 152, dp: 40.8, col: '#96281B' },
+    ];
+    const W = 760, H = 290, l = 232, r = 165, t = 18, rh = 31;
+    const pw = W - l - r;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="NSW Cabinet Ministerial Diary meetings by lobby sector and AEC donor share 2025-2026">`;
+    rows.forEach((row, i) => {
+      const y = t + i * rh;
+      const w = (row.m / 1450) * pw;
+      svg += `<text x="${l - 10}" y="${y + 15}" text-anchor="end" font-family="var(--font-ui)" font-size="10.0" font-weight="${row.dp >= 22 ? '700' : '500'}" fill="var(--ink)">${row.s}</text>`;
+      svg += `<rect x="${l}" y="${y + 3}" width="${w.toFixed(1)}" height="18" fill="${row.col}" opacity="0.92"/>`;
+      svg += `<text x="${(l + w + 8).toFixed(1)}" y="${y + 15}" font-family="var(--font-meta)" font-size="9.2" font-weight="700" fill="${row.col}">${row.m.toLocaleString()} mtgs · ${row.dp}% donors</text>`;
+    });
+    svg += `<text x="12" y="${H - 7}" font-family="var(--font-meta)" font-size="9.0" fill="var(--ink-muted)">6,616 scheduled meetings across 164 NSW Cabinet PDFs (Q1 2025 – Q3 2026), sector-tagged &amp; AEC-verified by Qwen2.5-7B-Instruct.</text></svg>`;
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">NSW Cabinet Access by Sector &amp; Verified AEC Donor Share (2025–2026)</h3><p class="figure-sub">Tech/Media (40.8%), Unions (32.9%), Mining/Energy (23.6%), and Transport (22.1%) carry the highest verified political donor concentration.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Sources: NSW Cabinet Office (164 PDFs) × AEC Receipts</span><span><a href="/spend/#nsw-diaries">Explore all 12 sectors &rarr;</a></span></div></figure>`;
+  }
+
+  if (kind === 'chart' && id === 'nsw-diary-generic') {
+    const rows = [
+      { s: 'Michael Daley (Attorney General)', p: 82.9, col: '#96281B' },
+      { s: 'Yasmin Catley (Police)', p: 81.1, col: '#96281B' },
+      { s: 'Steve Kamper (Lands, Property & Sport)', p: 80.8, col: '#96281B' },
+      { s: 'Prue Car (Deputy Premier & Education)', p: 41.5, col: '#C85A32' },
+      { s: 'Jihad Dib (Customer & Emergency Serv.)', p: 34.3, col: '#C85A32' },
+      { s: 'David Harris (Gaming & Racing)', p: 22.0, col: '#B88428' },
+      { s: 'Courtney Houssos (Finance & Nat. Res.)', p: 18.8, col: '#B88428' },
+      { s: 'NSW Cabinet Average (22 Ministers)', p: 16.9, col: '#132A4A' },
+      { s: 'Paul Scully / Ryan Park / John Graham', p: 1.1, col: '#1F6B4E' },
+    ];
+    const W = 760, H = 310, l = 254, r = 115, t = 18, rh = 30;
+    const pw = W - l - r;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Share of NSW Cabinet diary meetings using generic boilerplate purposes by minister">`;
+    rows.forEach((row, i) => {
+      const y = t + i * rh;
+      const w = Math.max(4, (row.p / 90) * pw);
+      svg += `<text x="${l - 10}" y="${y + 15}" text-anchor="end" font-family="var(--font-ui)" font-size="9.9" font-weight="${i <= 2 || i === 7 ? '700' : '500'}" fill="var(--ink)">${row.s}</text>`;
+      svg += `<rect x="${l}" y="${y + 3}" width="${w.toFixed(1)}" height="18" fill="${row.col}" opacity="0.92"/>`;
+      svg += `<text x="${(l + w + 8).toFixed(1)}" y="${y + 15}" font-family="var(--font-meta)" font-size="9.4" font-weight="700" fill="${row.col}">${row.p.toFixed(1)}% generic</text>`;
+    });
+    svg += `<text x="12" y="${H - 7}" font-family="var(--font-meta)" font-size="9.0" fill="var(--ink-muted)">Share of diary entries listing boilerplate phrases (e.g. "Discussion on portfolio related matters", "Industry issues") instead of specific topics.</text></svg>`;
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">The Transparency Dodge: Generic Non-Answer Purposes by NSW Minister</h3><p class="figure-sub">Three ministers log generic boilerplate on >80% of their diary — while John Graham (0.0%), Paul Scully (1.5%), and Ryan Park (1.7%) name specific topics.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Source: NSW Cabinet Office Diaries (2025–2026)</span><span><a href="/spend/#nsw-diaries">Compare all 22 ministers &rarr;</a></span></div></figure>`;
+  }
+
+  if (kind === 'chart' && id === 'aged-care-seifa-fp') {
+    const pts = [
+      { d: 'D1', fp: 35.4, npi: 6.1 }, { d: 'D2', fp: 34.5, npi: 3.5 },
+      { d: 'D3', fp: 24.3, npi: 7.0 }, { d: 'D4', fp: 21.7, npi: 17.9 },
+      { d: 'D5', fp: 18.4, npi: 4.6 }, { d: 'D6', fp: 36.4, npi: 0.5 },
+      { d: 'D7', fp: 39.8, npi: 13.4 }, { d: 'D8', fp: 41.7, npi: 6.8 },
+      { d: 'D9', fp: 48.2, npi: 4.7 }, { d: 'D10', fp: 41.0, npi: 0.0 },
+    ];
+    const W = 760, H = 250, l = 52, r = 24, t = 28, b = 46;
+    const pw = W - l - r, ph = H - t - b;
+    const bw = pw / 10;
+    const y = (v) => t + ph - (v / 56) * ph;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="For-profit residential aged care bed share by ABS SEIFA wealth decile 2026">`;
+    for (const tv of [0, 15, 30, 45]) {
+      const yy = y(tv);
+      svg += `<line x1="${l}" y1="${yy.toFixed(1)}" x2="${W - r}" y2="${yy.toFixed(1)}" stroke="var(--rule)" stroke-dasharray="${tv === 0 ? 'none' : '3,3'}"/>`;
+      svg += `<text x="${l - 8}" y="${(yy + 4).toFixed(1)}" text-anchor="end" font-family="var(--font-meta)" font-size="9.5" fill="var(--ink-muted)">${tv}%</text>`;
+    }
+    pts.forEach((p, i) => {
+      const bx = l + i * bw + 8;
+      const w = bw - 16;
+      const yy = y(p.fp);
+      const col = p.fp >= 40 ? '#96281B' : p.fp <= 25 ? '#1F6B4E' : '#586B85';
+      svg += `<rect x="${bx.toFixed(1)}" y="${yy.toFixed(1)}" width="${w.toFixed(1)}" height="${(y(0) - yy).toFixed(1)}" fill="${col}" opacity="0.92"/>`;
+      svg += `<text x="${(bx + w / 2).toFixed(1)}" y="${(yy - 5).toFixed(1)}" text-anchor="middle" font-family="var(--font-meta)" font-size="8.8" font-weight="700" fill="${col}">${p.fp.toFixed(1)}%</text>`;
+      svg += `<text x="${(bx + w / 2).toFixed(1)}" y="${H - 17}" text-anchor="middle" font-family="var(--font-meta)" font-size="9.0" fill="var(--ink-muted)">${p.d}</text>`;
+    });
+    svg += `<text x="12" y="${H - 3}" font-family="var(--font-meta)" font-size="8.9" fill="var(--ink-muted)">For-profit share of operational residential aged care beds by ABS SEIFA 2021 decile (June 2026: 2,596 homes / 226,165 beds).</text></svg>`;
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">For-Profit Aged Care Cherry-Picking: 48.2% in Wealthy D9 vs 18.4% in D5</h3><p class="figure-sub">Corporate operators cluster in high-wealth metropolitan deciles (D8–D10 hold 52% of beds), leaving Not-for-Profits to serve regional D3–D5 markets.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Source: AIHW GEN Aged Care Homes (30 June 2026) × ABS SEIFA</span><span><a href="/health/#aged-care">Search all 2,596 homes &rarr;</a></span></div></figure>`;
+  }
+
+  if (kind === 'chart' && id === 'aged-care-bans-yr') {
+    const pts = [
+      { yr: '2023', n: 97, col: '#586B85' },
+      { yr: '2024', n: 142, col: '#B88428' },
+      { yr: '2025', n: 137, col: '#B88428' },
+      { yr: '2026', n: 288, col: '#96281B' },
+    ];
+    const W = 760, H = 225, l = 60, r = 40, t = 26, b = 42;
+    const pw = W - l - r, ph = H - t - b;
+    const bw = pw / 4;
+    const y = (v) => t + ph - (v / 320) * ph;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="ACQSC Aged Care Worker Banning Orders issued per year 2023 to 2026">`;
+    for (const tv of [0, 100, 200, 300]) {
+      const yy = y(tv);
+      svg += `<line x1="${l}" y1="${yy.toFixed(1)}" x2="${W - r}" y2="${yy.toFixed(1)}" stroke="var(--rule)" stroke-dasharray="${tv === 0 ? 'none' : '3,3'}"/>`;
+      svg += `<text x="${l - 8}" y="${(yy + 4).toFixed(1)}" text-anchor="end" font-family="var(--font-meta)" font-size="9.5" fill="var(--ink-muted)">${tv}</text>`;
+    }
+    pts.forEach((p, i) => {
+      const bx = l + i * bw + 34;
+      const w = bw - 68;
+      const yy = y(p.n);
+      svg += `<rect x="${bx.toFixed(1)}" y="${yy.toFixed(1)}" width="${w.toFixed(1)}" height="${(y(0) - yy).toFixed(1)}" fill="${p.col}" opacity="0.92"/>`;
+      svg += `<text x="${(bx + w / 2).toFixed(1)}" y="${(yy - 6).toFixed(1)}" text-anchor="middle" font-family="var(--font-meta)" font-size="10.2" font-weight="700" fill="${p.col}">${p.n} bans${i === 3 ? ' (+110%)' : ''}</text>`;
+      svg += `<text x="${(bx + w / 2).toFixed(1)}" y="${H - 16}" text-anchor="middle" font-family="var(--font-meta)" font-size="9.8" font-weight="700" fill="var(--ink)">${p.yr}</text>`;
+    });
+    svg += `<text x="12" y="${H - 3}" font-family="var(--font-meta)" font-size="8.9" fill="var(--ink-muted)">664 total ACQSC Banning Orders on the live register (2023–2026); 373 (56.2%) are permanent lifetime prohibitions.</text></svg>`;
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">ACQSC Aged Care Worker Banning Orders More Than Doubled in 2026</h3><p class="figure-sub">Annual banning orders jumped +110% from 137 (2025) to 288 (2026), with 56.2% permanent lifetime bans.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Source: ACQSC Register of Banning Orders (2023–2026)</span><span><a href="/health/#aged-care">See state ban rates &rarr;</a></span></div></figure>`;
+  }
+
+  if (kind === 'chart' && id === 'malaria-5km-lift') {
+    const pts = [
+      { b: '$50M', t: 37.2, f: 31.1 },
+      { b: '$100M', t: 33.4, f: 27.5 },
+      { b: '$250M', t: 29.4, f: 22.8 },
+      { b: '$500M', t: 25.6, f: 21.2 },
+      { b: '$1.0B', t: 20.8, f: 18.8 },
+    ];
+    const W = 760, H = 250, l = 56, r = 90, t = 28, b = 46;
+    const pw = W - l - r, ph = H - t - b;
+    const x = (i) => l + (i / (pts.length - 1)) * pw;
+    const y = (v) => t + ph - ((v - 8) / 34) * ph;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Province-targeted 5 km malaria ITN cost-effectiveness vs country-flat allocation across $50M to $1B">`;
+    for (const tv of [10, 20, 30, 40]) {
+      const yy = y(tv);
+      svg += `<line x1="${l}" y1="${yy.toFixed(1)}" x2="${W - r}" y2="${yy.toFixed(1)}" stroke="${tv === 10 ? '#1F6B4E' : 'var(--rule)'}" stroke-dasharray="${tv === 10 ? '4,3' : '3,3'}"/>`;
+      svg += `<text x="${l - 8}" y="${(yy + 4).toFixed(1)}" text-anchor="end" font-family="var(--font-meta)" font-size="9.5" fill="${tv === 10 ? '#1F6B4E' : 'var(--ink-muted)'}">${tv}×</text>`;
+    }
+    svg += `<polyline fill="none" stroke="#96281B" stroke-width="2.8" points="${pts.map((p, i) => `${x(i).toFixed(1)},${y(p.t).toFixed(1)}`).join(' ')}"/>`;
+    svg += `<polyline fill="none" stroke="#132A4A" stroke-width="2.2" stroke-dasharray="5,3" points="${pts.map((p, i) => `${x(i).toFixed(1)},${y(p.f).toFixed(1)}`).join(' ')}"/>`;
+    pts.forEach((p, i) => {
+      svg += `<circle cx="${x(i).toFixed(1)}" cy="${y(p.t).toFixed(1)}" r="4.2" fill="#96281B"/>`;
+      svg += `<text x="${x(i).toFixed(1)}" y="${(y(p.t) - 8).toFixed(1)}" text-anchor="middle" font-family="var(--font-meta)" font-size="9.0" font-weight="700" fill="#96281B">${p.t.toFixed(1)}×</text>`;
+      svg += `<circle cx="${x(i).toFixed(1)}" cy="${y(p.f).toFixed(1)}" r="3.6" fill="#132A4A"/>`;
+      svg += `<text x="${x(i).toFixed(1)}" y="${(y(p.f) + 14).toFixed(1)}" text-anchor="middle" font-family="var(--font-meta)" font-size="8.6" font-weight="700" fill="#132A4A">${p.f.toFixed(1)}×</text>`;
+      svg += `<text x="${x(i).toFixed(1)}" y="${H - 16}" text-anchor="middle" font-family="var(--font-meta)" font-size="9.2" font-weight="700" fill="var(--ink)">${p.b}</text>`;
+    });
+    svg += `<text x="${(x(4) + 8).toFixed(1)}" y="${(y(20.8) + 3).toFixed(1)}" font-family="var(--font-meta)" font-size="9.2" font-weight="700" fill="#96281B">5 km Targeted</text>`;
+    svg += `<text x="${(x(4) + 8).toFixed(1)}" y="${(y(18.8) + 3).toFixed(1)}" font-family="var(--font-meta)" font-size="9.0" font-weight="700" fill="#132A4A">Country-Flat</text>`;
+    svg += `<text x="12" y="${H - 3}" font-family="var(--font-meta)" font-size="8.8" fill="var(--ink-muted)">Expected ITN cost-effectiveness (× direct cash; GiveWell bar = 10×) across 263 ADM1 provinces in 18 African countries.</text></svg>`;
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">5 km Province-Targeting Beats Country-Flat Allocation by +21% to +29%</h3><p class="figure-sub">Targeting the highest-mortality provinces lifts the next US$100M from 27.5× to 33.4× cash (+654,768 extra QLARs) and US$250M from 22.8× to 29.4×.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Sources: MAP Aug 2025 5 km Rasters × GiveWell Oct 2026</span><span><a href="/impact/#malaria-map">Open live interactive map &rarr;</a></span></div></figure>`;
+  }
+
   return '';
 }
 
@@ -5698,6 +5947,9 @@ function mdToHtml(md) {
 function buildDispatches() {
   if (!fs.existsSync(DISPATCHES_DIR)) return [];
   const preferredOrder = [
+    'global-malaria-aid-5km-allocation-map-2026.md',
+    'australia-aged-care-homes-pollution-bans-2026.md',
+    'nsw-ministerial-diaries-donors-2026.md',
     'services-australia-centrelink-wait-backlog-2026.md',
     'australia-private-health-insurance-gaps-apra-2026.md',
     'australia-farmed-animals-moral-weight-qlar-2026.md',
@@ -6573,6 +6825,7 @@ const IMPACT_BODY = `
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-my-impact" data-tab="my-impact">6. My Tax &amp; Impact Calculator</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-pacific" data-tab="pacific">7. Australia × Pacific (13)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-moral-weights" data-tab="moral-weights">8. Animal Moral-Weight Slider</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-malaria-map" data-tab="malaria-map">9. 5 km Malaria Aid Map (263 Provinces)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-method" data-tab="method">9. Methodology &amp; Caveats</button>
       </div>
 
@@ -6967,6 +7220,71 @@ const IMPACT_BODY = `
         </div>
       </section>
 
+      <section id="panel-malaria-map" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>Interactive 5 km Global Malaria Aid Allocator (MAP Aug 2025 × 263 African Provinces × GiveWell Oct 2026):</strong> Drag the budget slider below to watch which exact sub-national provinces receive the next <strong>US$25M to US$1.0B</strong> in malaria bednets — saving <strong>+21.4% to +29.0% more lives per dollar</strong> than country-level funding. Read <a href="/dispatches/global-malaria-aid-5km-allocation-map-2026/">Dispatch 42 &rarr;</a>
+        </div>
+
+        <div class="figure-block" style="padding:1rem 1.15rem;margin-top:0.85rem;margin-bottom:1.15rem;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem 1.25rem;margin-bottom:0.85rem;">
+            <div style="flex:1 1 320px;">
+              <label for="mal-budget-slider" style="display:flex;justify-content:space-between;font-family:var(--font-meta);font-size:0.78rem;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.35rem;">
+                <span>Global Malaria ITN Scale-Up Budget</span>
+                <strong id="mal-budget-val" style="color:var(--bad);font-size:0.95rem;">US$100M</strong>
+              </label>
+              <input id="mal-budget-slider" type="range" min="25" max="1000" step="25" value="100" style="width:100%;accent-color:var(--bad);">
+              <div style="display:flex;justify-content:space-between;font-family:var(--font-meta);font-size:0.7rem;color:var(--ink-muted);">
+                <span>US$25M</span><span>US$100M</span><span>US$250M</span><span>US$500M</span><span>US$1.0B</span>
+              </div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:0.4rem;">
+              <button type="button" class="ctl-btn" data-mal-budget="50">$50M</button>
+              <button type="button" class="ctl-btn" data-mal-budget="100" aria-pressed="true">$100M</button>
+              <button type="button" class="ctl-btn" data-mal-budget="250">$250M</button>
+              <button type="button" class="ctl-btn" data-mal-budget="500">$500M</button>
+              <button type="button" class="ctl-btn" data-mal-budget="1000">$1.0B</button>
+            </div>
+          </div>
+
+          <section class="stat-ledger" style="margin:0 0 0.9rem;" aria-label="Live Malaria Allocation metrics">
+            <div class="stat-cell">
+              <div class="stat-k">Targeted Avg Return</div>
+              <div class="stat-v is-good" id="mal-kpi-xcash">—</div>
+              <div class="stat-sub" id="mal-kpi-xcash-sub">5 km province-ranked ITN return</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-k">Lift vs Country-Flat</div>
+              <div class="stat-v is-accent" id="mal-kpi-lift">—</div>
+              <div class="stat-sub" id="mal-kpi-lift-sub">Extra QLARs from same budget</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-k">Provinces Funded</div>
+              <div class="stat-v" id="mal-kpi-provs">—</div>
+              <div class="stat-sub" id="mal-kpi-provs-sub">Highlighted in gold on map below</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-k">Total QLARs Created</div>
+              <div class="stat-v is-good" id="mal-kpi-qlars">—</div>
+              <div class="stat-sub" id="mal-kpi-qlars-sub">At ~US$90/QLAR = 10× GiveWell bar</div>
+            </div>
+          </section>
+
+          <div id="mal-leaflet-map" style="height:460px;width:100%;border:1px solid var(--rule);border-radius:4px;background:#EAE6DA;" aria-label="Interactive 18-country 5 km malaria cost-effectiveness choropleth map"></div>
+          <p style="font-size:0.78rem;color:var(--ink-muted);margin:0.55rem 0 0;">Click or hover any of the 263 African provinces for exact MAP Aug 2025 mortality, P10–P90 Monte Carlo range, and 3-year campaign cost. <strong>Gold borders</strong> mark provinces funded by the active budget slider above.</p>
+        </div>
+
+        <div class="controls-bar">
+          <input class="ctl-input" id="mal-search" type="search" placeholder="Search province or country (e.g. Niger, Kano, Nampula, Maradi, DRC)…">
+          <span class="ctl-count" id="mal-count">Loading 263 provinces…</span>
+        </div>
+        <div class="table-wrap">
+          <table class="almanac-table" id="mal-table">
+            <thead id="mal-thead"></thead>
+            <tbody id="mal-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
       <section id="panel-method" class="tab-panel" role="tabpanel" hidden>
         <div class="ql-method-grid">
           <div class="ql-method-item">
@@ -7160,6 +7478,8 @@ const PAGES = [
     navKey: 'impact',
     body: IMPACT_BODY,
     script: 'desk-impact.js',
+    extraHead: '<link rel="stylesheet" href="/vendor/leaflet/leaflet.css?v=1">',
+    extraBodyEnd: '<script src="/vendor/leaflet/leaflet.js?v=1"></script>',
   },
   {
     out: 'local/index.html',
