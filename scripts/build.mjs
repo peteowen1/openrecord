@@ -8,7 +8,7 @@ const DIST = path.join(ROOT, 'dist');
 const DRAFTS_DIR = path.join(ROOT, 'content', 'drafts');
 const DISPATCHES_DIR = path.join(ROOT, 'content', 'dispatches');
 const SITE_URL = (process.env.PUBLICFIGURES_SITE_URL || process.env.OPENRECORD_SITE_URL || 'https://publicfigures.com.au').replace(/\/+$/, '');
-const ASSET_V = '47';
+const ASSET_V = '48';
 
 const INCLUDE_DRAFTS =
   process.argv.includes('--drafts') ||
@@ -264,7 +264,7 @@ function renderPage({ title, description, canonicalPath, navKey, body, script = 
   <link rel="preload" href="/fonts/source-serif-4-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/libre-franklin-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles/fonts.css">
-  <link rel="stylesheet" href="/styles/almanac.css?v=47">
+  <link rel="stylesheet" href="/styles/almanac.css?v=${ASSET_V}">
   ${extraHead}
   <script>
     (function () {
@@ -368,8 +368,8 @@ ${body}
   </footer>
 
   ${extraBodyEnd}
-  <script type="module" src="/js/core.js?v=43"></script>
-  ${script ? `<script type="module" src="/js/${script}?v=43"></script>` : ''}
+  <script type="module" src="/js/core.js?v=${ASSET_V}"></script>
+  ${script ? `<script type="module" src="/js/${script}?v=${ASSET_V}"></script>` : ''}
 </body>
 </html>
 `;
@@ -5715,7 +5715,7 @@ function buildDispatches() {
         extraHead: needsMap ? '<link rel="stylesheet" href="/vendor/leaflet/leaflet.css?v=1">' : '',
         extraBodyEnd:
           (needsMap ? '<script src="/vendor/leaflet/leaflet.js?v=1"></script>' : '') +
-          (needsCalc ? '<script type="module" src="/js/impact-calc.js?v=42"></script>' : ''),
+          (needsCalc ? `<script type="module" src="/js/impact-calc.js?v=${ASSET_V}"></script>` : ''),
       })
     );
   }
