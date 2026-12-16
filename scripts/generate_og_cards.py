@@ -144,10 +144,10 @@ def generate_all():
             "Australian Public Data, Cross-Linked",
             "and Measured in Human Wellbeing.",
         ],
-        subtitle="29 automated government registers, 35 original investigations, and 519 local council scorecards.",
+        subtitle="30 automated government registers, 36 original investigations, and 519 local council scorecards.",
         stats=[
-            ("Live Government Feeds", "29 Registers", "FOI, Hospitals, Housing, ATO, NGER, BITRE", NAVY),
-            ("Original Investigations", "35 Dispatches", "Charts, satellite maps & source links", FOREST),
+            ("Live Government Feeds", "30 Registers", "FOI, Hospitals, Housing, ATO, NGER, BITRE", NAVY),
+            ("Original Investigations", "36 Dispatches", "Charts, satellite maps & source links", FOREST),
             ("Local Well-Being Atlas", "519 Councils", "12 official datasets per Australian LGA", CRIMSON),
         ],
         footer_src="Primary sources: ABS · AIHW · ATO · CER · BITRE · DFAT · ACNC · OAIC · NDIA · DSS",
@@ -526,6 +526,22 @@ def generate_all():
         footer_src="Sources: JRC Global Surface Water (1984–2020) · NASA MODIS · Landsat 8/9 · ABS SEIFA 2021",
         url_slug="environment/#flood",
         highlight_strip="Search Top 60 Floodplain & Combined Climate Cliff suburbs live alongside SEIFA Decile 1–10 hazard breakdowns.",
+    )
+
+    make_desk_card(
+        filename="og-dispatch-36.jpg",
+        kicker="Dispatch 36 · NSW Planning Panels & LEC Appeals",
+        kicker_col=ORANGE,
+        title_lines=["5.3× Panel Refusal Gap &", "88.2% Court Overturn Rate in NSW"],
+        subtitle="2,577 NSW Planning Panel matters (2019–26) · 544 pre-vote PDFs ($0.37) · 220 LEC Class 1 appeals",
+        stats=[
+            ("Regional Panel Spread", "5.3× Gap", "Hunter/CC 18.4% vs Western 3.5%", CRIMSON),
+            ("Pre-Vote PDF Refusal AUC", "0.817 OOS", "Up from 0.626 tabular (18 rubrics)", FOREST),
+            ("LEC Developer Win Rate", "88.2%", "194/220 wins (72.7% via s34 consent)", NAVY),
+        ],
+        footer_src="Sources: NSW Planning Portal (2,577 matters) · NSW Caselaw LEC Class 1 (220) · Gemini Decision-2",
+        url_slug="housing/#panels",
+        highlight_strip="Search 44 live pending NSW panel projects with pre-vote refusal risk, 9 regional panels & Top 15 LEC councils.",
     )
 
     # 14-17. Convert our 4 verified flagship share cards into lightweight OG JPEGs with live domain

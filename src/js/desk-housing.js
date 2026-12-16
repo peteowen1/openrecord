@@ -755,3 +755,154 @@ async function bootGhostHousing() {
 }
 
 bootGhostHousing();
+
+// --- Tab 7: NSW Planning Panels & LEC Class 1 Appeals (2,577 Matters + 44 Live Projects) ---
+let ppData = null;
+const ppState = {
+  view: 'live',
+  search: '',
+  sortKey: 'p_refused_pct',
+  sortDir: 'desc',
+};
+
+function renderPanelsTable() {
+  const thead = document.getElementById('pp-thead');
+  const tbody = document.getElementById('pp-tbody');
+  if (!thead || !tbody || !ppData) return;
+  const q = ppState.search.trim().toLowerCase();
+
+  if (ppState.view === 'live') {
+    const raw = (ppData.live_projects || []).filter(
+      (r) =>
+        !q ||
+        `${r.panel_ref || ''} ${r.lga || ''} ${r.panel_name || ''} ${r.title || ''} ${r.gis_zone || ''}`
+          .toLowerCase()
+          .includes(q)
+    );
+    const rows = sortBy(raw, ppState.sortKey, ppState.sortDir);
+    setText('pp-count', `Showing ${fmtInt(rows.length)} of ${fmtInt((ppData.live_projects || []).length)} live pending NSW Panel projects`);
+    const cols = [
+      { key: 'title', label: 'Project, Council & Panel', dir: 'asc', tip: 'Live pending NSW Planning Panel project with direct link to the NSW Planning Portal.' },
+      { key: 'civ_m', label: 'Est. CIV', num: true, dir: 'desc', tip: 'Declared Capital Investment Value in A$ millions (— where modification or undisclosed).' },
+      { key: 'p_refused_pct', label: 'Refusal Risk', num: true, dir: 'desc', tip: 'Calibrated pre-vote refusal probability from 18 Gemini Decision-2 PDF rubrics + GIS + panel priors (0.817 OOS AUC).' },
+      { key: 'pred_days_p50', label: 'Pred. Wait (P50 / P90)', num: true, dir: 'desc', tip: 'Predicted median (P50) and 90th-percentile (P90) determination time in days.' },
+      { key: 'lec_win_pct', label: 'Council LEC Win %', num: true, dir: 'desc', tip: 'Applicant win rate against this council in NSW Land & Environment Court Class 1 appeals (statewide avg 88.2%).' },
+    ];
+    thead.innerHTML = `<tr>${cols
+      .map((c) => {
+        const active = ppState.sortKey === c.key;
+        const arrow = active ? (ppState.sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+        return `<th class="${c.num ? 'num ' : ''}is-sortable" data-ppsort="${esc(c.key)}" data-default-dir="${c.dir}" data-tip="${esc(c.tip)}" tabindex="0">${esc(c.label)}${arrow}</th>`;
+      })
+      .join('')}</tr>`;
+    thead.querySelectorAll('th[data-ppsort]').forEach((th) => {
+      th.addEventListener('click', () => {
+        const k = th.dataset.ppsort;
+        if (ppState.sortKey === k) ppState.sortDir = ppState.sortDir === 'asc' ? 'desc' : 'asc';
+        else {
+          ppState.sortKey = k;
+          ppState.sortDir = th.dataset.defaultDir || 'desc';
+        }
+        renderPanelsTable();
+      });
+    });
+    tbody.innerHTML = rows
+      .map((r) => {
+        const riskCls = (r.p_refused_pct || 0) >= 50 ? 'cell-bad' : (r.p_refused_pct || 0) >= 20 ? '' : 'cell-good';
+        const link = r.portal_url
+          ? `<a href="${esc(r.portal_url)}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px;">${esc(r.title)}</a>`
+          : esc(r.title);
+        return `<tr>
+          <td>
+            <span class="cell-primary">${link}</span>
+            <span class="cell-sub"><span class="cell-mono">${esc(r.panel_ref)}</span> · ${esc(r.lga)} · ${esc(r.doc_tier)} · Zone ${esc(r.gis_zone || '—')} · Lodged ${esc(r.lodged_date || '—')}</span>
+          </td>
+          <td class="num cell-mono">${r.civ_m != null && r.civ_m > 0 ? `A$${fmtDec(r.civ_m, 1)}M` : '—'}</td>
+          <td class="num cell-mono ${riskCls}"><strong>${fmtPct(r.p_refused_pct, 1)}</strong></td>
+          <td class="num cell-mono">${r.pred_days_p50 != null ? `${fmtInt(r.pred_days_p50)}d` : '—'} <span class="cell-sub">P90: ${r.pred_days_p90 != null ? `${fmtInt(r.pred_days_p90)}d` : '—'}</span></td>
+          <td class="num cell-mono">${r.lec_win_pct != null ? fmtPct(r.lec_win_pct, 1) : '—'}</td>
+        </tr>`;
+      })
+      .join('');
+    return;
+  }
+
+  if (ppState.view === 'panels') {
+    const rows = (ppData.panels || []).filter((r) => !q || String(r.panel || '').toLowerCase().includes(q));
+    setText('pp-count', `Showing ${fmtInt(rows.length)} statutory NSW Regional & Sydney Planning Panels (2019–2026)`);
+    thead.innerHTML = `<tr>
+      <th data-tip="Statutory NSW Sydney or Regional Planning Panel determining regionally significant DAs.">NSW Planning Panel</th>
+      <th class="num" data-tip="Total binary determined matters (approved or refused, excluding withdrawn/deferred).">Determined</th>
+      <th class="num" data-tip="Total matters approved by this panel (2019–2026).">Approved</th>
+      <th class="num" data-tip="Total matters refused by this panel (2019–2026).">Refused</th>
+      <th class="num" data-tip="Share of binary determinations ending in refusal (statewide average: 11.8%).">Refusal Rate</th>
+    </tr>`;
+    tbody.innerHTML = rows
+      .map(
+        (r) => `<tr>
+        <td><span class="cell-primary">${esc(r.panel)}</span></td>
+        <td class="num cell-mono">${fmtInt(r.n_binary)}</td>
+        <td class="num cell-mono">${fmtInt(r.approved)}</td>
+        <td class="num cell-mono" style="color:var(--bad);font-weight:700">${fmtInt(r.refused)}</td>
+        <td class="num cell-mono" style="${r.refusal_rate_pct >= 15 ? 'color:var(--bad);font-weight:700' : r.refusal_rate_pct <= 6 ? 'color:var(--good);font-weight:700' : 'font-weight:700'}">${fmtPct(r.refusal_rate_pct, 2)}</td>
+      </tr>`
+      )
+      .join('');
+    return;
+  }
+
+  const rows = (ppData.lec_councils || []).filter((r) => !q || String(r.council || '').toLowerCase().includes(q));
+  setText('pp-count', `Showing ${fmtInt(rows.length)} highest-volume NSW councils in LEC Class 1 appeals (Jul–Dec 2026)`);
+  thead.innerHTML = `<tr>
+    <th data-tip="NSW Local Government Area appearing as respondent in Land &amp; Environment Court Class 1 DA merit appeals.">NSW Council</th>
+    <th class="num" data-tip="Decided Class 1 DA appeals in Jul–Dec 2026 NSW Caselaw corpus.">Decided Appeals</th>
+    <th class="num" data-tip="Appeals upheld / development consent granted to the applicant.">Applicant Wins</th>
+    <th class="num" data-tip="Appeals dismissed (council refusal upheld).">Dismissed</th>
+    <th class="num" data-tip="Percentage of decided Class 1 appeals ending with development consent granted.">Applicant Win %</th>
+    <th class="num" data-tip="Share of appeals settled via Section 34 conciliation agreement rather than contested merit hearing.">Settled via s34 %</th>
+  </tr>`;
+  tbody.innerHTML = rows
+    .map(
+      (r) => `<tr>
+      <td><span class="cell-primary">${esc(r.council)}</span></td>
+      <td class="num cell-mono"><strong>${fmtInt(r.n_appeals)}</strong></td>
+      <td class="num cell-mono" style="color:var(--bad);font-weight:700">${fmtInt(r.upheld)}</td>
+      <td class="num cell-mono" style="color:var(--good)">${fmtInt(r.dismissed)}</td>
+      <td class="num cell-mono" style="${r.applicant_win_pct >= 85 ? 'color:var(--bad);font-weight:700' : 'font-weight:700'}">${fmtPct(r.applicant_win_pct, 1)}</td>
+      <td class="num cell-mono">${fmtPct(r.s34_share_pct, 1)}</td>
+    </tr>`
+    )
+    .join('');
+}
+
+async function bootPanels() {
+  document.querySelectorAll('[data-pp-view]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      ppState.view = btn.dataset.ppView;
+      document.querySelectorAll('[data-pp-view]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderPanelsTable();
+    });
+  });
+  document.getElementById('pp-search')?.addEventListener('input', (e) => {
+    ppState.search = e.target.value;
+    renderPanelsTable();
+  });
+  try {
+    ppData = await fetchJson('aushousing/nsw_planning_panels_2026.json');
+    const k = ppData.kpis || {};
+    setText('kpi-pp-matters', fmtInt(k.total_matters));
+    setText('kpi-pp-matters-sub', `${fmtInt(k.binary_determined)} binary · ${fmtInt(k.refused_count)} refused (${fmtPct(k.refusal_rate_pct, 1)})`);
+    setText('kpi-pp-auc', `${Number(k.oos_25_26_auc_m5 || 0).toFixed(3)} OOS`);
+    setText('kpi-pp-auc-sub', `Up from ${Number(k.oos_25_26_auc_m0 || 0).toFixed(3)} tabular · ${fmtInt(k.pdfs_scored)} PDFs (US$${k.pdf_audit_cost_usd})`);
+    setText('kpi-pp-lec', fmtPct(k.lec_win_pct, 1));
+    setText('kpi-pp-lec-sub', `${fmtInt(k.lec_n)} appeals · ${fmtPct(k.lec_s34_pct, 1)} s34 consent · ${fmtPct(k.lec_contested_win_pct, 1)} contested`);
+    setText('kpi-pp-wait', `${fmtInt(k.median_days_all)}d`);
+    setText('kpi-pp-wait-sub', `Refused median ${fmtInt(k.median_days_refused)}d · P90 ${fmtInt(k.p90_days_all)}d`);
+    renderPanelsTable();
+  } catch (err) {
+    const tbody = document.getElementById('pp-tbody');
+    if (tbody) tbody.innerHTML = `<tr><td colspan="5">Failed to load NSW Planning Panels feed: ${esc(err.message)}</td></tr>`;
+  }
+}
+
+bootPanels();

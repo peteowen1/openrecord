@@ -8,7 +8,7 @@ const DIST = path.join(ROOT, 'dist');
 const DRAFTS_DIR = path.join(ROOT, 'content', 'drafts');
 const DISPATCHES_DIR = path.join(ROOT, 'content', 'dispatches');
 const SITE_URL = (process.env.PUBLICFIGURES_SITE_URL || process.env.OPENRECORD_SITE_URL || 'https://publicfigures.com.au').replace(/\/+$/, '');
-const ASSET_V = '43';
+const ASSET_V = '44';
 
 const INCLUDE_DRAFTS =
   process.argv.includes('--drafts') ||
@@ -23,6 +23,7 @@ const NAV_GROUPS = [
     activeKeys: ['dispatches'],
     items: [
       { label: 'All Dispatches & Investigations', sub: 'Original Australian data journalism & maps', href: '/dispatches/', dot: 'var(--accent)' },
+      { label: '5.3× Panel Refusal Gap & 88.2% LEC Overturns (NSW)', sub: '2,577 NSW Planning Panels · 544 PDFs ($0.37) · 220 LEC appeals', href: '/dispatches/nsw-planning-panels-lec-appeals-2026/', dot: 'var(--pillar-housing)' },
       { label: '3.48M in the Climate Uninsurability Cliff (Flood × Fire × Heat)', sub: '37-yr JRC satellite floodplains × MODIS fire × Landsat heat (2,349 SA2s)', href: '/dispatches/australia-floodplain-climate-uninsurability-atlas-2026/', dot: 'var(--pillar-environment)' },
       { label: '+3.3°C Hotter, 26pp Less Shade: AU Urban Heat Divide', sub: '50 Landsat 8/9 scenes × 1,128 suburbs · 134 Double-Jeopardy EDs', href: '/dispatches/australia-urban-heat-tree-canopy-divide-2026/', dot: 'var(--pillar-environment)' },
       { label: 'Bushfire Smoke vs Industrial Coal (11-Yr NASA MODIS)', sub: '920/yr coal/smelter deaths vs 78/yr smoke (11.8×) · 2.62M WUI cliff', href: '/dispatches/australia-bushfire-smoke-vs-industrial-pollution-2026/', dot: 'var(--pillar-environment)' },
@@ -86,6 +87,7 @@ const NAV_GROUPS = [
       { label: 'Housing Supply & NSW Council Backlogs', sub: 'National 1.2M Accord pace & 128 NSW councils', href: '/housing/', dot: 'var(--pillar-housing)' },
       { label: 'Signed Rents & Bond Disputes (NSW & VIC)', sub: 'Real lodged leases (2021–2026) & landlord bond claims', href: '/housing/#rents', dot: 'var(--pillar-housing)' },
       { label: 'ASIC Builder & Corporate Insolvencies (Dec 2026)', sub: '15,484 construction collapses since 2021 × Housing Accord gap', href: '/housing/#insolvencies', dot: 'var(--pillar-housing)' },
+      { label: 'NSW Planning Panels & LEC Appeals (2,577 Matters)', sub: '44 live pre-vote risk scores · 5.3× panel gap · 88.2% LEC win rate', href: '/housing/#panels', dot: 'var(--pillar-housing)' },
       { label: 'NSW Housing × Hospital Crunch', sub: 'Live 13-LHD scatter plot (Spearman ρ = −0.52)', href: '/crosslinks/#crunch', dot: 'var(--pillar-crosslinks)' },
     ],
   },
@@ -116,6 +118,7 @@ const NAV_GROUPS = [
       { label: 'DSS Welfare & Rent Assistance (Sep 2026)', sub: '1.44M CRA & 926k JobSeeker across 547 LGAs & 150 seats', href: '/cost/#welfare', dot: 'var(--pillar-cost)' },
       { label: 'QLAR Global & Australian Impact Ledger', sub: '43 issues scored on Important × Neglected × Tractable', href: '/impact/', dot: 'var(--pillar-impact)' },
       { label: 'My Tax & Impact Calculator (FY 2025–26)', sub: 'See where your ATO tax goes & your personal QLAR multiplier', href: '/impact/#my-impact', dot: 'var(--pillar-impact)' },
+      { label: 'Animal Welfare Moral-Weight Slider & AU Ledger', sub: '830.6M ABS land animals vs 1.45B prawns · break-even w* vs AMF', href: '/impact/#moral-weights', dot: 'var(--pillar-impact)' },
       { label: 'Australia in Global Perspective (29 Countries)', sub: 'Compare AU vs UK, US, EU, Sweden, Indonesia, PNG & Low-Income', href: '/impact/#global-perspective', dot: 'var(--pillar-impact)' },
       { label: 'Australian Charities Explorer (ACNC 2024)', sub: '54,233 charities: A$14.2B donations, overseas aid & KMP pay', href: '/impact/#charities', dot: 'var(--pillar-impact)' },
       { label: 'DFAT Aid Projects Explorer (IATI XML)', sub: '989 active FY 2024–25 aid projects scored by QLAR tier & contractors', href: '/impact/#aid-projects', dot: 'var(--pillar-impact)' },
@@ -181,6 +184,7 @@ function resolveOgImage(canonicalPath, navKey) {
   if (canonicalPath.includes('australia-parliament-hansard-donors-qlar-2026')) return '/assets/og/og-dispatch-33.jpg';
   if (canonicalPath.includes('australia-anao-audits-foi-givewell-llm-2026')) return '/assets/og/og-dispatch-34.jpg';
   if (canonicalPath.includes('australia-floodplain-climate-uninsurability-atlas-2026')) return '/assets/og/og-dispatch-35.jpg';
+  if (canonicalPath.includes('nsw-planning-panels-lec-appeals-2026')) return '/assets/og/og-dispatch-36.jpg';
   const byNav = {
     impact: '/assets/og/og-impact.jpg',
     local: '/assets/og/og-local.jpg',
@@ -255,7 +259,7 @@ function renderPage({ title, description, canonicalPath, navKey, body, script = 
   <link rel="preload" href="/fonts/source-serif-4-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/libre-franklin-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles/fonts.css">
-  <link rel="stylesheet" href="/styles/almanac.css?v=44">
+  <link rel="stylesheet" href="/styles/almanac.css?v=45">
   ${extraHead}
   <script>
     (function () {
@@ -537,7 +541,7 @@ const HOME_BODY = `
 
       <div class="section-rule-head">
         <h2>Original Data Dispatches</h2>
-        <a href="/dispatches/" style="color:var(--ink);font-weight:600;text-decoration:none;">All 28 Investigations &rarr;</a>
+        <a href="/dispatches/" style="color:var(--ink);font-weight:600;text-decoration:none;">All 36 Investigations &rarr;</a>
       </div>
 
       <section class="desk-trio dispatch-front-trio" aria-label="Featured Public Figures Dispatches">
@@ -574,6 +578,8 @@ const HOME_BODY = `
 
       <div class="note-strip" style="margin-top:-0.4rem;margin-bottom:2.1rem;display:flex;flex-wrap:wrap;gap:0.55rem 1.4rem;align-items:center;">
         <strong>More Dispatches:</strong>
+        <a href="/dispatches/nsw-planning-panels-lec-appeals-2026/">36 · NSW Panels &amp; 88% LEC Wins</a>
+        <a href="/dispatches/australia-floodplain-climate-uninsurability-atlas-2026/">35 · 3.48M Climate Cliff</a>
         <a href="/dispatches/australia-mysuper-fees-performance-apra-2026/">28 · A$1.33T Super Fee Trap</a>
         <a href="/dispatches/australia-corporate-carbon-tax-global-footprint-2025/">24 · 41% Carbon Pays A$0 Tax</a>
         <a href="/dispatches/australia-road-trauma-vision-zero-2026/">23 · 1,306 Road Deaths</a>
@@ -942,6 +948,7 @@ const HOUSING_BODY = `
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-major" data-tab="major">4. Major NSW Projects</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-insolvencies" data-tab="insolvencies">5. Builder &amp; Corporate Insolvencies (ASIC Dec 2026)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-ghost" data-tab="ghost">6. Satellite Ghost Approvals (327 NSW DAs)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-panels" data-tab="panels">7. NSW Planning Panels &amp; LEC Appeals (2,577)</button>
       </div>
 
       <div id="housing-status" class="desk-status"></div>
@@ -1161,6 +1168,51 @@ const HOUSING_BODY = `
           <table class="almanac-table" id="gh-table">
             <thead id="gh-thead"></thead>
             <tbody id="gh-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-panels" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>NSW Regional &amp; Sydney Planning Panels (2,577 matters, 2019–2026) × Land &amp; Environment Court Class 1 Appeals (220 decisions, Jul–Dec 2026):</strong> Scoring 544 raw pre-vote Council Assessment PDFs via 18 structured rubrics (<code>gemini-decision-2</code>, US$0.366 total) lifted out-of-sample refusal AUC from <strong>0.626 &rarr; 0.817</strong> and exposed 4 refused inner-Sydney affordable-housing proposals hidden behind generic portal titles. Read <a href="/dispatches/nsw-planning-panels-lec-appeals-2026/">Dispatch 36 &rarr;</a>
+        </div>
+        <section class="stat-ledger" style="margin-top:0.85rem;margin-bottom:1.15rem;" aria-label="NSW Planning Panels headline metrics">
+          <div class="stat-cell">
+            <div class="stat-k">NSW Panel Matters (2019–26)</div>
+            <div class="stat-v is-accent" id="kpi-pp-matters">—</div>
+            <div class="stat-sub" id="kpi-pp-matters-sub">Loading NSW Planning Portal…</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Pre-Vote PDF Refusal AUC</div>
+            <div class="stat-v is-good" id="kpi-pp-auc">—</div>
+            <div class="stat-sub" id="kpi-pp-auc-sub">18-rubric calibrated ensemble</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">LEC Class 1 Developer Wins</div>
+            <div class="stat-v is-bad" id="kpi-pp-lec">—</div>
+            <div class="stat-sub" id="kpi-pp-lec-sub">Jul–Dec 2026 NSW Caselaw</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Median Panel Wait</div>
+            <div class="stat-v" id="kpi-pp-wait">—</div>
+            <div class="stat-sub" id="kpi-pp-wait-sub">Lodgement to determination</div>
+          </div>
+        </section>
+        <div class="view-toggle-bar" role="group" aria-label="NSW Planning Panels view">
+          <span class="view-toggle-lbl">View:</span>
+          <button type="button" class="ctl-btn" data-pp-view="live" aria-pressed="true">44 Live Pending Projects (Scored Pre-Vote)</button>
+          <button type="button" class="ctl-btn" data-pp-view="panels" aria-pressed="false">9 NSW Panels Refusal Spread</button>
+          <button type="button" class="ctl-btn" data-pp-view="lec" aria-pressed="false">Top 15 Councils in LEC Appeals</button>
+          <span class="view-toggle-hint">Sources: NSW Planning Portal · NSW Caselaw · Decision-2</span>
+        </div>
+        <div class="controls-bar">
+          <input class="ctl-input" id="pp-search" type="search" placeholder="Search project, council, panel ref, or zone (e.g. Ballina, Ku-ring-gai, Woollahra, PPSNTH)…">
+          <span class="ctl-count" id="pp-count">Loading…</span>
+        </div>
+        <div class="table-wrap">
+          <table class="almanac-table" id="pp-table">
+            <thead id="pp-thead"></thead>
+            <tbody id="pp-tbody"></tbody>
           </table>
         </div>
       </section>
@@ -5025,7 +5077,7 @@ function renderDispatchEmbed(kind, id) {
       { yr: '2023 Approvals (22 sites · 1,394 dw)', built: 51.8, part: 10.3, ghost: 37.9 },
       { yr: 'All Audited 2021–23 (327 sites · 25,901 dw)', built: 14.9, part: 16.8, ghost: 68.3 },
     ];
-    const W = 760, H = 215, l = 278, r = 24, t = 28, rh = 38;
+    const W = 760, H = 194, l = 278, r = 24, t = 28, rh = 38;
     const pw = W - l - r;
     let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Sentinel-2 DINOv2 construction status by NSW DA approval year">`;
     svg += `<text x="${l}" y="15" font-family="var(--font-meta)" font-size="9.5" font-weight="700" fill="#1F6B4E">■ Confirmed Built/Active (&gt;P95)</text><text x="${l + 185}" y="15" font-family="var(--font-meta)" font-size="9.5" font-weight="700" fill="#C85A32">■ Partial (P80–P95)</text><text x="${l + 320}" y="15" font-family="var(--font-meta)" font-size="9.5" font-weight="700" fill="#586B85">■ No Macro-Change (≤P80)</text>`;
@@ -5039,8 +5091,8 @@ function renderDispatchEmbed(kind, id) {
       if (row.built >= 12) svg += `<text x="${(l + wb / 2).toFixed(1)}" y="${y + 16}" text-anchor="middle" font-family="var(--font-meta)" font-size="9.5" font-weight="700" fill="#FAF7F0">${row.built.toFixed(1)}%</text>`;
       svg += `<text x="${(l + wb + wp + wg / 2).toFixed(1)}" y="${y + 16}" text-anchor="middle" font-family="var(--font-meta)" font-size="9.5" font-weight="700" fill="#FAF7F0">${row.ghost.toFixed(1)}%</text>`;
     });
-    svg += `<text x="12" y="${H - 8}" font-family="var(--font-meta)" font-size="9.2" fill="var(--ink-muted)">Note: 2023 sites show higher 2026 change partly because active earthworks/cranes stand out more sharply at 10m than settled infill roofs.</text></svg>`;
-    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">Satellite Construction Detection by Approval Year (25,901 Approved NSW Dwellings)</h3><p class="figure-sub">Calibrated against 137 unchanged control sites using matched April 2021 vs April 2026 10m Sentinel-2 imagery.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Source: NSW OnlineDA × ESA Sentinel-2 L2A Siamese DINOv2-Base</span><span><a href="/housing/#ghost">Inspect all 327 sites &rarr;</a></span></div></figure>`;
+    svg += `</svg>`;
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">Satellite Construction Detection by Approval Year (25,901 Approved NSW Dwellings)</h3><p class="figure-sub">Calibrated against 137 unchanged control sites using matched April 2021 vs April 2026 10m Sentinel-2 imagery. Note: 2023 sites show higher 2026 change partly because active earthworks/cranes stand out more sharply at 10m than settled infill roofs.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Source: NSW OnlineDA × ESA Sentinel-2 L2A Siamese DINOv2-Base</span><span><a href="/housing/#ghost">Inspect all 327 sites &rarr;</a></span></div></figure>`;
   }
 
   if (kind === 'chart' && id === 'ghost-housing-councils') {
@@ -5221,6 +5273,63 @@ function renderDispatchEmbed(kind, id) {
     return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">Top 8 Populated Suburbs on Australia’s 37-Year JRC Satellite Floodplain Index</h3><p class="figure-sub">Highlighting the stark bimodal split between affluent beachfront suburbs and disadvantaged regional river towns.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Source: JRC Global Surface Water (1984–2020) × ABS SEIFA 2021</span><span><a href="/environment/#flood">Search all Top 60 Flood &amp; Combined suburbs &rarr;</a></span></div></figure>`;
   }
 
+  if (kind === 'chart' && id === 'nsw-panels-refusal-spread') {
+    const rows = [
+      { n: 'Hunter & Central Coast Regional (234)', p: 18.38, col: '#96281B' },
+      { n: 'Sydney South Planning Panel (131)', p: 18.32, col: '#96281B' },
+      { n: 'Sydney Central City Panel (457)', p: 15.32, col: '#C85A32' },
+      { n: 'Sydney North Planning Panel (332)', p: 14.16, col: '#C85A32' },
+      { n: 'Northern Regional Panel (220)', p: 11.82, col: '#586B85' },
+      { n: 'Southern Regional Panel (242)', p: 10.33, col: '#586B85' },
+      { n: 'Sydney Western City Panel (355)', p: 8.45, col: '#132A4A' },
+      { n: 'Sydney Eastern City Panel (241)', p: 5.39, col: '#1F6B4E' },
+      { n: 'Western Regional Panel (203)', p: 3.45, col: '#1F6B4E' },
+    ];
+    const W = 760, H = 310, l = 284, r = 74, t = 20, rh = 30;
+    const pw = W - l - r;
+    const avgX = l + (11.8 / 21) * pw;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Refusal rate spread across all 9 NSW Regional and Sydney Planning Panels 2019-2026">`;
+    svg += `<line x1="${avgX.toFixed(1)}" y1="14" x2="${avgX.toFixed(1)}" y2="${H - 24}" stroke="var(--ink-muted)" stroke-dasharray="4,3"/>`;
+    svg += `<text x="${(avgX + 4).toFixed(1)}" y="14" font-family="var(--font-meta)" font-size="9.2" font-weight="700" fill="var(--ink-muted)">NSW Avg 11.8%</text>`;
+    rows.forEach((row, i) => {
+      const y = t + i * rh;
+      const w = (row.p / 21) * pw;
+      svg += `<text x="${l - 10}" y="${y + 14}" text-anchor="end" font-family="var(--font-ui)" font-size="10.2" font-weight="${i < 2 || i >= 7 ? '700' : '500'}" fill="var(--ink)">${row.n}</text>`;
+      svg += `<rect x="${l}" y="${y + 2}" width="${w.toFixed(1)}" height="18" fill="${row.col}" opacity="0.92"/>`;
+      svg += `<text x="${(l + w + 7).toFixed(1)}" y="${y + 15}" font-family="var(--font-meta)" font-size="10" font-weight="700" fill="${row.col}">${row.p.toFixed(1)}%</text>`;
+    });
+    svg += `<text x="12" y="${H - 7}" font-family="var(--font-meta)" font-size="9.2" fill="var(--ink-muted)">2,415 binary determinations (2019–2026). Hunter/CC (18.4%) refuses at 5.3× the rate of Western Regional (3.5%).</text></svg>`;
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">Refusal Rates Across NSW’s Nine Statutory Planning Panels (2019–2026)</h3><p class="figure-sub">A 5.3× regional divergence across 2,415 binary determinations (parentheses show determined matter counts).</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Source: NSW Planning Portal Regional &amp; Sydney Planning Panels</span><span><a href="/housing/#panels">Inspect 44 live pending projects &rarr;</a></span></div></figure>`;
+  }
+
+  if (kind === 'chart' && id === 'nsw-panels-auc-lec') {
+    const models = [
+      { n: 'M0: Tabular Portal Metadata Only', a: 0.6257, col: '#586B85' },
+      { n: 'M1: Metadata + NSW Open GIS Layers', a: 0.6189, col: '#586B85' },
+      { n: 'M2: 6-Rubric Pre-Vote PDFs (Decision-2)', a: 0.7511, col: '#B88428' },
+      { n: 'M3: 18-Rubric Pre-Vote PDFs (77.3% Top-Q)', a: 0.8107, col: '#1F6B4E' },
+      { n: 'M5: Calibrated Ensemble v2 (CV 0.840)', a: 0.8168, col: '#132A4A' },
+    ];
+    const W = 760, H = 225, l = 294, r = 82, t = 22, rh = 35;
+    const pw = W - l - r;
+    const xOf = (v) => l + ((v - 0.5) / 0.4) * pw;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Out-of-sample 2025-2026 ROC-AUC progression from tabular metadata to 18-rubric pre-vote PDF scoring">`;
+    for (const tv of [0.5, 0.6, 0.7, 0.8, 0.9]) {
+      const xx = xOf(tv);
+      svg += `<line x1="${xx.toFixed(1)}" y1="16" x2="${xx.toFixed(1)}" y2="${H - 28}" stroke="var(--rule)" stroke-dasharray="${tv === 0.5 ? 'none' : '3,3'}"/>`;
+      svg += `<text x="${xx.toFixed(1)}" y="${H - 14}" text-anchor="middle" font-family="var(--font-meta)" font-size="9.4" fill="var(--ink-muted)">${tv.toFixed(1)}</text>`;
+    }
+    models.forEach((m, i) => {
+      const y = t + i * rh;
+      const w = Math.max(4, xOf(m.a) - l);
+      svg += `<text x="${l - 10}" y="${y + 15}" text-anchor="end" font-family="var(--font-ui)" font-size="10.2" font-weight="${i >= 3 ? '700' : '500'}" fill="var(--ink)">${m.n}</text>`;
+      svg += `<rect x="${l}" y="${y + 3}" width="${w.toFixed(1)}" height="19" fill="${m.col}" opacity="0.92"/>`;
+      svg += `<text x="${(l + w + 7).toFixed(1)}" y="${y + 16}" font-family="var(--font-meta)" font-size="10.1" font-weight="700" fill="${m.col}">${m.a.toFixed(3)}</text>`;
+    });
+    svg += `<text x="12" y="${H - 2}" font-family="var(--font-meta)" font-size="9.1" fill="var(--ink-muted)">Chronological 2025–2026 out-of-sample ROC-AUC (strictly pre-vote PDFs, zero leakage; 544 PDFs scored for US$0.366 total).</text></svg>`;
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">Predicting Planning Panel Refusals Pre-Vote: Metadata vs Raw Council PDFs (OOS AUC)</h3><p class="figure-sub">Tabular portal fields barely beat chance (0.626); reading raw assessment PDFs lifts OOS AUC by +0.191 points to 0.817.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Source: Public Figures / aushousing v2 Benchmark · Gemini Decision-2</span><span><a href="/housing/#panels">View 44 Live Risk Scores &rarr;</a></span></div></figure>`;
+  }
+
   return '';
 }
 
@@ -5318,6 +5427,9 @@ function mdToHtml(md) {
 function buildDispatches() {
   if (!fs.existsSync(DISPATCHES_DIR)) return [];
   const preferredOrder = [
+    'nsw-planning-panels-lec-appeals-2026.md',
+    'australia-floodplain-climate-uninsurability-atlas-2026.md',
+    'australia-solar-battery-rebate-divide-2026.md',
     'australian-do-good-playbook-qlar-2026.md',
     'australia-corporate-carbon-tax-global-footprint-2025.md',
     'australia-road-trauma-vision-zero-2026.md',
@@ -6186,7 +6298,8 @@ const IMPACT_BODY = `
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-global-perspective" data-tab="global-perspective">5. Australia vs World (29)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-my-impact" data-tab="my-impact">6. My Tax &amp; Impact Calculator</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-pacific" data-tab="pacific">7. Australia × Pacific (13)</button>
-        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-method" data-tab="method">8. Methodology &amp; Caveats</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-moral-weights" data-tab="moral-weights">8. Animal Moral-Weight Slider</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-method" data-tab="method">9. Methodology &amp; Caveats</button>
       </div>
 
       <section id="panel-leaderboard" class="tab-panel" role="tabpanel">
@@ -6472,6 +6585,117 @@ const IMPACT_BODY = `
           <h3 style="font-family:var(--font-serif);font-size:1.15rem;margin:0 0 0.25rem;">Public Figures / impactverse South Pacific Parametric Cyclone Trigger Audit (2004–2026)</h3>
           <p style="font-size:0.86rem;color:var(--ink-muted);margin:0 0 0.75rem;">Across 422 storm passes and 30 IFRC-verified disasters, coarse city maps miss <strong>73.3%</strong> of outer-island disasters (115,568 exposed in Fiji Cyclone Bina; 89,271 in Vanuatu Cyclone Lola). Adding 1 km WorldPop + Day-1 NASA IMERG rainfall cuts missed payouts without raising premiums.</p>
           <div class="table-wrap" id="pac-cyclone-table"></div>
+        </div>
+      </section>
+
+      <section id="panel-moral-weights" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>Animal Welfare × QLAR Break-Even Frontier (impactverse Wave 10 · 50,000 Monte Carlo Draws):</strong> Rather than picking one ethical stance on non-human sentience, drag the sliders below to set your own moral weight (relative to 1 human QLAR) and empirical corporate cage-free pledge fulfilment haircut — then see exactly where <strong>Shrimp Stunning (SWP)</strong> and <strong>Cage-Free Hen Campaigns</strong> cross <strong>GiveWell’s AMF 10× Cash bar (~US$89.9/QLAR = 11.1 QLARs/US$1k)</strong>.
+        </div>
+
+        <div class="figure-block" style="padding:1.15rem 1.25rem;margin-top:0.85rem;margin-bottom:1.15rem;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.6rem;margin-bottom:0.9rem;">
+            <div>
+              <div style="font-family:var(--font-meta);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--pillar-impact);font-weight:700;">Interactive Sentience &amp; Pledge Haircut Simulator</div>
+              <h3 style="font-family:var(--font-serif);font-size:1.28rem;margin:0.12rem 0 0;">At What Moral Weight Do Animal Welfare Charities Beat GiveWell AMF?</h3>
+            </div>
+            <div class="view-toggle-bar" style="margin:0;" role="group" aria-label="Moral weight presets">
+              <button type="button" class="ctl-btn" data-mw-preset="rp" aria-pressed="true">Rethink Priorities Medians</button>
+              <button type="button" class="ctl-btn" data-mw-preset="breakeven" aria-pressed="false">AMF Break-Even (w*)</button>
+              <button type="button" class="ctl-btn" data-mw-preset="conservative" aria-pressed="false">Skeptical / Low</button>
+              <button type="button" class="ctl-btn" data-mw-preset="high" aria-pressed="false">High Sentience / AU Pace</button>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem 1.4rem;margin-bottom:1.1rem;">
+            <div>
+              <div class="ql-sl-head"><label for="mw-shrimp">Shrimp Moral Weight (log scale)</label><span class="ql-sl-val" id="mw-shrimp-val">0.031× human</span></div>
+              <input type="range" class="ql-range" id="mw-shrimp" min="-3.0" max="0.0" step="0.01" value="-1.509">
+              <div style="font-size:0.74rem;color:var(--ink-muted);margin-top:0.2rem;">RP median: 0.031 · Break-even vs AMF: <strong>0.082</strong></div>
+            </div>
+            <div>
+              <div class="ql-sl-head"><label for="mw-chicken">Chicken Moral Weight (log scale)</label><span class="ql-sl-val" id="mw-chicken-val">0.332× human</span></div>
+              <input type="range" class="ql-range" id="mw-chicken" min="-2.3" max="0.0" step="0.01" value="-0.479">
+              <div style="font-size:0.74rem;color:var(--ink-muted);margin-top:0.2rem;">RP median: 0.332 · Break-even (70% fulfil): <strong>0.057</strong></div>
+            </div>
+            <div>
+              <div class="ql-sl-head"><label for="mw-fulfil">Cage-Free Pledge Fulfilment</label><span class="ql-sl-val" id="mw-fulfil-val">70%</span></div>
+              <input type="range" class="ql-range" id="mw-fulfil" min="35" max="100" step="1" value="70">
+              <div style="font-size:0.74rem;color:var(--ink-muted);margin-top:0.2rem;">Empirical 22-firm audit: APAC 55.8% · AU/NZ 87.2%</div>
+            </div>
+          </div>
+
+          <section class="stat-ledger" style="margin-bottom:1.05rem;" aria-label="Live animal moral weight outputs">
+            <div class="stat-cell">
+              <div class="stat-k">Shrimp Stunning (SWP)</div>
+              <div class="stat-v is-bad" id="mw-kpi-shrimp">4.20 QLARs</div>
+              <div class="stat-sub" id="mw-kpi-shrimp-sub">Per US$1,000 vs AMF 11.1</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-k">Cage-Free Hens (Lapse-Adj.)</div>
+              <div class="stat-v is-good" id="mw-kpi-hen">64.8 QLARs</div>
+              <div class="stat-sub" id="mw-kpi-hen-sub">Per US$1,000 vs AMF 11.1</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-k">Shrimp Break-Even vs AMF</div>
+              <div class="stat-v is-accent" id="mw-kpi-be-shrimp">w* = 0.082</div>
+              <div class="stat-sub">P10–P90: 0.047–0.144 (31.9% RP beats)</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-k">Hen Break-Even (Active Haircut)</div>
+              <div class="stat-v is-accent" id="mw-kpi-be-hen">w* = 0.057</div>
+              <div class="stat-sub">98.4% of RP chicken draws beat AMF</div>
+            </div>
+          </section>
+
+          <div class="figure-svg-wrap" id="mw-compare-svg"></div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.15rem;">
+          <div class="figure-block" style="padding:1rem 1.15rem;">
+            <h3 style="font-family:var(--font-serif);font-size:1.12rem;margin:0 0 0.25rem;">Australian Annual Farmed-Animal Ledger (ABS 2025–26 × ABARES)</h3>
+            <p style="font-size:0.83rem;color:var(--ink-muted);margin:0 0 0.7rem;">Official ABS quarterly slaughter records count <strong>830.6M land animals/yr</strong> (<strong>94.6% chickens</strong>), while ABARES reports seafood only in tonnes — hiding roughly <strong>1.45 billion prawns</strong> and <strong>292M finfish</strong> every year.</p>
+            <div class="table-wrap">
+              <table class="almanac-table">
+                <thead>
+                  <tr>
+                    <th data-tip="Animal group across ABS Livestock Products (2025-Q4 to 2026-Q3) and ABARES fisheries/aquaculture Monte Carlo conversions.">Species / Group</th>
+                    <th class="num" data-tip="Annual individual animals slaughtered or harvested in Australia (millions).">Annual Headcount</th>
+                    <th data-tip="Official register source or Monte Carlo P10–P90 conversion band.">Source / Uncertainty</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>Wild + Farmed Prawns</strong></td><td class="num cell-mono" style="color:var(--bad);font-weight:700">~1,450M</td><td class="cell-sub">ABARES tonnes MC (P10–P90: 1,190M–1,771M)</td></tr>
+                  <tr><td><strong>Meat Chickens (Broilers)</strong></td><td class="num cell-mono"><strong>785.7M</strong></td><td class="cell-sub">ABS SDMX exact (94.6% of all land animals)</td></tr>
+                  <tr><td><strong>Wild + Farmed Finfish</strong></td><td class="num cell-mono">~292.5M</td><td class="cell-sub">ABARES tonnes MC (incl. 19.0M Tas salmonids)</td></tr>
+                  <tr><td>Lambs &amp; Sheep</td><td class="num cell-mono">29.2M</td><td class="cell-sub">ABS SDMX exact (21.8M lambs + 7.4M sheep)</td></tr>
+                  <tr><td>Cattle &amp; Calves</td><td class="num cell-mono">10.0M</td><td class="cell-sub">ABS SDMX exact (9.6M cattle + 0.4M calves)</td></tr>
+                  <tr><td>Pigs</td><td class="num cell-mono">5.8M</td><td class="cell-sub">ABS SDMX exact (2025-Q4 to 2026-Q3)</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="figure-block" style="padding:1rem 1.15rem;">
+            <h3 style="font-family:var(--font-serif);font-size:1.12rem;margin:0 0 0.25rem;">Corporate Cage-Free Egg Pledge Survival (22 AU/NZ &amp; APAC Firms)</h3>
+            <p style="font-size:0.83rem;color:var(--ink-muted);margin:0 0 0.7rem;">Corporate welfare pledges routinely slip — Avian Influenza pushed Coles branded shell eggs from <strong>2025 &rarr; 2030 (+5 yrs)</strong>. Factoring empirical fulfilment (0.55–0.85) prevents overstating campaign ROI.</p>
+            <div class="table-wrap">
+              <table class="almanac-table">
+                <thead>
+                  <tr>
+                    <th data-tip="Geographic cohort of tracked retail, QSR, hospitality &amp; foodservice cage-free egg commitments.">Region / Cohort</th>
+                    <th class="num" data-tip="Number of tracked corporate commitments.">Firms</th>
+                    <th class="num" data-tip="Mean reported 2025 cage-free fulfilment percentage.">2025 Avg</th>
+                    <th class="num" data-tip="Share of firms meeting their original deadline on time at 100%.">On-Time %</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>Australia &amp; New Zealand</strong><span class="cell-sub">Coles/Woolworths own-brand 100%; branded slipped 2–5y</span></td><td class="num cell-mono">12</td><td class="num cell-mono" style="color:var(--good);font-weight:700">87.2%</td><td class="num cell-mono">50.0%</td></tr>
+                  <tr><td><strong>Asia-Pacific Regional</strong><span class="cell-sub">Unilever 100%; hotels/QSRs 15%–72% (3–5y slips)</span></td><td class="num cell-mono">10</td><td class="num cell-mono" style="color:var(--bad);font-weight:700">55.8%</td><td class="num cell-mono" style="color:var(--bad)">10.0%</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </section>
 
