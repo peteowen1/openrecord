@@ -482,4 +482,175 @@ async function boot() {
   }
 }
 
+/* ── Tab 4: 18,077-PDF Federal FOI Secrecy & Exemption Audit (Colab GPU Qwen2.5-7B) ── */
+let pdfAuditData = null;
+const pdfState = {
+  view: 'agencies',
+  agency: 'ALL',
+  redaction: 'ALL',
+  search: '',
+  sortKey: 'any_exemption_pct',
+  sortDir: 'desc',
+};
+
+const PDF_VIEWS = {
+  agencies: {
+    defaultSort: 'any_exemption_pct',
+    cols: [
+      { key: 'agency', label: 'Commonwealth Agency', dir: 'asc', tip: 'Federal agency from the 18,077-PDF FOI Commons disclosure log archive.' },
+      { key: 'corpus_pdfs', label: 'PDFs on Log', num: true, dir: 'desc', tip: 'Total disclosure PDFs downloaded from this agency disclosure log.' },
+      { key: 'sampled_pdfs', label: 'Text Audited', num: true, dir: 'desc', tip: 'Stratified text-rich PDFs audited for statutory FOI Act 1982 exemptions.' },
+      { key: 'any_exemption_pct', label: 'Any Exempt %', num: true, dir: 'desc', tip: 'Share of audited disclosure PDFs citing at least one FOI Act 1982 exemption.' },
+      { key: 's47c_pct', label: 's47C Delib %', num: true, dir: 'desc', tip: 'Share citing Section 47C deliberative processes (internal advice).' },
+      { key: 's47g_pct', label: 's47G Comm %', num: true, dir: 'desc', tip: 'Share citing Section 47G / s47 commercial-in-confidence or business affairs.' },
+      { key: 'heavy_redaction_pct', label: 'Heavy Redact %', num: true, dir: 'desc', tip: 'Share of GPU-audited disclosures rated Heavy redaction by Qwen2.5-7B.' },
+    ],
+  },
+  exemptions: {
+    defaultSort: 'docs',
+    cols: [
+      { key: 'code', label: 'FOI Act Section', dir: 'asc', tip: 'Statutory exemption section under Australia’s Freedom of Information Act 1982.' },
+      { key: 'label', label: 'Plain-English Meaning', dir: 'asc', tip: 'What the agency is withholding under this section.' },
+      { key: 'docs', label: 'PDFs Citing', num: true, dir: 'desc', tip: 'Number of audited text-rich federal FOI PDFs citing this exemption.' },
+      { key: 'share_pct', label: 'Share of Corpus', num: true, dir: 'desc', tip: 'Percentage of all audited text-rich federal FOI PDFs citing this section.' },
+    ],
+  },
+  docs: {
+    defaultSort: 'public_interest',
+    cols: [
+      { key: 'topic', label: 'FOI Disclosure Topic & Plain-English Finding', dir: 'asc', tip: 'Structured finding extracted directly from the federal disclosure PDF via Colab GPU Qwen2.5-7B.' },
+      { key: 'agency', label: 'Agency', dir: 'asc', tip: 'Releasing Commonwealth agency & disclosure category.' },
+      { key: 'redaction', label: 'Redaction', dir: 'asc', tip: 'Redaction severity tier (Heavy / Moderate / Light / None).' },
+      { key: 'key_dollar_aud', label: 'Key Amount', num: true, dir: 'desc', tip: 'Headline Australian dollar figure cited inside the disclosure PDF.' },
+      { key: 'public_interest', label: 'PI Score', num: true, dir: 'desc', tip: 'Public-interest significance score (1–5) from open-weights LLM extraction.' },
+    ],
+  },
+};
+
+function renderFoiPdfAudit() {
+  if (!pdfAuditData) return;
+  const thead = document.getElementById('fpdf-thead');
+  const tbody = document.getElementById('fpdf-tbody');
+  if (!thead || !tbody) return;
+  const cfg = PDF_VIEWS[pdfState.view];
+  const q = pdfState.search.trim().toLowerCase();
+
+  thead.innerHTML = `<tr>${cfg.cols.map((c) => {
+    const active = pdfState.sortKey === c.key;
+    const arrow = active ? (pdfState.sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+    return `<th class="${c.num ? 'num ' : ''}is-sortable" data-fpdf-sort="${esc(c.key)}" data-default-dir="${c.dir}" data-tip="${esc(c.tip)}" tabindex="0">${esc(c.label)}${arrow}</th>`;
+  }).join('')}</tr>`;
+  thead.querySelectorAll('th[data-fpdf-sort]').forEach((th) => {
+    const trigger = () => {
+      const k = th.dataset.fpdfSort;
+      if (pdfState.sortKey === k) pdfState.sortDir = pdfState.sortDir === 'asc' ? 'desc' : 'asc';
+      else { pdfState.sortKey = k; pdfState.sortDir = th.dataset.defaultDir || 'desc'; }
+      renderFoiPdfAudit();
+    };
+    th.addEventListener('click', trigger);
+    th.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); trigger(); } });
+  });
+
+  if (pdfState.view === 'exemptions') {
+    let rows = (pdfAuditData.exemptions || []).filter((r) => !q || `${r.code} ${r.label}`.toLowerCase().includes(q));
+    rows = sortBy(rows, pdfState.sortKey, pdfState.sortDir);
+    setText('fpdf-count', `Showing ${rows.length} statutory FOI Act 1982 exemptions across ${fmtInt(pdfAuditData.summary?.sampled_pdfs)} text-rich PDFs`);
+    tbody.innerHTML = rows.map((r) => `<tr>
+      <td><span class="cell-primary cell-mono">${esc(r.code)}</span></td>
+      <td>${esc(r.label)}</td>
+      <td class="num cell-mono"><strong>${fmtInt(r.docs)}</strong></td>
+      <td class="num cell-mono" style="${r.share_pct >= 20 ? 'color:var(--bad);font-weight:700' : ''}"><strong>${r.share_pct.toFixed(1)}%</strong></td>
+    </tr>`).join('');
+    return;
+  }
+
+  if (pdfState.view === 'docs') {
+    let rows = (pdfAuditData.docs || []).filter((d) => {
+      if (pdfState.agency !== 'ALL' && d.agency !== pdfState.agency) return false;
+      if (pdfState.redaction !== 'ALL' && !String(d.redaction || '').toLowerCase().startsWith(pdfState.redaction.toLowerCase())) return false;
+      if (q && !`${d.topic || ''} ${d.finding || ''} ${d.agency || ''} ${d.category || ''} ${(d.exemptions || []).join(' ')}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    rows = sortBy(rows, pdfState.sortKey, pdfState.sortDir);
+    setText('fpdf-count', `Showing ${Math.min(rows.length, 250)} of ${fmtInt(rows.length)} GPU-audited federal FOI disclosures`);
+    tbody.innerHTML = rows.slice(0, 250).map((d) => {
+      const red = String(d.redaction || 'Unknown');
+      const redCls = red.toLowerCase().startsWith('heavy') ? 'color:var(--bad);font-weight:700' : red.toLowerCase().startsWith('none') ? 'color:var(--good);font-weight:600' : '';
+      const exStr = (d.exemptions || []).map((e) => e.split('_')[0]).join(', ');
+      return `<tr>
+        <td>
+          <span class="cell-primary">${esc(d.topic || d.filename || 'FOI Disclosure')}</span>
+          <span class="cell-sub">${esc(d.finding || '')}</span>
+          ${exStr ? `<span class="cell-sub cell-mono">Exemptions: ${esc(exStr)} · ${fmtInt(d.pages || 0)} pp</span>` : `<span class="cell-sub cell-mono">${fmtInt(d.pages || 0)} pp</span>`}
+        </td>
+        <td><span class="cell-primary">${esc(d.agency)}</span><span class="cell-sub">${esc(d.category || '')}</span></td>
+        <td class="cell-mono" style="${redCls}">${esc(red)}</td>
+        <td class="num cell-mono">${d.key_dollar_aud > 0 ? fmtAud(d.key_dollar_aud) : '—'}</td>
+        <td class="num cell-mono" style="${(d.public_interest || 0) >= 4 ? 'color:var(--accent);font-weight:700' : ''}"><strong>${d.public_interest || '—'}/5</strong></td>
+      </tr>`;
+    }).join('');
+    return;
+  }
+
+  let rows = (pdfAuditData.agencies || []).filter((r) => !q || r.agency.toLowerCase().includes(q));
+  rows = sortBy(rows, pdfState.sortKey, pdfState.sortDir);
+  setText('fpdf-count', `Showing ${rows.length} major Commonwealth agencies audited from ${fmtInt(pdfAuditData.summary?.total_corpus_pdfs)} federal FOI PDFs`);
+  tbody.innerHTML = rows.map((r) => `<tr>
+    <td><span class="cell-primary">${esc(r.agency)}</span><span class="cell-sub">Avg ${r.avg_pages} pp/PDF · ${r.dollars_pct}% cite $ · ${fmtInt(r.consultants_n)} Big-4/consultant mentions</span></td>
+    <td class="num cell-mono">${fmtInt(r.corpus_pdfs)}</td>
+    <td class="num cell-mono">${fmtInt(r.sampled_pdfs)}</td>
+    <td class="num cell-mono" style="${r.any_exemption_pct >= 70 ? 'color:var(--bad);font-weight:700' : ''}"><strong>${r.any_exemption_pct.toFixed(1)}%</strong></td>
+    <td class="num cell-mono" style="${r.s47c_pct >= 15 ? 'color:var(--bad);font-weight:700' : ''}">${r.s47c_pct.toFixed(1)}%</td>
+    <td class="num cell-mono">${r.s47g_pct.toFixed(1)}%</td>
+    <td class="num cell-mono" style="${r.heavy_redaction_pct >= 40 ? 'color:var(--bad);font-weight:700' : ''}"><strong>${r.heavy_redaction_pct.toFixed(1)}%</strong></td>
+  </tr>`).join('');
+}
+
+async function bootFoiPdfAudit() {
+  document.querySelectorAll('[data-fpdf-view]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      pdfState.view = btn.dataset.fpdfView;
+      pdfState.sortKey = PDF_VIEWS[pdfState.view].defaultSort;
+      pdfState.sortDir = 'desc';
+      document.querySelectorAll('[data-fpdf-view]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderFoiPdfAudit();
+    });
+  });
+  document.getElementById('fpdf-agency')?.addEventListener('change', (e) => {
+    pdfState.agency = e.target.value;
+    renderFoiPdfAudit();
+  });
+  document.getElementById('fpdf-redaction')?.addEventListener('change', (e) => {
+    pdfState.redaction = e.target.value;
+    renderFoiPdfAudit();
+  });
+  document.getElementById('fpdf-search')?.addEventListener('input', (e) => {
+    pdfState.search = e.target.value;
+    renderFoiPdfAudit();
+  });
+  try {
+    pdfAuditData = await fetchJson('foicommons/foi_pdfs_audit_2026.json');
+    const s = pdfAuditData.summary || {};
+    setText('kpi-fpdf-tot', fmtInt(s.total_corpus_pdfs));
+    setText('kpi-fpdf-tot-sub', `${fmtInt(s.sampled_pdfs)} text-rich audited · ${fmtInt(s.llm_audited_pdfs)} GPU-extracted`);
+    setText('kpi-fpdf-ex', `${s.any_exemption_pct}%`);
+    setText('kpi-fpdf-ex-sub', `Top clause: ${s.top_exemption || 's22'}`);
+    setText('kpi-fpdf-heavy', `${s.heavy_redaction_pct}%`);
+    setText('kpi-fpdf-heavy-sub', `${fmtInt(s.high_pi_docs)} high-public-interest disclosures (PI ≥ 4/5)`);
+    setText('kpi-fpdf-aud', fmtInt(s.docs_with_dollars));
+    setText('kpi-fpdf-aud-sub', `${fmtInt(s.docs_with_consultants)} PDFs name Big-4 / major consultants`);
+
+    const agSel = document.getElementById('fpdf-agency');
+    if (agSel) {
+      const ags = (pdfAuditData.agencies || []).map((a) => a.agency).sort();
+      agSel.innerHTML = `<option value="ALL">All ${ags.length} agencies</option>` + ags.map((a) => `<option value="${esc(a)}">${esc(a)}</option>`).join('');
+    }
+    renderFoiPdfAudit();
+  } catch (err) {
+    const tbody = document.getElementById('fpdf-tbody');
+    if (tbody) tbody.innerHTML = `<tr><td colspan="7">Failed to load Federal FOI PDF Audit: ${esc(err.message)}</td></tr>`;
+  }
+}
+
 boot();
+bootFoiPdfAudit();

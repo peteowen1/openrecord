@@ -1498,6 +1498,132 @@ def card_50_electorate_heat():
     save_card(fig, "og-dispatch-50.jpg")
 
 
+def card_51_grants_pork():
+    fig, ax = make_navy_canvas(
+        pill="GRANTCONNECT × AEC 2025 (150 SEATS)",
+        title="A$27.4B Without Competition: Inside Federal Grants",
+        subtitle="147,750 Commonwealth grants (A$59.34B · 2025–26): Closed Non-Competitive is 2.9× Open Competitive — plus the CBD HQ myth-check.",
+        footer_src="Sources: Official Commonwealth GrantConnect (8 Quarterly XLSX) · AEC 2025 Final Results",
+        url_slug="spend/#grants-pork",
+    )
+
+    lx, ly, lw, lh = 46, 72, 576, 442
+    draw_panel(ax, lx, ly, lw, lh, CRIMSON, "How A$59.34B Was Awarded (Jan 2025 – Dec 2026)", "Closed Non-Competitive (A$24.56B) + Ad-Hoc (A$2.85B) = 46.2% of all grant dollars")
+
+    procs = [
+        ("Closed Non-Comp (19.9k)", 24.56, "A$24.56B (41.4%)", CRIMSON),
+        ("Demand-Driven (109.5k)", 15.13, "A$15.13B (25.5%)", NAVY),
+        ("Open Competitive (7.9k)", 8.41, "A$8.41B (14.2%)", FOREST),
+        ("Targeted Comp. (5.3k)", 6.45, "A$6.45B (10.9%)", SLATE),
+        ("Ad-Hoc / One-Off (1.8k)", 2.85, "A$2.85B (4.8%)", ORANGE),
+        ("Open Non-Comp (3.3k)", 1.94, "A$1.94B (3.3%)", GOLD),
+    ]
+    bx0, max_w = lx + 186, lw - 322
+    for i, (nm, val, txt, col) in enumerate(procs):
+        yc = ly + 350 - i * 44
+        ax.text(bx0 - 10, yc, nm, fontsize=8.3, fontweight="bold" if i in (0, 2, 4) else "normal", fontfamily="DejaVu Sans", color=INK, ha="right", va="center", zorder=3)
+        w = (val / 26.0) * max_w
+        ax.add_patch(patches.Rectangle((bx0, yc - 9.0), w, 18, facecolor=col, alpha=0.93, zorder=3))
+        ax.text(bx0 + w + 7, yc, txt, fontsize=8.0, fontweight="bold", fontfamily="DejaVu Sans Mono", color=col, va="center", zorder=4)
+
+    ax.add_patch(patches.Rectangle((lx + 18, ly + 16), lw - 36, 74, facecolor="#FAF7F0", edgecolor=RULE, lw=1.0, zorder=2))
+    ax.add_patch(patches.Rectangle((lx + 18, ly + 16), 6, 74, facecolor=CRIMSON, zorder=3))
+    ax.text(lx + 34, ly + 82, "PRE-ELECTION VOLUME SURGE (Q1 2025 vs Q4 2025)", fontsize=7.8, fontweight="bold", fontfamily="DejaVu Sans", color=MUTED, va="top", zorder=3)
+    ax.text(lx + 34, ly + 61, "35,024 Grants in Q1 2025 (3.1× Q4 2025)", fontsize=11.6, fontweight="bold", fontfamily="DejaVu Serif", color=CRIMSON, va="top", zorder=3)
+    ax.text(lx + 34, ly + 35, "Health Dept: 84.2% non-competitive (A$20.71B) vs ARC & NHMRC: 0.0%.", fontsize=7.8, fontfamily="DejaVu Sans", color=INK, va="top", zorder=3)
+
+    rx, ry, rw, rh = 644, 72, 510, 442
+    draw_panel(ax, rx, ry, rw, rh, NAVY, "The CBD HQ Myth-Check: Median vs Mean", "Local grants (≤A$50M) per seat · Solid = Median · Faded = Mean")
+
+    groups = [
+        ("Nationals (9 seats)", 86.3, 112.4, FOREST),
+        ("Independents (12)", 68.5, 156.8, GOLD),
+        ("Safe Seats ≥10% (65)", 67.5, 141.6, NAVY),
+        ("Fairly Safe 4–10% (52)", 55.2, 98.4, SLATE),
+        ("Labor (94 seats)", 51.3, 136.9, CRIMSON),
+        ("Liberal / LNP (34)", 50.6, 70.1, NAVY),
+        ("Marginal <4% (33)", 37.5, 129.9, ORANGE),
+    ]
+    px0, pmax = rx + 166, rw - 294
+    for i, (nm, med, mean, col) in enumerate(groups):
+        yc = ry + 354 - i * 35
+        ax.text(px0 - 10, yc, nm, fontsize=8.1, fontweight="bold" if i in (0, 4, 5, 6) else "normal", fontfamily="DejaVu Sans", color=INK, ha="right", va="center", zorder=3)
+        wm = (mean / 168.0) * pmax
+        wd = (med / 168.0) * pmax
+        ax.add_patch(patches.Rectangle((px0, yc - 8.2), wm, 16.4, facecolor=col, alpha=0.25, zorder=2))
+        ax.add_patch(patches.Rectangle((px0, yc - 8.2), wd, 16.4, facecolor=col, alpha=0.93, zorder=3))
+        ax.text(px0 + wm + 6, yc, f"A${med:.0f}M / {mean:.0f}M", fontsize=7.7, fontweight="bold", fontfamily="DejaVu Sans Mono", color=col, va="center", zorder=4)
+
+    ax.add_patch(patches.Rectangle((rx + 18, ry + 16), rw - 36, 92, facecolor="#FAF7F0", edgecolor=RULE, lw=1.0, zorder=2))
+    ax.add_patch(patches.Rectangle((rx + 18, ry + 16), 6, 92, facecolor=NAVY, zorder=3))
+    ax.text(rx + 34, ry + 99, "WHY MEANS FOOL PORK-BARREL CHARTS", fontsize=7.8, fontweight="bold", fontfamily="DejaVu Sans", color=MUTED, va="top", zorder=3)
+    ax.text(rx + 34, ry + 78, "Labor Med A$51.3M ≈ Lib A$50.6M", fontsize=11.8, fontweight="bold", fontfamily="DejaVu Serif", color=NAVY, va="top", zorder=3)
+    ax.text(rx + 34, ry + 52, "Raw Labor mean (A$136.9M) is inflated by inner-CBD hospitals & NGOs.", fontsize=7.8, fontfamily="DejaVu Sans", color=INK, va="top", zorder=3)
+    ax.text(rx + 34, ry + 34, "Compare any two seats live at publicfigures.com.au/electorates/", fontsize=7.8, fontfamily="DejaVu Sans", color=INK, va="top", zorder=3)
+    save_card(fig, "og-dispatch-51.jpg")
+
+
+def card_52_foi_pdfs():
+    fig, ax = make_navy_canvas(
+        pill="FOI COMMONS · 18,077 FEDERAL PDFs",
+        title="Inside 18,077 Federal FOI PDFs: Who Blacks Out the Most?",
+        subtitle="Full-text & Qwen2.5-7B GPU audit of 1,720 disclosure PDFs across 29 Commonwealth agencies: 55.6% cite FOI Act 1982 exemptions.",
+        footer_src="Sources: FOI Commons 18,077-PDF Disclosure Archive · Qwen2.5-7B-Instruct GPU ($0 API)",
+        url_slug="foi/#foi-pdfs",
+    )
+
+    lx, ly, lw, lh = 46, 72, 576, 442
+    draw_panel(ax, lx, ly, lw, lh, CRIMSON, "Top Commonwealth Agencies Citing Exemptions (%)", "Share of released text-rich disclosure PDFs citing ≥1 FOI Act 1982 clause")
+
+    ags = [
+        ("Industry, Science & Res.", 90.0, "90.0% (23% s47G)", CRIMSON),
+        ("Director National Parks", 86.7, "86.7% (17% s47C)", CRIMSON),
+        ("DCCEEW (Climate/Energy)", 85.0, "85.0% (17% s47C)", CRIMSON),
+        ("ARENA (Renewables)", 83.3, "83.3% (19% heavy)", ORANGE),
+        ("Agriculture & Forestry", 83.3, "83.3% (10% s47C)", ORANGE),
+        ("Foreign Affairs (DFAT)", 78.3, "78.3% (35% s33)", ORANGE),
+        ("Treasury", 76.7, "76.7% (20% heavy)", GOLD),
+        ("ANAO (Audit Office)", 73.3, "73.3% (10% s34 Cab)", NAVY),
+        ("29-Agency Average", 55.6, "55.6% (957 / 1,720)", SLATE),
+    ]
+    bx0, max_w = lx + 192, lw - 338
+    for i, (nm, val, txt, col) in enumerate(ags):
+        yc = ly + 356 - i * 36
+        ax.text(bx0 - 10, yc, nm, fontsize=8.2, fontweight="bold" if i in (0, 2, 5, 8) else "normal", fontfamily="DejaVu Sans", color=INK, ha="right", va="center", zorder=3)
+        w = (val / 95.0) * max_w
+        ax.add_patch(patches.Rectangle((bx0, yc - 8.0), w, 16, facecolor=col, alpha=0.93, zorder=3))
+        ax.text(bx0 + w + 7, yc, txt, fontsize=7.8, fontweight="bold", fontfamily="DejaVu Sans Mono", color=col, va="center", zorder=4)
+    ax.text(lx + 18, ly + 16, "RBA (8.3%) & NOPSEMA (3.3%) sit lowest as they publish clean tables separately.", fontsize=7.7, fontfamily="DejaVu Sans", color=MUTED, va="center", zorder=3)
+
+    rx, ry, rw, rh = 644, 72, 510, 442
+    draw_panel(ax, rx, ry, rw, rh, NAVY, "Most-Cited Statutory FOI Act 1982 Clauses", "Share of 1,720 text-rich federal disclosure PDFs citing each section")
+
+    exs = [
+        ("s22 Irrelevant / Scope", 41.5, "41.5% (714 PDFs)", CRIMSON),
+        ("s47F Personal Privacy", 21.5, "21.5% (369 PDFs)", ORANGE),
+        ("s47E Agency Operations", 13.4, "13.4% (231 PDFs)", GOLD),
+        ("s47C Deliberative Advice", 6.9, "6.9% (119 PDFs)", NAVY),
+        ("s47G Business / Comm.", 5.2, "5.2% (89 PDFs)", NAVY),
+        ("s33 National Security", 4.6, "4.6% (79 PDFs)", SLATE),
+        ("s34 Cabinet Secrecy", 1.3, "1.3% (23 PDFs)", CRIMSON),
+    ]
+    px0, pmax = rx + 178, rw - 306
+    for i, (nm, val, txt, col) in enumerate(exs):
+        yc = ry + 354 - i * 35
+        ax.text(px0 - 10, yc, nm, fontsize=8.1, fontweight="bold" if i in (0, 1, 3, 6) else "normal", fontfamily="DejaVu Sans", color=INK, ha="right", va="center", zorder=3)
+        w = max(5, (val / 46.0) * pmax)
+        ax.add_patch(patches.Rectangle((px0, yc - 8.2), w, 16.4, facecolor=col, alpha=0.92, zorder=3))
+        ax.text(px0 + w + 6, yc, txt, fontsize=7.8, fontweight="bold", fontfamily="DejaVu Sans Mono", color=col, va="center", zorder=4)
+
+    ax.add_patch(patches.Rectangle((rx + 18, ry + 16), rw - 36, 92, facecolor="#FAF7F0", edgecolor=RULE, lw=1.0, zorder=2))
+    ax.add_patch(patches.Rectangle((rx + 18, ry + 16), 6, 92, facecolor=CRIMSON, zorder=3))
+    ax.text(rx + 34, ry + 99, "QWEN2.5-7B OPEN-WEIGHTS GPU AUDIT ($0 API COST)", fontsize=7.8, fontweight="bold", fontfamily="DejaVu Sans", color=MUTED, va="top", zorder=3)
+    ax.text(rx + 34, ry + 78, "212 Deep-Audited · 56 High-PI", fontsize=11.8, fontweight="bold", fontfamily="DejaVu Serif", color=CRIMSON, va="top", zorder=3)
+    ax.text(rx + 34, ry + 52, "324 PDFs cite $ amounts (HELP A$54.3B, illicit tobacco A$1.91B).", fontsize=7.7, fontfamily="DejaVu Sans", color=INK, va="top", zorder=3)
+    ax.text(rx + 34, ry + 34, "68 PDFs name Big-4/consultants · 13.2% rated Heavy redaction.", fontsize=7.7, fontfamily="DejaVu Sans", color=INK, va="top", zorder=3)
+    save_card(fig, "og-dispatch-52.jpg")
+
+
 def generate_flagships():
     card_27_pacific()
     card_28_mysuper()
@@ -1519,6 +1645,8 @@ def generate_flagships():
     card_48_vaccines_301()
     card_49_rct_audit()
     card_50_electorate_heat()
+    card_51_grants_pork()
+    card_52_foi_pdfs()
 
 
 if __name__ == "__main__":

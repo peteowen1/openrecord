@@ -8,7 +8,7 @@ const DIST = path.join(ROOT, 'dist');
 const DRAFTS_DIR = path.join(ROOT, 'content', 'drafts');
 const DISPATCHES_DIR = path.join(ROOT, 'content', 'dispatches');
 const SITE_URL = (process.env.PUBLICFIGURES_SITE_URL || process.env.OPENRECORD_SITE_URL || 'https://publicfigures.com.au').replace(/\/+$/, '');
-const ASSET_V = '55';
+const ASSET_V = '56';
 
 const INCLUDE_DRAFTS =
   process.argv.includes('--drafts') ||
@@ -23,6 +23,8 @@ const NAV_GROUPS = [
     activeKeys: ['dispatches'],
     items: [
       { label: 'All Dispatches & Investigations', sub: 'Original Australian data journalism & maps', href: '/dispatches/', dot: 'var(--accent)' },
+      { label: '18,077 Federal FOI PDFs Audited: Inside Commonwealth Secrecy', sub: '29 agencies · Qwen2.5-7B GPU audit of s22, s47C deliberative & heavy redactions', href: '/dispatches/australia-18000-federal-foi-pdfs-secrecy-audit-2026/', dot: 'var(--pillar-foi)' },
+      { label: 'A$27.4B Without Competition: GrantConnect × 150 Federal Seats', sub: '147,750 grants (A$59.34B) · 3.1× Q1 pre-election surge · CBD headquarters myth-check', href: '/dispatches/australia-federal-grants-marginal-electorates-2026/', dot: 'var(--pillar-spend)' },
       { label: 'Spence (95.3), Parkes (94.0), Grey: All 150 Seats Heat Atlas', sub: '30m NASA Landsat 8/9 × DSS Rent Assistance (1.42M) × Party Divide', href: '/dispatches/australia-150-electorates-heat-canopy-welfare-atlas-2026/', dot: 'var(--pillar-environment)' },
       { label: '691 Global Health RCTs Audited: Cochrane RoB-2 & Shrinkage', sub: 'Full-text PMC XML across 8 domains · Vaccines 27.8% vs WASH 4.4% Low RoB', href: '/dispatches/global-health-rcts-rob2-shrinkage-audit-2026/', dot: 'var(--pillar-impact)' },
       { label: 'Next US$100M in Zero-Dose Vaccines: 301 African Provinces', sub: 'Live DHS 2025 × UN IGME: +51.1% (+6,789 lives) · 61 vs 1 ≥ 10× bar', href: '/dispatches/global-zero-dose-vaccines-allocation-map-2026/', dot: 'var(--pillar-impact)' },
@@ -82,6 +84,8 @@ const NAV_GROUPS = [
     activeKeys: ['foi', 'spend'],
     items: [
       { label: 'FOI Commons & Agency Secrecy', sub: '228 agencies, 5,723 verified FOI tables & ANAO audits', href: '/foi/', dot: 'var(--pillar-foi)' },
+      { label: '18,077 Federal FOI PDFs Secrecy Audit (GPU)', sub: '29 agencies · s22 / s47C / s34 exemptions & deep-audited disclosures', href: '/foi/#foi-pdfs', dot: 'var(--pillar-foi)' },
+      { label: 'Federal Grants × 150 Electorates (A$59.3B)', sub: '147,750 GrantConnect awards × AEC 2025 margins (46.2% non-competitive)', href: '/spend/#grants-pork', dot: 'var(--pillar-spend)' },
       { label: 'AusTender Blowouts & Political Donors', sub: 'Federal contract overruns × 6 yrs of AEC returns', href: '/spend/', dot: 'var(--pillar-spend)' },
       { label: 'Federal MP Expenses (IPEA FY 2025–26)', sub: 'Search all 280 MPs, Senators & former PMs (A$175.1M)', href: '/spend/#mp-expenses', dot: 'var(--pillar-spend)' },
       { label: 'Centrelink & Services Australia Waits (Q1 26–27)', sub: '2.62M failed calls, 52.9% overdue Child Support & 318 offices', href: '/spend/#services-australia', dot: 'var(--pillar-spend)' },
@@ -160,7 +164,12 @@ const NAV_GROUPS = [
     key: 'local',
     label: 'My Local',
     href: '/local/',
-    activeKeys: ['local'],
+    activeKeys: ['local', 'electorates'],
+    alignRight: true,
+    items: [
+      { label: 'My Federal Seat (All 150 Electorates)', sub: 'Side-by-side 2025 margin, GrantConnect grants, MP expenses, heat & renters', href: '/electorates/', dot: 'var(--pillar-spend)' },
+      { label: 'My Local Council (519 LGAs)', sub: 'Interactive Australia map & 12-register council well-being report card', href: '/local/', dot: 'var(--pillar-crosslinks)' },
+    ],
   },
   {
     key: 'about',
@@ -225,6 +234,8 @@ function resolveOgImage(canonicalPath, navKey) {
   if (canonicalPath.includes('global-zero-dose-vaccines-allocation-map-2026')) return '/assets/og/og-dispatch-48.jpg';
   if (canonicalPath.includes('global-health-rcts-rob2-shrinkage-audit-2026')) return '/assets/og/og-dispatch-49.jpg';
   if (canonicalPath.includes('australia-150-electorates-heat-canopy-welfare-atlas-2026')) return '/assets/og/og-dispatch-50.jpg';
+  if (canonicalPath.includes('australia-federal-grants-marginal-electorates-2026')) return '/assets/og/og-dispatch-51.jpg';
+  if (canonicalPath.includes('australia-18000-federal-foi-pdfs-secrecy-audit-2026')) return '/assets/og/og-dispatch-52.jpg';
   const byNav = {
     impact: '/assets/og/og-impact.jpg',
     local: '/assets/og/og-local.jpg',
@@ -576,12 +587,13 @@ const HOME_BODY = `
         <form action="/local/" method="get" style="display:flex;gap:0.45rem;flex:1 1 320px;max-width:440px;">
           <input class="ctl-input" name="lga" type="search" placeholder="Enter council (e.g. Brimbank, Blacktown, Whyalla, Mount Isa)…" style="flex:1;" aria-label="Search Australian council well-being dossier">
           <button type="submit" class="ctl-btn" aria-pressed="true" style="white-space:nowrap;">Look up &rarr;</button>
+          <a href="/electorates/" class="ctl-btn" style="white-space:nowrap;text-decoration:none;">150 Seats &rarr;</a>
         </form>
       </div>
 
       <div class="section-rule-head">
         <h2>Original Data Dispatches</h2>
-        <a href="/dispatches/" style="color:var(--ink);font-weight:600;text-decoration:none;">All 38 Investigations &rarr;</a>
+        <a href="/dispatches/" style="color:var(--ink);font-weight:600;text-decoration:none;">All 52 Investigations &rarr;</a>
       </div>
 
       <section class="desk-trio dispatch-front-trio" aria-label="Featured Public Figures Dispatches">
@@ -617,7 +629,15 @@ const HOME_BODY = `
       </section>
 
       <div class="note-strip" style="margin-top:-0.4rem;margin-bottom:2.1rem;display:flex;flex-wrap:wrap;gap:0.55rem 1.4rem;align-items:center;">
-        <strong>More Dispatches:</strong>
+        <strong>Latest Dispatches:</strong>
+        <a href="/dispatches/australia-18000-federal-foi-pdfs-secrecy-audit-2026/">52 · 18k Federal FOI PDFs Audit</a>
+        <a href="/dispatches/australia-federal-grants-marginal-electorates-2026/">51 · A$59.3B GrantConnect × 150 Seats</a>
+        <a href="/dispatches/australia-150-electorates-heat-canopy-welfare-atlas-2026/">50 · All-150 Seats Heat &amp; Canopy Atlas</a>
+        <a href="/dispatches/global-health-rcts-rob2-shrinkage-audit-2026/">49 · 691 Global Health RCTs RoB-2</a>
+        <a href="/dispatches/global-zero-dose-vaccines-allocation-map-2026/">48 · Africa Zero-Dose Vaccines Map</a>
+        <a href="/dispatches/qld-vs-nsw-ministerial-diaries-donors-2026/">47 · 617 QLD vs NSW Diaries</a>
+        <a href="/dispatches/australia-migration-population-reshuffle-2026/">46 · Migration Reshuffle (Jun 26)</a>
+        <a href="/dispatches/australia-universities-international-attrition-pay-2026/">45 · 43 Australian Universities</a>
         <a href="/dispatches/australia-coal-pollution-mortality-trajectory-2018-2025/">44 · 8-Yr Coal Mortality (Liddell vs Bayswater)</a>
         <a href="/dispatches/australia-childcare-fees-cap-trap-2026/">43 · A$15.5B Childcare Cap Trap</a>
         <a href="/dispatches/global-malaria-aid-5km-allocation-map-2026/">42 · 5 km Malaria Aid Map</a>
@@ -839,6 +859,7 @@ const FOI_BODY = `
         <button class="desk-tab" role="tab" aria-selected="true" aria-controls="panel-scorecard" data-tab="scorecard">1. OAIC Secrecy Scorecard</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-datasets" data-tab="datasets">2. Verified FOI Datasets (5,723)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-anao" data-tab="anao">3. ANAO Performance Audits</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-foi-pdfs" data-tab="foi-pdfs">4. 18k Federal FOI PDF Audit (GPU)</button>
       </div>
 
       <div id="oaic-status" class="desk-status"></div>
@@ -927,6 +948,59 @@ const FOI_BODY = `
               </tr>
             </thead>
             <tbody id="anao-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-foi-pdfs" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>Multi-Agency Federal FOI Disclosure Log PDF Audit (18,077 Downloaded PDFs · 29 Commonwealth Agencies · Open-Weights Qwen2.5-7B):</strong> Direct full-text extraction across <strong>1,720 deduplicated text-rich federal FOI disclosure PDFs</strong> auditing statutory FOI Act 1982 exemptions (<code>s22</code>, <code>s47F</code>, <code>s47E</code>, <code>s47C</code> deliberative, <code>s47G</code> commercial, <code>s34</code> Cabinet), dollar amounts, Big-4 consultant mentions, and deep structured findings. Read <a href="/dispatches/australia-18000-federal-foi-pdfs-secrecy-audit-2026/">Dispatch 52 &rarr;</a>
+        </div>
+        <section class="stat-ledger" style="margin-top:0.85rem;margin-bottom:1.15rem;" aria-label="Federal FOI PDF audit metrics">
+          <div class="stat-cell">
+            <div class="stat-k">Federal FOI Archive</div>
+            <div class="stat-v is-accent" id="kpi-fpdf-tot">—</div>
+            <div class="stat-sub" id="kpi-fpdf-tot-sub">Loading FOI PDF audit…</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">PDFs Citing Exemptions</div>
+            <div class="stat-v is-bad" id="kpi-fpdf-ex">—</div>
+            <div class="stat-sub" id="kpi-fpdf-ex-sub">Statutory FOI Act 1982 clauses</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Heavy Redactions (GPU)</div>
+            <div class="stat-v is-bad" id="kpi-fpdf-heavy">—</div>
+            <div class="stat-sub" id="kpi-fpdf-heavy-sub">Qwen2.5-7B structured severity audit</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">PDFs Citing $ Figures</div>
+            <div class="stat-v" id="kpi-fpdf-aud">—</div>
+            <div class="stat-sub" id="kpi-fpdf-aud-sub">Contracts, grants &amp; consultant bills</div>
+          </div>
+        </section>
+        <div class="view-toggle-bar" role="group" aria-label="FOI PDF Audit view">
+          <span class="view-toggle-lbl">View:</span>
+          <button type="button" class="ctl-btn" data-fpdf-view="agencies" aria-pressed="true">29 Agencies (Exemption %)</button>
+          <button type="button" class="ctl-btn" data-fpdf-view="exemptions" aria-pressed="false">11 Statutory Exemptions</button>
+          <button type="button" class="ctl-btn" data-fpdf-view="docs" aria-pressed="false">212 Deep-Audited Disclosures</button>
+          <span class="view-toggle-hint">Sources: FOI Commons 18k PDF Archive · Qwen2.5-7B GPU ($0 API)</span>
+        </div>
+        <div class="controls-bar">
+          <input class="ctl-input" id="fpdf-search" type="search" placeholder="Search agency, exemption (s47C, s34), topic, consultant, or finding…">
+          <select class="ctl-select" id="fpdf-agency" aria-label="Filter by agency"><option value="ALL">All 30 agencies</option></select>
+          <select class="ctl-select" id="fpdf-redaction" aria-label="Filter by redaction tier">
+            <option value="ALL">All redaction tiers</option>
+            <option value="Heavy">Heavy redaction</option>
+            <option value="Moderate">Moderate redaction</option>
+            <option value="Light">Light redaction</option>
+            <option value="None">None / unredacted</option>
+          </select>
+          <span class="ctl-count" id="fpdf-count">Loading…</span>
+        </div>
+        <div class="table-wrap">
+          <table class="almanac-table" id="fpdf-table">
+            <thead id="fpdf-thead"></thead>
+            <tbody id="fpdf-tbody"></tbody>
           </table>
         </div>
       </section>
@@ -1380,6 +1454,7 @@ const SPEND_BODY = `
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-nsw-diaries" data-tab="nsw-diaries">7. NSW Ministerial Diaries (6,616 Mtgs)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-universities" data-tab="universities">8. Universities 2025 × ACNC (43)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-qld-diaries" data-tab="qld-diaries">9. QLD vs NSW Diaries (617 PDFs)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-grants-pork" data-tab="grants-pork">10. Federal Grants × 150 Seats (A$59.3B)</button>
       </div>
 
       <div id="spend-status" class="desk-status"></div>
@@ -1758,6 +1833,58 @@ const SPEND_BODY = `
           <table class="almanac-table" id="qd-table">
             <thead id="qd-thead"></thead>
             <tbody id="qd-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-grants-pork" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>Official Commonwealth GrantConnect (147,750 Awards · A$59.34B · Jan 2025 – Dec 2026) × AEC 2025 Final Electorate Margins:</strong> Exposes <strong>A$27.41B (46.2%)</strong> awarded via Closed Non-Competitive or Ad-Hoc processes (<strong>2.9× Open Competitive</strong>), a <strong>3.1× Q1 2025 pre-election grant surge</strong>, and an honest CBD-headquarters myth-check across all 150 federal seats. Read <a href="/dispatches/australia-federal-grants-marginal-electorates-2026/">Dispatch 51 &rarr;</a> or compare seats on <a href="/electorates/">My Federal Seat &rarr;</a>
+        </div>
+        <section class="stat-ledger" style="margin-top:0.85rem;margin-bottom:1.15rem;" aria-label="GrantConnect 2025-26 headline metrics">
+          <div class="stat-cell">
+            <div class="stat-k">Total Federal Grants</div>
+            <div class="stat-v is-accent" id="kpi-gc-tot">—</div>
+            <div class="stat-sub" id="kpi-gc-tot-sub">Loading GrantConnect 2025–26…</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Non-Competitive / Ad-Hoc</div>
+            <div class="stat-v is-bad" id="kpi-gc-disc">—</div>
+            <div class="stat-sub" id="kpi-gc-disc-sub">Closed Non-Comp vs Open Competitive</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Pre-Election Surge</div>
+            <div class="stat-v is-bad" id="kpi-gc-surge">—</div>
+            <div class="stat-sub" id="kpi-gc-surge-sub">Q1 2025 vs Q4 2025 awards</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Highest Non-Comp Dept</div>
+            <div class="stat-v" id="kpi-gc-ag">—</div>
+            <div class="stat-sub" id="kpi-gc-ag-sub">Departmental competition gap</div>
+          </div>
+        </section>
+        <div class="view-toggle-bar" role="group" aria-label="GrantConnect view">
+          <span class="view-toggle-lbl">View:</span>
+          <button type="button" class="ctl-btn" data-gc-view="electorates" aria-pressed="true">All 150 Federal Electorates</button>
+          <button type="button" class="ctl-btn" data-gc-view="agencies" aria-pressed="false">25 Commonwealth Agencies</button>
+          <button type="button" class="ctl-btn" data-gc-view="bands" aria-pressed="false">Margin Band Myth-Check</button>
+          <button type="button" class="ctl-btn" data-gc-view="top_grants" aria-pressed="false">Top 150 Discretionary Grants</button>
+          <span class="view-toggle-hint">Sources: grants.gov.au (8 Quarterly XLSX) × AEC 2025 Final Results</span>
+        </div>
+        <div class="controls-bar">
+          <input class="ctl-input" id="gc-search" type="search" placeholder="Search electorate, MP, agency, recipient, or grant program…">
+          <select class="ctl-select" id="gc-band-filter" aria-label="Filter by margin band">
+            <option value="ALL">All 150 seats</option>
+            <option value="Marginal (<4%)">Marginal (&lt;4%)</option>
+            <option value="Fairly Safe (4-10%)">Fairly Safe (4–10%)</option>
+            <option value="Safe (>=10%)">Safe (&ge;10%)</option>
+          </select>
+          <span class="ctl-count" id="gc-count">Loading…</span>
+        </div>
+        <div class="table-wrap">
+          <table class="almanac-table" id="gc-table">
+            <thead id="gc-thead"></thead>
+            <tbody id="gc-tbody"></tbody>
           </table>
         </div>
       </section>
@@ -6596,6 +6723,83 @@ function renderDispatchEmbed(kind, id) {
     return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">6.3× Evidence-Rigor Gap Across 691 Full-Text Global Health RCTs</h3><p class="figure-sub">Blinded biomedical domains (Vaccines 27.8%, Nutrition 23.1%) clear Low RoB-2 up to 6× more often than open-label field trials (WASH 4.4%, Mental Health 6.2%).</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Source: PubMed Central Open-Access Full-Text XML (n=691) · Qwen2.5-7B RoB-2</span><span><a href="/impact/#rct-audit">Search all 691 audited RCTs &rarr;</a></span></div></figure>`;
   }
 
+  if (kind === 'chart' && id === 'grants-selection-split') {
+    const rows = [
+      { n: 'Closed Non-Competitive (19,869)', v: 24.56, pct: 41.4, col: '#96281B' },
+      { n: 'Demand-Driven (109,500)', v: 15.13, pct: 25.5, col: '#132A4A' },
+      { n: 'Open Competitive (7,895)', v: 8.41, pct: 14.2, col: '#1F6B4E' },
+      { n: 'Targeted / Restricted Comp. (5,342)', v: 6.45, pct: 10.9, col: '#3B6E8C' },
+      { n: 'Ad-Hoc / One-Off (1,821)', v: 2.85, pct: 4.8, col: '#C85A32' },
+      { n: 'Open Non-Competitive (3,323)', v: 1.94, pct: 3.3, col: '#B07D2B' },
+    ];
+    const W = 760, H = 250, l = 232, r = 128, t = 22, rh = 34;
+    const pw = W - l - r;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Commonwealth GrantConnect A$59.34B by selection process">`;
+    rows.forEach((d, i) => {
+      const y = t + i * rh;
+      const w = (d.v / 26) * pw;
+      svg += `<text x="${l - 10}" y="${y + 15}" text-anchor="end" font-family="var(--font-ui)" font-size="9.6" font-weight="${i === 0 || i === 2 ? '700' : '500'}" fill="var(--ink)">${d.n}</text>`;
+      svg += `<rect x="${l}" y="${y + 3}" width="${w.toFixed(1)}" height="18" fill="${d.col}" opacity="0.92"/>`;
+      svg += `<text x="${(l + w + 7).toFixed(1)}" y="${y + 15}" font-family="var(--font-meta)" font-size="9.0" font-weight="700" fill="${d.col}">A$${d.v.toFixed(2)}B (${d.pct.toFixed(1)}%)</text>`;
+    });
+    svg += `<text x="12" y="${H - 6}" font-family="var(--font-meta)" font-size="8.5" fill="var(--ink-muted)">Official GrantConnect Jan 2025 – Dec 2026 (147,750 grants · A$59.34B). Closed Non-Competitive alone is 2.9× Open Competitive.</text></svg>`;
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">How A$59.34 Billion in Federal Grants Was Awarded (2025–2026)</h3><p class="figure-sub">Closed Non-Competitive (A$24.56B) and Ad-Hoc (A$2.85B) account for 46.2% of all Commonwealth grant dollars — nearly 3× Open Competitive (A$8.41B).</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Source: Official Commonwealth GrantConnect (8 quarterly exports, Jan 2025 – Dec 2026)</span><span><a href="/spend/#grants-pork">Explore all 150 seats &amp; 25 agencies &rarr;</a></span></div></figure>`;
+  }
+
+  if (kind === 'chart' && id === 'grants-margin-mythcheck') {
+    const groups = [
+      { n: 'Nationals (9 seats)', med: 86.3, mean: 112.4, col: '#1F6B4E' },
+      { n: 'Independents / Other (12)', med: 68.5, mean: 156.8, col: '#7C5A2B' },
+      { n: 'Safe Seats ≥10% (65)', med: 67.5, mean: 141.6, col: '#132A4A' },
+      { n: 'Fairly Safe 4–10% (52)', med: 55.2, mean: 98.4, col: '#3B6E8C' },
+      { n: 'Labor (94 seats)', med: 51.3, mean: 136.9, col: '#B83227' },
+      { n: 'Liberal / LNP (34 seats)', med: 50.6, mean: 70.1, col: '#1B4F8A' },
+      { n: 'Marginal Seats <4% (33)', med: 37.5, mean: 129.9, col: '#96281B' },
+    ];
+    const W = 760, H = 290, l = 196, r = 105, t = 28, rh = 34;
+    const pw = W - l - r;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Discretionary grants per electorate: Median vs Mean CBD headquarters effect">`;
+    svg += `<text x="${l}" y="15" font-family="var(--font-meta)" font-size="8.8" font-weight="700" fill="var(--ink)">SOLID BAR = MEDIAN PER SEAT (A$M) · FADED BAR = MEAN (CBD HQ SKEW)</text>`;
+    groups.forEach((d, i) => {
+      const y = t + i * rh;
+      const wMean = (d.mean / 170) * pw;
+      const wMed = (d.med / 170) * pw;
+      svg += `<text x="${l - 10}" y="${y + 15}" text-anchor="end" font-family="var(--font-ui)" font-size="9.4" font-weight="${i === 0 || i === 4 || i === 6 ? '700' : '500'}" fill="var(--ink)">${d.n}</text>`;
+      svg += `<rect x="${l}" y="${y + 4}" width="${wMean.toFixed(1)}" height="16" fill="${d.col}" opacity="0.28"/>`;
+      svg += `<rect x="${l}" y="${y + 4}" width="${wMed.toFixed(1)}" height="16" fill="${d.col}" opacity="0.94"/>`;
+      svg += `<text x="${(l + wMean + 6).toFixed(1)}" y="${y + 15}" font-family="var(--font-meta)" font-size="8.6" font-weight="700" fill="${d.col}">Med A$${d.med.toFixed(1)}M · Mean A$${d.mean.toFixed(1)}M</text>`;
+    });
+    svg += `<text x="12" y="${H - 6}" font-family="var(--font-meta)" font-size="8.5" fill="var(--ink-muted)">Localised grants (≤A$50M/grant) mapped by delivery postcode to AEC 2025 seats. Medians strip out CBD national-HQ distortion.</text></svg>`;
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">The CBD Headquarters Myth-Check: Median vs Mean Discretionary Grants</h3><p class="figure-sub">Raw averages look like a Labor blowout (A$136.9M vs A$70.1M), because inner-city CBD seats house hospitals and national NGOs — median Labor (A$51.3M) and Liberal (A$50.6M) seats are nearly identical, while Nationals seats lead at A$86.3M.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Sources: GrantConnect 2025–26 × AEC 2025 Final Results (150 seats)</span><span><a href="/electorates/">Compare any two federal seats &rarr;</a></span></div></figure>`;
+  }
+
+  if (kind === 'chart' && id === 'foi-exemptions-audit') {
+    const ags = [
+      { n: 'Industry, Science & Resources', v: 90.0, sub: '23% s47G · 20% s47C', col: '#96281B' },
+      { n: 'Director of National Parks', v: 86.7, sub: '17% s47C', col: '#96281B' },
+      { n: 'Climate Change & Energy (DCCEEW)', v: 85.0, sub: '17% s47C · 12% s47G', col: '#96281B' },
+      { n: 'ARENA (Renewable Energy)', v: 83.3, sub: '19% heavy', col: '#C85A32' },
+      { n: 'Agriculture, Fisheries & Forestry', v: 83.3, sub: '10% s47C', col: '#C85A32' },
+      { n: 'Foreign Affairs & Trade (DFAT)', v: 78.3, sub: '35% s33 sec · 25% hvy', col: '#C85A32' },
+      { n: 'Department of the Treasury', v: 76.7, sub: '20% heavy', col: '#B07D2B' },
+      { n: 'Department of Defence', v: 75.0, sub: '15% s33 sec', col: '#B07D2B' },
+      { n: 'ANAO (Audit Office)', v: 73.3, sub: '10% s34 Cab · 30% hvy', col: '#132A4A' },
+      { n: '29-Agency Corpus Average', v: 55.6, sub: 's22 41.5% · s47F 21.5%', col: '#3B6E8C' },
+    ];
+    const W = 760, H = 318, l = 236, r = 152, t = 22, rh = 27;
+    const pw = W - l - r;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Share of released federal FOI PDFs citing statutory exemptions by Commonwealth agency">`;
+    ags.forEach((d, i) => {
+      const y = t + i * rh;
+      const w = (d.v / 100) * pw;
+      svg += `<text x="${l - 10}" y="${y + 14}" text-anchor="end" font-family="var(--font-ui)" font-size="9.3" font-weight="${i < 3 || i === 5 || i === 9 ? '700' : '500'}" fill="var(--ink)">${d.n}</text>`;
+      svg += `<rect x="${l}" y="${y + 3}" width="${w.toFixed(1)}" height="16" fill="${d.col}" opacity="0.92"/>`;
+      svg += `<text x="${(l + w + 6).toFixed(1)}" y="${y + 14}" font-family="var(--font-meta)" font-size="8.6" font-weight="700" fill="${d.col}">${d.v.toFixed(1)}% (${d.sub})</text>`;
+    });
+    svg += `<text x="12" y="${H - 6}" font-family="var(--font-meta)" font-size="8.5" fill="var(--ink-muted)">Stratified full-text audit of 1,720 deduplicated federal FOI disclosure PDFs across 29 agencies (18,077-PDF archive) + Qwen2.5-7B GPU audit.</text></svg>`;
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">Which Commonwealth Agencies Black Out the Most Inside Released FOI PDFs?</h3><p class="figure-sub">Even on public disclosure logs, 55.6% of federal PDFs cite statutory FOI Act 1982 exemptions — rising to 90.0% at Industry, 85.0% at DCCEEW, and 35.0% s33 national-security citations at DFAT.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Source: FOI Commons 18,077-PDF Archive · Qwen2.5-7B GPU ($0 API)</span><span><a href="/foi/#foi-pdfs">Explore all 29 agencies &amp; 212 GPU disclosures &rarr;</a></span></div></figure>`;
+  }
+
   return '';
 }
 
@@ -6693,6 +6897,14 @@ function mdToHtml(md) {
 function buildDispatches() {
   if (!fs.existsSync(DISPATCHES_DIR)) return [];
   const preferredOrder = [
+    'australia-18000-federal-foi-pdfs-secrecy-audit-2026.md',
+    'australia-federal-grants-marginal-electorates-2026.md',
+    'australia-150-electorates-heat-canopy-welfare-atlas-2026.md',
+    'global-health-rcts-rob2-shrinkage-audit-2026.md',
+    'global-zero-dose-vaccines-allocation-map-2026.md',
+    'qld-vs-nsw-ministerial-diaries-donors-2026.md',
+    'australia-migration-population-reshuffle-2026.md',
+    'australia-universities-international-attrition-pay-2026.md',
     'australia-coal-pollution-mortality-trajectory-2018-2025.md',
     'australia-childcare-fees-cap-trap-2026.md',
     'global-malaria-aid-5km-allocation-map-2026.md',
@@ -8256,6 +8468,102 @@ const LOCAL_BODY = `
     </div>
 `;
 
+const ELECTORATES_BODY = `
+    <div class="wrap desk-main">
+      <header class="ql-wip-cover theme-spend">
+        <div class="ql-wip-art">
+          <img src="/assets/desk-spend-banner.jpg" alt="Woodcut editorial illustration of Australian parliament columns, ledgers, and electoral records" fetchpriority="high">
+        </div>
+        <div class="ql-wip-plate">
+          <h1>My Federal Seat — All 150 Australian Electorates</h1>
+          <p class="ql-wip-byline"><strong>Interactive Federal Electorate Report Card &amp; Seat Comparator</strong> &nbsp;·&nbsp; 150 Seats × 6 Official Registers</p>
+          <hr class="ql-wip-rule">
+          <p class="ql-wip-dek">Pick any two of Australia’s 150 federal electorates — or click any seat on the national choropleth map — to compare official AEC 2025 Final 2CP margins, 2025–26 GrantConnect federal grants, IPEA FY 2025–26 MP expenses, 30m NASA Landsat summer heat &amp; tree canopy, DSS Sep 2026 Rent Assistance &amp; JobSeeker, ACARA 2026 school ICSEA, and CER rooftop solar &amp; batteries.</p>
+          <hr class="ql-wip-rule">
+          <div class="ql-wip-foot">
+            <span class="ql-wip-sources">Sources: AEC 2025 Final Results · GrantConnect 2025–26 · IPEA FY26 · NASA Landsat 8/9 · DSS Sep 2026 · ACARA 2026 · CER Oct 2026</span>
+          </div>
+        </div>
+      </header>
+
+      <section class="stat-ledger" aria-label="Federal Electorates headline metrics">
+        <div class="stat-cell">
+          <div class="stat-k">Federal Electorates</div>
+          <div class="stat-v is-accent" id="kpi-el-seats">150</div>
+          <div class="stat-sub">Every House of Reps seat (AEC 2025)</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-k">Marginal Seats (&lt;4%)</div>
+          <div class="stat-v is-bad" id="kpi-el-marg">—</div>
+          <div class="stat-sub">Official AEC 2025 Final 2CP margin</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-k">Local Federal Grants</div>
+          <div class="stat-v" id="kpi-el-grants">—</div>
+          <div class="stat-sub">2025–26 single-postcode awards &le;A$50M</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-k">Rent Assistance</div>
+          <div class="stat-v is-accent" id="kpi-el-ra">—</div>
+          <div class="stat-sub">DSS Sep 2026 mapped across 150 seats</div>
+        </div>
+      </section>
+
+      <div class="figure-block" style="padding:1rem 1.15rem;margin-bottom:1.15rem;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:0.85rem;">
+          <div>
+            <div style="font-family:var(--font-meta);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--pillar-spend);font-weight:700;">Head-to-Head Electorate Comparator (Shareable URL)</div>
+            <h2 style="font-family:var(--font-serif);font-size:1.25rem;margin:0.1rem 0 0;">Compare Any Two Australian Federal Seats Side-by-Side</h2>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;">
+            <label for="el-select-a" style="font-family:var(--font-meta);font-size:0.75rem;font-weight:700;">Seat A:</label>
+            <select class="ctl-select" id="el-select-a" aria-label="Select primary federal electorate"></select>
+            <label for="el-select-b" style="font-family:var(--font-meta);font-size:0.75rem;font-weight:700;">vs Seat B:</label>
+            <select class="ctl-select" id="el-select-b" aria-label="Select comparison federal electorate"></select>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1rem;">
+          <div id="el-card-a"><div class="note-strip">Loading primary electorate report card…</div></div>
+          <div id="el-card-b"><div class="note-strip">Loading comparison electorate report card…</div></div>
+        </div>
+      </div>
+
+      <div class="figure-block" style="padding:1rem 1.15rem;margin-bottom:1.15rem;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0.5rem;margin-bottom:0.65rem;">
+          <h2 class="figure-title" style="margin:0;">Interactive 150-Seat Australia Choropleth Map</h2>
+          <span style="font-family:var(--font-meta);font-size:0.74rem;color:var(--ink-muted);">Gold borders highlight your two selected seats · Click any electorate to load its Report Card</span>
+        </div>
+        <div class="view-toggle-bar" style="margin-bottom:0.65rem;" role="group" aria-label="Electorate map layer">
+          <span class="view-toggle-lbl">Colour by:</span>
+          <button type="button" class="ctl-btn" data-el-metric="margin" aria-pressed="true">2025 Margin (Tightest = Red)</button>
+          <button type="button" class="ctl-btn" data-el-metric="party" aria-pressed="false">Sitting Party (AEC 2025)</button>
+          <button type="button" class="ctl-btn" data-el-metric="grants" aria-pressed="false">Discretionary Grants (A$M)</button>
+          <button type="button" class="ctl-btn" data-el-metric="vuln" aria-pressed="false">Heat-Welfare Vulnerability</button>
+        </div>
+        <div id="el-leaflet-map" style="height:450px;width:100%;border:1px solid var(--rule);border-radius:4px;background:#EAE6DA;" aria-label="Interactive choropleth map of all 150 Australian federal electorates"></div>
+      </div>
+
+      <div class="controls-bar">
+        <input class="ctl-input" id="el-search" type="search" placeholder="Search electorate, state, sitting MP, or party (e.g. Spence, Ryan, Kooyong, Parkes)…">
+        <select class="ctl-select" id="el-party-filter" aria-label="Filter by sitting party">
+          <option value="ALL">All parties (150)</option>
+          <option value="Labor">Labor</option>
+          <option value="Liberal / LNP">Liberal / LNP</option>
+          <option value="Nationals">Nationals</option>
+          <option value="Independent / Other">Independent / Other</option>
+          <option value="Greens">Greens</option>
+        </select>
+        <span class="ctl-count" id="el-count">Loading 150 federal electorates…</span>
+      </div>
+      <div class="table-wrap">
+        <table class="almanac-table" id="el-table">
+          <thead id="el-thead"></thead>
+          <tbody id="el-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+`;
+
 const PAGES = [
   {
     out: 'index.html',
@@ -8350,6 +8658,17 @@ const PAGES = [
     navKey: 'local',
     body: LOCAL_BODY,
     script: 'desk-local.js',
+    extraHead: '<link rel="stylesheet" href="/vendor/leaflet/leaflet.css?v=1">',
+    extraBodyEnd: '<script src="/vendor/leaflet/leaflet.js?v=1"></script>',
+  },
+  {
+    out: 'electorates/index.html',
+    canonicalPath: '/electorates/',
+    title: 'My Federal Seat — All 150 Australian Electorates Report Card',
+    description: 'Interactive head-to-head report card and choropleth map for all 150 Australian federal electorates: AEC 2025 margins, 2025–26 GrantConnect federal grants, IPEA MP expenses, NASA Landsat heat & tree canopy, DSS Rent Assistance, ACARA schools, and CER clean energy.',
+    navKey: 'electorates',
+    body: ELECTORATES_BODY,
+    script: 'desk-electorates.js',
     extraHead: '<link rel="stylesheet" href="/vendor/leaflet/leaflet.css?v=1">',
     extraBodyEnd: '<script src="/vendor/leaflet/leaflet.js?v=1"></script>',
   },

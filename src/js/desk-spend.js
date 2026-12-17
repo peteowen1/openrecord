@@ -1216,9 +1216,178 @@ async function bootQldDiaries() {
   }
 }
 
+// ── Tab 10: Commonwealth GrantConnect Awards (147,750 Grants · A$59.34B) × AEC 2025 Margins ──
+let gcData = null;
+const gcState = { view: 'electorates', band: 'ALL', search: '', sortKey: 'grants_local_disc_m', sortDir: 'desc' };
+
+const GC_VIEWS = {
+  electorates: {
+    defaultSort: 'grants_local_disc_m',
+    cols: [
+      { key: 'electorate', label: 'Electorate & Sitting MP (AEC 2025)', dir: 'asc', tip: 'Official AEC 2025 Federal Electorate, state, sitting MP, and largest single recipient.' },
+      { key: 'party_group', label: 'Party', dir: 'asc', tip: 'Sitting MP party (AEC 2025 Final Results).' },
+      { key: 'margin_pct', label: '2CP Margin', num: true, dir: 'asc', tip: 'AEC 2025 Two-Candidate-Preferred margin above 50% (<4% = Marginal).' },
+      { key: 'grants_local_m', label: 'Local Grants', num: true, dir: 'desc', tip: '2025–26 localised single-postcode grants (<=A$50M per grant, A$M).' },
+      { key: 'grants_local_disc_m', label: 'Discretionary', num: true, dir: 'desc', tip: 'Closed Non-Competitive & Ad-Hoc local grants (<=A$50M per grant, A$M).' },
+      { key: 'grants_n', label: 'Awards', num: true, dir: 'desc', tip: 'Total localised GrantConnect awards mapped to this electorate.' },
+    ],
+  },
+  agencies: {
+    defaultSort: 'total_b',
+    cols: [
+      { key: 'agency', label: 'Commonwealth Agency', dir: 'asc', tip: 'Federal department or agency publishing grant awards on GrantConnect.' },
+      { key: 'grants_n', label: 'Grants', num: true, dir: 'desc', tip: 'Total grant awards published Jan 2025 – Dec 2026.' },
+      { key: 'total_b', label: 'Total Value', num: true, dir: 'desc', tip: 'Total published grant value (A$B).' },
+      { key: 'disc_b', label: 'Non-Comp / Ad-Hoc', num: true, dir: 'desc', tip: 'Closed Non-Competitive & Ad-Hoc value (A$B).' },
+      { key: 'disc_pct', label: 'Non-Comp %', num: true, dir: 'desc', tip: 'Share of agency grant dollars bypassing open competition (%).' },
+    ],
+  },
+  bands: {
+    defaultSort: 'median_disc_m',
+    cols: [
+      { key: 'band', label: 'AEC 2025 Margin Band', dir: 'asc', tip: 'Seat competitiveness band based on AEC 2025 2CP margin.' },
+      { key: 'seats', label: 'Seats', num: true, dir: 'desc', tip: 'Number of federal electorates in band.' },
+      { key: 'median_local_m', label: 'Median Local', num: true, dir: 'desc', tip: 'Median localised grants per seat (<=A$50M/grant, removes CBD skew).' },
+      { key: 'mean_local_m', label: 'Mean Local', num: true, dir: 'desc', tip: 'Mean localised grants per seat (pulled up by capital-city CBD headquarters).' },
+      { key: 'median_disc_m', label: 'Median Disc.', num: true, dir: 'desc', tip: 'Median non-competitive/ad-hoc grants per seat (A$M).' },
+      { key: 'mean_disc_m', label: 'Mean Disc.', num: true, dir: 'desc', tip: 'Mean non-competitive/ad-hoc grants per seat (A$M).' },
+    ],
+  },
+  top_grants: {
+    defaultSort: 'value_m',
+    cols: [
+      { key: 'recipient', label: 'Recipient & Grant Program', dir: 'asc', tip: 'Largest localised Closed Non-Competitive / Ad-Hoc Commonwealth grants (Jan 2025 – Dec 2026).' },
+      { key: 'agency', label: 'Agency', dir: 'asc', tip: 'Awarding Commonwealth department.' },
+      { key: 'electorate', label: 'Electorate', dir: 'asc', tip: 'Mapped federal electorate & 2025 sitting party/margin.' },
+      { key: 'pub_date', label: 'Published', dir: 'desc', tip: 'GrantConnect publish date.' },
+      { key: 'value_m', label: 'Value (A$M)', num: true, dir: 'desc', tip: 'Award value (A$ millions).' },
+    ],
+  },
+};
+
+function renderGrantsPork() {
+  if (!gcData) return;
+  const thead = document.getElementById('gc-thead');
+  const tbody = document.getElementById('gc-tbody');
+  if (!thead || !tbody) return;
+  const cfg = GC_VIEWS[gcState.view];
+  const q = gcState.search.trim().toLowerCase();
+
+  thead.innerHTML = `<tr>${cfg.cols.map((c) => {
+    const active = gcState.sortKey === c.key;
+    const arrow = active ? (gcState.sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+    return `<th class="${c.num ? 'num ' : ''}is-sortable" data-gc-sort="${esc(c.key)}" data-default-dir="${c.dir}" data-tip="${esc(c.tip)}" tabindex="0">${esc(c.label)}${arrow}</th>`;
+  }).join('')}</tr>`;
+  thead.querySelectorAll('th[data-gc-sort]').forEach((th) => {
+    const trigger = () => {
+      const k = th.dataset.gcSort;
+      if (gcState.sortKey === k) gcState.sortDir = gcState.sortDir === 'asc' ? 'desc' : 'asc';
+      else { gcState.sortKey = k; gcState.sortDir = th.dataset.defaultDir || 'desc'; }
+      renderGrantsPork();
+    };
+    th.addEventListener('click', trigger);
+    th.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); trigger(); } });
+  });
+
+  if (gcState.view === 'agencies') {
+    let rows = (gcData.agencies || []).filter((r) => !q || r.agency.toLowerCase().includes(q));
+    rows = sortBy(rows, gcState.sortKey, gcState.sortDir);
+    setText('gc-count', `Showing ${rows.length} top Commonwealth grant-making agencies (Jan 2025 – Dec 2026)`);
+    tbody.innerHTML = rows.map((r) => `<tr>
+      <td><span class="cell-primary">${esc(r.agency)}</span></td>
+      <td class="num cell-mono">${fmtInt(r.grants_n)}</td>
+      <td class="num cell-mono"><strong>A$${r.total_b.toFixed(2)}B</strong></td>
+      <td class="num cell-mono" style="${r.disc_b >= 1 ? 'color:var(--bad);font-weight:700' : ''}">A$${r.disc_b.toFixed(2)}B</td>
+      <td class="num cell-mono" style="${r.disc_pct >= 40 ? 'color:var(--bad);font-weight:700' : r.disc_pct <= 5 ? 'color:var(--good);font-weight:700' : ''}"><strong>${r.disc_pct.toFixed(1)}%</strong></td>
+    </tr>`).join('');
+    return;
+  }
+
+  if (gcState.view === 'bands') {
+    let rows = sortBy([...(gcData.by_margin_band || [])], gcState.sortKey, gcState.sortDir);
+    setText('gc-count', `Comparing Marginal (<4%), Fairly Safe (4–10%), and Safe (≥10%) seats (local grants ≤A$50M)`);
+    tbody.innerHTML = rows.map((r) => `<tr>
+      <td><span class="cell-primary">${esc(r.band)}</span></td>
+      <td class="num cell-mono"><strong>${r.seats}</strong></td>
+      <td class="num cell-mono"><strong>A$${r.median_local_m.toFixed(1)}M</strong></td>
+      <td class="num cell-mono">A$${r.mean_local_m.toFixed(1)}M</td>
+      <td class="num cell-mono" style="color:var(--accent);font-weight:700">A$${r.median_disc_m.toFixed(1)}M</td>
+      <td class="num cell-mono">A$${r.mean_disc_m.toFixed(1)}M</td>
+    </tr>`).join('');
+    return;
+  }
+
+  if (gcState.view === 'top_grants') {
+    let rows = (gcData.top_discretionary_grants || []).filter((r) => !q || `${r.recipient} ${r.agency} ${r.program} ${r.electorate} ${r.state}`.toLowerCase().includes(q));
+    rows = sortBy(rows, gcState.sortKey, gcState.sortDir);
+    setText('gc-count', `Showing ${rows.length} largest localised Closed Non-Competitive / Ad-Hoc Commonwealth grants`);
+    tbody.innerHTML = rows.map((r) => `<tr>
+      <td><span class="cell-primary">${esc(r.recipient)}</span><span class="cell-sub">${esc(r.program)} · ${esc(r.selection)}${r.is_adhoc ? ' · Ad-Hoc' : ''}</span></td>
+      <td>${esc(r.agency)}</td>
+      <td><span class="cell-primary">${esc(r.electorate)} (${esc(r.state)})</span><span class="cell-sub">${esc(r.party_group)} · ${r.margin_pct != null ? r.margin_pct.toFixed(1) + '% margin' : ''}</span></td>
+      <td class="cell-mono">${esc(r.pub_date)}</td>
+      <td class="num cell-mono" style="color:var(--bad);font-weight:700">A$${r.value_m.toFixed(2)}M</td>
+    </tr>`).join('');
+    return;
+  }
+
+  let rows = (gcData.electorates || []).filter((r) => {
+    if (gcState.band !== 'ALL' && r.margin_band !== gcState.band) return false;
+    if (q && !`${r.electorate} ${r.state} ${r.mp} ${r.party_group} ${r.top_grant_recipient}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  rows = sortBy(rows, gcState.sortKey, gcState.sortDir);
+  setText('gc-count', `Showing ${rows.length} of ${(gcData.electorates || []).length} Federal Electorates (click electorate link for full Report Card)`);
+  tbody.innerHTML = rows.map((r) => `<tr>
+    <td><span class="cell-primary"><a href="/electorates/?seat=${esc(r.slug)}">${esc(r.electorate)} (${esc(r.state)})</a></span><span class="cell-sub">${esc(r.mp)} · Top: ${esc(r.top_grant_recipient || '—')} (A$${r.top_grant_m.toFixed(1)}M)</span></td>
+    <td>${esc(r.party_group)}</td>
+    <td class="num cell-mono" style="${(r.margin_pct ?? 99) < 4 ? 'color:var(--bad);font-weight:700' : ''}"><strong>${r.margin_pct != null ? r.margin_pct.toFixed(2) + '%' : '—'}</strong></td>
+    <td class="num cell-mono"><strong>A$${r.grants_local_m.toFixed(1)}M</strong></td>
+    <td class="num cell-mono" style="${r.grants_local_disc_m >= 100 ? 'color:var(--bad);font-weight:700' : ''}"><strong>A$${r.grants_local_disc_m.toFixed(1)}M</strong><span class="cell-sub">${r.grants_disc_pct.toFixed(0)}% disc</span></td>
+    <td class="num cell-mono">${fmtInt(r.grants_n)}</td>
+  </tr>`).join('');
+}
+
+async function bootGrantsPork() {
+  document.querySelectorAll('[data-gc-view]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      gcState.view = btn.dataset.gcView;
+      gcState.sortKey = GC_VIEWS[gcState.view].defaultSort;
+      gcState.sortDir = 'desc';
+      document.querySelectorAll('[data-gc-view]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderGrantsPork();
+    });
+  });
+  document.getElementById('gc-band-filter')?.addEventListener('change', (e) => {
+    gcState.band = e.target.value;
+    renderGrantsPork();
+  });
+  document.getElementById('gc-search')?.addEventListener('input', (e) => {
+    gcState.search = e.target.value;
+    renderGrantsPork();
+  });
+  try {
+    gcData = await fetchJson('ausspend/grantconnect_electorates_2026.json');
+    const s = gcData.summary || {};
+    setText('kpi-gc-tot', `A$${s.total_value_b.toFixed(2)}B`);
+    setText('kpi-gc-tot-sub', `${fmtInt(s.total_grants)} grants · ${s.window}`);
+    setText('kpi-gc-disc', `A$${s.discretionary_value_b.toFixed(2)}B (${s.discretionary_share_pct}%)`);
+    setText('kpi-gc-disc-sub', `Closed Non-Comp A$24.56B = 2.9× Open Competitive`);
+    setText('kpi-gc-surge', `35,024 in Q1 25`);
+    setText('kpi-gc-surge-sub', `3.1× pre-election surge vs Q4 25 (11,283)`);
+    setText('kpi-gc-ag', `Health 84.2% non-comp`);
+    setText('kpi-gc-ag-sub', `A$20.71B · NIAA 44.2% · Infra 43.2% · ARC 0%`);
+    renderGrantsPork();
+  } catch (err) {
+    const tbody = document.getElementById('gc-tbody');
+    if (tbody) tbody.innerHTML = `<tr><td colspan="6">Failed to load GrantConnect feed: ${esc(err.message)}</td></tr>`;
+  }
+}
+
 bootHansard();
 bootAnaoFoi();
 bootServicesAustralia();
 bootNswDiaries();
 bootUniversities();
 bootQldDiaries();
+bootGrantsPork();
