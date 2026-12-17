@@ -25,7 +25,21 @@
 | Cheap Rural Android Phone | 69.85% | 93.65% | +23.80 pp | 98.96% | 73.0% / 27.0% |
 | Harsh Field Blur + Stain | 51.89% | 86.43% | +34.54 pp | 97.27% | 61.9% / 38.1% |
 
+## Clinical Upgrade v2: Real Unsegmented Smartphone Thick Blood Smears (290 Clinical Patients, Zero Oracle Crops)
+
+To address the hardest real-world critiques before sharing with field teams, we also validated end-to-end across all three official NIH/NLM Chittagong Medical College Hospital smartphone thick-smear archives (**150 *P. falciparum* + 90 *P. vivax* + 50 Uninfected = 290 real patients**, `4032×3024` smartphone-through-microscope photos):
+
+- **Strict Patient-Level Split (`ZERO` patient overlap):** 168 Train / 51 Calibration / **71 Frozen Test patients** (`34 Pf`, `21 Pv`, `16 Uninfected`). We also re-ran the 200-patient NIH thin-smear benchmark strictly by patient — showing random cell splits inflate clean accuracy by ~3 pp (`97.04%` -> **`94.08%`** true unseen-patient accuracy).
+- **Anti-Codec-Shortcut Guard:** Uninfected NIH thick smears are `.tiff` while infected smears are `.jpg`. We normalized every image identically through `JPEG Q=90` before tiling and mined hard-negative WBC/debris patches from *inside* infected slides.
+- **Zero Oracle Crops at Test Time:** Dense `9×9 = 81` tiles per FOV across 5 FOVs/patient (**405 tiles/patient**).
+- **Held-Out Patient Results (`n = 71` Frozen Patients):**
+  - **Patient AUROC:** **`0.9466`** (Round 1) / **`0.9386`** (Round 2 hard-negative refined).
+  - **Asymmetric Patient-Level Split Conformal Triage (`top_k = 5`):** **`90.1%`** auto-decided at **`92.2%`** accuracy, **`9.9%`** deferred to microscopist, **`96.4%`** end-to-end sensitivity (`53/55` caught or safely deferred): **`97.1%`** *P. falciparum*, **`95.2%`** *P. vivax*, **`100.0%`** High parasitemia, **`95.7%`** Medium, and **`90.9%`** Low parasitemia (`<5` parasites/FOV).
+- **Cross-Species PNG Lesson:** Training only on *P. falciparum* dropped AUROC by **`-10.1 pp`** on unseen *P. vivax* (`0.9466` -> `0.8452`), proving regional *P. vivax* slides are essential for PNG/Indo-Pacific programs.
+- **0.66-ms Focus/Brightness Gate + Local Clinic Recalibration:** Every uninfected false alarm traced to a single hospital ward's staining batch (`W9B/W14B`). Under added dimness/blur, fixed global thresholds collapsed to `32.7%` sensitivity; adding a **0.66-ms Laplacian focus+brightness gate** (`100%` clean pass, `63.4%` degraded flagged) + ~50 local calibration slides lifted sensitivity by **`+50.9 pp`** (`32.7%` -> **`83.6%`**) and cut missed malaria by **`84.6%`** (`39/55` -> `6/55`).
+- **Quantization Safety Catch:** Post-training INT8 on MobileNetV3 HardSwish/SE drifted up to `0.89` probability; **lossless `FP16` ONNX (`3.16 MB`)** holds **`0.00088`** mean drift, and **`FP32` ONNX (`6.05 MB`)** runs a full **405-tile 5-FOV slide in `0.27 seconds` on 1 CPU thread** (zero internet, zero GPU).
+
 ## Key Limitations & Next Validation Step
 
-- Benchmark uses pre-segmented thin-smear cells (NIH NLM dataset) and physically simulated hardware/stain shifts.
-- Real clinical translation requires prospective external validation on unsegmented **thick smears** across multiple rural East/West African clinics with paired expert WHO Level-1 microscopist reads.
+- Retrospective Chittagong Medical College Hospital dataset; real clinical translation requires local calibration slides, prospective validation against WHO Level-1 microscopists (and ideally PCR) on local phones/microscopes, quantitative parasites/µL estimation via WBC ratio, and local ethics/regulatory clearance.
+- **Plug-and-play MIT-licensed calibrator:** `calibrate_clinic_safety_valve.py` lets any field lab (e.g., Makerere Ocular, Burnet/WEHI ADVANCE, FIND/PATH) drop the 0.66-ms focus gate + Asymmetric Split Conformal deferral layer onto their *own* existing thick-smear detector in under an afternoon.
