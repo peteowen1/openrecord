@@ -8,7 +8,7 @@ const DIST = path.join(ROOT, 'dist');
 const DRAFTS_DIR = path.join(ROOT, 'content', 'drafts');
 const DISPATCHES_DIR = path.join(ROOT, 'content', 'dispatches');
 const SITE_URL = (process.env.PUBLICFIGURES_SITE_URL || process.env.OPENRECORD_SITE_URL || 'https://publicfigures.com.au').replace(/\/+$/, '');
-const ASSET_V = '57';
+const ASSET_V = '58';
 
 const INCLUDE_DRAFTS =
   process.argv.includes('--drafts') ||
@@ -23,6 +23,8 @@ const NAV_GROUPS = [
     activeKeys: ['dispatches'],
     items: [
       { label: 'All Dispatches & Investigations', sub: 'Original Australian data journalism & maps', href: '/dispatches/', dot: 'var(--accent)' },
+      { label: 'Who Shapes Parliamentary Inquiries? 191 APH Submissions Audited', sub: '10 flagship inquiries · Qwen2.5-7B GPU: 3.8× industry anti-reg & 6.9× self-interest', href: '/dispatches/australia-parliament-inquiries-submissions-gpu-audit-2026/', dot: 'var(--pillar-spend)' },
+      { label: 'Follow the Dollar: 7 Official Registers Joined on 4,267 Corporations', sub: 'ATO FY25 tax × NGER carbon × GrantConnect (ABN) × AEC × Lobbyists × Diaries', href: '/dispatches/australia-follow-the-dollar-corporate-power-dossier-2026/', dot: 'var(--pillar-spend)' },
       { label: '1.61 MB Offline Malaria AI for Cheap Rural Clinic Phones', sub: '+34.5 pp harsh-field recovery · 1.15s/slide on 1 CPU thread · 97.3–99.2% conformal', href: '/dispatches/rural-clinic-edge-malaria-phone-ai-conformal-2026/', dot: 'var(--pillar-impact)' },
       { label: 'Australia’s Lobbyists & Influence Graph: 501 Firms & 103 Triple-Crown', sub: 'NSW+VIC registers × A$52.5M AEC donors × 1,811 Cabinet meetings (Uber 8, Sportsbet 7)', href: '/dispatches/australia-lobbyists-influence-graph-donors-diaries-2026/', dot: 'var(--pillar-spend)' },
       { label: '18,077 Federal FOI PDFs Audited: Inside Commonwealth Secrecy', sub: '29 agencies · Qwen2.5-7B GPU audit of s22, s47C deliberative & heavy redactions', href: '/dispatches/australia-18000-federal-foi-pdfs-secrecy-audit-2026/', dot: 'var(--pillar-foi)' },
@@ -83,11 +85,13 @@ const NAV_GROUPS = [
     key: 'gov',
     label: 'Government & Money',
     href: '/foi/',
-    activeKeys: ['foi', 'spend'],
+    activeKeys: ['foi', 'spend', 'companies'],
     items: [
       { label: 'FOI Commons & Agency Secrecy', sub: '228 agencies, 5,723 verified FOI tables & ANAO audits', href: '/foi/', dot: 'var(--pillar-foi)' },
       { label: '18,077 Federal FOI PDFs Secrecy Audit (GPU)', sub: '29 agencies · s22 / s47C / s34 exemptions & deep-audited disclosures', href: '/foi/#foi-pdfs', dot: 'var(--pillar-foi)' },
       { label: 'Federal Grants × 150 Electorates (A$59.3B)', sub: '147,750 GrantConnect awards × AEC 2025 margins (46.2% non-competitive)', href: '/spend/#grants-pork', dot: 'var(--pillar-spend)' },
+      { label: 'Follow the Dollar — Corporate Power Dossier (/companies/)', sub: 'Compare 4,267 corps across ATO tax, carbon, grants, AEC donors, lobbyists & diaries', href: '/companies/', dot: 'var(--pillar-spend)' },
+      { label: 'Parliamentary Inquiry Submissions Audit (10 Inquiries · GPU)', sub: '191 official APH PDFs · Industry vs Civil Society reform & self-interest gap', href: '/spend/#inquiries', dot: 'var(--pillar-spend)' },
       { label: 'Lobbyists & Influence Graph (501 Firms · 4,666 Clients)', sub: 'NSW+VIC Registers × A$52.5M AEC Donors × 1,811 Cabinet Diary Meetings', href: '/spend/#lobbyists', dot: 'var(--pillar-spend)' },
       { label: 'AusTender Blowouts & Political Donors', sub: 'Federal contract overruns × 6 yrs of AEC returns', href: '/spend/', dot: 'var(--pillar-spend)' },
       { label: 'Federal MP Expenses (IPEA FY 2025–26)', sub: 'Search all 280 MPs, Senators & former PMs (A$175.1M)', href: '/spend/#mp-expenses', dot: 'var(--pillar-spend)' },
@@ -242,6 +246,9 @@ function resolveOgImage(canonicalPath, navKey) {
   if (canonicalPath.includes('australia-18000-federal-foi-pdfs-secrecy-audit-2026')) return '/assets/og/og-dispatch-52.jpg';
   if (canonicalPath.includes('australia-lobbyists-influence-graph-donors-diaries-2026')) return '/assets/og/og-dispatch-53.jpg';
   if (canonicalPath.includes('rural-clinic-edge-malaria-phone-ai-conformal-2026')) return '/assets/og/og-dispatch-54.jpg';
+  if (canonicalPath.includes('australia-follow-the-dollar-corporate-power-dossier-2026')) return '/assets/og/og-dispatch-55.jpg';
+  if (canonicalPath === '/companies/') return '/assets/og/og-dispatch-55.jpg';
+  if (canonicalPath.includes('australia-parliament-inquiries-submissions-gpu-audit-2026')) return '/assets/og/og-dispatch-56.jpg';
   const byNav = {
     impact: '/assets/og/og-impact.jpg',
     local: '/assets/og/og-local.jpg',
@@ -590,16 +597,17 @@ const HOME_BODY = `
           <div style="font-family:var(--font-serif);font-size:1.15rem;font-weight:700;margin-top:0.12rem;">Look up your council’s complete Well-Being Report Card</div>
           <div style="font-size:0.84rem;color:var(--ink-muted);margin-top:0.1rem;">Hospitals · GP Bulk Billing · NDIS · Rent Stress · Road Trauma · Family Violence · Home Batteries · Federal MP</div>
         </div>
-        <form action="/local/" method="get" style="display:flex;gap:0.45rem;flex:1 1 320px;max-width:440px;">
-          <input class="ctl-input" name="lga" type="search" placeholder="Enter council (e.g. Brimbank, Blacktown, Whyalla, Mount Isa)…" style="flex:1;" aria-label="Search Australian council well-being dossier">
+        <form action="/local/" method="get" style="display:flex;gap:0.45rem;flex:1 1 320px;max-width:520px;flex-wrap:wrap;">
+          <input class="ctl-input" name="lga" type="search" placeholder="Enter council (e.g. Brimbank, Blacktown, Whyalla)…" style="flex:1;min-width:180px;" aria-label="Search Australian council well-being dossier">
           <button type="submit" class="ctl-btn" aria-pressed="true" style="white-space:nowrap;">Look up &rarr;</button>
-          <a href="/electorates/" class="ctl-btn" style="white-space:nowrap;text-decoration:none;">150 Seats &rarr;</a>
+          <a href="/electorates/" class="ctl-btn" style="white-space:nowrap;text-decoration:none;">150 Seats</a>
+          <a href="/companies/" class="ctl-btn" style="white-space:nowrap;text-decoration:none;">Companies</a>
         </form>
       </div>
 
       <div class="section-rule-head">
         <h2>Original Data Dispatches</h2>
-        <a href="/dispatches/" style="color:var(--ink);font-weight:600;text-decoration:none;">All 54 Investigations &rarr;</a>
+        <a href="/dispatches/" style="color:var(--ink);font-weight:600;text-decoration:none;">All 56 Investigations &rarr;</a>
       </div>
 
       <section class="desk-trio dispatch-front-trio" aria-label="Featured Public Figures Dispatches">
@@ -636,6 +644,8 @@ const HOME_BODY = `
 
       <div class="note-strip" style="margin-top:-0.4rem;margin-bottom:2.1rem;display:flex;flex-wrap:wrap;gap:0.55rem 1.4rem;align-items:center;">
         <strong>Latest Dispatches:</strong>
+        <a href="/dispatches/australia-parliament-inquiries-submissions-gpu-audit-2026/">56 · 191 Parliamentary Submissions (GPU)</a>
+        <a href="/dispatches/australia-follow-the-dollar-corporate-power-dossier-2026/">55 · Follow the Dollar (7 Registers)</a>
         <a href="/dispatches/rural-clinic-edge-malaria-phone-ai-conformal-2026/">54 · 1.61 MB Offline Malaria Phone AI</a>
         <a href="/dispatches/australia-lobbyists-influence-graph-donors-diaries-2026/">53 · 501 Lobbying Firms × AEC &amp; Diaries</a>
         <a href="/dispatches/australia-18000-federal-foi-pdfs-secrecy-audit-2026/">52 · 18k Federal FOI PDFs Audit</a>
@@ -1464,6 +1474,7 @@ const SPEND_BODY = `
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-qld-diaries" data-tab="qld-diaries">9. QLD vs NSW Diaries (617 PDFs)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-grants-pork" data-tab="grants-pork">10. Federal Grants × 150 Seats (A$59.3B)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-lobbyists" data-tab="lobbyists">11. Lobbyists × Donors &amp; Diaries (501 Firms)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-inquiries" data-tab="inquiries">12. Parliamentary Inquiry Submissions (10 Inquiries)</button>
       </div>
 
       <div id="spend-status" class="desk-status"></div>
@@ -1940,6 +1951,58 @@ const SPEND_BODY = `
           <table class="almanac-table" id="lob-table">
             <thead id="lob-thead"></thead>
             <tbody id="lob-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-inquiries" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>Australian Parliamentary Committee Inquiry Submissions Audit (10 Flagship Inquiries · Official APH PDFs × Colab GPU Qwen2.5-7B, $0 API Cost):</strong> Direct full-text classification of official submissions across Supermarket Prices, Cost of Living, Adopting AI, Housing/Rentals, Bank Closures, Greenwashing, Optus Outage, PwC Consultancies, Middle Arm Gas, and Online Gambling — cross-linked to AEC donors and registered lobbyists. Read <a href="/dispatches/australia-parliament-inquiries-submissions-gpu-audit-2026/">Dispatch 56 &rarr;</a>
+        </div>
+        <section class="stat-ledger" style="margin-top:0.85rem;margin-bottom:1.15rem;" aria-label="Parliamentary Inquiries Audit metrics">
+          <div class="stat-cell">
+            <div class="stat-k">Official Submissions Audited</div>
+            <div class="stat-v is-accent" id="kpi-inq-tot">—</div>
+            <div class="stat-sub" id="kpi-inq-tot-sub">Loading APH submissions…</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Anti-Regulation Gap</div>
+            <div class="stat-v is-bad" id="kpi-inq-ind">—</div>
+            <div class="stat-sub" id="kpi-inq-ind-sub">Industry vs Civil Society</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Commercial Self-Interest</div>
+            <div class="stat-v is-bad" id="kpi-inq-self">—</div>
+            <div class="stat-sub" id="kpi-inq-self-sub">Defending sector revenue vs public interest</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">AEC Donors &amp; Lobbyists</div>
+            <div class="stat-v" id="kpi-inq-don">—</div>
+            <div class="stat-sub" id="kpi-inq-don-sub">Cross-linked to political finance</div>
+          </div>
+        </section>
+        <div class="view-toggle-bar" role="group" aria-label="Parliamentary Inquiries view">
+          <span class="view-toggle-lbl">View:</span>
+          <button type="button" class="ctl-btn" data-inq-view="inquiries" aria-pressed="true">10 Flagship Inquiries</button>
+          <button type="button" class="ctl-btn" data-inq-view="types" aria-pressed="false">By Submitter Type</button>
+          <button type="button" class="ctl-btn" data-inq-view="submissions" aria-pressed="false">Search All Audited PDFs</button>
+          <span class="view-toggle-hint">Every row links directly to its official APH DocumentStore PDF</span>
+        </div>
+        <div class="controls-bar">
+          <input class="ctl-input" id="inq-search" type="search" placeholder="Search submitter, inquiry, or policy ask…">
+          <select class="ctl-select" id="inq-filter" aria-label="Filter by inquiry"><option value="ALL">All 10 inquiries</option></select>
+          <select class="ctl-select" id="inq-stance" aria-label="Filter by stance">
+            <option value="ALL">All stances</option>
+            <option value="Pro-Reform">Pro-Reform</option>
+            <option value="Anti-Regulation">Anti-Regulation</option>
+            <option value="Mixed">Mixed</option>
+          </select>
+          <span class="ctl-count" id="inq-count">Loading…</span>
+        </div>
+        <div class="table-wrap">
+          <table class="almanac-table" id="inq-table">
+            <thead id="inq-thead"></thead>
+            <tbody id="inq-tbody"></tbody>
           </table>
         </div>
       </section>
@@ -6935,6 +6998,61 @@ function renderDispatchEmbed(kind, id) {
     return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">Why Clean-Lab AI Fails in Rural Clinics — and How Domain Adaptation + Abstention Fixes It</h3><p class="figure-sub">Baseline collapses from 97.0% to 51.9% on harsh field smears; our 1.61 MB stain+phone model recovers +34.5 pp and Split Conformal sustains 97.3%–99.2% safe auto-read accuracy.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Source: impactverse Edge Malaria M3 (NIH 27,558 smears · ONNX INT8 CPU benchmark)</span><span><a href="/impact/#malaria-edge">Try the interactive clinic safety simulator &rarr;</a></span></div></figure>`;
   }
 
+  if (kind === 'chart' && id === 'companies-zero-tax-power') {
+    const corps = [
+      { n: 'IAG Insurance (4/7 regs)', v: 17.78, sub: 'A$17.8B inc · A$0 tax · A$321k AEC · 6m', col: '#C85A32' },
+      { n: 'EnergyAustralia (4/7 regs)', v: 7.49, sub: 'A$7.49B inc · A$0 tax · 17.6Mt CO₂ · 5m', col: '#96281B' },
+      { n: 'Santos Limited (6/7 regs!)', v: 5.12, sub: 'A$5.12B inc · A$0 tax · 2.8Mt · A$18M gr · 21m', col: '#96281B' },
+      { n: 'Mineral Resources (4/7)', v: 4.81, sub: 'A$4.81B inc · A$0 tax · 0.7Mt · A$647k AEC', col: '#C85A32' },
+      { n: 'Transurban Holdings (4/7)', v: 2.86, sub: 'A$2.86B inc · A$0 tax · A$258k AEC · 20m', col: '#B07D2B' },
+      { n: 'Tabcorp Holdings (4/7)', v: 2.26, sub: 'A$2.26B inc · A$0 tax · A$549k · 3L · 6m', col: '#132A4A' },
+      { n: 'Lion Pty Ltd (5/7 regs)', v: 2.02, sub: 'A$2.02B inc · A$0 tax · A$355k · 3L · 5m', col: '#132A4A' },
+      { n: 'Star Entertainment (5/7)', v: 1.38, sub: 'A$1.38B inc · A$0 tax · A$192k · 5L · 8m', col: '#3B6E8C' },
+      { n: 'Queensland Alumina (Grants)', v: 0.93, sub: 'A$0.93B inc · A$0 tax · A$103.4M Grants!', col: '#96281B' },
+    ];
+    const W = 760, H = 294, l = 198, r = 248, t = 22, rh = 28;
+    const pw = W - l - r;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Zero-tax Australian corporations connected across carbon, federal grants, donations, lobbyists, and Cabinet diaries">`;
+    corps.forEach((d, i) => {
+      const y = t + i * rh;
+      const w = Math.max(8, (d.v / 18.5) * pw);
+      svg += `<text x="${l - 10}" y="${y + 14}" text-anchor="end" font-family="var(--font-ui)" font-size="9.2" font-weight="${i === 1 || i === 2 || i === 8 ? '700' : '500'}" fill="var(--ink)">${d.n}</text>`;
+      svg += `<rect x="${l}" y="${y + 3}" width="${w.toFixed(1)}" height="16" fill="${d.col}" opacity="0.92"/>`;
+      svg += `<text x="${(l + w + 6).toFixed(1)}" y="${y + 14}" font-family="var(--font-meta)" font-size="8.2" font-weight="700" fill="${d.col}">${d.sub}</text>`;
+    });
+    svg += `<text x="12" y="${H - 6}" font-family="var(--font-meta)" font-size="8.5" fill="var(--ink-muted)">Exact 11-digit ABN &amp; canonical join across ATO FY25, NGER FY25, GrantConnect 25-26, AusTender, AEC 6-yr, Lobbyists &amp; Diaries.</text></svg>`;
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">Inside Australia’s Zero-Tax Corporate Power Footprint (FY 2024–25)</h3><p class="figure-sub">Across 4,267 ATO entities, 1,140 paid A$0 corporate income tax on A$626.8B income — including 97 major carbon emitters (93.2 Mt), 103 politically active firms, and 26 federal grant/contract recipients.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Sources: ATO FY25 · NGER FY25 · GrantConnect · AusTender · AEC · Lobbyists &amp; Diaries</span><span><a href="/companies/">Search all 524 connected corporations &rarr;</a></span></div></figure>`;
+  }
+
+  if (kind === 'chart' && id === 'senate-inquiries-gap') {
+    const groups = [
+      { n: 'Industry Peak Bodies (n=23)', anti: 30.4, self: 17.4, col: '#96281B' },
+      { n: 'Corporations (n=13)', anti: 15.4, self: 30.8, col: '#C85A32' },
+      { n: 'Citizens / Small Farms (n=51)', anti: 13.7, self: 5.9, col: '#B07D2B' },
+      { n: 'Gov / Regulators (n=23)', anti: 8.7, self: 8.7, col: '#3B6E8C' },
+      { n: 'Academics / Experts (n=27)', anti: 3.7, self: 0.0, col: '#132A4A' },
+      { n: 'Charities / NGOs (n=48)', anti: 0.0, self: 0.0, col: '#1F6B4E' },
+      { n: 'Unions (n=6)', anti: 0.0, self: 0.0, col: '#1F6B4E' },
+    ];
+    const W = 760, H = 278, l = 216, mid = 468, t = 28, rh = 32;
+    const lw = 186, rw = 192;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="191 Australian Parliamentary Inquiry submissions: Anti-Regulation vs Commercial Self-Interest by submitter type">`;
+    svg += `<text x="${l}" y="16" font-family="var(--font-meta)" font-size="8.8" font-weight="700" fill="#96281B">ANTI-REGULATION (%)</text>`;
+    svg += `<text x="${mid + 20}" y="16" font-family="var(--font-meta)" font-size="8.8" font-weight="700" fill="#C85A32">COMMERCIAL SELF-INTEREST (%)</text>`;
+    groups.forEach((r, i) => {
+      const y = t + i * rh;
+      const w1 = Math.max(3, (r.anti / 35) * lw);
+      const w2 = Math.max(3, (r.self / 35) * rw);
+      svg += `<text x="${l - 10}" y="${y + 15}" text-anchor="end" font-family="var(--font-ui)" font-size="9.3" font-weight="${i <= 1 || i >= 5 ? '700' : '500'}" fill="var(--ink)">${r.n}</text>`;
+      svg += `<rect x="${l}" y="${y + 3}" width="${w1.toFixed(1)}" height="16" fill="${r.anti >= 15 ? '#96281B' : r.anti === 0 ? '#1F6B4E' : '#B07D2B'}" opacity="0.92"/>`;
+      svg += `<text x="${(l + w1 + 6).toFixed(1)}" y="${y + 14}" font-family="var(--font-meta)" font-size="8.6" font-weight="700" fill="${r.anti >= 15 ? '#96281B' : '#1F6B4E'}">${r.anti.toFixed(1)}%</text>`;
+      svg += `<rect x="${mid + 20}" y="${y + 3}" width="${w2.toFixed(1)}" height="16" fill="${r.self >= 15 ? '#C85A32' : r.self === 0 ? '#1F6B4E' : '#3B6E8C'}" opacity="0.90"/>`;
+      svg += `<text x="${(mid + 20 + w2 + 6).toFixed(1)}" y="${y + 14}" font-family="var(--font-meta)" font-size="8.6" font-weight="700" fill="${r.self >= 15 ? '#C85A32' : '#1F6B4E'}">${r.self.toFixed(1)}%</text>`;
+    });
+    svg += `<text x="12" y="${H - 6}" font-family="var(--font-meta)" font-size="8.5" fill="var(--ink-muted)">Full-text Qwen2.5-7B GPU audit of 191 official APH submissions across 10 inquiries (99.5% valid JSON, $0 API cost).</text></svg>`;
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">3.8× Anti-Regulation &amp; 6.9× Commercial Self-Interest Gap in Parliamentary Inquiries</h3><p class="figure-sub">Industry Peak Bodies (30.4% anti-reg) and Corporations (30.8% self-interest) drive deregulation pushback, while Charities/NGOs (n=48) and Unions (n=6) are 100% Pro-Reform.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Source: Parliament of Australia (aph.gov.au, 10 inquiries · n=191) · Qwen2.5-7B GPU</span><span><a href="/spend/#inquiries">Search all 191 official PDFs &rarr;</a></span></div></figure>`;
+  }
+
   return '';
 }
 
@@ -7032,6 +7150,8 @@ function mdToHtml(md) {
 function buildDispatches() {
   if (!fs.existsSync(DISPATCHES_DIR)) return [];
   const preferredOrder = [
+    'australia-parliament-inquiries-submissions-gpu-audit-2026.md',
+    'australia-follow-the-dollar-corporate-power-dossier-2026.md',
     'rural-clinic-edge-malaria-phone-ai-conformal-2026.md',
     'australia-lobbyists-influence-graph-donors-diaries-2026.md',
     'australia-18000-federal-foi-pdfs-secrecy-audit-2026.md',
@@ -8770,6 +8890,88 @@ const ELECTORATES_BODY = `
     </div>
 `;
 
+const COMPANIES_BODY = `
+    <div class="wrap desk-main">
+      <header class="ql-wip-cover theme-spend">
+        <div class="ql-wip-art">
+          <img src="/assets/desk-spend-banner.jpg" alt="Woodcut editorial illustration of Australian corporate ledgers, tax scales, and parliament columns" fetchpriority="high">
+        </div>
+        <div class="ql-wip-plate">
+          <h1>Follow the Dollar — Corporate Power Dossier</h1>
+          <p class="ql-wip-byline"><strong>Unified 7-Register Australian Corporate Lookup</strong> &nbsp;·&nbsp; 4,267 ATO Corps Joined by Exact ABN</p>
+          <hr class="ql-wip-rule">
+          <p class="ql-wip-dek">Compare any two major Australian corporations side-by-side across all 7 official public registers: ATO FY 2024–25 corporate tax &amp; PRRT, NGER Scope 1 greenhouse emissions, 2025–26 GrantConnect federal grants (exact ABN), AusTender amended contracts, 6-year AEC political donations, NSW/VIC registered lobbyists, and NSW/QLD Cabinet Minister diary meetings.</p>
+          <hr class="ql-wip-rule">
+          <div class="ql-wip-foot">
+            <span class="ql-wip-sources">Sources: ATO FY25 · NGER FY25 · GrantConnect 25–26 · AusTender · AEC 6-Yr · NSW/VIC Lobbyists · NSW/QLD Diaries</span>
+          </div>
+        </div>
+      </header>
+
+      <section class="stat-ledger" aria-label="Corporate Power Dossier headline metrics">
+        <div class="stat-cell">
+          <div class="stat-k">ATO FY25 Corporations</div>
+          <div class="stat-v is-accent" id="kpi-co-tot">4,267</div>
+          <div class="stat-sub" id="kpi-co-tot-sub">Loading ATO FY 2024–25…</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-k">Paid A$0 Corporate Tax</div>
+          <div class="stat-v is-bad" id="kpi-co-zt">—</div>
+          <div class="stat-sub" id="kpi-co-zt-sub">Income &amp; Scope 1 CO₂ footprint</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-k">Zero-Tax Public Money</div>
+          <div class="stat-v is-bad" id="kpi-co-pub">—</div>
+          <div class="stat-sub" id="kpi-co-pub-sub">GrantConnect (ABN) + AusTender</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-k">Zero-Tax Political Access</div>
+          <div class="stat-v" id="kpi-co-inf">—</div>
+          <div class="stat-sub" id="kpi-co-inf-sub">AEC donors · lobbyists · diaries</div>
+        </div>
+      </section>
+
+      <div class="figure-block" style="padding:1rem 1.15rem;margin-bottom:1.15rem;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:0.85rem;">
+          <div>
+            <div style="font-family:var(--font-meta);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--pillar-spend);font-weight:700;">Head-to-Head Corporate Dossier (Shareable URL)</div>
+            <h2 style="font-family:var(--font-serif);font-size:1.25rem;margin:0.1rem 0 0;">Compare Any Two Australian Corporations Across 7 Registers</h2>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;">
+            <label for="co-select-a" style="font-family:var(--font-meta);font-size:0.75rem;font-weight:700;">Company A:</label>
+            <select class="ctl-select" id="co-select-a" aria-label="Select primary corporation"></select>
+            <label for="co-select-b" style="font-family:var(--font-meta);font-size:0.75rem;font-weight:700;">vs Company B:</label>
+            <select class="ctl-select" id="co-select-b" aria-label="Select comparison corporation"></select>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1rem;">
+          <div id="co-card-a"><div class="note-strip">Loading primary corporate dossier…</div></div>
+          <div id="co-card-b"><div class="note-strip">Loading comparison corporate dossier…</div></div>
+        </div>
+      </div>
+
+      <div class="view-toggle-bar" role="group" aria-label="Corporate filter">
+        <span class="view-toggle-lbl">Filter:</span>
+        <button type="button" class="ctl-btn" data-co-filter="ALL" aria-pressed="true">All 524 Top Connected Corps</button>
+        <button type="button" class="ctl-btn" data-co-filter="zero_tax_inf" aria-pressed="false">A$0 Tax + Political / Public Money</button>
+        <button type="button" class="ctl-btn" data-co-filter="multi4" aria-pressed="false">On ≥4 Public Registers</button>
+        <button type="button" class="ctl-btn" data-co-filter="polluters" aria-pressed="false">NGER Carbon Emitters</button>
+        <button type="button" class="ctl-btn" data-co-filter="public_money" aria-pressed="false">Grants / AusTender Recipients</button>
+      </div>
+
+      <div class="controls-bar">
+        <input class="ctl-input" id="co-search" type="search" placeholder="Search company name, ABN, or lobbying firm (e.g. Santos, Woolworths, CBA, Transurban, Hanwha)…">
+        <span class="ctl-count" id="co-count">Loading 524 corporations…</span>
+      </div>
+      <div class="table-wrap">
+        <table class="almanac-table" id="co-table">
+          <thead id="co-thead"></thead>
+          <tbody id="co-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+`;
+
 const PAGES = [
   {
     out: 'index.html',
@@ -8877,6 +9079,15 @@ const PAGES = [
     script: 'desk-electorates.js',
     extraHead: '<link rel="stylesheet" href="/vendor/leaflet/leaflet.css?v=1">',
     extraBodyEnd: '<script src="/vendor/leaflet/leaflet.js?v=1"></script>',
+  },
+  {
+    out: 'companies/index.html',
+    canonicalPath: '/companies/',
+    title: 'Follow the Dollar — 7-Register Australian Corporate Power Dossier',
+    description: 'Search and compare major Australian corporations side-by-side across ATO FY 2024–25 corporate tax, NGER greenhouse emissions, GrantConnect federal grants (exact ABN), AusTender contracts, AEC political donations, NSW/VIC registered lobbyists, and NSW/QLD Cabinet Minister diaries.',
+    navKey: 'companies',
+    body: COMPANIES_BODY,
+    script: 'desk-companies.js',
   },
   {
     out: 'about/index.html',
