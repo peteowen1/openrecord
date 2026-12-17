@@ -2200,16 +2200,18 @@ async function bootEdgeMalaria() {
     setText('em-onnx-size', `${b.onnx_int8_mb} MB INT8`);
     setText('em-onnx-speed', `${b.est_100cell_slide_sec}s / 100 cells`);
     renderEdgeMalaria();
-    renderThickValidation(edgeMalData.thick_smartphone_290patients_v2, edgeMalData.thin_patient_split_v2, edgeMalData.v3_two_stage_5fold_tanzania, edgeMalData.v4_universal_3continent, edgeMalData.v5_move37_4continent);
+    renderThickValidation(edgeMalData.thick_smartphone_290patients_v2, edgeMalData.thin_patient_split_v2, edgeMalData.v3_two_stage_5fold_tanzania, edgeMalData.v4_universal_3continent, edgeMalData.v5_move37_4continent, edgeMalData.v6_uganda_and_tb);
   } catch (err) {
     const tbody = document.getElementById('em-tbody');
     if (tbody) tbody.innerHTML = `<tr><td colspan="6">Failed to load Edge Malaria benchmark: ${esc(err.message)}</td></tr>`;
   }
 }
 
-function renderThickValidation(tk, th, v3, v4, v5) {
+function renderThickValidation(tk, th, v3, v4, v5, v6) {
   const host = document.getElementById('em-thick-panel');
   if (!host || !tk) return;
+  const ug = v6?.uganda_kiruddu_makerere || null;
+  const tb = v6?.tb_uganda_zn_v1 || null;
   const bd = v3?.bangladesh_5fold_290patients || null;
   const nc = bd?.nested_conformal || tk.conformal_k5;
   const v3cpu = v3?.cpu_benchmark || null;
@@ -2281,7 +2283,38 @@ function renderThickValidation(tk, th, v3, v4, v5) {
             <td class="num cell-mono" style="color:var(--good);font-weight:700">${sp4 ? `DINOv2 Pf/Pv ${sp4.pf_vs_pv_auroc.toFixed(3)}` : '—'}</td>
             <td class="num cell-mono">Zero-shot 4-species</td>
           </tr>` : ''}
+          ${ug ? `<tr>
+            <td><strong>5. Uganda — Kiruddu National Referral Hospital (Makerere)</strong> <span class="cell-sub">doi:10.7910/DVN/VEADSE · Auto-WBC Ruler ${ug.auto_wbc_ruler_median_px} px · exposed Giemsa Artifact trap (0.448 &rarr; 0.941!)</span></td>
+            <td class="num cell-mono">80 unseen slides</td>
+            <td class="num cell-mono">${ug.zeroshot_v5_parasite_vs_bg_auroc.toFixed(4)} (vs Bg)</td>
+            <td class="num cell-mono" style="color:var(--good);font-weight:700">${ug.artifact_aware_80_20_unseen_slides.parasite_vs_bg_auroc.toFixed(4)} Bg / ${ug.artifact_aware_80_20_unseen_slides.parasite_vs_all_auroc.toFixed(4)} All</td>
+            <td class="num cell-mono" style="color:var(--good);font-weight:700">Artifact ${ug.artifact_aware_80_20_unseen_slides.parasite_vs_artifact_auroc.toFixed(4)}</td>
+            <td class="num cell-mono" style="color:var(--good);font-weight:700">WBC ${ug.artifact_aware_80_20_unseen_slides.wbc_auroc.toFixed(4)}</td>
+          </tr>` : ''}
         </tbody>
+      </table>
+    </div>` : ''}
+    ${tb ? `<div style="font-family:var(--font-meta);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--pillar-impact);font-weight:700;margin-top:0.9rem;">2nd Disease · Offline Rural-Clinic Tuberculosis (TB) Sputum Microscopy AI (6.09 MB ONNX · Kills ~1.25M / yr)</div>
+    <h3 style="font-family:var(--font-serif);font-size:1.18rem;margin:0.12rem 0 0.4rem;">Southwestern Uganda Ziehl-Neelsen (ZN) Sputum Smears (n = ${tb.n_slides}: ${tb.n_positive} AFB+ / ${tb.n_negative} AFB&minus; · Strict 5-Fold OOF)</h3>
+    <p style="font-size:0.86rem;color:var(--ink-muted);margin:0 0 0.7rem;">Applying the exact same <strong>DINOv2-Small Teacher (${tb.dinov2_teacher_5fold_auroc.toFixed(4)} AUROC) &rarr; Stain+Phone-Invariant MobileNetV3-Small Student (${tb.onnx_fp32_mb} MB FP32 ONNX) + Split Conformal safety valve</strong> to real Ugandan TB sputum microscopy recovers <strong>+${tb.domains[3]?.gain_pp} pp</strong> on harsh blurred rural phones (AUROC <strong>0.8277 &rarr; 0.9447</strong>; <strong>${tb.domains[3]?.conformal_auto_acc_pct}%</strong> safe auto-read). Try both real Ugandan TB slides in the live offline tester above!</p>
+    <div class="table-wrap" style="margin-bottom:0.95rem;">
+      <table class="almanac-table">
+        <thead><tr>
+          <th>Uganda TB ZN Sputum Clinic Domain (n = 512, 5-Fold OOF)</th>
+          <th class="num">Clean Baseline</th>
+          <th class="num">6.09 MB Adapted (AUROC)</th>
+          <th class="num">Accuracy Gain</th>
+          <th class="num">Conformal Auto Acc</th>
+          <th class="num">Auto / Human Split</th>
+        </tr></thead>
+        <tbody>${tb.domains.map((d) => `<tr>
+          <td><strong>${esc(d.domain)}</strong></td>
+          <td class="num cell-mono">${d.baseline_acc_pct.toFixed(1)}% (${d.baseline_auroc.toFixed(3)})</td>
+          <td class="num cell-mono" style="color:var(--good);font-weight:700">${d.adapted_acc_pct.toFixed(1)}% (${d.adapted_auroc.toFixed(4)})</td>
+          <td class="num cell-mono" style="color:var(--good);font-weight:700">+${d.gain_pp.toFixed(2)} pp</td>
+          <td class="num cell-mono" style="color:var(--good);font-weight:700">${d.conformal_auto_acc_pct.toFixed(1)}%</td>
+          <td class="num cell-mono">${d.auto_read_pct}% auto / ${d.human_defer_pct}% human</td>
+        </tr>`).join('')}</tbody>
       </table>
     </div>` : ''}
     <div style="font-family:var(--font-meta);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-muted);font-weight:700;margin-top:0.85rem;">All-290-Patient 5-Fold Strict Patient OOF Breakdown (v3 2-Stage Cascade · 0.9803 AUROC · 1.28s / 8-FOV Slide vs NIH Paper 0.9839 AUC)</div>
