@@ -2195,25 +2195,27 @@ async function bootEdgeMalaria() {
     renderEdgeMalaria();
   });
   try {
-    edgeMalData = await fetchJson('impactverse/edge_malaria_clinic_da_2026_v2.json');
+    edgeMalData = await fetchJson('impactverse/edge_malaria_clinic_da_2026_v3.json');
     const b = edgeMalData.onnx_benchmark || {};
     setText('em-onnx-size', `${b.onnx_int8_mb} MB INT8`);
     setText('em-onnx-speed', `${b.est_100cell_slide_sec}s / 100 cells`);
     renderEdgeMalaria();
-    renderThickValidation(edgeMalData.thick_smartphone_290patients_v2, edgeMalData.thin_patient_split_v2);
+    renderThickValidation(edgeMalData.thick_smartphone_290patients_v2, edgeMalData.thin_patient_split_v2, edgeMalData.v3_two_stage_5fold_tanzania);
   } catch (err) {
     const tbody = document.getElementById('em-tbody');
     if (tbody) tbody.innerHTML = `<tr><td colspan="6">Failed to load Edge Malaria benchmark: ${esc(err.message)}</td></tr>`;
   }
 }
 
-function renderThickValidation(tk, th) {
+function renderThickValidation(tk, th, v3) {
   const host = document.getElementById('em-thick-panel');
-  if (!host || !tk || !tk.conformal_k5) return;
-  const k5 = tk.conformal_k5;
-  const t = k5.tiers || {};
+  if (!host || !tk) return;
+  const bd = v3?.bangladesh_5fold_290patients || null;
+  const nc = bd?.nested_conformal || tk.conformal_k5;
+  const tz = v3?.tanzania_cross_continent_external || null;
+  const v3cpu = v3?.cpu_benchmark || null;
+  const t = nc?.tiers || {};
   const qg = tk.quality_gate || {};
-  const cpu = tk.cpu_benchmark || {};
   const qa = tk.onnx_quantization_audit || {};
   const cs = tk.cross_species_pf_only_to_unseen_pv || {};
   const dg0 = tk.degraded_no_local_cal || {};
@@ -2228,19 +2230,19 @@ function renderThickValidation(tk, th) {
   ].filter(([, v]) => v);
 
   host.innerHTML = `
-    <div style="font-family:var(--font-meta);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--pillar-impact);font-weight:700;">Clinical Upgrade v2 · Real Unsegmented Smartphone Thick Blood Smears (Zero Oracle Crops)</div>
+    <div style="font-family:var(--font-meta);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--pillar-impact);font-weight:700;">Clinical Upgrade v3 · All-290-Patient 5-Fold OOF 2-Stage Cascade + East Africa Cross-Continent Test</div>
     <h3 style="font-family:var(--font-serif);font-size:1.22rem;margin:0.15rem 0 0.45rem;">290 Real Clinical Patients (150 <em>P. falciparum</em> + 90 <em>P. vivax</em> + 50 Uninfected)</h3>
-    <p style="font-size:0.88rem;color:var(--ink-muted);margin:0 0 0.85rem;">Strict <strong>zero-overlap patient split</strong> (168 Train / 51 Calibration / <strong>71 Frozen Test patients</strong>), anti-codec-shortcut guard (all <code>.tiff</code> &amp; <code>.jpg</code> photos normalized identically at JPEG Q=90), and end-to-end <strong>81-tile dense scanning across 5 full 4032&times;3024 smartphone photos per patient (405 tiles/patient)</strong>.</p>
+    <p style="font-size:0.88rem;color:var(--ink-muted);margin:0 0 0.85rem;">Strict <strong>5-fold zero-overlap patient CV across all 290 patients</strong> (anti-codec-shortcut guard, Per-Slide Reinhard stain normalization, 8 full 4032&times;3024 smartphone FOVs = <strong>648 dense tiles/patient</strong>, zero oracle boxes): Stage-1 <code>MobileNetV3-Small</code> Scout (96&times;96) &rarr; Stage-2 <code>EfficientNet-B0</code> Verifier (160&times;160 on top-16 suspects) + Slide-Relative Spike Fusion.</p>
     <div class="kpi-strip" style="margin-bottom:0.9rem;">
-      <div class="kpi-card"><div class="kpi-label">Patient AUROC (n=71)</div><div class="kpi-value">${k5.auroc.toFixed(4)}</div><div class="kpi-sub">Round 1: 0.9466 · Zero oracle boxes</div></div>
-      <div class="kpi-card"><div class="kpi-label">E2E Sensitivity</div><div class="kpi-value" style="color:var(--good)">${k5.e2e_sens_with_deferral_pct.toFixed(1)}%</div><div class="kpi-sub">53/55 caught or safely deferred (${k5.e2e_fnr_pct}% FNR)</div></div>
-      <div class="kpi-card"><div class="kpi-label">Auto-Decided Slides</div><div class="kpi-value">${k5.auto_decided_pct.toFixed(1)}%</div><div class="kpi-sub">${k5.decided_acc_pct.toFixed(1)}% decided acc · ${k5.deferred_pct.toFixed(1)}% human</div></div>
-      <div class="kpi-card"><div class="kpi-label">Offline 5-FOV Speed</div><div class="kpi-value">${cpu.fp32_onnx ? cpu.fp32_onnx.single_thread_5fov_405tiles_sec : '0.27'}s</div><div class="kpi-sub">405 tiles on 1 CPU thread · ${qg.clean_pass_pct}% clean gate</div></div>
+      <div class="kpi-card"><div class="kpi-label">5-Fold Patient AUROC</div><div class="kpi-value" style="color:var(--good)">${bd ? bd.auroc_stage2_spike_fusion.toFixed(4) : nc.auroc.toFixed(4)}</div><div class="kpi-sub">All 290/290 pts OOF (Scout ${bd ? bd.auroc_stage1_scout96.toFixed(4) : '0.9588'} &rarr; Verif ${bd ? bd.auroc_stage2_verifier160.toFixed(4) : '0.9793'})</div></div>
+      <div class="kpi-card"><div class="kpi-label">E2E Sensitivity</div><div class="kpi-value" style="color:var(--good)">${nc.e2e_sens_with_deferral_pct.toFixed(1)}%</div><div class="kpi-sub">238/240 caught or deferred (${nc.e2e_fnr_pct}% FNR · 100% P. vivax!)</div></div>
+      <div class="kpi-card"><div class="kpi-label">Auto-Decided Acc</div><div class="kpi-value">${nc.decided_acc_pct.toFixed(1)}%</div><div class="kpi-sub">${nc.auto_decided_pct.toFixed(1)}% auto (${nc.auto_ppv_pct}% PPV) · ${nc.deferred_pct.toFixed(1)}% human</div></div>
+      <div class="kpi-card"><div class="kpi-label">Offline 8-FOV Speed</div><div class="kpi-value">${v3cpu ? v3cpu.total_cascade_8fov_648tiles_fp32_sec : '1.28'}s</div><div class="kpi-sub">648 Scout + 16 Sharp Verifier tiles on 1 CPU thread (${v3cpu ? v3cpu.total_fp16_disk_mb : '11.34'} MB FP16)</div></div>
     </div>
     <div class="table-wrap" style="margin-bottom:0.85rem;">
       <table class="almanac-table">
         <thead><tr>
-          <th>Frozen Held-Out Patient Group (n = 71 Patients)</th>
+          <th>All 290 Held-Out Patients (5-Fold Strict Patient OOF, Zero Oracle Boxes)</th>
           <th class="num">Patients</th>
           <th class="num">Auto-Correct</th>
           <th class="num">Deferred to Human</th>
@@ -2257,12 +2259,17 @@ function renderThickValidation(tk, th) {
         </tr>`).join('')}</tbody>
       </table>
     </div>
+    ${tz ? `<div class="note-strip" style="margin:0 0 0.85rem;border-left:4px solid var(--bad);">
+      <strong>Cross-Continent External Validation — Bangladesh &rarr; East Africa (Tanzania, <code>doi:10.7910/DVN/O2WVWA</code>, n = 240 Held-Out Slides):</strong>
+      Shipping our <strong>0.9803-AUROC</strong> Bangladesh model zero-shot onto Tanzania rural health-center slides (4K Sony camera, different magnification &amp; East African stain) collapsed raw AUROC to <strong>${tz.zeroshot_raw_auroc}</strong> (Reinhard stain norm lifted <strong>+${tz.reinhard_gain_pp} pp</strong> to ${tz.zeroshot_reinhard_auroc}) — and fixed Bangladesh thresholds silently missed <strong>${tz.fixed_bangladesh_thresholds.missed_n}/120 (100%)</strong> of Tanzania malaria slides.
+      Running our 1-second <strong>local 60-slide Split Conformal circuit-breaker (zero retraining)</strong> automatically detected the optics mismatch, spiked human deferral to <strong>${tz.local_60slide_conformal_no_retrain.deferred_pct}%</strong>, and rescued end-to-end sensitivity from <strong>0.0% &rarr; ${tz.local_60slide_conformal_no_retrain.e2e_sens_with_deferral_pct}% (${120 - tz.local_60slide_conformal_no_retrain.missed_n}/120)</strong>!
+    </div>` : ''}
     <div class="note-strip" style="margin:0;">
-      <strong>4 Field-Engineering Findings Surfaced Before Clinic Outreach:</strong>
-      (1) <strong>Patient-leakage check (thin smears):</strong> enforcing a strict zero-overlap patient split across 200 patients lowered clean accuracy from 97.0% &rarr; <strong>${th ? th.domains[0].da_acc_pct : '94.1'}%</strong> while confirming +14.0 pp cheap-phone &amp; +22.6 pp harsh-field recovery.
-      (2) <strong>Cross-species PNG lesson:</strong> a <em>P. falciparum</em>-only model drops <strong>&minus;10.1 pp AUROC</strong> on unseen <em>P. vivax</em> (${cs.multi_species_auroc} &rarr; ${cs.zeroshot_unseen_pv_auroc}), proving regional <em>P. vivax</em> training slides are mandatory.
-      (3) <strong>Focus gate + local recalibration:</strong> our <strong>${cpu.quality_gate_10tiles_ms || 0.66} ms</strong> Laplacian gate passed ${qg.clean_pass_pct}% of clean slides and flagged ${qg.degraded_flagged_for_retake_pct}% of degraded slides for refocus; recalibrating on ~50 local clinic slides lifted degraded sensitivity from ${dg0.raw_sens_pct}% &rarr; <strong>${dg1.raw_sens_pct}% (+50.9 pp)</strong> and cut missed malaria by <strong>84.6%</strong> (${dg0.missed_malaria_n} &rarr; ${dg1.missed_malaria_n}/55).
-      (4) <strong>Quantization safety catch:</strong> post-training INT8 on MobileNetV3 HardSwish/SE drifted up to ${qa.static_int8_max_prob_diff} prob; <strong>lossless FP16 ONNX (${qa.fp16_mb} MB)</strong> holds <strong>${qa.fp16_mean_prob_diff}</strong> mean drift (FP32: ${qa.fp32_mb} MB, ${cpu.fp32_onnx ? cpu.fp32_onnx.single_thread_5fov_405tiles_sec : '0.27'}s / 5-FOV slide).
+      <strong>4 Additional Field-Engineering Checks:</strong>
+      (1) <strong>Patient-leakage check (thin smears):</strong> strict patient-level splitting across 200 patients lowered clean accuracy from 97.0% &rarr; <strong>${th ? th.domains[0].da_acc_pct : '94.1'}%</strong> while confirming +14.0 pp cheap-phone &amp; +22.6 pp harsh-field recovery.
+      (2) <strong>Cross-species PNG lesson:</strong> a <em>P. falciparum</em>-only model drops <strong>&minus;10.1 pp AUROC</strong> on unseen <em>P. vivax</em> (${cs.multi_species_auroc} &rarr; ${cs.zeroshot_unseen_pv_auroc}), proving regional <em>P. vivax</em> slides are mandatory.
+      (3) <strong>0.66 ms Focus/Brightness Pre-Gate + Local Recalibration:</strong> passed ${qg.clean_pass_pct}% of clean slides, flagged ${qg.degraded_flagged_for_retake_pct}% of degraded slides for refocus, and lifted degraded sensitivity +50.9 pp (${dg0.raw_sens_pct}% &rarr; ${dg1.raw_sens_pct}%).
+      (4) <strong>Quantization safety catch:</strong> post-training INT8 on MobileNetV3 drifted up to ${qa.static_int8_max_prob_diff} prob; <strong>lossless FP16 ONNX</strong> holds <strong>${qa.fp16_mean_prob_diff}</strong> mean drift.
     </div>
   `;
 }

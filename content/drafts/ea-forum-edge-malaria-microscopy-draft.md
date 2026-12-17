@@ -25,19 +25,23 @@
 | Cheap Rural Android Phone | 69.85% | 93.65% | +23.80 pp | 98.96% | 73.0% / 27.0% |
 | Harsh Field Blur + Stain | 51.89% | 86.43% | +34.54 pp | 97.27% | 61.9% / 38.1% |
 
-## Clinical Upgrade v2: Real Unsegmented Smartphone Thick Blood Smears (290 Clinical Patients, Zero Oracle Crops)
+## Clinical Upgrade v3: 2-Stage Scout–Verifier Across All 290 Real Smartphone Thick-Smear Patients (`0.9803` AUROC) + East African Cross-Continent Circuit-Breaker
 
-To address the hardest real-world critiques before sharing with field teams, we also validated end-to-end across all three official NIH/NLM Chittagong Medical College Hospital smartphone thick-smear archives (**150 *P. falciparum* + 90 *P. vivax* + 50 Uninfected = 290 real patients**, `4032×3024` smartphone-through-microscope photos):
+To address every tough clinical critique before sharing with field teams, we validated end-to-end across all three official NIH/NLM Chittagong Medical College Hospital smartphone archives (**150 *P. falciparum* + 90 *P. vivax* + 50 Uninfected = 290 real patients**, `4032×3024` smartphone-through-microscope photos) AND ran zero-shot cross-continent external validation on **300 real East African clinic thick smears from Tanzania** (*Lufyagila et al., 2024*, `doi:10.7910/DVN/O2WVWA`):
 
-- **Strict Patient-Level Split (`ZERO` patient overlap):** 168 Train / 51 Calibration / **71 Frozen Test patients** (`34 Pf`, `21 Pv`, `16 Uninfected`). We also re-ran the 200-patient NIH thin-smear benchmark strictly by patient — showing random cell splits inflate clean accuracy by ~3 pp (`97.04%` -> **`94.08%`** true unseen-patient accuracy).
-- **Anti-Codec-Shortcut Guard:** Uninfected NIH thick smears are `.tiff` while infected smears are `.jpg`. We normalized every image identically through `JPEG Q=90` before tiling and mined hard-negative WBC/debris patches from *inside* infected slides.
-- **Zero Oracle Crops at Test Time:** Dense `9×9 = 81` tiles per FOV across 5 FOVs/patient (**405 tiles/patient**).
-- **Held-Out Patient Results (`n = 71` Frozen Patients):**
-  - **Patient AUROC:** **`0.9466`** (Round 1) / **`0.9386`** (Round 2 hard-negative refined).
-  - **Asymmetric Patient-Level Split Conformal Triage (`top_k = 5`):** **`90.1%`** auto-decided at **`92.2%`** accuracy, **`9.9%`** deferred to microscopist, **`96.4%`** end-to-end sensitivity (`53/55` caught or safely deferred): **`97.1%`** *P. falciparum*, **`95.2%`** *P. vivax*, **`100.0%`** High parasitemia, **`95.7%`** Medium, and **`90.9%`** Low parasitemia (`<5` parasites/FOV).
-- **Cross-Species PNG Lesson:** Training only on *P. falciparum* dropped AUROC by **`-10.1 pp`** on unseen *P. vivax* (`0.9466` -> `0.8452`), proving regional *P. vivax* slides are essential for PNG/Indo-Pacific programs.
-- **0.66-ms Focus/Brightness Gate + Local Clinic Recalibration:** Every uninfected false alarm traced to a single hospital ward's staining batch (`W9B/W14B`). Under added dimness/blur, fixed global thresholds collapsed to `32.7%` sensitivity; adding a **0.66-ms Laplacian focus+brightness gate** (`100%` clean pass, `63.4%` degraded flagged) + ~50 local calibration slides lifted sensitivity by **`+50.9 pp`** (`32.7%` -> **`83.6%`**) and cut missed malaria by **`84.6%`** (`39/55` -> `6/55`).
-- **Quantization Safety Catch:** Post-training INT8 on MobileNetV3 HardSwish/SE drifted up to `0.89` probability; **lossless `FP16` ONNX (`3.16 MB`)** holds **`0.00088`** mean drift, and **`FP32` ONNX (`6.05 MB`)** runs a full **405-tile 5-FOV slide in `0.27 seconds` on 1 CPU thread** (zero internet, zero GPU).
+- **Strict 5-Fold Zero-Overlap Patient CV Across All 290 Patients:** Every patient was predicted strictly out-of-fold by models that never saw that patient, with anti-codec-shortcut normalization (identical JPEG pass for `.tiff` and `.jpg` alike) and **8 full FOVs = 648 dense tiles/patient (ZERO oracle bounding boxes)**.
+- **2-Stage Cascade + Per-Slide Reinhard Stain Norm (`1.28 seconds` / 8-FOV patient slide on 1 offline CPU thread, `11.34 MB` lossless FP16):**
+  - Stage-1 `MobileNetV3-Small` Scout (`96×96`): **`0.9588` AUROC**
+  - Stage-2 `EfficientNet-B0` Verifier (`160×160` sharp crop on top-16 suspects): **`0.9793` AUROC**
+  - Slide-Relative Spike Fusion: **`0.9803` Patient AUROC across all 290/290 patients OOF**
+- **Nested Out-of-Fold Asymmetric Split Conformal Triage (ALL 290 Patients):**
+  - **`81.7%` (`237/290`) auto-decided at `98.3%` accuracy (`99.1%` PPV)** · **`18.3%` deferred to microscopist**
+  - **`99.2%` end-to-end sensitivity (`238/240`, only `2` missed cases = `0.83%` FNR)**
+  - **`98.7%`** *P. falciparum* (`n=150`) · **`100.0%`** *P. vivax* (`90/90`!) · **`100.0%`** High (`97/97`) & Medium (`102/102`) · **`95.1%`** Low parasitemia (`<5/FOV`, `39/41`) · **`96.0%`** Uninfected safety (`48/50`, only `2` false alarms).
+- **Cross-Continent Reality Check (Bangladesh → East Africa Tanzania, `n = 240` Held-Out Slides):**
+  - Shipping our `0.9803`-AUROC Bangladesh model **zero-shot** onto Tanzania rural health-center slides (4K Sony camera, different magnification & East African stain) collapsed raw AUROC to **`0.3200`** (Reinhard lifted **`+19.21 pp`** to `0.5122`), and fixed Bangladesh thresholds silently missed **120/120 (`100%`)** of infected Tanzania slides.
+  - Calibrating our 1-second **Split Conformal safety valve on 60 local Tanzania slides (ZERO retraining)** automatically detected the cross-continent optics mismatch, spiked human deferral to **`75.4%`**, and rescued end-to-end sensitivity from **`0.0%` → `95.0%` (`114/120`)** — proving why a local conformal gate acts as a life-saving circuit-breaker whenever an AI moves to a new country or microscope.
+- **Additional Field Catches:** Strict patient splits lowered NIH thin-smear clean accuracy by ~3 pp (`97.04% → 94.08%`); *P. falciparum*-only training lost `-10.1 pp` AUROC on unseen *P. vivax*; post-training INT8 on MobileNetV3 drifted up to `0.89` probability vs lossless `FP16` (`0.00088` drift).
 
 ## Key Limitations & Next Validation Step
 
