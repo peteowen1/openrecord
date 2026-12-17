@@ -1159,6 +1159,93 @@ def card_45_universities():
     save_card(fig, "og-dispatch-45.jpg")
 
 
+def card_46_migration():
+    fig, ax = make_navy_canvas(
+        pill="ABS JUNE 2026 · ERP × VISAS × 340 SA3s",
+        title="−109k Leaving NSW, +96k to QLD: Australia’s Reshuffle",
+        subtitle="Population hit 27.99M (+1.41%): NOM fell −46.8% from peak (538k → 286k), yet inner cities churn domestic residents to outer belts.",
+        footer_src="Sources: ABS ERP_COMP_Q (Jun 2026) · ABS_DEM_QIM · OMAD_VISA (2026) · RIME_ROME (340 SA3s, 2022–25)",
+        url_slug="housing/#migration",
+    )
+
+    # Left panel: Annual Net Overseas Migration vs Natural Increase (FY20..FY26)
+    lx, ly, lw, lh = 46, 72, 578, 442
+    draw_panel(ax, lx, ly, lw, lh, CRIMSON, "Net Overseas Migration vs Natural Increase (FY20–26)", "NOM nearly halved from peak (538k → 286k) yet still drives 73.6% of growth")
+
+    fys = [
+        ("19/20", 192.7, 134.8),
+        ("20/21", -85.0, 139.4),
+        ("21/22", 207.9, 125.5),
+        ("22/23", 538.3, 102.8),
+        ("23/24", 429.2, 105.2),
+        ("24/25", 301.4, 105.9),
+        ("25/26", 286.4, 102.8),
+    ]
+    cx0, cx1 = lx + 54, lx + lw - 20
+    cy0, cy1 = ly + 74, ly + lh - 72
+    map_y = lambda v: cy0 + ((v + 150.0) / 740.0) * (cy1 - cy0)
+    y0 = map_y(0.0)
+    for tv in [-100, 0, 200, 400, 550]:
+        yy = map_y(tv)
+        ax.plot([cx0, cx1], [yy, yy], color=INK if tv == 0 else RULE, ls="-" if tv == 0 else ":", lw=1.2 if tv == 0 else 0.9, zorder=2)
+        ax.text(cx0 - 8, yy, "0" if tv == 0 else f"{tv}k", fontsize=8.2, fontfamily="DejaVu Sans Mono", color=MUTED, ha="right", va="center", zorder=3)
+
+    step = (cx1 - cx0) / len(fys)
+    bw = step * 0.34
+    for i, (fy, nom, nat) in enumerate(fys):
+        xm = cx0 + (i + 0.5) * step
+        yn = map_y(nom)
+        col = SLATE if nom < 0 else (CRIMSON if nom >= 400 else NAVY)
+        ax.add_patch(patches.Rectangle((xm - bw - 1, min(yn, y0)), bw, abs(yn - y0), facecolor=col, alpha=0.93, zorder=3))
+        ax.text(xm - bw / 2 - 1, yn + (6 if nom >= 0 else -5), f"{nom:+.0f}k", fontsize=7.6, fontweight="bold", fontfamily="DejaVu Sans Mono", color=col, ha="center", va="bottom" if nom >= 0 else "top", zorder=4)
+        ya = map_y(nat)
+        ax.add_patch(patches.Rectangle((xm + 1, y0), bw, ya - y0, facecolor=FOREST, alpha=0.88, zorder=3))
+        ax.text(xm, cy0 - 10, fy, fontsize=8.2, fontweight="bold" if i in (3, 6) else "normal", fontfamily="DejaVu Sans", color=INK, ha="center", va="top", zorder=4)
+
+    ax.add_patch(patches.FancyBboxPatch((lx + 68, ly + 296), 192, 52, boxstyle="round,pad=0.3,rounding_size=6", facecolor=NAVY, edgecolor="#FAF7F0", lw=1.4, zorder=6))
+    ax.text(lx + 164, ly + 331, "−46.8% FROM PEAK", fontsize=10.6, fontweight="bold", fontfamily="DejaVu Serif", color="#FAF7F0", ha="center", va="center", zorder=7)
+    ax.text(lx + 164, ly + 310, "538k (FY23) → 286k (FY26)", fontsize=7.8, fontweight="bold", fontfamily="DejaVu Sans", color="#B9C6D8", ha="center", va="center", zorder=7)
+    ax.text(lx + 18, ly + 18, "Navy/Red = Net Overseas Migration · Green = Natural Increase (+103k/yr).", fontsize=7.9, fontfamily="DejaVu Sans", color=MUTED, va="center", zorder=3)
+
+    # Right panel: Top SA3 Churn Hubs vs Outer-Fringe Domestic Booms (4-yr 2022–25)
+    rx, ry, rw, rh = 644, 72, 510, 442
+    draw_panel(ax, rx, ry, rw, rh, NAVY, "4-Yr Domestic Reshuffle Across 340 SA3s", "Outer-fringe booms (green) vs inner-city domestic exodus (red · 2022–25)")
+
+    sa3s = [
+        ("Melton – Bacchus (VIC)", 30.4, "+30.4k dom (+8k NOM)", FOREST),
+        ("Blacktown – North (NSW)", 24.4, "+24.4k dom (+9k NOM)", FOREST),
+        ("Bringelly – Green V. (NSW)", 22.0, "+22.0k dom (+5k NOM)", FOREST),
+        ("Casey – South (VIC)", 12.8, "+12.8k dom (+13k NOM)", FOREST),
+        ("Dandenong (VIC)", -15.7, "−15.7k dom (+23k NOM)", ORANGE),
+        ("Brimbank (VIC)", -17.0, "−17.0k dom (+15k NOM)", CRIMSON),
+        ("Parramatta (NSW)", -19.5, "−19.5k dom (+26k NOM)", CRIMSON),
+        ("Sydney Inner City", -22.7, "−22.7k dom (+46k NOM)", CRIMSON),
+    ]
+    bx0 = rx + 234
+    pos_sc = (rw - 394) / 32.0
+    neg_sc = 56.0 / 24.0
+    ax.plot([bx0, bx0], [ry + 124, ry + 372], color=INK, lw=1.1, zorder=3)
+    for i, (nm, val, txt, col) in enumerate(sa3s):
+        yc = ry + 356 - i * 31
+        ax.text(rx + 168, yc, nm, fontsize=8.0, fontweight="bold" if i in (0, 7) else "normal", fontfamily="DejaVu Sans", color=INK, ha="right", va="center", zorder=3)
+        if val >= 0:
+            w = val * pos_sc
+            ax.add_patch(patches.Rectangle((bx0, yc - 7.5), w, 15, facecolor=col, alpha=0.92, zorder=3))
+            ax.text(bx0 + w + 6, yc, txt, fontsize=7.5, fontweight="bold", fontfamily="DejaVu Sans Mono", color=col, va="center", zorder=4)
+        else:
+            w = abs(val) * neg_sc
+            ax.add_patch(patches.Rectangle((bx0 - w, yc - 7.5), w, 15, facecolor=col, alpha=0.92, zorder=3))
+            ax.text(bx0 + 6, yc, txt, fontsize=7.5, fontweight="bold", fontfamily="DejaVu Sans Mono", color=col, va="center", zorder=4)
+
+    ax.add_patch(patches.Rectangle((rx + 18, ry + 16), rw - 36, 90, facecolor="#FAF7F0", edgecolor=RULE, lw=1.0, zorder=2))
+    ax.add_patch(patches.Rectangle((rx + 18, ry + 16), 6, 90, facecolor=NAVY, zorder=3))
+    ax.text(rx + 34, ry + 97, "TOP INTERSTATE CORRIDORS & 2026 VISA STREAMS", fontsize=7.8, fontweight="bold", fontfamily="DejaVu Sans", color=MUTED, va="top", zorder=3)
+    ax.text(rx + 34, ry + 76, "NSW→QLD +9,229 · WA #1 (+2.14%)", fontsize=11.8, fontweight="bold", fontfamily="DejaVu Serif", color=NAVY, va="top", zorder=3)
+    ax.text(rx + 34, ry + 50, "4-yr interstate: NSW −109.3k · QLD +95.6k · WA +53.0k", fontsize=7.8, fontfamily="DejaVu Sans", color=INK, va="top", zorder=3)
+    ax.text(rx + 34, ry + 32, "Top 2026 visas: Higher Ed +84.9k · Work Hol +47.7k · NZ +36.7k.", fontsize=7.8, fontfamily="DejaVu Sans", color=INK, va="top", zorder=3)
+    save_card(fig, "og-dispatch-46.jpg")
+
+
 def generate_flagships():
     card_27_pacific()
     card_28_mysuper()
@@ -1175,6 +1262,7 @@ def generate_flagships():
     card_43_childcare()
     card_44_coal_trajectory()
     card_45_universities()
+    card_46_migration()
 
 
 if __name__ == "__main__":
