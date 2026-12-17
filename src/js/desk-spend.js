@@ -1391,3 +1391,170 @@ bootNswDiaries();
 bootUniversities();
 bootQldDiaries();
 bootGrantsPork();
+
+/* ── Tab 11: Multi-State Australian Lobbyists × AEC Donors × Ministerial Diaries (Dispatch 53) ── */
+let lobData = null;
+const lobState = { view: 'firms', search: '', sortKey: 'n_clients', sortDir: 'desc' };
+
+const LOB_VIEWS = {
+  firms: {
+    defaultSort: 'n_clients',
+    cols: [
+      { key: 'firm', label: 'Registered Lobbying Firm & Sample Clients', dir: 'asc', tip: 'Official registered third-party lobbying firm across NSW Electoral Commission & Victorian Lobbyists Registers.' },
+      { key: 'jurisdictions', label: 'Register', dir: 'asc', tip: 'NSW, VIC, or NSW+VIC dual-state registration.' },
+      { key: 'n_clients', label: 'Clients', num: true, dir: 'desc', tip: 'Disclosed corporate/industry clients listed on the register.' },
+      { key: 'n_lobbyists', label: 'Lobbyists', num: true, dir: 'desc', tip: 'Registered individual lobbyists/employees at this firm.' },
+      { key: 'client_donor_aud', label: 'Client AEC $', num: true, dir: 'desc', tip: 'Combined 6-year AEC political donations made by this firm’s disclosed clients (exact canonical match).' },
+      { key: 'client_diary_mtgs', label: 'Client Mtgs', num: true, dir: 'desc', tip: 'Combined NSW & QLD Cabinet Ministerial Diary meetings held by this firm’s clients (2025–26).' },
+    ],
+  },
+  triple: {
+    defaultSort: 'total_mtgs',
+    cols: [
+      { key: 'client', label: 'Triple-Crown Client & Hired Lobbyists', dir: 'asc', tip: 'Organisations that simultaneously hire registered lobbyists, donate to political parties (AEC), and hold NSW/QLD Cabinet Minister meetings.' },
+      { key: 'n_firms', label: 'Firms', num: true, dir: 'desc', tip: 'Number of distinct third-party lobbying firms hired simultaneously.' },
+      { key: 'aec_aud', label: 'AEC Donors $', num: true, dir: 'desc', tip: 'Verified 6-year federal AEC political party return receipts.' },
+      { key: 'nsw_mtgs', label: 'NSW Mtgs', num: true, dir: 'desc', tip: '2025–26 NSW Cabinet Minister diary meetings.' },
+      { key: 'qld_mtgs', label: 'QLD Mtgs', num: true, dir: 'desc', tip: '2025–26 QLD Ministerial diary meetings.' },
+      { key: 'total_mtgs', label: 'Total Mtgs', num: true, dir: 'desc', tip: 'Combined NSW + QLD Ministerial meetings (2025–26).' },
+    ],
+  },
+  multi: {
+    defaultSort: 'n_firms',
+    cols: [
+      { key: 'client', label: 'Multi-Firm Client & Hired Lobbyists', dir: 'asc', tip: 'Organisations retaining 2 or more third-party lobbying firms simultaneously.' },
+      { key: 'n_firms', label: 'Lobby Firms', num: true, dir: 'desc', tip: 'Distinct registered lobbying firms representing this client.' },
+      { key: 'aec_aud', label: 'AEC Donors $', num: true, dir: 'desc', tip: 'Verified 6-year federal AEC donations (A$).' },
+      { key: 'total_mtgs', label: 'Cabinet Mtgs', num: true, dir: 'desc', tip: 'NSW + QLD Ministerial diary meetings (2025–26).' },
+      { key: 'austender_m', label: 'AusTender $', num: true, dir: 'desc', tip: 'Amended federal contract value in AusTender blowouts index (A$M).' },
+    ],
+  },
+  gads: {
+    defaultSort: 'aec_aud',
+    cols: [
+      { key: 'organisation', label: 'In-House Gov Affairs Organisation (VIC)', dir: 'asc', tip: 'Corporations & peak bodies with registered in-house Government Affairs Directors on the Victorian Register.' },
+      { key: 'n_directors', label: 'Directors', num: true, dir: 'desc', tip: 'Registered in-house Government Affairs Directors.' },
+      { key: 'aec_aud', label: 'AEC Donors $', num: true, dir: 'desc', tip: 'Verified 6-year federal AEC donations (A$).' },
+      { key: 'diary_mtgs', label: 'NSW/QLD Mtgs', num: true, dir: 'desc', tip: 'Combined NSW + QLD Ministerial diary meetings (2025–26).' },
+      { key: 'last_updated', label: 'Updated', dir: 'desc', tip: 'Latest Victorian register update date.' },
+    ],
+  },
+};
+
+function renderLobbyistsGraph() {
+  if (!lobData) return;
+  const thead = document.getElementById('lob-thead');
+  const tbody = document.getElementById('lob-tbody');
+  if (!thead || !tbody) return;
+  const cfg = LOB_VIEWS[lobState.view];
+  const q = lobState.search.trim().toLowerCase();
+
+  thead.innerHTML = `<tr>${cfg.cols.map((c) => {
+    const active = lobState.sortKey === c.key;
+    const arrow = active ? (lobState.sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+    return `<th class="${c.num ? 'num ' : ''}is-sortable" data-lob-sort="${esc(c.key)}" data-default-dir="${c.dir}" data-tip="${esc(c.tip)}" tabindex="0">${esc(c.label)}${arrow}</th>`;
+  }).join('')}</tr>`;
+  thead.querySelectorAll('th[data-lob-sort]').forEach((th) => {
+    const trigger = () => {
+      const k = th.dataset.lobSort;
+      if (lobState.sortKey === k) lobState.sortDir = lobState.sortDir === 'asc' ? 'desc' : 'asc';
+      else { lobState.sortKey = k; lobState.sortDir = th.dataset.defaultDir || 'desc'; }
+      renderLobbyistsGraph();
+    };
+    th.addEventListener('click', trigger);
+    th.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); trigger(); } });
+  });
+
+  if (lobState.view === 'triple') {
+    let rows = (lobData.clients || []).filter((r) => r.triple_crown && (!q || `${r.client} ${(r.firms || []).join(' ')} ${r.top_party}`.toLowerCase().includes(q)));
+    rows = sortBy(rows, lobState.sortKey, lobState.sortDir);
+    setText('lob-count', `Showing ${rows.length} Triple-Crown organisations (Lobbyist + AEC Donor + Cabinet Diary Access)`);
+    tbody.innerHTML = rows.map((r) => `<tr>
+      <td><span class="cell-primary">${esc(r.client)}</span><span class="cell-sub">Lobbyists: ${esc((r.firms || []).join(' · '))}${r.top_party ? ` · Top AEC party: ${esc(r.top_party)}` : ''}</span></td>
+      <td class="num cell-mono"><strong>${r.n_firms}</strong></td>
+      <td class="num cell-mono" style="color:var(--bad);font-weight:700">${fmtAud(r.aec_aud)}</td>
+      <td class="num cell-mono">${fmtInt(r.nsw_mtgs)}</td>
+      <td class="num cell-mono">${fmtInt(r.qld_mtgs)}</td>
+      <td class="num cell-mono" style="color:var(--accent);font-weight:700"><strong>${fmtInt(r.total_mtgs)}</strong></td>
+    </tr>`).join('');
+    return;
+  }
+
+  if (lobState.view === 'multi') {
+    let rows = (lobData.multi_firm || []).filter((r) => !q || `${r.client} ${(r.firms || []).join(' ')}`.toLowerCase().includes(q));
+    rows = sortBy(rows, lobState.sortKey, lobState.sortDir);
+    setText('lob-count', `Showing ${rows.length} top multi-firm clients (out of ${fmtInt(lobData.summary?.clients_multi_firm)} hiring ≥2 lobbying firms)`);
+    tbody.innerHTML = rows.map((r) => `<tr>
+      <td><span class="cell-primary">${esc(r.client)}</span><span class="cell-sub">${esc((r.firms || []).join(' · '))}</span></td>
+      <td class="num cell-mono" style="${r.n_firms >= 5 ? 'color:var(--bad);font-weight:700' : 'font-weight:700'}"><strong>${r.n_firms} firms</strong></td>
+      <td class="num cell-mono">${r.aec_aud > 0 ? fmtAud(r.aec_aud) : '—'}</td>
+      <td class="num cell-mono">${r.total_mtgs > 0 ? fmtInt(r.total_mtgs) : '—'}</td>
+      <td class="num cell-mono">${r.austender_m > 0 ? 'A$' + r.austender_m.toFixed(1) + 'M' : '—'}</td>
+    </tr>`).join('');
+    return;
+  }
+
+  if (lobState.view === 'gads') {
+    let rows = (lobData.gads || []).filter((r) => !q || `${r.organisation} ${(r.directors || []).join(' ')}`.toLowerCase().includes(q));
+    rows = sortBy(rows, lobState.sortKey, lobState.sortDir);
+    setText('lob-count', `Showing ${rows.length} Victorian registered in-house Government Affairs Directors`);
+    tbody.innerHTML = rows.map((r) => `<tr>
+      <td><span class="cell-primary">${esc(r.organisation)}</span><span class="cell-sub">${esc((r.directors || []).join(', '))}</span></td>
+      <td class="num cell-mono">${fmtInt(r.n_directors)}</td>
+      <td class="num cell-mono" style="${r.aec_aud > 0 ? 'color:var(--bad);font-weight:700' : ''}">${r.aec_aud > 0 ? fmtAud(r.aec_aud) : '—'}</td>
+      <td class="num cell-mono">${r.diary_mtgs > 0 ? fmtInt(r.diary_mtgs) : '—'}</td>
+      <td class="cell-mono">${esc(r.last_updated || '—')}</td>
+    </tr>`).join('');
+    return;
+  }
+
+  let rows = (lobData.firms || []).filter((r) => !q || `${r.firm} ${r.abn} ${r.jurisdictions} ${(r.sample_clients || []).join(' ')}`.toLowerCase().includes(q));
+  rows = sortBy(rows, lobState.sortKey, lobState.sortDir);
+  setText('lob-count', `Showing ${rows.length} of ${fmtInt(lobData.summary?.total_firms)} registered NSW & VIC third-party lobbying firms`);
+  tbody.innerHTML = rows.map((r) => `<tr>
+    <td>
+      <span class="cell-primary">${esc(r.firm)}</span>
+      ${r.sample_clients?.length ? `<span class="cell-sub">Clients incl.: ${esc(r.sample_clients.slice(0, 4).join(' · '))}</span>` : ''}
+      ${r.firm_aec_aud > 0 ? `<span class="cell-sub" style="color:var(--bad);font-weight:600">Firm itself donated ${fmtAud(r.firm_aec_aud)} to AEC parties</span>` : ''}
+    </td>
+    <td class="cell-mono" style="${r.jurisdictions.includes('+') ? 'color:var(--accent);font-weight:700' : ''}">${esc(r.jurisdictions)}</td>
+    <td class="num cell-mono"><strong>${fmtInt(r.n_clients)}</strong></td>
+    <td class="num cell-mono">${fmtInt(r.n_lobbyists)}</td>
+    <td class="num cell-mono" style="${r.client_donor_aud >= 1e6 ? 'color:var(--bad);font-weight:700' : ''}">${r.client_donor_aud > 0 ? fmtAud(r.client_donor_aud) : '—'}${r.client_donor_n > 0 ? `<span class="cell-sub">${r.client_donor_n} donor clients</span>` : ''}</td>
+    <td class="num cell-mono" style="${r.client_diary_mtgs >= 50 ? 'color:var(--accent);font-weight:700' : ''}"><strong>${r.client_diary_mtgs > 0 ? fmtInt(r.client_diary_mtgs) : '—'}</strong></td>
+  </tr>`).join('');
+}
+
+async function bootLobbyistsGraph() {
+  document.querySelectorAll('[data-lob-view]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      lobState.view = btn.dataset.lobView;
+      lobState.sortKey = LOB_VIEWS[lobState.view].defaultSort;
+      lobState.sortDir = 'desc';
+      document.querySelectorAll('[data-lob-view]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderLobbyistsGraph();
+    });
+  });
+  document.getElementById('lob-search')?.addEventListener('input', (e) => {
+    lobState.search = e.target.value;
+    renderLobbyistsGraph();
+  });
+  try {
+    lobData = await fetchJson('ausspend/lobbyists_influence_graph_2026.json');
+    const s = lobData.summary || {};
+    setText('kpi-lob-firms', fmtInt(s.total_firms));
+    setText('kpi-lob-firms-sub', `${fmtInt(s.nsw_firms)} NSW · ${fmtInt(s.vic_firms)} VIC (${s.dual_state_firms} dual-state) + ${s.vic_gads} GADs`);
+    setText('kpi-lob-clients', fmtInt(s.unique_clients));
+    setText('kpi-lob-clients-sub', `${fmtInt(s.clients_multi_firm)} hire ≥2 lobbying firms at once`);
+    setText('kpi-lob-triple', `${fmtInt(s.triple_crown_clients)} Triple-Crown`);
+    setText('kpi-lob-triple-sub', `Lobbyist + AEC Donor + Cabinet Diary access`);
+    setText('kpi-lob-aec', `A$${s.clients_aec_aud_m}M`);
+    setText('kpi-lob-aec-sub', `${fmtInt(s.clients_with_aec)} donor clients · ${fmtInt(s.clients_total_diary_mtgs)} NSW/QLD mtgs`);
+    renderLobbyistsGraph();
+  } catch (err) {
+    const tbody = document.getElementById('lob-tbody');
+    if (tbody) tbody.innerHTML = `<tr><td colspan="6">Failed to load Lobbyists Influence Graph: ${esc(err.message)}</td></tr>`;
+  }
+}
+
+bootLobbyistsGraph();

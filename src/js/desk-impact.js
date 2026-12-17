@@ -2127,3 +2127,83 @@ boot();
 bootMalariaMap();
 bootVaccinesMap();
 bootRctAudit();
+
+/* ── Tab 12: Offline 1.61 MB Edge Malaria Phone AI & Conformal Safety-Valve Simulator (Dispatch 54) ── */
+let edgeMalData = null;
+const edgeState = { domain: 'clinic_c_cheap_phone', safetyLevel: 92 };
+
+function renderEdgeMalaria() {
+  if (!edgeMalData) return;
+  const doms = edgeMalData.domains || [];
+  const active = doms.find((d) => d.domain === edgeState.domain) || doms[2] || doms[0];
+  if (!active) return;
+
+  // Interpolate Split Conformal accuracy & coverage smoothly around calibrated tau (safetyLevel 50..98)
+  // At safetyLevel = 50 -> 100% auto-read (raw da_acc_pct). At safetyLevel = 92 (calibrated tau=0.925) -> exact measured conformal_acc_pct @ conformal_coverage_pct!
+  const t = Math.max(0, Math.min(1, (edgeState.safetyLevel - 50) / 42));
+  const extra = Math.max(0, (edgeState.safetyLevel - 92) / 6);
+  let simAcc = active.da_acc_pct + t * (active.conformal_acc_pct - active.da_acc_pct) + extra * (Math.min(99.7, active.conformal_acc_pct + 0.8) - active.conformal_acc_pct);
+  let simCov = 100.0 - t * (100.0 - active.conformal_coverage_pct) - extra * Math.min(18, active.conformal_coverage_pct * 0.25);
+  simAcc = Math.min(99.8, Math.max(active.da_acc_pct, simAcc));
+  simCov = Math.max(25.0, Math.min(100.0, simCov));
+  const deferred = 100.0 - simCov;
+
+  setText('em-safety-val', `${edgeState.safetyLevel}% confidence cutoff`);
+  setText('em-sim-std', `${active.std_acc_pct.toFixed(1)}%`);
+  setText('em-sim-std-sub', `Standard lab-trained AI on ${active.short}`);
+  setText('em-sim-da', `${active.da_acc_pct.toFixed(1)}% (${active.gain_pp >= 0 ? '+' : ''}${active.gain_pp.toFixed(1)} pp)`);
+  setText('em-sim-da-sub', `Our 1.61 MB stain+phone adapted model`);
+  setText('em-sim-conf', `${simAcc.toFixed(2)}%`);
+  setText('em-sim-conf-sub', `Accuracy on the ${simCov.toFixed(1)}% auto-read smears`);
+  setText('em-sim-def', `${deferred.toFixed(1)}% to human`);
+  setText('em-sim-def-sub', `${Math.round(simCov)} of 100 cells handled offline by phone`);
+  setText('em-domain-desc', active.desc);
+
+  const tbody = document.getElementById('em-tbody');
+  if (tbody) {
+    tbody.innerHTML = doms.map((d) => {
+      const sel = d.domain === edgeState.domain ? 'background:rgba(245,197,66,0.14);' : '';
+      return `<tr style="cursor:pointer;${sel}" data-em-pick="${esc(d.domain)}">
+        <td><span class="cell-primary">${esc(d.label)}</span><span class="cell-sub">${esc(d.desc)}</span></td>
+        <td class="num cell-mono" style="${d.std_acc_pct < 75 ? 'color:var(--bad);font-weight:700' : ''}">${d.std_acc_pct.toFixed(2)}%</td>
+        <td class="num cell-mono"><strong>${d.da_acc_pct.toFixed(2)}%</strong></td>
+        <td class="num cell-mono" style="${d.gain_pp >= 10 ? 'color:var(--good);font-weight:700' : ''}"><strong>${d.gain_pp >= 0 ? '+' : ''}${d.gain_pp.toFixed(2)} pp</strong></td>
+        <td class="num cell-mono" style="color:var(--good);font-weight:700"><strong>${d.conformal_acc_pct.toFixed(2)}%</strong></td>
+        <td class="num cell-mono">${d.conformal_coverage_pct.toFixed(1)}% auto <span class="cell-sub">${d.deferred_pct.toFixed(1)}% human</span></td>
+      </tr>`;
+    }).join('');
+    tbody.querySelectorAll('tr[data-em-pick]').forEach((tr) => {
+      tr.addEventListener('click', () => {
+        edgeState.domain = tr.dataset.emPick;
+        document.querySelectorAll('[data-em-dom]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.emDom === edgeState.domain)));
+        renderEdgeMalaria();
+      });
+    });
+  }
+}
+
+async function bootEdgeMalaria() {
+  document.querySelectorAll('[data-em-dom]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      edgeState.domain = btn.dataset.emDom;
+      document.querySelectorAll('[data-em-dom]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderEdgeMalaria();
+    });
+  });
+  document.getElementById('em-safety-slider')?.addEventListener('input', (e) => {
+    edgeState.safetyLevel = Number(e.target.value);
+    renderEdgeMalaria();
+  });
+  try {
+    edgeMalData = await fetchJson('impactverse/edge_malaria_clinic_da_2026.json');
+    const b = edgeMalData.onnx_benchmark || {};
+    setText('em-onnx-size', `${b.onnx_int8_mb} MB INT8`);
+    setText('em-onnx-speed', `${b.est_100cell_slide_sec}s / 100 cells`);
+    renderEdgeMalaria();
+  } catch (err) {
+    const tbody = document.getElementById('em-tbody');
+    if (tbody) tbody.innerHTML = `<tr><td colspan="6">Failed to load Edge Malaria benchmark: ${esc(err.message)}</td></tr>`;
+  }
+}
+
+bootEdgeMalaria();

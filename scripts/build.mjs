@@ -8,7 +8,7 @@ const DIST = path.join(ROOT, 'dist');
 const DRAFTS_DIR = path.join(ROOT, 'content', 'drafts');
 const DISPATCHES_DIR = path.join(ROOT, 'content', 'dispatches');
 const SITE_URL = (process.env.PUBLICFIGURES_SITE_URL || process.env.OPENRECORD_SITE_URL || 'https://publicfigures.com.au').replace(/\/+$/, '');
-const ASSET_V = '56';
+const ASSET_V = '57';
 
 const INCLUDE_DRAFTS =
   process.argv.includes('--drafts') ||
@@ -23,6 +23,8 @@ const NAV_GROUPS = [
     activeKeys: ['dispatches'],
     items: [
       { label: 'All Dispatches & Investigations', sub: 'Original Australian data journalism & maps', href: '/dispatches/', dot: 'var(--accent)' },
+      { label: '1.61 MB Offline Malaria AI for Cheap Rural Clinic Phones', sub: '+34.5 pp harsh-field recovery · 1.15s/slide on 1 CPU thread · 97.3–99.2% conformal', href: '/dispatches/rural-clinic-edge-malaria-phone-ai-conformal-2026/', dot: 'var(--pillar-impact)' },
+      { label: 'Australia’s Lobbyists & Influence Graph: 501 Firms & 103 Triple-Crown', sub: 'NSW+VIC registers × A$52.5M AEC donors × 1,811 Cabinet meetings (Uber 8, Sportsbet 7)', href: '/dispatches/australia-lobbyists-influence-graph-donors-diaries-2026/', dot: 'var(--pillar-spend)' },
       { label: '18,077 Federal FOI PDFs Audited: Inside Commonwealth Secrecy', sub: '29 agencies · Qwen2.5-7B GPU audit of s22, s47C deliberative & heavy redactions', href: '/dispatches/australia-18000-federal-foi-pdfs-secrecy-audit-2026/', dot: 'var(--pillar-foi)' },
       { label: 'A$27.4B Without Competition: GrantConnect × 150 Federal Seats', sub: '147,750 grants (A$59.34B) · 3.1× Q1 pre-election surge · CBD headquarters myth-check', href: '/dispatches/australia-federal-grants-marginal-electorates-2026/', dot: 'var(--pillar-spend)' },
       { label: 'Spence (95.3), Parkes (94.0), Grey: All 150 Seats Heat Atlas', sub: '30m NASA Landsat 8/9 × DSS Rent Assistance (1.42M) × Party Divide', href: '/dispatches/australia-150-electorates-heat-canopy-welfare-atlas-2026/', dot: 'var(--pillar-environment)' },
@@ -86,6 +88,7 @@ const NAV_GROUPS = [
       { label: 'FOI Commons & Agency Secrecy', sub: '228 agencies, 5,723 verified FOI tables & ANAO audits', href: '/foi/', dot: 'var(--pillar-foi)' },
       { label: '18,077 Federal FOI PDFs Secrecy Audit (GPU)', sub: '29 agencies · s22 / s47C / s34 exemptions & deep-audited disclosures', href: '/foi/#foi-pdfs', dot: 'var(--pillar-foi)' },
       { label: 'Federal Grants × 150 Electorates (A$59.3B)', sub: '147,750 GrantConnect awards × AEC 2025 margins (46.2% non-competitive)', href: '/spend/#grants-pork', dot: 'var(--pillar-spend)' },
+      { label: 'Lobbyists & Influence Graph (501 Firms · 4,666 Clients)', sub: 'NSW+VIC Registers × A$52.5M AEC Donors × 1,811 Cabinet Diary Meetings', href: '/spend/#lobbyists', dot: 'var(--pillar-spend)' },
       { label: 'AusTender Blowouts & Political Donors', sub: 'Federal contract overruns × 6 yrs of AEC returns', href: '/spend/', dot: 'var(--pillar-spend)' },
       { label: 'Federal MP Expenses (IPEA FY 2025–26)', sub: 'Search all 280 MPs, Senators & former PMs (A$175.1M)', href: '/spend/#mp-expenses', dot: 'var(--pillar-spend)' },
       { label: 'Centrelink & Services Australia Waits (Q1 26–27)', sub: '2.62M failed calls, 52.9% overdue Child Support & 318 offices', href: '/spend/#services-australia', dot: 'var(--pillar-spend)' },
@@ -147,6 +150,7 @@ const NAV_GROUPS = [
       { label: 'QLAR Global & Australian Impact Ledger', sub: '43 issues scored on Important × Neglected × Tractable', href: '/impact/', dot: 'var(--pillar-impact)' },
       { label: 'Africa Zero-Dose Vaccine Targeting Map (301 Provinces)', sub: 'Live DHS 2025 × UN IGME: +51.1% lives per $100M · CCT vs $156 mobile', href: '/impact/#vaccines-map', dot: 'var(--pillar-impact)' },
       { label: 'Global Health RCT Evidence & Shrinkage Auditor (691 Trials)', sub: 'Full-text PMC Cochrane RoB-2 audit across 8 domains (Vaccines to Mental Health)', href: '/impact/#rct-audit', dot: 'var(--pillar-impact)' },
+      { label: 'Offline 1.61 MB Rural-Clinic Malaria Phone AI Simulator', sub: '+34.5 pp harsh-field recovery · Split Conformal human safety valve (97.3–99.2%)', href: '/impact/#malaria-edge', dot: 'var(--pillar-impact)' },
       { label: 'My Tax & Impact Calculator (FY 2025–26)', sub: 'See where your ATO tax goes & your personal QLAR multiplier', href: '/impact/#my-impact', dot: 'var(--pillar-impact)' },
       { label: 'Animal Welfare Moral-Weight Slider & AU Ledger', sub: '830.6M ABS land animals vs 1.45B prawns · break-even w* vs AMF', href: '/impact/#moral-weights', dot: 'var(--pillar-impact)' },
       { label: 'Australia in Global Perspective (29 Countries)', sub: 'Compare AU vs UK, US, EU, Sweden, Indonesia, PNG & Low-Income', href: '/impact/#global-perspective', dot: 'var(--pillar-impact)' },
@@ -236,6 +240,8 @@ function resolveOgImage(canonicalPath, navKey) {
   if (canonicalPath.includes('australia-150-electorates-heat-canopy-welfare-atlas-2026')) return '/assets/og/og-dispatch-50.jpg';
   if (canonicalPath.includes('australia-federal-grants-marginal-electorates-2026')) return '/assets/og/og-dispatch-51.jpg';
   if (canonicalPath.includes('australia-18000-federal-foi-pdfs-secrecy-audit-2026')) return '/assets/og/og-dispatch-52.jpg';
+  if (canonicalPath.includes('australia-lobbyists-influence-graph-donors-diaries-2026')) return '/assets/og/og-dispatch-53.jpg';
+  if (canonicalPath.includes('rural-clinic-edge-malaria-phone-ai-conformal-2026')) return '/assets/og/og-dispatch-54.jpg';
   const byNav = {
     impact: '/assets/og/og-impact.jpg',
     local: '/assets/og/og-local.jpg',
@@ -593,7 +599,7 @@ const HOME_BODY = `
 
       <div class="section-rule-head">
         <h2>Original Data Dispatches</h2>
-        <a href="/dispatches/" style="color:var(--ink);font-weight:600;text-decoration:none;">All 52 Investigations &rarr;</a>
+        <a href="/dispatches/" style="color:var(--ink);font-weight:600;text-decoration:none;">All 54 Investigations &rarr;</a>
       </div>
 
       <section class="desk-trio dispatch-front-trio" aria-label="Featured Public Figures Dispatches">
@@ -630,6 +636,8 @@ const HOME_BODY = `
 
       <div class="note-strip" style="margin-top:-0.4rem;margin-bottom:2.1rem;display:flex;flex-wrap:wrap;gap:0.55rem 1.4rem;align-items:center;">
         <strong>Latest Dispatches:</strong>
+        <a href="/dispatches/rural-clinic-edge-malaria-phone-ai-conformal-2026/">54 · 1.61 MB Offline Malaria Phone AI</a>
+        <a href="/dispatches/australia-lobbyists-influence-graph-donors-diaries-2026/">53 · 501 Lobbying Firms × AEC &amp; Diaries</a>
         <a href="/dispatches/australia-18000-federal-foi-pdfs-secrecy-audit-2026/">52 · 18k Federal FOI PDFs Audit</a>
         <a href="/dispatches/australia-federal-grants-marginal-electorates-2026/">51 · A$59.3B GrantConnect × 150 Seats</a>
         <a href="/dispatches/australia-150-electorates-heat-canopy-welfare-atlas-2026/">50 · All-150 Seats Heat &amp; Canopy Atlas</a>
@@ -1455,6 +1463,7 @@ const SPEND_BODY = `
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-universities" data-tab="universities">8. Universities 2025 × ACNC (43)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-qld-diaries" data-tab="qld-diaries">9. QLD vs NSW Diaries (617 PDFs)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-grants-pork" data-tab="grants-pork">10. Federal Grants × 150 Seats (A$59.3B)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-lobbyists" data-tab="lobbyists">11. Lobbyists × Donors &amp; Diaries (501 Firms)</button>
       </div>
 
       <div id="spend-status" class="desk-status"></div>
@@ -1885,6 +1894,52 @@ const SPEND_BODY = `
           <table class="almanac-table" id="gc-table">
             <thead id="gc-thead"></thead>
             <tbody id="gc-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-lobbyists" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>Australia’s Multi-State Lobbyists &amp; Political Influence Graph (501 Registered Firms · 4,666 Clients · 114 VIC Gov Affairs Directors):</strong> Live cross-join of the official <strong>NSW Electoral Commission</strong> and <strong>Victorian Lobbyists Registers</strong> against <strong>6 years of federal AEC political donations</strong> and <strong>22,630 external NSW &amp; QLD Ministerial Diary meetings</strong>. Exposes <strong>849 clients hiring ≥2 lobbying firms at once</strong> and <strong>103 Triple-Crown power players</strong>. Read <a href="/dispatches/australia-lobbyists-influence-graph-donors-diaries-2026/">Dispatch 53 &rarr;</a>
+        </div>
+        <section class="stat-ledger" style="margin-top:0.85rem;margin-bottom:1.15rem;" aria-label="Lobbyists Influence Graph metrics">
+          <div class="stat-cell">
+            <div class="stat-k">Registered Lobby Firms</div>
+            <div class="stat-v is-accent" id="kpi-lob-firms">—</div>
+            <div class="stat-sub" id="kpi-lob-firms-sub">Loading NSW + VIC Registers…</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Disclosed Corporate Clients</div>
+            <div class="stat-v" id="kpi-lob-clients">—</div>
+            <div class="stat-sub" id="kpi-lob-clients-sub">Multi-firm hedging across party lines</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Triple-Crown Players</div>
+            <div class="stat-v is-bad" id="kpi-lob-triple">—</div>
+            <div class="stat-sub" id="kpi-lob-triple-sub">Lobbyist + AEC Donor + Cabinet Diary</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Client AEC Donations</div>
+            <div class="stat-v is-bad" id="kpi-lob-aec">—</div>
+            <div class="stat-sub" id="kpi-lob-aec-sub">Strict canonical corporate match</div>
+          </div>
+        </section>
+        <div class="view-toggle-bar" role="group" aria-label="Lobbyists Influence view">
+          <span class="view-toggle-lbl">View:</span>
+          <button type="button" class="ctl-btn" data-lob-view="firms" aria-pressed="true">501 Lobbying Firms</button>
+          <button type="button" class="ctl-btn" data-lob-view="triple" aria-pressed="false">103 Triple-Crown Clients</button>
+          <button type="button" class="ctl-btn" data-lob-view="multi" aria-pressed="false">Multi-Firm Clients (≥2 Firms)</button>
+          <button type="button" class="ctl-btn" data-lob-view="gads" aria-pressed="false">114 VIC In-House Directors</button>
+          <span class="view-toggle-hint">Sources: NSW Electoral Commission · VIC Register · AEC · NSW/QLD Diaries</span>
+        </div>
+        <div class="controls-bar">
+          <input class="ctl-input" id="lob-search" type="search" placeholder="Search lobbying firm, client, Santos, Sportsbet, Uber, Barton Deakin, PremierState…">
+          <span class="ctl-count" id="lob-count">Loading…</span>
+        </div>
+        <div class="table-wrap">
+          <table class="almanac-table" id="lob-table">
+            <thead id="lob-thead"></thead>
+            <tbody id="lob-tbody"></tbody>
           </table>
         </div>
       </section>
@@ -6800,6 +6855,86 @@ function renderDispatchEmbed(kind, id) {
     return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">Which Commonwealth Agencies Black Out the Most Inside Released FOI PDFs?</h3><p class="figure-sub">Even on public disclosure logs, 55.6% of federal PDFs cite statutory FOI Act 1982 exemptions — rising to 90.0% at Industry, 85.0% at DCCEEW, and 35.0% s33 national-security citations at DFAT.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Source: FOI Commons 18,077-PDF Archive · Qwen2.5-7B GPU ($0 API)</span><span><a href="/foi/#foi-pdfs">Explore all 29 agencies &amp; 212 GPU disclosures &rarr;</a></span></div></figure>`;
   }
 
+  if (kind === 'chart' && id === 'lobbyists-top-firms') {
+    const firms = [
+      { n: 'Barton Deakin (NSW)', c: 293, sub: '22 donors A$6.0M · 170 mtgs', col: '#96281B' },
+      { n: 'PremierState (NSW)', c: 265, sub: '37 donors A$4.9M · 198 mtgs', col: '#96281B' },
+      { n: 'GRACosway (NSW+VIC)', c: 233, sub: '81 lobbyists · 98 mtgs', col: '#132A4A' },
+      { n: 'PremierNational (NSW+VIC)', c: 224, sub: '33 donors A$4.1M · 174 mtgs', col: '#C85A32' },
+      { n: 'Envoy Public Affairs (NSW+VIC)', c: 188, sub: '32 donors A$5.1M · 99 mtgs', col: '#C85A32' },
+      { n: 'Chikarovski & Assoc (NSW+VIC)', c: 179, sub: '15 lobbyists · 26 mtgs', col: '#3B6E8C' },
+      { n: 'SEC Newgate (NSW)', c: 175, sub: '56 lobbyists · 101 mtgs', col: '#132A4A' },
+      { n: 'Cornerstone Group (NSW)', c: 138, sub: '30 lobbyists · 57 mtgs', col: '#3B6E8C' },
+      { n: 'Hawker Britton Group (NSW)', c: 114, sub: '12 donors A$1.6M · 67 mtgs', col: '#B07D2B' },
+    ];
+    const W = 760, H = 294, l = 224, r = 178, t = 22, rh = 28;
+    const pw = W - l - r;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Australia largest registered lobbying firms by client roster and cabinet access">`;
+    firms.forEach((d, i) => {
+      const y = t + i * rh;
+      const w = (d.c / 310) * pw;
+      svg += `<text x="${l - 10}" y="${y + 14}" text-anchor="end" font-family="var(--font-ui)" font-size="9.3" font-weight="${i < 5 ? '700' : '500'}" fill="var(--ink)">${d.n}</text>`;
+      svg += `<rect x="${l}" y="${y + 3}" width="${w.toFixed(1)}" height="16" fill="${d.col}" opacity="0.92"/>`;
+      svg += `<text x="${(l + w + 6).toFixed(1)}" y="${y + 14}" font-family="var(--font-meta)" font-size="8.4" font-weight="700" fill="${d.col}">${d.c} (${d.sub})</text>`;
+    });
+    svg += `<text x="12" y="${H - 6}" font-family="var(--font-meta)" font-size="8.5" fill="var(--ink-muted)">Official NSW Electoral Commission + Victorian Register of Lobbyists (501 firms, 4,666 unique clients) × AEC 6-yr returns × NSW/QLD diaries.</text></svg>`;
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">Australia’s Largest Registered Lobbying Firms by Client Roster &amp; Cabinet Access</h3><p class="figure-sub">Barton Deakin (293 clients, A$6.0M client donations) and PremierState (265 clients, 198 Cabinet meetings) lead Australia’s third-party influence network.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Sources: NSW Electoral Commission · VIC Lobbyists Register · AEC · NSW/QLD Diaries</span><span><a href="/spend/#lobbyists">Explore all 501 firms &amp; 103 Triple-Crown clients &rarr;</a></span></div></figure>`;
+  }
+
+  if (kind === 'chart' && id === 'lobbyists-triple-crown') {
+    const clients = [
+      { n: 'Santos Limited (4 firms)', m: 21, sub: 'A$660k AEC · 5 NSW / 16 QLD', col: '#96281B' },
+      { n: 'JBS Australia (1 firm)', m: 21, sub: 'A$210k AEC · 13 NSW / 8 QLD', col: '#96281B' },
+      { n: 'Airbnb (1 firm)', m: 17, sub: 'A$60k AEC · 16 NSW / 1 QLD', col: '#C85A32' },
+      { n: 'Origin Energy (2 firms)', m: 17, sub: 'A$10k AEC · 14 NSW / 3 QLD', col: '#C85A32' },
+      { n: 'Sportsbet (7 firms!)', m: 14, sub: 'A$760k AEC · 1 NSW / 13 QLD', col: '#96281B' },
+      { n: 'Macquarie Tech Group (1)', m: 14, sub: 'A$320k AEC · 0 NSW / 14 QLD', col: '#132A4A' },
+      { n: 'FCAI Automotive (4 firms)', m: 13, sub: 'A$210k AEC · 13 NSW / 0 QLD', col: '#132A4A' },
+      { n: 'The Lottery Corp (1 firm)', m: 13, sub: 'A$180k AEC · 1 NSW / 12 QLD', col: '#B07D2B' },
+      { n: 'Aust. Energy Producers (1)', m: 13, sub: 'A$180k AEC · 2 NSW / 11 QLD', col: '#B07D2B' },
+    ];
+    const W = 760, H = 294, l = 204, r = 192, t = 22, rh = 28;
+    const pw = W - l - r;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Top Triple-Crown corporate clients hiring lobbyists, donating to AEC parties, and meeting Cabinet Ministers">`;
+    clients.forEach((d, i) => {
+      const y = t + i * rh;
+      const w = (d.m / 23) * pw;
+      svg += `<text x="${l - 10}" y="${y + 14}" text-anchor="end" font-family="var(--font-ui)" font-size="9.3" font-weight="${i === 0 || i === 4 ? '700' : '500'}" fill="var(--ink)">${d.n}</text>`;
+      svg += `<rect x="${l}" y="${y + 3}" width="${w.toFixed(1)}" height="16" fill="${d.col}" opacity="0.92"/>`;
+      svg += `<text x="${(l + w + 6).toFixed(1)}" y="${y + 14}" font-family="var(--font-meta)" font-size="8.4" font-weight="700" fill="${d.col}">${d.m} mtgs (${d.sub})</text>`;
+    });
+    svg += `<text x="12" y="${H - 6}" font-family="var(--font-meta)" font-size="8.5" fill="var(--ink-muted)">103 Triple-Crown organisations simultaneously hire registered lobbyists, donate to AEC parties, and hold NSW/QLD Cabinet meetings.</text></svg>`;
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">Top “Triple-Crown” Clients: Registered Lobbyists + AEC Donations + Cabinet Meetings</h3><p class="figure-sub">Santos (4 firms, A$660k, 21 meetings) and Sportsbet (7 firms, A$760k, 14 meetings) exemplify Australia’s multi-channel influence loop.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Strict canonical corporate name join · 2025–26 diaries &amp; 6-yr AEC receipts</span><span><a href="/spend/#lobbyists">Filter all 103 Triple-Crown players &rarr;</a></span></div></figure>`;
+  }
+
+  if (kind === 'chart' && id === 'edge-malaria-recovery') {
+    const doms = [
+      { n: 'Clean Reference Lab', std: 97.04, da: 96.90, conf: 99.22, cov: '88.8% auto' },
+      { n: 'Unseen Giemsa Stain Shift', std: 95.68, da: 96.73, conf: 99.23, cov: '87.6% auto' },
+      { n: 'Cheap Rural Android Phone', std: 69.85, da: 93.65, conf: 98.96, cov: '73.0% auto' },
+      { n: 'Harsh Field Blur + Stain', std: 51.89, da: 86.43, conf: 97.27, cov: '61.9% auto' },
+    ];
+    const W = 760, H = 266, l = 192, r = 112, t = 28, rh = 52;
+    const pw = W - l - r;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Rural clinic malaria AI accuracy: clean-trained baseline vs 1.61MB domain-adapted vs Split Conformal safety valve">`;
+    svg += `<text x="${l}" y="15" font-family="var(--font-meta)" font-size="8.6" font-weight="700" fill="var(--ink)">CORAL = LAB BASELINE · NAVY = 1.61 MB ADAPTED · GREEN = CONFORMAL AUTO-READ</text>`;
+    doms.forEach((d, i) => {
+      const y = t + i * rh;
+      svg += `<text x="${l - 10}" y="${y + 22}" text-anchor="end" font-family="var(--font-ui)" font-size="9.5" font-weight="${i >= 2 ? '700' : '500'}" fill="var(--ink)">${d.n}</text>`;
+      const w1 = (d.std / 100) * pw;
+      const w2 = (d.da / 100) * pw;
+      const w3 = (d.conf / 100) * pw;
+      svg += `<rect x="${l}" y="${y + 2}" width="${w1.toFixed(1)}" height="11" fill="#C85A32" opacity="0.88"/>`;
+      svg += `<text x="${(l + w1 + 5).toFixed(1)}" y="${y + 11}" font-family="var(--font-meta)" font-size="8.2" font-weight="700" fill="#C85A32">${d.std.toFixed(1)}%</text>`;
+      svg += `<rect x="${l}" y="${y + 15}" width="${w2.toFixed(1)}" height="11" fill="#132A4A" opacity="0.92"/>`;
+      svg += `<text x="${(l + w2 + 5).toFixed(1)}" y="${y + 24}" font-family="var(--font-meta)" font-size="8.2" font-weight="700" fill="#132A4A">${d.da.toFixed(1)}%</text>`;
+      svg += `<rect x="${l}" y="${y + 28}" width="${w3.toFixed(1)}" height="11" fill="#1F6B4E" opacity="0.94"/>`;
+      svg += `<text x="${(l + w3 + 5).toFixed(1)}" y="${y + 37}" font-family="var(--font-meta)" font-size="8.2" font-weight="700" fill="#1F6B4E">${d.conf.toFixed(1)}% (${d.cov})</text>`;
+    });
+    svg += `<text x="12" y="${H - 6}" font-family="var(--font-meta)" font-size="8.5" fill="var(--ink-muted)">n=5,512 held-out NIH malaria blood smears. 1.61 MB INT8 ONNX runs 100 cells in 1.15s on 1 CPU thread (zero internet).</text></svg>`;
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">Why Clean-Lab AI Fails in Rural Clinics — and How Domain Adaptation + Abstention Fixes It</h3><p class="figure-sub">Baseline collapses from 97.0% to 51.9% on harsh field smears; our 1.61 MB stain+phone model recovers +34.5 pp and Split Conformal sustains 97.3%–99.2% safe auto-read accuracy.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Source: impactverse Edge Malaria M3 (NIH 27,558 smears · ONNX INT8 CPU benchmark)</span><span><a href="/impact/#malaria-edge">Try the interactive clinic safety simulator &rarr;</a></span></div></figure>`;
+  }
+
   return '';
 }
 
@@ -6897,6 +7032,8 @@ function mdToHtml(md) {
 function buildDispatches() {
   if (!fs.existsSync(DISPATCHES_DIR)) return [];
   const preferredOrder = [
+    'rural-clinic-edge-malaria-phone-ai-conformal-2026.md',
+    'australia-lobbyists-influence-graph-donors-diaries-2026.md',
     'australia-18000-federal-foi-pdfs-secrecy-audit-2026.md',
     'australia-federal-grants-marginal-electorates-2026.md',
     'australia-150-electorates-heat-canopy-welfare-atlas-2026.md',
@@ -7788,7 +7925,8 @@ const IMPACT_BODY = `
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-malaria-map" data-tab="malaria-map">9. 5 km Malaria Aid Map (263 Provinces)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-vaccines-map" data-tab="vaccines-map">10. Zero-Dose Vaccine Map (301 Provinces)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-rct-audit" data-tab="rct-audit">11. Global Health RCT RoB-2 Auditor</button>
-        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-method" data-tab="method">12. Methodology &amp; Caveats</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-malaria-edge" data-tab="malaria-edge">12. Offline Malaria Phone AI (1.61 MB)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-method" data-tab="method">13. Methodology &amp; Caveats</button>
       </div>
 
       <section id="panel-leaderboard" class="tab-panel" role="tabpanel">
@@ -8354,6 +8492,74 @@ const IMPACT_BODY = `
           <table class="almanac-table" id="rct-table">
             <thead id="rct-thead"></thead>
             <tbody id="rct-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-malaria-edge" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>Offline Rural-Clinic Malaria Phone AI (<code>1.61 MB</code> INT8 ONNX · <span id="em-onnx-size">1.61 MB INT8</span> · <span id="em-onnx-speed">1.15s / 100 cells</span> on 1 CPU thread):</strong> Standard hospital-trained AI collapses from <strong>97.0% &rarr; 51.9%</strong> on cheap rural clinic phones. Test how physics-grounded stain+phone domain adaptation (+34.5 pp) and a <strong>Split Conformal human safety valve</strong> protect diagnostic safety below. Read <a href="/dispatches/rural-clinic-edge-malaria-phone-ai-conformal-2026/">Dispatch 54 &rarr;</a>
+        </div>
+        <div class="figure-block" style="padding:1.05rem 1.2rem;margin-top:0.85rem;margin-bottom:1.15rem;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:0.85rem;">
+            <div>
+              <div style="font-family:var(--font-meta);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--pillar-impact);font-weight:700;">Interactive Clinic Hardware &amp; Human-Deferral Simulator</div>
+              <h3 style="font-family:var(--font-serif);font-size:1.22rem;margin:0.1rem 0 0;">Pick a Rural Clinic Environment &amp; Adjust the Safety Cutoff</h3>
+            </div>
+            <div class="view-toggle-bar" style="margin:0;" role="group" aria-label="Simulated clinic domain">
+              <button type="button" class="ctl-btn" data-em-dom="clean_lab" aria-pressed="false">Clean Lab</button>
+              <button type="button" class="ctl-btn" data-em-dom="clinic_b_stain_shift" aria-pressed="false">Stain Shift</button>
+              <button type="button" class="ctl-btn" data-em-dom="clinic_c_cheap_phone" aria-pressed="true">Cheap Rural Phone</button>
+              <button type="button" class="ctl-btn" data-em-dom="clinic_d_harsh_field" aria-pressed="false">Harsh Field Blur</button>
+            </div>
+          </div>
+          <p id="em-domain-desc" style="font-size:0.85rem;color:var(--ink-muted);margin:0 0 0.8rem;">Budget phone clipped to eyepiece: dim light, grainy sensor noise, mild blur, heavy JPEG compression (Q28).</p>
+          <div style="margin-bottom:0.9rem;">
+            <label for="em-safety-slider" style="display:flex;justify-content:space-between;font-family:var(--font-meta);font-size:0.78rem;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:0.3rem;">
+              <span>Human-Deferral Safety Valve (Strictness — higher defers more blurry smears to a human)</span>
+              <strong id="em-safety-val" style="color:var(--good);">92% confidence cutoff</strong>
+            </label>
+            <input id="em-safety-slider" type="range" min="50" max="98" step="1" value="92" style="width:100%;accent-color:var(--good);">
+            <div style="display:flex;justify-content:space-between;font-family:var(--font-meta);font-size:0.7rem;color:var(--ink-muted);">
+              <span>50% (Auto-read 100%, no safety valve)</span><span>92% (Calibrated Conformal Sweet Spot)</span><span>98% (Max Safety)</span>
+            </div>
+          </div>
+          <section class="stat-ledger" style="margin:0;" aria-label="Live Edge Malaria simulation metrics">
+            <div class="stat-cell">
+              <div class="stat-k">Standard Lab AI</div>
+              <div class="stat-v is-bad" id="em-sim-std">—</div>
+              <div class="stat-sub" id="em-sim-std-sub">Baseline without domain adaptation</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-k">Adapted 1.61 MB AI</div>
+              <div class="stat-v is-accent" id="em-sim-da">—</div>
+              <div class="stat-sub" id="em-sim-da-sub">Stain+phone invariant MobileNetV3</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-k">Safe Auto-Read Acc.</div>
+              <div class="stat-v is-good" id="em-sim-conf">—</div>
+              <div class="stat-sub" id="em-sim-conf-sub">Accuracy on non-deferred cells</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-k">Sent to Human Tech</div>
+              <div class="stat-v" id="em-sim-def">—</div>
+              <div class="stat-sub" id="em-sim-def-sub">Workload shifted off clinic staff</div>
+            </div>
+          </section>
+        </div>
+        <div class="table-wrap">
+          <table class="almanac-table">
+            <thead>
+              <tr>
+                <th data-tip="Simulated clinic hardware and Giemsa staining environment across 5,512 held-out NIH blood smears.">Test Clinic Domain (n = 5,512 smears)</th>
+                <th class="num" data-tip="Accuracy of a standard MobileNetV3-Small trained only on clean reference lab images.">Clean Baseline</th>
+                <th class="num" data-tip="Accuracy of our 1.61 MB Stain+Phone Domain-Adapted model on 100% of smears.">Domain-Adapted</th>
+                <th class="num" data-tip="Percentage-point accuracy gain over the clean-trained baseline.">Gain</th>
+                <th class="num" data-tip="Accuracy on smears accepted by the Split Conformal safety valve (calibrated τ = 0.925).">Conformal Acc.</th>
+                <th class="num" data-tip="Share of smears read automatically offline vs deferred to a human microscopist.">Auto / Human Split</th>
+              </tr>
+            </thead>
+            <tbody id="em-tbody"></tbody>
           </table>
         </div>
       </section>

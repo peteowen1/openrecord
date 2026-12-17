@@ -1624,6 +1624,119 @@ def card_52_foi_pdfs():
     save_card(fig, "og-dispatch-52.jpg")
 
 
+def card_53_lobbyists():
+    fig, ax = make_navy_canvas(
+        pill="NSW + VIC REGISTERS × AEC × DIARIES",
+        title="Australia’s Lobbyists & Influence Graph: 501 Firms",
+        subtitle="4,666 corporate clients joined to A$52.5M in AEC donations & 1,811 Cabinet meetings — exposing 103 Triple-Crown power players.",
+        footer_src="Sources: NSW Electoral Commission · Victorian Lobbyists Register · AEC 6-Yr · NSW & QLD Diaries",
+        url_slug="spend/#lobbyists",
+    )
+
+    lx, ly, lw, lh = 46, 72, 576, 442
+    draw_panel(ax, lx, ly, lw, lh, CRIMSON, "Largest Third-Party Lobbying Firms (Client Roster)", "Disclosed clients · donor client totals (6-yr AEC) · NSW+QLD Cabinet mtgs")
+
+    firms = [
+        ("Barton Deakin (NSW)", 293, "293 · A$6.0M · 170m", CRIMSON),
+        ("PremierState (NSW)", 265, "265 · A$4.9M · 198m", CRIMSON),
+        ("GRACosway (NSW+VIC)", 233, "233 · 81 lob · 98m", NAVY),
+        ("PremierNational (NSW+VIC)", 224, "224 · A$4.1M · 174m", ORANGE),
+        ("Envoy Public Affairs", 188, "188 · A$5.1M · 99m", ORANGE),
+        ("Chikarovski & Assoc.", 179, "179 · 15 lob · 26m", SLATE),
+        ("SEC Newgate (NSW)", 175, "175 · 56 lob · 101m", NAVY),
+        ("Cornerstone Group", 138, "138 · 30 lob · 57m", SLATE),
+        ("Hawker Britton Group", 114, "114 · A$1.6M · 67m", GOLD),
+    ]
+    bx0, max_w = lx + 198, lw - 350
+    for i, (nm, val, txt, col) in enumerate(firms):
+        yc = ly + 356 - i * 36
+        ax.text(bx0 - 10, yc, nm, fontsize=8.1, fontweight="bold" if i < 4 else "normal", fontfamily="DejaVu Sans", color=INK, ha="right", va="center", zorder=3)
+        w = (val / 305.0) * max_w
+        ax.add_patch(patches.Rectangle((bx0, yc - 8.0), w, 16, facecolor=col, alpha=0.93, zorder=3))
+        ax.text(bx0 + w + 7, yc, txt, fontsize=7.6, fontweight="bold", fontfamily="DejaVu Sans Mono", color=col, va="center", zorder=4)
+    ax.text(lx + 18, ly + 16, "76 lobbying firms themselves donated A$3.88M to federal parties · 82 operate NSW+VIC.", fontsize=7.6, fontfamily="DejaVu Sans", color=MUTED, va="center", zorder=3)
+
+    rx, ry, rw, rh = 644, 72, 510, 442
+    draw_panel(ax, rx, ry, rw, rh, NAVY, "Top “Triple-Crown” Clients (Cabinet Meetings)", "Simultaneously hire lobbyists + donate to AEC parties + meet Ministers")
+
+    triples = [
+        ("Santos (4 firms)", 21, "21m · A$660k AEC", CRIMSON),
+        ("JBS Australia (1)", 21, "21m · A$210k AEC", CRIMSON),
+        ("Airbnb (1 firm)", 17, "17m · A$60k AEC", ORANGE),
+        ("Origin Energy (2)", 17, "17m · A$10k AEC", ORANGE),
+        ("Sportsbet (7 firms!)", 14, "14m · A$760k AEC", CRIMSON),
+        ("Macquarie Tech (1)", 14, "14m · A$320k AEC", NAVY),
+        ("FCAI Auto (4 firms)", 13, "13m · A$210k AEC", NAVY),
+    ]
+    px0, pmax = rx + 158, rw - 294
+    for i, (nm, val, txt, col) in enumerate(triples):
+        yc = ry + 354 - i * 35
+        ax.text(px0 - 10, yc, nm, fontsize=8.1, fontweight="bold" if i in (0, 4) else "normal", fontfamily="DejaVu Sans", color=INK, ha="right", va="center", zorder=3)
+        w = (val / 23.0) * pmax
+        ax.add_patch(patches.Rectangle((px0, yc - 8.2), w, 16.4, facecolor=col, alpha=0.92, zorder=3))
+        ax.text(px0 + w + 6, yc, txt, fontsize=7.7, fontweight="bold", fontfamily="DejaVu Sans Mono", color=col, va="center", zorder=4)
+
+    ax.add_patch(patches.Rectangle((rx + 18, ry + 16), rw - 36, 92, facecolor="#FAF7F0", edgecolor=RULE, lw=1.0, zorder=2))
+    ax.add_patch(patches.Rectangle((rx + 18, ry + 16), 6, 92, facecolor=CRIMSON, zorder=3))
+    ax.text(rx + 34, ry + 99, "HEDGING BOTH SIDES OF POLITICS", fontsize=7.8, fontweight="bold", fontfamily="DejaVu Sans", color=MUTED, va="top", zorder=3)
+    ax.text(rx + 34, ry + 78, "849 Clients Hire 2 to 8 Firms", fontsize=11.8, fontweight="bold", fontfamily="DejaVu Serif", color=CRIMSON, va="top", zorder=3)
+    ax.text(rx + 34, ry + 52, "Uber, PEXA & DXC retain 8 firms each; Sportsbet & Lime retain 7.", fontsize=7.7, fontfamily="DejaVu Sans", color=INK, va="top", zorder=3)
+    ax.text(rx + 34, ry + 34, "Plus 114 Victorian in-house Government Affairs Directors mapped.", fontsize=7.7, fontfamily="DejaVu Sans", color=INK, va="top", zorder=3)
+    save_card(fig, "og-dispatch-53.jpg")
+
+
+def card_54_edge_malaria():
+    fig, ax = make_navy_canvas(
+        pill="EDGE HEALTH AI · 1.61 MB INT8 ONNX",
+        title="Offline Malaria AI for Cheap Rural Clinic Phones",
+        subtitle="Standard hospital AI collapses to 51.9% on field smears — stain+phone adaptation & Split Conformal restore 97.3%–99.2% safe accuracy.",
+        footer_src="Sources: NIH NLM Malaria Smears (27,558 cells · n=5,512 test) · ONNX Runtime INT8 CPU Benchmark",
+        url_slug="impact/#malaria-edge",
+    )
+
+    lx, ly, lw, lh = 46, 72, 608, 442
+    draw_panel(ax, lx, ly, lw, lh, CRIMSON, "Held-Out Accuracy Across 4 Clinic Environments", "Coral = Clean-Lab Baseline · Navy = 1.61 MB Adapted · Green = Conformal Auto-Read")
+
+    doms = [
+        ("Clean Lab", 97.04, 96.90, 99.22, "88.8% auto"),
+        ("Stain Shift", 95.68, 96.73, 99.23, "87.6% auto"),
+        ("Cheap Phone", 69.85, 93.65, 98.96, "73.0% auto"),
+        ("Harsh Field", 51.89, 86.43, 97.27, "61.9% auto"),
+    ]
+    bx0, max_w = lx + 114, lw - 242
+    for i, (nm, s, d, c, cov) in enumerate(doms):
+        yb = ly + 332 - i * 82
+        ax.text(bx0 - 10, yb + 12, nm, fontsize=8.8, fontweight="bold" if i >= 2 else "normal", fontfamily="DejaVu Sans", color=INK, ha="right", va="center", zorder=3)
+        w1 = (s / 100.0) * max_w
+        w2 = (d / 100.0) * max_w
+        w3 = (c / 100.0) * max_w
+        ax.add_patch(patches.Rectangle((bx0, yb + 22), w1, 14, facecolor=ORANGE, alpha=0.90, zorder=3))
+        ax.text(bx0 + w1 + 6, yb + 29, f"{s:.1f}%", fontsize=7.9, fontweight="bold", fontfamily="DejaVu Sans Mono", color=ORANGE, va="center", zorder=4)
+        ax.add_patch(patches.Rectangle((bx0, yb + 5), w2, 14, facecolor=NAVY, alpha=0.93, zorder=3))
+        ax.text(bx0 + w2 + 6, yb + 12, f"{d:.1f}% ({d-s:+.1f}pp)", fontsize=7.9, fontweight="bold", fontfamily="DejaVu Sans Mono", color=NAVY, va="center", zorder=4)
+        ax.add_patch(patches.Rectangle((bx0, yb - 12), w3, 14, facecolor=FOREST, alpha=0.95, zorder=3))
+        ax.text(bx0 + w3 + 6, yb - 5, f"{c:.1f}% ({cov})", fontsize=7.9, fontweight="bold", fontfamily="DejaVu Sans Mono", color=FOREST, va="center", zorder=4)
+    ax.text(lx + 18, ly + 16, "Split Conformal defers blurry/unreadable smears to a human tech instead of guessing.", fontsize=7.8, fontfamily="DejaVu Sans", color=MUTED, va="center", zorder=3)
+
+    rx, ry, rw, rh = 674, 72, 480, 442
+    draw_panel(ax, rx, ry, rw, rh, FOREST, "Real Offline Phone Hardware Specs", "Single-thread CPU benchmark · zero cloud, zero GPU, zero internet")
+
+    specs = [
+        ("OFFLINE INT8 FILE SIZE", "1.61 MB", "Fits in a single WhatsApp photo — zero data fees", FOREST),
+        ("100-CELL SLIDE RUNTIME", "1.15 seconds", "87.1 cells/sec on 1 CPU thread (FP32: 0.20s)", NAVY),
+        ("CHEAP ANDROID RECOVERY", "+23.80 pp", "69.85% → 93.65% raw · 98.96% conformal (73% auto)", CRIMSON),
+        ("HARSH FIELD RECOVERY", "+34.54 pp", "51.89% coin-flip → 86.43% raw · 97.27% conformal", CRIMSON),
+    ]
+    for i, (k, v, sub, col) in enumerate(specs):
+        yb = ry + 298 - i * 92
+        ax.add_patch(patches.Rectangle((rx + 18, yb), rw - 36, 78, facecolor="#FAF7F0", edgecolor=RULE, lw=1.0, zorder=2))
+        ax.add_patch(patches.Rectangle((rx + 18, yb), 6, 78, facecolor=col, zorder=3))
+        ax.text(rx + 34, yb + 70, k, fontsize=7.6, fontweight="bold", fontfamily="DejaVu Sans", color=MUTED, va="top", zorder=3)
+        ax.text(rx + 34, yb + 50, v, fontsize=14.0, fontweight="bold", fontfamily="DejaVu Serif", color=col, va="top", zorder=3)
+        ax.text(rx + 34, yb + 22, sub, fontsize=7.7, fontfamily="DejaVu Sans", color=INK, va="top", zorder=3)
+    save_card(fig, "og-dispatch-54.jpg")
+
+
 def generate_flagships():
     card_27_pacific()
     card_28_mysuper()
@@ -1647,6 +1760,8 @@ def generate_flagships():
     card_50_electorate_heat()
     card_51_grants_pork()
     card_52_foi_pdfs()
+    card_53_lobbyists()
+    card_54_edge_malaria()
 
 
 if __name__ == "__main__":
