@@ -8,7 +8,7 @@ const DIST = path.join(ROOT, 'dist');
 const DRAFTS_DIR = path.join(ROOT, 'content', 'drafts');
 const DISPATCHES_DIR = path.join(ROOT, 'content', 'dispatches');
 const SITE_URL = (process.env.PUBLICFIGURES_SITE_URL || process.env.OPENRECORD_SITE_URL || 'https://publicfigures.com.au').replace(/\/+$/, '');
-const ASSET_V = '58';
+const ASSET_V = '59';
 
 const INCLUDE_DRAFTS =
   process.argv.includes('--drafts') ||
@@ -8682,6 +8682,7 @@ const IMPACT_BODY = `
             <tbody id="em-tbody"></tbody>
           </table>
         </div>
+        <div id="em-thick-panel" class="figure-block" style="padding:1.05rem 1.2rem;margin-top:1.15rem;"></div>
       </section>
 
       <section id="panel-method" class="tab-panel" role="tabpanel" hidden>

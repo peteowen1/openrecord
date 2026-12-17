@@ -60,12 +60,33 @@ Exported directly from PyTorch FP16 (`3.0 MB`) into standard **ONNX FP32 (`5.81 
 | **ONNX FP32 (Exact Parity: `5e-6`)** | 5.81 MB | **1.96 ms / cell** | **510 cells/sec** | **0.20 seconds** |
 | **ONNX INT8 Quantized (Offline Edge)** | **1.61 MB** | **11.48 ms / cell** | **87.1 cells/sec** | **1.15 seconds** |
 
-## 4. Honest Limitations Before Real Clinic Deployment
+## 4. Clinical Upgrade v2: Real Unsegmented Smartphone Thick Blood Smears (290 Clinical Patients, Zero Oracle Crops)
 
-- **Segmented thin-smear cells vs raw thick smears:** The NIH benchmark uses pre-segmented red blood cells from thin smears; field deployment requires pairing this `1.61 MB` classifier with a lightweight cell-detector/patch-cropper and calibrating on prospective **thick smears** (which detect lower parasitaemia) across real multi-clinic cameras.
-- **Simulated vs real cross-clinic hardware:** While our stain, noise, blur, and JPEG shifts are physically grounded and held strictly unseen during calibration, real-world WHO accreditation requires external validation on paired Ugandan/Kenyan/Malawian clinic slides.
+Before sharing this prototype with field microscopy teams, we pushed it through the four hardest real-world clinical tests that trip up academic malaria AI: **real unsegmented smartphone thick smears** (not pre-cropped thin-smear cells), **strict zero-overlap patient splits**, **multi-species (*P. falciparum* + *P. vivax*) & low-parasitemia stratification**, and an **anti-codec-shortcut guard**.
+
+Using all three official NIH/NLM Chittagong Medical College Hospital smartphone archives (`150` *P. falciparum* + `90` *P. vivax* + `50` Uninfected = **290 real patients**, raw `4032×3024` smartphone-through-microscope photos), we normalized every `.jpg` and `.tiff` photo identically through `JPEG Q=90` (eliminating TIFF-vs-JPEG shortcuts), mined hard negatives (WBCs + debris) from inside infected slides, split strictly at the patient level (**168 Train / 51 Calibration / 71 Frozen Test — ZERO patient overlap**), and ran a dense **9×9 (81-tile) grid across 5 full FOVs per patient (`405` tiles/patient, ZERO oracle bounding boxes)**:
+
+| Frozen Held-Out Patient Tier (`n = 71` Patients, 405 Tiles/Patient) | Patients | Auto-Correct | Deferred to Human | Auto-Error | Safe Catch Rate |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| ***Plasmodium falciparum*** (Africa / global primary burden) | 34 | 29 | 4 | 1 | **97.1%** (100% in R1) |
+| ***Plasmodium vivax*** (PNG / Indo-Pacific primary burden) | 21 | 20 | 0 | 1 | **95.2%** |
+| **High Parasitemia (`>20` parasites / FOV)** | 21 | 21 | 0 | 0 | **100.0%** |
+| **Medium Parasitemia (`5–20` parasites / FOV)** | 23 | 20 | 2 | 1 | **95.7%** |
+| **Low Parasitemia (`<5` parasites / FOV — hardest tier)** | 11 | 8 | 2 | 1 | **90.9%** |
+| **Uninfected Control Patients** | 16 | 10 | 3 | 3 | **81.2%** |
+
+### Four Practical Field-Engineering Lessons We Uncovered
+1. **Patient-leakage check on thin smears (~3 pp illusion):** Re-running our 200-patient NIH thin-smear benchmark with a **strict zero-overlap patient split** lowered clean accuracy from `97.04%` (random cell split) to **`94.08%`** true unseen-patient accuracy — while confirming strong **+14.02 pp** cheap-phone (`75.28% → 89.30%`) and **+22.59 pp** harsh-field (`63.06% → 85.65%`) gains.
+2. **Africa → PNG cross-species warning (*P. vivax*):** Training only on *P. falciparum* and testing zero-shot on unseen *P. vivax* patients dropped patient AUROC by **−10.1 pp** (`0.9466 → 0.8452`), proving regional *P. vivax* slides are essential for PNG/Indo-Pacific deployments.
+3. **0.66-ms Focus/Brightness Pre-Gate + Local Clinic Recalibration:** Every uninfected false alarm came from one hospital staining ward (`W9B/W14B`), and fixed global thresholds lost sensitivity (`32.7%`) under added dimness/blur. Adding a **0.66-ms Laplacian focus+brightness gate** (100% clean pass, 63.4% degraded caught before inference) plus recalibrating Split Conformal thresholds on ~50 local clinic slides lifted degraded sensitivity by **+50.9 pp** (`32.7% → 83.6%`) and cut missed malaria by **84.6%** (`39/55 → 6/55`).
+4. **Quantization Safety Audit:** Post-training INT8 quantization on `MobileNetV3-Small`'s HardSwish/SE layers introduced up to `0.89` probability drift on thick-smear tiles. Switching to **lossless FP16 ONNX (`3.16 MB`, `0.00088` mean prob drift)** or **FP32 ONNX (`6.05 MB`, `0.27s` per 405-tile 5-FOV slide on 1 CPU thread)** eliminates quantization drift while staying completely offline.
+
+## 5. Honest Limitations Before Real Clinic Deployment
+
+- **Prospective local site validation still required:** All 290 thick-smear patients come from Chittagong Medical College Hospital; real clinical deployment requires local calibration slides, prospective validation against WHO Level-1 microscopists (and ideally PCR) on local phones/microscopes, quantitative parasites/µL estimation via WBC counting, and local ethics/regulatory clearance.
+- **Immediate field value:** Existing smartphone-microscopy projects can drop our **0.66-ms focus/brightness gate + plug-and-play Asymmetric Split Conformal calibrator** (`calibrate_clinic_safety_valve.py`) directly onto their own already-trained models in under an afternoon.
 
 ## Try the Interactive Rural-Clinic Safety-Valve Simulator
 
-- **[Test the interactive Rural-Clinic Phone Malaria AI Simulator](/impact/#malaria-edge)** (switch between Clean Lab, Stain Shift, Cheap Android Phone & Harsh Field Blur and drag the confidence cutoff slider live)
+- **[Test the interactive Rural-Clinic Phone Malaria AI Simulator & 290-Patient Thick-Smear Results](/impact/#malaria-edge)**
 - **[Explore our 5 km Sub-National Africa Malaria Aid Allocation Map (263 Provinces)](/impact/#malaria-map)**
