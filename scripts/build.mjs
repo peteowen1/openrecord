@@ -8,7 +8,7 @@ const DIST = path.join(ROOT, 'dist');
 const DRAFTS_DIR = path.join(ROOT, 'content', 'drafts');
 const DISPATCHES_DIR = path.join(ROOT, 'content', 'dispatches');
 const SITE_URL = (process.env.PUBLICFIGURES_SITE_URL || process.env.OPENRECORD_SITE_URL || 'https://publicfigures.com.au').replace(/\/+$/, '');
-const ASSET_V = '62';
+const ASSET_V = '63';
 
 const INCLUDE_DRAFTS =
   process.argv.includes('--drafts') ||
@@ -8045,7 +8045,7 @@ const IMPACT_BODY = `
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-malaria-map" data-tab="malaria-map">9. 5 km Malaria Aid Map (263 Provinces)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-vaccines-map" data-tab="vaccines-map">10. Zero-Dose Vaccine Map (301 Provinces)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-rct-audit" data-tab="rct-audit">11. Global Health RCT RoB-2 Auditor</button>
-        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-malaria-edge" data-tab="malaria-edge">12. Offline Malaria Phone AI (1.61 MB)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-malaria-edge" data-tab="malaria-edge">12. Offline Malaria AI + Live Tester</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-method" data-tab="method">13. Methodology &amp; Caveats</button>
       </div>
 
@@ -8618,9 +8618,64 @@ const IMPACT_BODY = `
 
       <section id="panel-malaria-edge" class="tab-panel" role="tabpanel" hidden>
         <div class="note-strip">
-          <strong>Offline Rural-Clinic Malaria Phone AI (<code>1.61 MB</code> INT8 ONNX · <span id="em-onnx-size">1.61 MB INT8</span> · <span id="em-onnx-speed">1.15s / 100 cells</span> on 1 CPU thread):</strong> Standard hospital-trained AI collapses from <strong>97.0% &rarr; 51.9%</strong> on cheap rural clinic phones. Test how physics-grounded stain+phone domain adaptation (+34.5 pp) and a <strong>Split Conformal human safety valve</strong> protect diagnostic safety below. Read <a href="/dispatches/rural-clinic-edge-malaria-phone-ai-conformal-2026/">Dispatch 54 &rarr;</a>
+          <strong>Offline Rural-Clinic Malaria AI (v5 Move 37 · <code>5.81 MB</code> DINOv2-Distilled 3-Class Web/Phone ONNX · 4 Continents · 0 Bytes Uploaded):</strong> Try our live 100% offline browser tester right below — click any real clinical blood smear from East Africa, South America, or Europe (or drag-and-drop your own microscope photo) to run local WASM parasite &amp; white-blood-cell detection right on your device, even in Airplane Mode. Read <a href="/dispatches/rural-clinic-edge-malaria-phone-ai-conformal-2026/">Dispatch 54 &rarr;</a>
+        </div>
+        <div id="ml-web-demo-host" class="figure-block" style="padding:1.1rem 1.25rem;margin-top:0.85rem;margin-bottom:1.15rem;border-top:3px solid var(--pillar-impact);">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:0.75rem;margin-bottom:0.85rem;">
+            <div>
+              <div style="font-family:var(--font-meta);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--pillar-impact);font-weight:700;">Live 100% Offline In-Browser Microscopy Tester (ONNX Runtime Web · WASM)</div>
+              <h3 style="font-family:var(--font-serif);font-size:1.25rem;margin:0.12rem 0 0;">Test Any Real Blood Smear Locally — Zero Cloud, Zero Upload</h3>
+              <p style="font-size:0.84rem;color:var(--ink-muted);margin:0.25rem 0 0;">Loads our <strong>5.81 MB DINOv2-distilled 3-class model</strong> (<code>Background/RBC</code>, <span style="color:var(--bad);font-weight:600;">Malaria Parasite</span>, <span style="color:#1B4965;font-weight:600;">White Blood Cell</span>) directly in your browser. Click a real clinical slide or drop your own microscope image.</p>
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:0.85rem;" role="group" aria-label="Real clinical demo blood smears">
+            <button type="button" class="ctl-btn" data-ml-demo="tz_inf" aria-pressed="false">1. Tanzania Infected (East Africa)</button>
+            <button type="button" class="ctl-btn" data-ml-demo="tz_uninf" aria-pressed="false">2. Tanzania Uninfected Control</button>
+            <button type="button" class="ctl-btn" data-ml-demo="br_pv" aria-pressed="false">3. Brazil P. vivax (South America)</button>
+            <button type="button" class="ctl-btn" data-ml-demo="eu_pf" aria-pressed="false">4. Europe MP-IDB P. falciparum (Unseen 4th Continent)</button>
+          </div>
+          <div id="ml-web-drop" style="border:1.5px dashed var(--rule);border-radius:6px;background:var(--bg-elev);padding:0.75rem 1rem;margin-bottom:0.85rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.65rem;cursor:pointer;transition:border-color 0.15s,background 0.15s;">
+            <div style="font-size:0.84rem;color:var(--ink-muted);">
+              <strong style="color:var(--ink);">Or drop your own microscope JPG / PNG here</strong> (processed 100% inside your browser — 0 bytes ever leave your device).
+            </div>
+            <label style="display:inline-flex;align-items:center;gap:0.4rem;cursor:pointer;font-family:var(--font-meta);font-size:0.76rem;font-weight:600;padding:0.35rem 0.7rem;border:1px solid var(--rule);border-radius:4px;background:var(--bg);">
+              <span>Choose Slide Image</span>
+              <input id="ml-web-file" type="file" accept="image/*" style="display:none;">
+            </label>
+          </div>
+          <div id="ml-web-status" style="font-family:var(--font-meta);font-size:0.8rem;color:var(--ink-muted);margin-bottom:0.75rem;">Ready — click any real clinical blood smear button above (or drop your own microscope image) to run 100% offline WASM detection.</div>
+          <section class="stat-ledger" style="margin:0 0 0.9rem;" aria-label="Live offline microscopy inference readouts">
+            <div class="stat-cell">
+              <div class="stat-k">Conformal Triage Verdict</div>
+              <div class="stat-v" id="ml-res-verdict" style="font-size:1.08rem;">—</div>
+              <div class="stat-sub" id="ml-res-verdict-sub">Click a slide to run local AI</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-k">Detected Regions</div>
+              <div class="stat-v" id="ml-res-boxes" style="font-size:1.08rem;">—</div>
+              <div class="stat-sub" id="ml-res-boxes-sub">Red = Parasite · Navy = White Blood Cell</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-k">Focus &amp; Light Pre-Gate</div>
+              <div class="stat-v" id="ml-res-gate" style="font-size:1.08rem;">—</div>
+              <div class="stat-sub" id="ml-res-gate-sub">Laplacian sharpness + luminance check</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-k">Local Browser Speed</div>
+              <div class="stat-v" id="ml-res-time" style="font-size:1.08rem;">—</div>
+              <div class="stat-sub" id="ml-res-time-sub">Single-thread WASM (5.81 MB FP32 ONNX)</div>
+            </div>
+          </section>
+          <div style="background:#0B1320;border-radius:6px;padding:0.5rem;text-align:center;overflow:hidden;">
+            <canvas id="ml-web-canvas" width="760" height="360" style="max-width:100%;height:auto;display:block;margin:0 auto;border-radius:4px;background:#111B2E;"></canvas>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.5rem;margin-top:0.55rem;font-family:var(--font-meta);font-size:0.74rem;color:var(--ink-muted);">
+            <span><strong style="color:#B42318;">&#9632; Red box</strong> = High-confidence Malaria Parasite suspect tile &nbsp;&middot;&nbsp; <strong style="color:#1B4965;">&#9632; Navy box</strong> = Human White Blood Cell (WBC) anchor</span>
+            <span>Research prototype (not a certified medical device) &middot; MIT-licensed ONNX weights</span>
+          </div>
         </div>
         <div class="figure-block" style="padding:1.05rem 1.2rem;margin-top:0.85rem;margin-bottom:1.15rem;">
+          <div style="font-family:var(--font-meta);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-muted);margin-bottom:0.35rem;">v1 Thin-Smear Simulator (<span id="em-onnx-size">1.61 MB INT8</span> · <span id="em-onnx-speed">1.15s / 100 cells</span> on 1 CPU thread)</div>
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:0.85rem;">
             <div>
               <div style="font-family:var(--font-meta);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--pillar-impact);font-weight:700;">Interactive Clinic Hardware &amp; Human-Deferral Simulator</div>
@@ -9057,7 +9112,7 @@ const PAGES = [
     body: IMPACT_BODY,
     script: 'desk-impact.js',
     extraHead: '<link rel="stylesheet" href="/vendor/leaflet/leaflet.css?v=1">',
-    extraBodyEnd: '<script src="/vendor/leaflet/leaflet.js?v=1"></script>',
+    extraBodyEnd: `<script src="/vendor/leaflet/leaflet.js?v=1"></script><script type="module" src="/js/malaria-web-demo.js?v=${ASSET_V}"></script>`,
   },
   {
     out: 'local/index.html',
