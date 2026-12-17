@@ -8,7 +8,7 @@ const DIST = path.join(ROOT, 'dist');
 const DRAFTS_DIR = path.join(ROOT, 'content', 'drafts');
 const DISPATCHES_DIR = path.join(ROOT, 'content', 'dispatches');
 const SITE_URL = (process.env.PUBLICFIGURES_SITE_URL || process.env.OPENRECORD_SITE_URL || 'https://publicfigures.com.au').replace(/\/+$/, '');
-const ASSET_V = '52';
+const ASSET_V = '53';
 
 const INCLUDE_DRAFTS =
   process.argv.includes('--drafts') ||
@@ -23,6 +23,9 @@ const NAV_GROUPS = [
     activeKeys: ['dispatches'],
     items: [
       { label: 'All Dispatches & Investigations', sub: 'Original Australian data journalism & maps', href: '/dispatches/', dot: 'var(--accent)' },
+      { label: '50.6% Overseas at Sydney, 42% Completion at UNE (43 Unis)', sub: 'Dept of Ed 2025 × ACNC 2024: A$44.7B rev · 15 deficits · 3.9× regional dropout', href: '/dispatches/australia-universities-international-attrition-pay-2026/', dot: 'var(--pillar-spend)' },
+      { label: '8-Year Coal Mortality Audit: Liddell Closed, Bayswater +30%', sub: '1.01M NPI rows (2018–25) · National −20.4% · 2,306 lives by 2035', href: '/dispatches/australia-coal-pollution-mortality-trajectory-2018-2025/', dot: 'var(--pillar-environment)' },
+      { label: 'A$15.54B Childcare Cap Trap: 38.2% Above Cap (Sep Q 2026)', sub: '1.42M kids across 318 SA3s · ACT 83.4% · Eastern Suburbs 100% above cap', href: '/dispatches/australia-childcare-fees-cap-trap-2026/', dot: 'var(--pillar-cost)' },
       { label: 'Next US$100M in Malaria Aid: 5 km Satellite Map (263 Provinces)', sub: '18 African nations (631k deaths/yr) · +21.4% (+655k QLARs) via 5 km targeting', href: '/dispatches/global-malaria-aid-5km-allocation-map-2026/', dot: 'var(--pillar-impact)' },
       { label: '2,596 Nursing Homes: Wealth Skew, Pollution & 2.1× Ban Surge', sub: '226k beds · 48% For-Profit in D9 · 11,975 beds near NPI · 288 bans in 2026', href: '/dispatches/australia-aged-care-homes-pollution-bans-2026/', dot: 'var(--pillar-health)' },
       { label: 'NSW Cabinet Diaries: 6,616 Meetings, 199 Donors & 80% Dodge', sub: '164 PDFs (Qwen2.5-7B) · A$63.4M verified AEC donors · Daley/Catley/Kamper >80%', href: '/dispatches/nsw-ministerial-diaries-donors-2026/', dot: 'var(--pillar-spend)' },
@@ -78,6 +81,7 @@ const NAV_GROUPS = [
       { label: 'Federal MP Expenses (IPEA FY 2025–26)', sub: 'Search all 280 MPs, Senators & former PMs (A$175.1M)', href: '/spend/#mp-expenses', dot: 'var(--pillar-spend)' },
       { label: 'Centrelink & Services Australia Waits (Q1 26–27)', sub: '2.62M failed calls, 52.9% overdue Child Support & 318 offices', href: '/spend/#services-australia', dot: 'var(--pillar-spend)' },
       { label: 'NSW Ministerial Diaries × AEC Donors (6,616 Meetings)', sub: '164 PDFs (2025–26) · 199 verified donors & transparency dodge', href: '/spend/#nsw-diaries', dot: 'var(--pillar-spend)' },
+      { label: 'Australian Universities 2025 × ACNC Finances & Pay (43)', sub: '1.57M students (34% intl) · A$44.7B rev · 15 deficits · 3.9× dropout gap', href: '/spend/#universities', dot: 'var(--pillar-spend)' },
       { label: 'ATO 2024–25 Corporate Tax Cross-Link', sub: '4,298 entities matched to contractors & polluters', href: '/crosslinks/#tax', dot: 'var(--pillar-crosslinks)' },
       { label: 'FOI Secrecy × Contract Blowouts', sub: 'Accountability quadrant across 43 federal agencies', href: '/crosslinks/#secrecy', dot: 'var(--pillar-foi)' },
     ],
@@ -205,6 +209,7 @@ function resolveOgImage(canonicalPath, navKey) {
   if (canonicalPath.includes('global-malaria-aid-5km-allocation-map-2026')) return '/assets/og/og-dispatch-42.jpg';
   if (canonicalPath.includes('australia-childcare-fees-cap-trap-2026')) return '/assets/og/og-dispatch-43.jpg';
   if (canonicalPath.includes('australia-coal-pollution-mortality-trajectory-2018-2025')) return '/assets/og/og-dispatch-44.jpg';
+  if (canonicalPath.includes('australia-universities-international-attrition-pay-2026')) return '/assets/og/og-dispatch-45.jpg';
   const byNav = {
     impact: '/assets/og/og-impact.jpg',
     local: '/assets/og/og-local.jpg',
@@ -1311,6 +1316,7 @@ const SPEND_BODY = `
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-anao-foi" data-tab="anao-foi">5. ANAO Audits (50) &amp; FOI Themes (12k)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-services-australia" data-tab="services-australia">6. Centrelink &amp; Services Australia (Q1 26–27)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-nsw-diaries" data-tab="nsw-diaries">7. NSW Ministerial Diaries (6,616 Mtgs)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-universities" data-tab="universities">8. Universities 2025 × ACNC (43)</button>
       </div>
 
       <div id="spend-status" class="desk-status"></div>
@@ -1597,6 +1603,52 @@ const SPEND_BODY = `
           <table class="almanac-table" id="nd-table">
             <thead id="nd-thead"></thead>
             <tbody id="nd-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-universities" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>Australian Higher Education 2025 (1.57M Students) × ACNC 2024 University Finances &amp; Executive Pay:</strong> Exact cross-link of all <strong>43 Australian universities</strong> (Dept of Education Tables 2.5–2.8, 15.1–15.9, 17.3) with <strong>ACNC 2024 charity filings</strong> (42 matched; Torrens is private for-profit). Read <a href="/dispatches/australia-universities-international-attrition-pay-2026/">Dispatch 45 &rarr;</a>
+        </div>
+        <section class="stat-ledger" style="margin-top:0.85rem;margin-bottom:1.15rem;" aria-label="Australian Universities 2025 metrics">
+          <div class="stat-cell">
+            <div class="stat-k">2025 University Students</div>
+            <div class="stat-v is-accent" id="kpi-uni-tot">—</div>
+            <div class="stat-sub" id="kpi-uni-tot-sub">Loading 43 Australian universities…</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Overseas Concentration</div>
+            <div class="stat-v is-bad" id="kpi-uni-intl">—</div>
+            <div class="stat-sub" id="kpi-uni-intl-sub">53.2% of all PG coursework · 3 unis &gt;50%</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Sector Revenue &amp; Deficits</div>
+            <div class="stat-v" id="kpi-uni-rev">—</div>
+            <div class="stat-sub" id="kpi-uni-rev-sub">Loading ACNC 2024 surpluses &amp; deficits…</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Exec (KMP) Pay &amp; Attrition</div>
+            <div class="stat-v is-bad" id="kpi-uni-kmp">—</div>
+            <div class="stat-sub" id="kpi-uni-kmp-sub">Go8 4.7% vs Regional 18.3% dropout (3.9×)</div>
+          </div>
+        </section>
+        <div class="view-toggle-bar" role="group" aria-label="Australian Universities view">
+          <span class="view-toggle-lbl">View:</span>
+          <button type="button" class="ctl-btn" data-uni-view="all" aria-pressed="true">All 43 Universities</button>
+          <button type="button" class="ctl-btn" data-uni-view="intl" aria-pressed="false">International &amp; Completion</button>
+          <button type="button" class="ctl-btn" data-uni-view="fin" aria-pressed="false">Finances &amp; Exec (KMP) Pay</button>
+          <button type="button" class="ctl-btn" data-uni-view="groups" aria-pressed="false">6 University Groups</button>
+          <span class="view-toggle-hint">Sources: Dept of Education 2025 × ACNC 2024 AIS</span>
+        </div>
+        <div class="controls-bar">
+          <input class="ctl-input" id="uni-search" type="search" placeholder="Search university, state, or group (e.g. Sydney, Monash, Group of Eight, WA)…">
+          <span class="ctl-count" id="uni-count">Loading…</span>
+        </div>
+        <div class="table-wrap">
+          <table class="almanac-table" id="uni-table">
+            <thead id="uni-thead"></thead>
+            <tbody id="uni-tbody"></tbody>
           </table>
         </div>
       </section>
@@ -6078,6 +6130,69 @@ function renderDispatchEmbed(kind, id) {
     });
     svg += `<text x="12" y="${H - 4}" font-family="var(--font-meta)" font-size="8.6" fill="var(--ink-muted)">Projected annual Australian lives saved relative to 2024/25 under AEMO ISP coal closure dates (Eraring 2027 · Yallourn 2028 · Bayswater/Vales Point 2033 · Loy Yang A 2035).</text></svg>`;
     return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">The 2025–2040 Coal Closure Health Dividend (Lives Saved per Year)</h3><p class="figure-sub">Scheduled closures save +455 lives/yr (5,236 QLARs/yr) by 2035 — 2,306 cumulative Australian lives saved in one decade.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Sources: NPI 2024/25 × AEMO 2024 ISP Retirement Dates</span><span><a href="/environment/#coal-trajectory">Open interactive schedule &rarr;</a></span></div></figure>`;
+  }
+
+  if (kind === 'chart' && id === 'uni-group-divide') {
+    const groups = [
+      { g: 'Group of Eight (8)', intl: 45.2, att: 4.7, comp: 77.1, rev: 'A$21.2B', col: '#132A4A' },
+      { g: 'ATN Tech Unis (6)', intl: 32.3, att: 10.3, comp: 63.1, rev: 'A$7.3B', col: '#3B6E8C' },
+      { g: 'Other Public (9)', intl: 29.8, att: 12.5, comp: 60.5, rev: 'A$7.4B', col: '#586B85' },
+      { g: 'IRU Innovative (7)', intl: 28.9, att: 13.1, comp: 56.9, rev: 'A$5.3B', col: '#B88428' },
+      { g: 'Private / Spec. (6)', intl: 31.6, att: 12.6, comp: 60.6, rev: 'A$0.6B', col: '#7A6855' },
+      { g: 'Regional RUN (7)', intl: 19.1, att: 18.3, comp: 49.6, rev: 'A$2.9B', col: '#96281B' },
+    ];
+    const W = 760, H = 266, l = 152, mid = 415, r = 24, t = 28, rh = 34;
+    const lw = 195, rw = 210;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Two-speed Australian university groups: 6-year completion vs domestic first-year attrition">`;
+    svg += `<text x="${l}" y="16" font-family="var(--font-meta)" font-size="9.5" font-weight="700" fill="var(--ink)">6-YR COMPLETION RATE (%)</text>`;
+    svg += `<text x="${mid + 64}" y="16" font-family="var(--font-meta)" font-size="9.5" font-weight="700" fill="#96281B">1ST-YR DOMESTIC ATTRITION (%)</text>`;
+    groups.forEach((d, i) => {
+      const y = t + i * rh;
+      const w1 = (d.comp / 95) * lw;
+      const w2 = (d.att / 22) * rw;
+      svg += `<text x="${l - 10}" y="${y + 15}" text-anchor="end" font-family="var(--font-ui)" font-size="9.8" font-weight="${i === 0 || i === 5 ? '700' : '500'}" fill="var(--ink)">${d.g}</text>`;
+      svg += `<rect x="${l}" y="${y + 3}" width="${w1.toFixed(1)}" height="18" fill="${d.col}" opacity="0.92"/>`;
+      svg += `<text x="${(l + w1 + 6).toFixed(1)}" y="${y + 15}" font-family="var(--font-meta)" font-size="9.0" font-weight="700" fill="${d.col}">${d.comp.toFixed(1)}%</text>`;
+      svg += `<rect x="${mid + 64}" y="${y + 3}" width="${w2.toFixed(1)}" height="18" fill="${d.att >= 15 ? '#96281B' : d.att <= 6 ? '#1F6B4E' : '#C85A32'}" opacity="0.92"/>`;
+      svg += `<text x="${(mid + 64 + w2 + 6).toFixed(1)}" y="${y + 15}" font-family="var(--font-meta)" font-size="9.0" font-weight="700" fill="${d.att >= 15 ? '#96281B' : d.att <= 6 ? '#1F6B4E' : '#C85A32'}">${d.att.toFixed(1)}% · ${d.rev}</text>`;
+    });
+    svg += `<text x="12" y="${H - 6}" font-family="var(--font-meta)" font-size="8.6" fill="var(--ink-muted)">Group of Eight (45.2% intl · A$21.16B rev · 4.7% dropout · 77.1% 6-yr completion) vs Regional RUN (19.1% intl · A$2.94B · 18.3% dropout · 49.6% completion).</text></svg>`;
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">Australia’s Two-Speed University System: Completion &amp; Attrition by Group</h3><p class="figure-sub">Regional universities suffer a 3.9× higher domestic dropout rate (18.3% vs 4.7%) and sub-50% 6-year completion alongside 68% government funding dependence.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Sources: Dept of Education 2025 (Tables 15.1 &amp; 17.3) × ACNC 2024 AIS</span><span><a href="/spend/#universities">Explore all 43 universities &rarr;</a></span></div></figure>`;
+  }
+
+  if (kind === 'chart' && id === 'uni-intl-vs-surplus') {
+    const rows = [
+      { n: 'The University of Sydney (50.6% intl)', s: 545.3, col: '#1F6B4E' },
+      { n: 'The University of Melbourne (43.4% intl)', s: 217.3, col: '#1F6B4E' },
+      { n: 'UNSW (47.9% intl)', s: 203.5, col: '#1F6B4E' },
+      { n: 'Monash University (49.3% intl)', s: 180.8, col: '#1F6B4E' },
+      { n: 'Western Sydney Univ. (24.0% intl)', s: -38.8, col: '#C85A32' },
+      { n: 'Univ. of New England (5.3% intl)', s: -41.3, col: '#96281B' },
+      { n: 'Charles Sturt Univ. (12.3% intl)', s: -46.2, col: '#96281B' },
+      { n: 'La Trobe University (25.0% intl)', s: -54.2, col: '#96281B' },
+      { n: 'UTS (27.4% intl · A$7.9M KMP)', s: -80.8, col: '#96281B' },
+    ];
+    const W = 760, H = 306, l = 258, r = 90, t = 20, rh = 29;
+    const x0 = l + 96; // zero axis
+    const posScale = (W - r - x0) / 560;
+    const negScale = (x0 - l) / 100;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="2024 ACNC university net surpluses and deficits: top 4 Go8 vs biggest deficits">`;
+    svg += `<line x1="${x0}" y1="${t - 4}" x2="${x0}" y2="${t + rows.length * rh}" stroke="var(--ink)" stroke-width="1.2"/>`;
+    rows.forEach((d, i) => {
+      const y = t + i * rh;
+      svg += `<text x="${l - 10}" y="${y + 14}" text-anchor="end" font-family="var(--font-ui)" font-size="9.5" font-weight="${i === 0 || i === 8 ? '700' : '500'}" fill="var(--ink)">${d.n}</text>`;
+      if (d.s >= 0) {
+        const w = d.s * posScale;
+        svg += `<rect x="${x0}" y="${y + 2}" width="${w.toFixed(1)}" height="17" fill="${d.col}" opacity="0.92"/>`;
+        svg += `<text x="${(x0 + w + 6).toFixed(1)}" y="${y + 14}" font-family="var(--font-meta)" font-size="9.0" font-weight="700" fill="${d.col}">+A$${d.s.toFixed(1)}M</text>`;
+      } else {
+        const w = Math.abs(d.s) * negScale;
+        svg += `<rect x="${(x0 - w).toFixed(1)}" y="${y + 2}" width="${w.toFixed(1)}" height="17" fill="${d.col}" opacity="0.92"/>`;
+        svg += `<text x="${(x0 + 6).toFixed(1)}" y="${y + 14}" font-family="var(--font-meta)" font-size="9.0" font-weight="700" fill="${d.col}">−A$${Math.abs(d.s).toFixed(1)}M</text>`;
+      }
+    });
+    svg += `<text x="12" y="${H - 6}" font-family="var(--font-meta)" font-size="8.6" fill="var(--ink-muted)">ACNC 2024 net surplus/deficit across 42 matched universities (sector total +A$2.12B; 15 in deficit; USyd alone = 25.7% of all surplus).</text></svg>`;
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">Nine-Figure Go8 Surpluses vs 15 Universities in Deficit (ACNC 2024)</h3><p class="figure-sub">Sydney (+A$545.3M), Melbourne, UNSW, and Monash generated 54% of the sector’s net surplus while 15 universities ran deficits led by UTS (−A$80.8M).</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Source: ACNC 2024 Annual Information Statement × Dept of Education 2025</span><span><a href="/spend/#universities">Sort all 42 financial filings &rarr;</a></span></div></figure>`;
   }
 
   return '';

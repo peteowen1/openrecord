@@ -1093,6 +1093,72 @@ def card_44_coal_trajectory():
     save_card(fig, "og-dispatch-44.jpg")
 
 
+def card_45_universities():
+    fig, ax = make_navy_canvas(
+        pill="DEPT OF EDUCATION 2025 × ACNC 2024",
+        title="50.6% Overseas at Sydney, 42% Completion at UNE",
+        subtitle="All 43 Australian universities (1.57M students · A$44.7B rev): Go8 takes 47.4% of revenue while 15 unis run deficits & regional dropout hits 3.9×.",
+        footer_src="Sources: Dept of Education Higher Education Statistics 2025 (Tables 2.5–2.8, 15.1, 17.3) · ACNC 2024 AIS (42/43 unis)",
+        url_slug="spend/#universities",
+    )
+
+    # Left panel: Highest International Student Concentration (%)
+    lx, ly, lw, lh = 46, 72, 578, 442
+    draw_panel(ax, lx, ly, lw, lh, CRIMSON, "Highest International Student Share (2025)", "3 universities are now >50% overseas · PG coursework is 53.2% overseas")
+
+    rows = [
+        ("Murdoch Univ. (WA)", 58.5, "58.5% (87% PG)", CRIMSON),
+        ("RMIT Univ. (VIC · 80k)", 51.1, "51.1% (66% PG)", CRIMSON),
+        ("Univ. of Sydney (82k)", 50.6, "50.6% (+A$545M)", CRIMSON),
+        ("Victoria Univ. (38k)", 49.5, "49.5% (65% PG)", ORANGE),
+        ("Monash Univ. (104k)", 49.3, "49.3% (A$17M KMP)", ORANGE),
+        ("UNSW (NSW · 86k)", 47.9, "47.9% (2.6% drop)", ORANGE),
+        ("Wollongong (NSW)", 47.6, "47.6% (−A$27M)", GOLD),
+        ("Univ. Melbourne (75k)", 43.4, "43.4% (88% comp)", NAVY),
+        ("Australia Avg (43)", 34.0, "34.0% (534k intl)", SLATE),
+    ]
+    bx0 = lx + 168
+    max_w = lw - 284
+    for i, (nm, pct, txt, col) in enumerate(rows):
+        yc = ly + 358 - i * 35
+        ax.text(bx0 - 10, yc, nm, fontsize=8.3, fontweight="bold" if i in (0, 2, 4, 8) else "normal", fontfamily="DejaVu Sans", color=INK, ha="right", va="center", zorder=3)
+        w = (pct / 64.0) * max_w
+        ax.add_patch(patches.Rectangle((bx0, yc - 8.2), w, 16.4, facecolor=col, alpha=0.93, zorder=3))
+        ax.text(bx0 + w + 7, yc, txt, fontsize=7.9, fontweight="bold", fontfamily="DejaVu Sans Mono", color=col, va="center", zorder=4)
+
+    ax.text(lx + 18, ly + 18, "Group of Eight (8 unis) holds 41.6% of overseas students & 47.4% of revenue.", fontsize=7.9, fontfamily="DejaVu Sans", color=MUTED, va="center", zorder=3)
+
+    # Right panel: Two-Speed Completion vs Attrition + 15 Deficits Callout
+    rx, ry, rw, rh = 644, 72, 510, 442
+    draw_panel(ax, rx, ry, rw, rh, NAVY, "Two-Speed Completion & Financial Stress", "6-year completion % (2020–25) · Go8 77.1% vs Regional RUN 49.6%")
+
+    comps = [
+        ("Univ. Melbourne (Go8)", 87.7, "87.7% · 3.4% drop", FOREST),
+        ("Monash Univ. (Go8)", 82.9, "82.9% · +A$181M", FOREST),
+        ("UNSW (Go8)", 82.3, "82.3% · +A$203M", FOREST),
+        ("Australia Avg (6-yr)", 62.4, "62.4% · 10.7% drop", NAVY),
+        ("Regional RUN Avg (7)", 49.6, "49.6% · 18.3% drop", ORANGE),
+        ("Torrens (Private)", 49.4, "49.4% · 28.0% drop", CRIMSON),
+        ("Univ. New England", 42.0, "42.0% · −A$41.3M", CRIMSON),
+    ]
+    bx1 = rx + 168
+    max_w2 = rw - 300
+    for i, (nm, pct, txt, col) in enumerate(comps):
+        yc = ry + 354 - i * 34
+        ax.text(bx1 - 10, yc, nm, fontsize=8.1, fontweight="bold" if i in (0, 3, 4, 6) else "normal", fontfamily="DejaVu Sans", color=INK, ha="right", va="center", zorder=3)
+        w = (pct / 96.0) * max_w2
+        ax.add_patch(patches.Rectangle((bx1, yc - 8.2), w, 16.4, facecolor=col, alpha=0.93, zorder=3))
+        ax.text(bx1 + w + 7, yc, txt, fontsize=7.8, fontweight="bold", fontfamily="DejaVu Sans Mono", color=col, va="center", zorder=4)
+
+    ax.add_patch(patches.Rectangle((rx + 18, ry + 16), rw - 36, 92, facecolor="#FAF7F0", edgecolor=RULE, lw=1.0, zorder=2))
+    ax.add_patch(patches.Rectangle((rx + 18, ry + 16), 6, 92, facecolor=CRIMSON, zorder=3))
+    ax.text(rx + 34, ry + 99, "ACNC 2024 FINANCES & EXECUTIVE PAY (42 MATCHED)", fontsize=7.8, fontweight="bold", fontfamily="DejaVu Sans", color=MUTED, va="top", zorder=3)
+    ax.text(rx + 34, ry + 78, "15 Unis in Deficit · A$255.8M KMP Pay", fontsize=11.8, fontweight="bold", fontfamily="DejaVu Serif", color=CRIMSON, va="top", zorder=3)
+    ax.text(rx + 34, ry + 52, "UTS −A$80.8M · La Trobe −A$54.2M · CSU −A$46.2M · WSU −A$38.8M", fontsize=7.8, fontfamily="DejaVu Sans", color=INK, va="top", zorder=3)
+    ax.text(rx + 34, ry + 34, "USyd +A$545.3M surplus = 25.7% of entire sector · A$630k/exec KMP.", fontsize=7.8, fontfamily="DejaVu Sans", color=INK, va="top", zorder=3)
+    save_card(fig, "og-dispatch-45.jpg")
+
+
 def generate_flagships():
     card_27_pacific()
     card_28_mysuper()
@@ -1108,6 +1174,7 @@ def generate_flagships():
     card_42_malaria_5km()
     card_43_childcare()
     card_44_coal_trajectory()
+    card_45_universities()
 
 
 if __name__ == "__main__":
