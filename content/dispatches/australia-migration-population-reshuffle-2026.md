@@ -74,7 +74,7 @@ Zooming down to **all 340 Australian SA3 regions (`2022–2025`, `RIME_ROME`)** 
 
 ## 4. Search All 340 Regions, 8 States, Interstate Corridors & Visa Streams Live
 
-Look up your SA3 region’s 4-year domestic vs overseas migration balance, compare interstate corridors, or sort all 15 visa streams in our live [Australian Migration & Population Reshuffle Explorer](/housing/#migration).
+Look up your SA3 region’s 4-year domestic vs overseas migration balance, compare interstate corridors, or sort all 13 visa streams in our live [Australian Migration & Population Reshuffle Explorer](/housing/#migration).
 
 ### Methodology & Sources
 - **Population & components (`2019-Q1 – 2026-Q2`):** Live ABS SDMX API `ABS,ERP_COMP_Q` with exact `UNIT_MULT` scaling (`10^3` for national/population stocks, `10^0` for state migration flows).

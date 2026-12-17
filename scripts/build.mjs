@@ -103,7 +103,7 @@ const NAV_GROUPS = [
       { label: 'Signed Rents & Bond Disputes (NSW & VIC)', sub: 'Real lodged leases (2021–2026) & landlord bond claims', href: '/housing/#rents', dot: 'var(--pillar-housing)' },
       { label: 'ASIC Builder & Corporate Insolvencies (Dec 2026)', sub: '15,484 construction collapses since 2021 × Housing Accord gap', href: '/housing/#insolvencies', dot: 'var(--pillar-housing)' },
       { label: 'NSW Planning Panels & LEC Appeals (2,577 Matters)', sub: '44 live pre-vote risk scores · 5.3× panel gap · 88.2% LEC win rate', href: '/housing/#panels', dot: 'var(--pillar-housing)' },
-      { label: 'Australian Migration & Population Reshuffle (Jun 2026)', sub: 'ABS 27.99M pop · 340 SA3s · NSW −109k vs QLD +96k · 15 visa streams', href: '/housing/#migration', dot: 'var(--pillar-housing)' },
+      { label: 'Australian Migration & Population Reshuffle (Jun 2026)', sub: 'ABS 27.99M pop · 340 SA3s · NSW −109k vs QLD +96k · 13 visa streams', href: '/housing/#migration', dot: 'var(--pillar-housing)' },
       { label: 'NSW Housing × Hospital Crunch', sub: 'Live 13-LHD scatter plot (Spearman ρ = −0.52)', href: '/crosslinks/#crunch', dot: 'var(--pillar-crosslinks)' },
     ],
   },
@@ -1256,7 +1256,7 @@ const HOUSING_BODY = `
 
       <section id="panel-migration" class="tab-panel" role="tabpanel" hidden>
         <div class="note-strip">
-          <strong>Australian Migration &amp; Population Reshuffle (ABS June 2026 · 27.99M Population):</strong> Live ABS SDMX cross-link of <strong>National &amp; State Components (<code>ERP_COMP_Q</code>)</strong>, <strong>Interstate Corridors (<code>ABS_DEM_QIM</code>)</strong>, <strong>15 Visa Streams (<code>OMAD_VISA</code>)</strong>, and <strong>all 340 SA3 regions (<code>RIME_ROME</code> 2022–2025)</strong> matched against Sep 2026 Childcare Fees. Read <a href="/dispatches/australia-migration-population-reshuffle-2026/">Dispatch 46 &rarr;</a>
+          <strong>Australian Migration &amp; Population Reshuffle (ABS June 2026 · 27.99M Population):</strong> Live ABS SDMX cross-link of <strong>National &amp; State Components (<code>ERP_COMP_Q</code>)</strong>, <strong>Interstate Corridors (<code>ABS_DEM_QIM</code>)</strong>, <strong>13 Visa Streams (<code>OMAD_VISA</code>)</strong>, and <strong>all 340 SA3 regions (<code>RIME_ROME</code> 2022–2025)</strong> matched against Sep 2026 Childcare Fees. Read <a href="/dispatches/australia-migration-population-reshuffle-2026/">Dispatch 46 &rarr;</a>
         </div>
         <section class="stat-ledger" style="margin-top:0.85rem;margin-bottom:1.15rem;" aria-label="Australian Migration June 2026 metrics">
           <div class="stat-cell">
@@ -1285,7 +1285,7 @@ const HOUSING_BODY = `
           <button type="button" class="ctl-btn" data-mig-view="sa3" aria-pressed="true">All 340 SA3 Regions (4-Yr)</button>
           <button type="button" class="ctl-btn" data-mig-view="states" aria-pressed="false">8 States &amp; Territories</button>
           <button type="button" class="ctl-btn" data-mig-view="corridors" aria-pressed="false">Interstate Corridors</button>
-          <button type="button" class="ctl-btn" data-mig-view="visas" aria-pressed="false">15 Visa Streams (2026)</button>
+          <button type="button" class="ctl-btn" data-mig-view="visas" aria-pressed="false">13 Visa Streams (2026)</button>
           <span class="view-toggle-hint">Sources: ABS ERP_COMP_Q · ABS_DEM_QIM · OMAD_VISA · RIME_ROME</span>
         </div>
         <div class="controls-bar">
@@ -6294,10 +6294,10 @@ function renderDispatchEmbed(kind, id) {
       { s: 'Victoria (+1.52%)', nim: -13.6, nom: 452.4 },
       { s: 'New South Wales (+1.10%)', nim: -109.3, nom: 477.9 },
     ];
-    const W = 760, H = 290, l = 178, r = 92, t = 22, rh = 30;
-    const x0 = l + 130;
+    const W = 760, H = 290, l = 178, r = 82, t = 22, rh = 30;
+    const x0 = l + 158;
     const posS = (W - r - x0) / 500;
-    const negS = (x0 - l) / 120;
+    const negS = 98 / 120;
     let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="4-year cumulative net overseas vs net interstate migration by Australian state FY 2022-23 to FY 2025-26">`;
     svg += `<line x1="${x0}" y1="${t - 4}" x2="${x0}" y2="${t + sts.length * rh}" stroke="var(--ink)" stroke-width="1.2"/>`;
     sts.forEach((d, i) => {
