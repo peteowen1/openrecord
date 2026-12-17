@@ -15,30 +15,22 @@ const DEMOS = {
   tz_inf: {
     label: 'Tanzania 4K Thick Smear (Infected)',
     url: `${R2_WEB_BASE}/demo_tanzania_infected.jpg`,
-    gx: 5,
-    gy: 3,
     note: 'Real East African clinic thick blood smear (Tanga Region, Tanzania · Lufyagila et al. 2024).',
   },
   tz_uninf: {
     label: 'Tanzania 4K Thick Smear (Uninfected)',
     url: `${R2_WEB_BASE}/demo_tanzania_uninfected.jpg`,
-    gx: 5,
-    gy: 3,
     note: 'Real East African uninfected control slide (Tanga Region, Tanzania · 0 parasites).',
   },
   br_pv: {
     label: 'Brazil BBBC041 (P. vivax Thin Smear)',
     url: `${R2_WEB_BASE}/demo_brazil_vivax.jpg`,
-    gx: 6,
-    gy: 5,
     note: 'Real South American P. vivax clinical thin blood smear (Broad Institute BBBC041).',
   },
   eu_pf: {
     label: 'Europe MP-IDB (P. falciparum · Unseen 4th Continent)',
     url: `${R2_WEB_BASE}/demo_europe_falciparum.jpg`,
-    gx: 6,
-    gy: 5,
-    note: 'Real Milan hospital P. falciparum slide (MP-IDB Europe — 4th unseen continent!).',
+    note: 'Real Milan hospital P. falciparum slide (MP-IDB Europe — 4th unseen continent, never seen in training!).',
   },
 };
 
@@ -211,58 +203,74 @@ async function analyzeImage(imgEl, opts = {}) {
     const dispData = ctx.getImageData(0, 0, dw, dh);
     const qual = computeQualityAndRuler(dispData, dw, dh);
 
-    // 2. Choose grid based on aspect ratio (or explicit demo preset)
+    // 2. Automatic 2-scale pyramid scan (microscope-agnostic: coarse + fine zoom!)
     const aspect = dw / dh;
-    const gx = opts.gx || (aspect >= 1.55 ? 5 : 6);
-    const gy = opts.gy || (aspect >= 1.55 ? 3 : 5);
+    const grids = aspect >= 1.55 ? [[4, 3], [6, 4]] : [[4, 3], [6, 5]];
     const tilePx = 128;
-    const nTiles = gx * gy;
-
-    // Offscreen normalized canvas sized exactly to (gx*128, gy*128)
-    const off = document.createElement('canvas');
-    off.width = gx * tilePx;
-    off.height = gy * tilePx;
-    const octx = off.getContext('2d', { willReadFrequently: true });
-    octx.drawImage(imgEl, 0, 0, off.width, off.height);
-    const normData = octx.getImageData(0, 0, off.width, off.height);
-    applyReinhardInPlace(normData, 0.55);
-    octx.putImageData(normData, 0, 0);
-
-    // Build NCHW FP32 tensor [nTiles, 3, 128, 128]
-    const input = new Float32Array(nTiles * 3 * tilePx * tilePx);
     const hw = tilePx * tilePx;
-    const normBytes = normData.data;
-    const fullW = off.width;
-    let tIdx = 0;
-    for (let iy = 0; iy < gy; iy++) {
-      for (let ix = 0; ix < gx; ix++) {
-        const baseOut = tIdx * 3 * hw;
-        const x0 = ix * tilePx;
-        const y0 = iy * tilePx;
-        for (let py = 0; py < tilePx; py++) {
-          const srcRow = (y0 + py) * fullW + x0;
-          const dstRow = py * tilePx;
-          for (let px = 0; px < tilePx; px++) {
-            const sp = (srcRow + px) * 4;
-            const dp = dstRow + px;
-            input[baseOut + dp] = (normBytes[sp] / 255.0 - MEAN[0]) / STD[0];
-            input[baseOut + hw + dp] = (normBytes[sp + 1] / 255.0 - MEAN[1]) / STD[1];
-            input[baseOut + 2 * hw + dp] = (normBytes[sp + 2] / 255.0 - MEAN[2]) / STD[2];
+
+    const tInfer0 = performance.now();
+    let bestScale = null;
+    let totalTilesScanned = 0;
+
+    for (const [gx, gy] of grids) {
+      const nTiles = gx * gy;
+      totalTilesScanned += nTiles;
+      const off = document.createElement('canvas');
+      off.width = gx * tilePx;
+      off.height = gy * tilePx;
+      const octx = off.getContext('2d', { willReadFrequently: true });
+      octx.drawImage(imgEl, 0, 0, off.width, off.height);
+      const rawBytes = octx.getImageData(0, 0, off.width, off.height).data;
+
+      // Build NCHW FP32 tensor [nTiles, 3, 128, 128] (stain-blind student expects raw RGB)
+      const input = new Float32Array(nTiles * 3 * hw);
+      const fullW = off.width;
+      let tIdx = 0;
+      for (let iy = 0; iy < gy; iy++) {
+        for (let ix = 0; ix < gx; ix++) {
+          const baseOut = tIdx * 3 * hw;
+          const x0 = ix * tilePx;
+          const y0 = iy * tilePx;
+          for (let py = 0; py < tilePx; py++) {
+            const srcRow = (y0 + py) * fullW + x0;
+            const dstRow = py * tilePx;
+            for (let px = 0; px < tilePx; px++) {
+              const sp = (srcRow + px) * 4;
+              const dp = dstRow + px;
+              input[baseOut + dp] = (rawBytes[sp] / 255.0 - MEAN[0]) / STD[0];
+              input[baseOut + hw + dp] = (rawBytes[sp + 1] / 255.0 - MEAN[1]) / STD[1];
+              input[baseOut + 2 * hw + dp] = (rawBytes[sp + 2] / 255.0 - MEAN[2]) / STD[2];
+            }
           }
+          tIdx++;
         }
-        tIdx++;
+      }
+
+      const tensor = new window.ort.Tensor('float32', input, [nTiles, 3, tilePx, tilePx]);
+      const outMap = await sess.run({ image: tensor });
+      const logits = outMap.logits.data;
+      const probs = [];
+      const paraProbs = [];
+      for (let i = 0; i < nTiles; i++) {
+        const p = softmax3(logits[i * 3], logits[i * 3 + 1], logits[i * 3 + 2]);
+        probs.push(p);
+        paraProbs.push(p[1]);
+      }
+      const sortedP = [...paraProbs].sort((a, b) => b - a);
+      const kTop = Math.min(3, Math.max(2, Math.floor(nTiles / 6)));
+      const topScore = sortedP.slice(0, kTop).reduce((a, b) => a + b, 0) / kTop;
+      const maxP = sortedP[0] || 0;
+      if (!bestScale || topScore > bestScale.topScore) {
+        bestScale = { gx, gy, nTiles, probs, kTop, topScore, maxP };
       }
     }
 
-    const tInfer0 = performance.now();
-    const tensor = new window.ort.Tensor('float32', input, [nTiles, 3, tilePx, tilePx]);
-    const outMap = await sess.run({ image: tensor });
-    const logits = outMap.logits.data;
     const inferMs = Math.round(performance.now() - tInfer0);
     const totalMs = Math.round(performance.now() - tStart);
 
-    // Parse 3-class probabilities & draw crisp red (Parasite) and teal (WBC) overlay boxes!
-    const paraProbs = [];
+    // Draw crisp red (Parasite) and navy (WBC) boxes from the winning pyramid scale!
+    const { gx, gy, nTiles, probs, kTop, topScore, maxP } = bestScale;
     let paraBoxes = 0;
     let wbcBoxes = 0;
     const cellW = dw / gx;
@@ -271,8 +279,7 @@ async function analyzeImage(imgEl, opts = {}) {
     ctx.lineWidth = 2.5;
     ctx.font = 'bold 12px ui-monospace, SFMono-Regular, Menlo, monospace';
     for (let i = 0; i < nTiles; i++) {
-      const [pBg, pPara, pWbc] = softmax3(logits[i * 3], logits[i * 3 + 1], logits[i * 3 + 2]);
-      paraProbs.push(pPara);
+      const [, pPara, pWbc] = probs[i];
       const ix = i % gx;
       const iy = Math.floor(i / gx);
       const rx = ix * cellW;
@@ -304,15 +311,12 @@ async function analyzeImage(imgEl, opts = {}) {
       }
     }
 
-    const sortedP = [...paraProbs].sort((a, b) => b - a);
-    const kTop = Math.min(4, Math.max(2, Math.floor(nTiles / 5)));
-    const topScore = sortedP.slice(0, kTop).reduce((a, b) => a + b, 0) / kTop;
     const pct = (topScore * 100).toFixed(1);
 
     // Conformal Triage Verdict
     let verdict = 'AUTO-CLEAR NEGATIVE';
     let vCol = 'var(--good)';
-    if (topScore >= 0.70) {
+    if (topScore >= 0.65 || maxP >= 0.85) {
       verdict = 'AUTO-FLAG POSITIVE';
       vCol = 'var(--bad)';
     } else if (topScore >= 0.35) {
@@ -328,15 +332,15 @@ async function analyzeImage(imgEl, opts = {}) {
       }
     };
     setT('ml-res-verdict', verdict, vCol);
-    setT('ml-res-verdict-sub', `Top-${kTop} tile score: ${pct}% · ${opts.label || 'Custom uploaded slide'}`);
+    setT('ml-res-verdict-sub', `Top-${kTop} score: ${pct}% (peak ${(maxP * 100).toFixed(0)}%) · ${opts.label || 'Custom slide'}`);
     setT('ml-res-boxes', `${paraBoxes} Parasite · ${wbcBoxes} WBC`, paraBoxes > 0 ? 'var(--bad)' : 'var(--good)');
-    setT('ml-res-boxes-sub', `Scanned ${gx}×${gy} (${nTiles} tiles) · 0 bytes uploaded`);
+    setT('ml-res-boxes-sub', `2-scale pyramid (${totalTilesScanned} tiles; best ${gx}×${gy}) · 0 bytes uploaded`);
     setT('ml-res-gate', qual.gate, qual.gate === 'PASS' ? 'var(--good)' : '#B45309');
     setT('ml-res-gate-sub', `Sharpness ${qual.lapVar.toFixed(1)} · Bright ${Math.round(qual.meanBright)} · Dark ${qual.darkPct.toFixed(1)}%`);
     setT('ml-res-time', `${inferMs} ms`, 'var(--ink)');
-    setT('ml-res-time-sub', `ONNX WASM local (${totalMs} ms total incl. stain norm)`);
+    setT('ml-res-time-sub', `ONNX WASM local (${totalMs} ms total across 2 zoom scales)`);
 
-    setStatus(`Done in ${inferMs} ms locally in your browser (100% offline — 0 bytes uploaded). ${opts.note || ''}`);
+    setStatus(`Done in ${inferMs} ms locally in your browser (2-scale pyramid, 100% offline — 0 bytes uploaded). ${opts.note || ''}`);
   } catch (err) {
     setStatus(`Browser inference error: ${err.message}`, true);
   }
