@@ -60,26 +60,31 @@ Exported directly from PyTorch FP16 (`3.0 MB`) into standard **ONNX FP32 (`5.81 
 | **ONNX FP32 (Exact Parity: `5e-6`)** | 5.81 MB | **1.96 ms / cell** | **510 cells/sec** | **0.20 seconds** |
 | **ONNX INT8 Quantized (Offline Edge)** | **1.61 MB** | **11.48 ms / cell** | **87.1 cells/sec** | **1.15 seconds** |
 
-## 4. Clinical Upgrade v2: Real Unsegmented Smartphone Thick Blood Smears (290 Clinical Patients, Zero Oracle Crops)
+## 4. Clinical Upgrade v3: 2-Stage Scout–Verifier on All 290 Real Smartphone Thick-Smear Patients (`0.9803` AUROC) + East African Cross-Continent Test
 
-Before sharing this prototype with field microscopy teams, we pushed it through the four hardest real-world clinical tests that trip up academic malaria AI: **real unsegmented smartphone thick smears** (not pre-cropped thin-smear cells), **strict zero-overlap patient splits**, **multi-species (*P. falciparum* + *P. vivax*) & low-parasitemia stratification**, and an **anti-codec-shortcut guard**.
+Before sharing this prototype with field microscopy teams, we pushed it through the hardest real-world clinical tests that trip up academic malaria AI: **real unsegmented smartphone thick smears** (not pre-cropped thin-smear cells), **strict 5-fold zero-overlap patient CV across all 290 patients**, **2-stage high-res verification** (`MobileNetV3-Small` 96×96 Scout across 8 FOVs = 648 tiles → `EfficientNet-B0` 160×160 Verifier on top-16 suspects + Per-Slide Reinhard Stain Normalization), and **zero-shot cross-continent external validation on East African clinic thick smears from Tanzania**.
 
-Using all three official NIH/NLM Chittagong Medical College Hospital smartphone archives (`150` *P. falciparum* + `90` *P. vivax* + `50` Uninfected = **290 real patients**, raw `4032×3024` smartphone-through-microscope photos), we normalized every `.jpg` and `.tiff` photo identically through `JPEG Q=90` (eliminating TIFF-vs-JPEG shortcuts), mined hard negatives (WBCs + debris) from inside infected slides, split strictly at the patient level (**168 Train / 51 Calibration / 71 Frozen Test — ZERO patient overlap**), and ran a dense **9×9 (81-tile) grid across 5 full FOVs per patient (`405` tiles/patient, ZERO oracle bounding boxes)**:
+Using all three official NIH/NLM Chittagong hospital smartphone archives (`150` *P. falciparum* + `90` *P. vivax* + `50` Uninfected = **290 real patients**, raw `4032×3024` photos), we normalized `.tiff` and `.jpg` identically (anti-codec-shortcut guard), mined Scout false positives strictly inside each training fold, and achieved **`0.9803` out-of-fold patient AUROC** (Scout-96 `0.9588` → Verifier-160 `0.9793` → Slide-Relative Spike Fusion **`0.9803`**) in **`1.28 seconds` per 8-FOV patient slide on 1 offline CPU thread** (`11.34 MB` lossless FP16):
 
-| Frozen Held-Out Patient Tier (`n = 71` Patients, 405 Tiles/Patient) | Patients | Auto-Correct | Deferred to Human | Auto-Error | Safe Catch Rate |
+| All 290 Real Patients (5-Fold Strict Patient OOF, 648 Tiles/Patient, Zero Oracle Crops) | Patients | Auto-Correct | Deferred to Human | Auto-Error | Safe Catch Rate |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| ***Plasmodium falciparum*** (Africa / global primary burden) | 34 | 29 | 4 | 1 | **97.1%** (100% in R1) |
-| ***Plasmodium vivax*** (PNG / Indo-Pacific primary burden) | 21 | 20 | 0 | 1 | **95.2%** |
-| **High Parasitemia (`>20` parasites / FOV)** | 21 | 21 | 0 | 0 | **100.0%** |
-| **Medium Parasitemia (`5–20` parasites / FOV)** | 23 | 20 | 2 | 1 | **95.7%** |
-| **Low Parasitemia (`<5` parasites / FOV — hardest tier)** | 11 | 8 | 2 | 1 | **90.9%** |
-| **Uninfected Control Patients** | 16 | 10 | 3 | 3 | **81.2%** |
+| ***Plasmodium falciparum*** (Africa / global primary burden) | 150 | 131 | 17 | 2 | **98.7%** |
+| ***Plasmodium vivax*** (PNG / Indo-Pacific primary burden) | 90 | 78 | 12 | 0 | **100.0%** |
+| **High Parasitemia (`>20` parasites / FOV)** | 97 | 97 | 0 | 0 | **100.0%** |
+| **Medium Parasitemia (`5–20` parasites / FOV)** | 102 | 93 | 9 | 0 | **100.0%** |
+| **Low Parasitemia (`<5` parasites / FOV — hardest tier)** | 41 | 19 | 20 | 2 | **95.1%** |
+| **Uninfected Control Patients** | 50 | 24 | 24 | 2 | **96.0%** |
 
-### Four Practical Field-Engineering Lessons We Uncovered
-1. **Patient-leakage check on thin smears (~3 pp illusion):** Re-running our 200-patient NIH thin-smear benchmark with a **strict zero-overlap patient split** lowered clean accuracy from `97.04%` (random cell split) to **`94.08%`** true unseen-patient accuracy — while confirming strong **+14.02 pp** cheap-phone (`75.28% → 89.30%`) and **+22.59 pp** harsh-field (`63.06% → 85.65%`) gains.
-2. **Africa → PNG cross-species warning (*P. vivax*):** Training only on *P. falciparum* and testing zero-shot on unseen *P. vivax* patients dropped patient AUROC by **−10.1 pp** (`0.9466 → 0.8452`), proving regional *P. vivax* slides are essential for PNG/Indo-Pacific deployments.
-3. **0.66-ms Focus/Brightness Pre-Gate + Local Clinic Recalibration:** Every uninfected false alarm came from one hospital staining ward (`W9B/W14B`), and fixed global thresholds lost sensitivity (`32.7%`) under added dimness/blur. Adding a **0.66-ms Laplacian focus+brightness gate** (100% clean pass, 63.4% degraded caught before inference) plus recalibrating Split Conformal thresholds on ~50 local clinic slides lifted degraded sensitivity by **+50.9 pp** (`32.7% → 83.6%`) and cut missed malaria by **84.6%** (`39/55 → 6/55`).
-4. **Quantization Safety Audit:** Post-training INT8 quantization on `MobileNetV3-Small`'s HardSwish/SE layers introduced up to `0.89` probability drift on thick-smear tiles. Switching to **lossless FP16 ONNX (`3.16 MB`, `0.00088` mean prob drift)** or **FP32 ONNX (`6.05 MB`, `0.27s` per 405-tile 5-FOV slide on 1 CPU thread)** eliminates quantization drift while staying completely offline.
+Across all 290 patients out-of-fold, the nested Split Conformal safety valve auto-decided **`81.7%` (`237/290`) at `98.3%` accuracy (`99.1%` PPV)**, deferred **`18.3%`** to a human microscopist, and delivered **`99.2%` end-to-end sensitivity (`238/240`, `0.83%` FNR)** with only **2 false alarms out of all 50 uninfected patients (`96.0%` safe)**.
+
+### True Cross-Continent Stress Test: Bangladesh → East Africa (Tanzania, `doi:10.7910/DVN/O2WVWA`)
+When we ran our **`0.9803`-AUROC** Bangladesh model **zero-shot** on **300 real East African clinic thick smears from Tanga Region, Tanzania** (*Lufyagila et al., 2024* — 4K Sony microscope camera, different magnification & East African Giemsa stain), raw AUROC collapsed to **`0.3200`** (Reinhard stain normalization lifted **`+19.21 pp`** to `0.5122`), and fixed Bangladesh thresholds silently missed **120/120 (`100%`)** of infected Tanzania slides. Running our 1-second **local 60-slide Split Conformal circuit-breaker (zero retraining)** automatically detected the cross-continent mismatch, spiked human deferral to **`75.4%`**, and rescued end-to-end sensitivity from **`0.0%` → `95.0%` (`114/120`)** — demonstrating why local conformal calibration prevents silent patient deaths whenever an AI moves to a new country or microscope.
+
+### Four Additional Field-Engineering Lessons We Uncovered
+1. **Patient-leakage check on thin smears (~3 pp illusion):** Re-running our 200-patient NIH thin-smear benchmark strictly by patient lowered clean accuracy from `97.04%` to **`94.08%`** while confirming **+14.02 pp** cheap-phone and **+22.59 pp** harsh-field gains.
+2. **Africa → PNG cross-species warning (*P. vivax*):** Training only on *P. falciparum* and testing zero-shot on unseen *P. vivax* dropped patient AUROC by **−10.1 pp** (`0.9466 → 0.8452`), proving regional *P. vivax* slides are essential for PNG/Indo-Pacific deployments.
+3. **0.66-ms Focus/Brightness Pre-Gate + Local Clinic Recalibration:** Passed `100%` of clean slides, flagged `63.4%` of degraded slides for refocus before scoring, and lifted degraded sensitivity by **+50.9 pp** (`32.7% → 83.6%`).
+4. **Quantization Safety Audit:** Post-training INT8 quantization on `MobileNetV3-Small`'s HardSwish/SE layers introduced up to `0.89` probability drift on thick smears; **lossless FP16 ONNX (`3.16 MB` Scout + `8.18 MB` Verifier = `11.34 MB`, `0.00088` drift)** eliminates quantization drift while running completely offline.
 
 ## 5. Honest Limitations Before Real Clinic Deployment
 
