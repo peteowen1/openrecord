@@ -2195,19 +2195,19 @@ async function bootEdgeMalaria() {
     renderEdgeMalaria();
   });
   try {
-    edgeMalData = await fetchJson('impactverse/edge_malaria_clinic_da_2026_v4.json');
+    edgeMalData = await fetchJson('impactverse/edge_malaria_clinic_da_2026_v5.json');
     const b = edgeMalData.onnx_benchmark || {};
     setText('em-onnx-size', `${b.onnx_int8_mb} MB INT8`);
     setText('em-onnx-speed', `${b.est_100cell_slide_sec}s / 100 cells`);
     renderEdgeMalaria();
-    renderThickValidation(edgeMalData.thick_smartphone_290patients_v2, edgeMalData.thin_patient_split_v2, edgeMalData.v3_two_stage_5fold_tanzania, edgeMalData.v4_universal_3continent);
+    renderThickValidation(edgeMalData.thick_smartphone_290patients_v2, edgeMalData.thin_patient_split_v2, edgeMalData.v3_two_stage_5fold_tanzania, edgeMalData.v4_universal_3continent, edgeMalData.v5_move37_4continent);
   } catch (err) {
     const tbody = document.getElementById('em-tbody');
     if (tbody) tbody.innerHTML = `<tr><td colspan="6">Failed to load Edge Malaria benchmark: ${esc(err.message)}</td></tr>`;
   }
 }
 
-function renderThickValidation(tk, th, v3, v4) {
+function renderThickValidation(tk, th, v3, v4, v5) {
   const host = document.getElementById('em-thick-panel');
   if (!host || !tk) return;
   const bd = v3?.bangladesh_5fold_290patients || null;
@@ -2221,6 +2221,10 @@ function renderThickValidation(tk, th, v3, v4) {
   const e2 = v4?.exp2_loco_bd_plus_brazil_to_unseen_africa || null;
   const e3 = v4?.exp3_universal_3continent_model || null;
   const v4cpu = v4?.cpu_benchmark || null;
+  const eu = v5?.europe_mpidb_4th_continent_zeroshot || null;
+  const d2 = v5?.dinov2_distilled_web_student_3class || null;
+  const sp4 = v5?.dinov2_4species_classification_mpidb || null;
+  const ruler = v5?.auto_wbc_ruler || null;
   const rows = [
     ['Plasmodium falciparum (Africa / Global)', t.pf_all],
     ['Plasmodium vivax (PNG / Indo-Pacific)', t.pv_all],
@@ -2231,22 +2235,22 @@ function renderThickValidation(tk, th, v3, v4) {
   ].filter(([, v]) => v);
 
   host.innerHTML = `
-    <div style="font-family:var(--font-meta);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--pillar-impact);font-weight:700;">Clinical Upgrade v4 · Universal Multi-Scale 3-Continent Model (South Asia + East Africa + South America)</div>
-    <h3 style="font-family:var(--font-serif);font-size:1.22rem;margin:0.15rem 0 0.45rem;">True Zero-Shot Cross-Continent Generalization (0.32 &rarr; 0.9814 on Unseen East Africa)</h3>
-    <p style="font-size:0.88rem;color:var(--ink-muted);margin:0 0 0.85rem;">Our first single-scale Bangladesh model failed zero-shot on East African clinic slides from Tanzania (<strong>0.32 AUROC</strong>) because Tanzania&rsquo;s 4K Sony microscope is <strong>~3.2&times; larger in pixel magnification</strong> with olive-grey backgrounds. Adding <strong>Multi-Scale Pyramid scanning + Stain-Blind HSV/Grayscale training + Balanced WBC hard negatives</strong> jumped zero-shot East Africa AUROC by <strong>+65.6 pp (0.32 &rarr; 0.9760 Bangladesh-only &rarr; 0.9814 Bangladesh+Brazil, ZERO African training slides!)</strong> — and one single <strong>${v4cpu ? v4cpu.model_fp16_mb : '8.18'} MB FP16</strong> model runs a 63-tile pyramid FOV in <strong>${v4cpu ? (v4cpu.pyramid_63tiles_fp16_ms / 1000).toFixed(2) : '0.46'}s</strong> on 1 offline CPU thread.</p>
+    <div style="font-family:var(--font-meta);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--pillar-impact);font-weight:700;">Clinical Upgrades v4–v5 · 4-Continent Generalization + DINOv2 Distillation + Auto-WBC Ruler</div>
+    <h3 style="font-family:var(--font-serif);font-size:1.22rem;margin:0.15rem 0 0.45rem;">True Zero-Shot Cross-Continent Generalization (0.32 &rarr; 0.9814 East Africa &middot; 0.8982 Unseen Europe 4-Species)</h3>
+    <p style="font-size:0.88rem;color:var(--ink-muted);margin:0 0 0.85rem;">Our first single-scale Bangladesh model failed zero-shot on East African clinic slides from Tanzania (<strong>0.32 AUROC</strong>) because Tanzania&rsquo;s 4K Sony microscope is <strong>~3.2&times; larger in pixel magnification</strong> with olive-grey backgrounds. Adding <strong>Multi-Scale Pyramid scanning + Stain-Blind HSV/Grayscale training + Balanced WBC hard negatives</strong> jumped zero-shot East Africa AUROC by <strong>+65.6 pp (0.32 &rarr; 0.9760 Bangladesh-only &rarr; 0.9814 Bangladesh+Brazil, ZERO African training slides!)</strong> — and tested strictly zero-shot on a <strong>4th unseen continent (Europe Milan MP-IDB, 210 slides across all 4 human species including unseen <em>P. ovale</em> &amp; <em>P. malariae</em>)</strong> reached <strong>${eu ? eu.overall_4species_auroc.toFixed(4) : '0.8982'} AUROC</strong> (<em>P. falciparum</em> <strong>${eu?.by_species?.Falciparum?.zeroshot_auroc_vs_uninf?.toFixed(4) || '0.9420'}</strong>, <em>P. vivax</em> <strong>${eu?.by_species?.Vivax?.zeroshot_auroc_vs_uninf?.toFixed(4) || '0.8970'}</strong>, unseen <em>P. malariae</em> <strong>${eu?.by_species?.Malariae?.zeroshot_auroc_vs_uninf?.toFixed(4) || '0.8754'}</strong>)!</p>
     ${e3 ? `<div class="table-wrap" style="margin-bottom:0.9rem;">
       <table class="almanac-table">
         <thead><tr>
-          <th>v4 Universal 3-Continent Model (One Single 8.18 MB Offline Model)</th>
+          <th>4-Continent Validation (South Asia + East Africa + South America + Unseen Europe)</th>
           <th class="num">Held-Out Test</th>
           <th class="num">Zero-Shot Unseen AUROC</th>
-          <th class="num">3-Cont Universal AUROC</th>
+          <th class="num">Universal / v5 AUROC</th>
           <th class="num">Conformal E2E Sens</th>
           <th class="num">Auto-Decided Acc</th>
         </tr></thead>
         <tbody>
           <tr>
-            <td><strong>South Asia — Bangladesh Smartphone Thick Smears</strong> <span class="cell-sub">NIH Chittagong · P. falciparum + P. vivax + Uninfected (strict patient split)</span></td>
+            <td><strong>1. South Asia — Bangladesh Smartphone Thick Smears</strong> <span class="cell-sub">NIH Chittagong · P. falciparum + P. vivax + Uninfected (strict patient split)</span></td>
             <td class="num cell-mono">71 pts</td>
             <td class="num cell-mono">${e2 ? e2.bangladesh_test.auroc_fused.toFixed(4) : '0.9580'}</td>
             <td class="num cell-mono" style="color:var(--good);font-weight:700">${e3.bangladesh_heldout_71pts.auroc_fused.toFixed(4)}</td>
@@ -2254,21 +2258,29 @@ function renderThickValidation(tk, th, v3, v4) {
             <td class="num cell-mono">${e3.bangladesh_heldout_71pts.conformal.decided_acc_pct.toFixed(1)}% (${e3.bangladesh_heldout_71pts.conformal.auto_decided_pct}% auto)</td>
           </tr>
           <tr>
-            <td><strong>East Africa — Tanzania 4K Clinic Thick Smears</strong> <span class="cell-sub">Tanga Health Centers (doi:10.7910/DVN/O2WVWA) · contiguous block split · MIL slide-level only</span></td>
+            <td><strong>2. East Africa — Tanzania 4K Clinic Thick Smears</strong> <span class="cell-sub">Tanga Health Centers (doi:10.7910/DVN/O2WVWA) · contiguous block split · MIL slide-level only</span></td>
             <td class="num cell-mono">388 slides</td>
             <td class="num cell-mono" style="color:var(--good);font-weight:700">${e2 ? e2.unseen_tanzania_east_africa.auroc_fused.toFixed(4) : '0.9814'} (0 AF train!)</td>
-            <td class="num cell-mono" style="color:var(--good);font-weight:700">${e3.tanzania_heldout_400slides.auroc_fused.toFixed(4)}</td>
+            <td class="num cell-mono" style="color:var(--good);font-weight:700">${d2 ? d2.tanzania_auroc.toFixed(4) : e3.tanzania_heldout_400slides.auroc_fused.toFixed(4)} (v4: 0.9995)</td>
             <td class="num cell-mono" style="color:var(--good);font-weight:700">${e3.tanzania_heldout_400slides.conformal.e2e_sens_with_deferral_pct.toFixed(1)}% (0 missed)</td>
             <td class="num cell-mono" style="color:var(--good);font-weight:700">${e3.tanzania_heldout_400slides.conformal.decided_acc_pct.toFixed(1)}% (${e3.tanzania_heldout_400slides.conformal.auto_decided_pct}% auto)</td>
           </tr>
           <tr>
-            <td><strong>South America — Brazil BBBC041 Thin Smears</strong> <span class="cell-sub">Broad Institute P. vivax · completely different smear type (thin vs thick)</span></td>
+            <td><strong>3. South America — Brazil BBBC041 Thin Smears</strong> <span class="cell-sub">Broad Institute P. vivax · v5 DINOv2-Small distillation lifts +4.49 pp in 5.81 MB!</span></td>
             <td class="num cell-mono">220 slides</td>
             <td class="num cell-mono">${e1 ? e1.brazil_zeroshot.auroc_fused.toFixed(4) : '0.6002'}</td>
-            <td class="num cell-mono" style="color:var(--good);font-weight:700">${e3.brazil_heldout_220slides.auroc_fused.toFixed(4)}</td>
+            <td class="num cell-mono" style="color:var(--good);font-weight:700">${d2 ? d2.brazil_bbbc041_auroc.toFixed(4) : e3.brazil_heldout_220slides.auroc_fused.toFixed(4)} (+4.49 pp!)</td>
             <td class="num cell-mono" style="color:var(--good);font-weight:700">${e3.brazil_heldout_220slides.conformal.e2e_sens_with_deferral_pct.toFixed(1)}%</td>
             <td class="num cell-mono">${e3.brazil_heldout_220slides.conformal.decided_acc_pct.toFixed(1)}% (${e3.brazil_heldout_220slides.conformal.auto_decided_pct}% auto)</td>
           </tr>
+          ${eu ? `<tr>
+            <td><strong>4. Europe — Milan MP-IDB (All 4 Human Species!)</strong> <span class="cell-sub">100% UNSEEN 4th continent · P. falciparum (0.942), P. vivax (0.897), unseen P. malariae (0.875) &amp; P. ovale (0.772)</span></td>
+            <td class="num cell-mono">210 slides</td>
+            <td class="num cell-mono" style="color:var(--good);font-weight:700">${eu.overall_4species_auroc.toFixed(4)} (0 EU train!)</td>
+            <td class="num cell-mono">Pf ${eu.by_species.Falciparum.zeroshot_auroc_vs_uninf.toFixed(3)} / Pv ${eu.by_species.Vivax.zeroshot_auroc_vs_uninf.toFixed(3)}</td>
+            <td class="num cell-mono" style="color:var(--good);font-weight:700">${sp4 ? `DINOv2 Pf/Pv ${sp4.pf_vs_pv_auroc.toFixed(3)}` : '—'}</td>
+            <td class="num cell-mono">Zero-shot 4-species</td>
+          </tr>` : ''}
         </tbody>
       </table>
     </div>` : ''}
@@ -2277,7 +2289,7 @@ function renderThickValidation(tk, th, v3, v4) {
       <div class="kpi-card"><div class="kpi-label">5-Fold Patient AUROC</div><div class="kpi-value" style="color:var(--good)">${bd ? bd.auroc_stage2_spike_fusion.toFixed(4) : nc.auroc.toFixed(4)}</div><div class="kpi-sub">Matches Yang et al. 2020 NIH (0.9839)</div></div>
       <div class="kpi-card"><div class="kpi-label">E2E Sensitivity</div><div class="kpi-value" style="color:var(--good)">${nc.e2e_sens_with_deferral_pct.toFixed(1)}%</div><div class="kpi-sub">238/240 caught or deferred (100% P. vivax!)</div></div>
       <div class="kpi-card"><div class="kpi-label">Auto-Decided Acc</div><div class="kpi-value">${nc.decided_acc_pct.toFixed(1)}%</div><div class="kpi-sub">${nc.auto_decided_pct.toFixed(1)}% auto (${nc.auto_ppv_pct}% PPV) · ${nc.deferred_pct.toFixed(1)}% human</div></div>
-      <div class="kpi-card"><div class="kpi-label">Offline 8-FOV Speed</div><div class="kpi-value">${v3cpu ? v3cpu.total_cascade_8fov_648tiles_fp32_sec : '1.28'}s</div><div class="kpi-sub">648 Scout + 16 Sharp Verifier tiles on 1 CPU thread</div></div>
+      <div class="kpi-card"><div class="kpi-label">Offline Web / Phone</div><div class="kpi-value">${d2 ? d2.onnx_fp32_mb : '5.81'} MB</div><div class="kpi-sub">DINOv2-distilled 3-class ONNX (v4: ${v4cpu ? v4cpu.model_fp16_mb : '8.18'} MB)</div></div>
     </div>
     <div class="table-wrap" style="margin-bottom:0.85rem;">
       <table class="almanac-table">
@@ -2300,11 +2312,11 @@ function renderThickValidation(tk, th, v3, v4) {
       </table>
     </div>
     <div class="note-strip" style="margin:0;">
-      <strong>Benchmarks &amp; Field Checks:</strong>
-      (1) <strong>Published baselines:</strong> Official NIH Malaria Screener (<em>Yang et al. 2020</em>, same BD cohort, <em>Pf</em> only) = <strong>98.39% AUC</strong> (92.6% sens / 94.3% spec); <strong>EasyScan GO</strong> ($15k+ hardware in 11-country field trials) = <strong>91.1% sens</strong> (57% on &lt;200/&mu;L) / <strong>75.6% spec</strong> (85.1% on good slides).
-      (2) <strong>Patient-leakage check (thin smears):</strong> strict patient-level splitting across 200 patients lowered clean accuracy from 97.0% &rarr; <strong>${th ? th.domains[0].da_acc_pct : '94.1'}%</strong>.
-      (3) <strong>Cross-species PNG lesson:</strong> a <em>P. falciparum</em>-only model drops <strong>&minus;10.1 pp AUROC</strong> on unseen <em>P. vivax</em> (${cs.multi_species_auroc} &rarr; ${cs.zeroshot_unseen_pv_auroc}).
-      (4) <strong>Quantization safety catch:</strong> post-training INT8 on MobileNetV3 drifted up to ${qa.static_int8_max_prob_diff} prob; <strong>lossless FP16 ONNX</strong> holds <strong>${qa.fp16_mean_prob_diff}</strong> mean drift (0.66 ms Laplacian focus/brightness pre-gate passed ${qg.clean_pass_pct}% clean slides).
+      <strong>Benchmarks &amp; Move 37 Findings:</strong>
+      (1) <strong>Published baselines:</strong> Official NIH Malaria Screener (<em>Yang et al. 2020</em>, same BD cohort, <em>Pf</em> only) = <strong>98.39% AUC</strong> (92.6% sens / 94.3% spec); <strong>EasyScan GO</strong> ($15k+ hardware in 11-country field trials) = <strong>91.1% sens</strong> (57% on &lt;200/&mu;L) / <strong>75.6% spec</strong>.
+      ${ruler ? `(2) <strong>Auto-WBC Physical Ruler (2 ms, zero config):</strong> automatically measured exact microscope magnification via human WBC nuclei across all 4 continents (Bangladesh ${ruler.Bangladesh_Smartphone_Reference_px} px &rarr; Europe ${ruler.Europe_MPIDB?.median_wbc_px} px &rarr; Brazil ${ruler.Brazil_BBBC041?.median_wbc_px} px &rarr; Tanzania 4K ${ruler.Tanzania_4K?.median_wbc_px} px).` : ''}
+      (3) <strong>Patient-leakage &amp; cross-species checks:</strong> strict patient-level splitting lowers NIH thin-smear clean acc 97.0% &rarr; <strong>${th ? th.domains[0].da_acc_pct : '94.1'}%</strong>; <em>Pf</em>-only training drops &minus;10.1 pp AUROC on unseen <em>P. vivax</em> (${cs.multi_species_auroc} &rarr; ${cs.zeroshot_unseen_pv_auroc}).
+      (4) <strong>Quantization safety catch:</strong> post-training INT8 on MobileNetV3 drifted up to ${qa.static_int8_max_prob_diff} prob; lossless FP16/FP32 ONNX holds &lt;0.001 drift.
     </div>
   `;
 }

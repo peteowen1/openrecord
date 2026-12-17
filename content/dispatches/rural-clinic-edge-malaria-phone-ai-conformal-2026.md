@@ -92,6 +92,15 @@ Fixing the root cause with **Multi-Scale Training (`0.55×–2.3×` zoom crops) 
 | **East Africa — Tanzania 4K Clinic Thick Smears** (block split, MIL) | 388 slides | **0.9814** *(0 Africa train!)* | **0.9995** | **100.0%** (`0/200` missed) | **100.0%** (`88.9%` auto · `0` FP) |
 | **South America — Brazil BBBC041 *P. vivax* Thin Smears** | 220 slides | 0.6002 | **0.8417** | **95.8%** (`96.0%` spec) | **89.8%** (`40.0%` auto) |
 
+### Move 37 Upgrade (v5): 4th-Continent Europe Zero-Shot (`0.8982`), Auto-WBC Physical Ruler, `DINOv2-Small` Distillation (`+4.49 pp` Brazil) & Live 100% Offline Browser Tester
+
+To push cross-continent versatility even further — and make the prototype immediately inspectable by any clinician on Earth without installing Python — we shipped four Move 37 upgrades in `v5`:
+
+1. **4th-Continent Zero-Shot Stress Test — Europe Milan `MP-IDB` (`n = 210` full clinical slides across all 4 human malaria species, ZERO Europe slides & ZERO *P. ovale*/*P. malariae* ever seen in training!):** Our universal multi-scale model hit **`0.8982` overall AUROC** across all four human malaria species — **`0.9420`** on *P. falciparum* (`n=104`), **`0.8970`** on *P. vivax* (`n=40`), **`0.8754`** on completely unseen *P. malariae* (`n=37`), and **`0.7717`** on completely unseen *P. ovale* (`n=29`).
+2. **Unsupervised Auto-WBC Physical Ruler (`~2 ms`, zero manual microscope calibration):** Because human white blood cell nuclei are a biological constant (~10–14 µm everywhere on Earth), measuring median dark WBC nucleus diameter cleanly auto-orders optical zoom across all 4 continents without human input: **Bangladesh `68.0 px` → Europe Milan `110.2 px` → Brazil `116.2 px` → Tanzania 4K `386.6 px`**.
+3. **Vision Foundation Distillation (`DINOv2-Small` `ViT-S/14` → `5.81 MB` 3-Class Web/Phone Student `[Bg/RBC, Parasite, WBC]`):** Distilling Meta's self-supervised `DINOv2-Small` teacher (`97.8%` val acc; **`1.0000` *Pf* vs *Pv* crop-to-crop AUROC** on Milan `MP-IDB`) into a single **`5.81 MB` 3-class `MobileNetV3-Small`** student lifted **Brazil `BBBC041` thin smears `+4.49 pp` (`0.8417 → 0.8866` AUROC)** in **2.7× smaller size**, while achieving **`1.0000` AUROC on held-out Tanzania 4K thick smears** AND explicitly boxing human white blood cells alongside parasites (the foundation for WHO parasites/µL density counting!).
+4. **Live 100% Offline In-Browser Drag-and-Drop Heatmap Tester (`ONNX Runtime Web` / WASM):** Clinicians can now open **[publicfigures.com.au/impact/#malaria-edge](/impact/#malaria-edge)**, turn on Airplane Mode once loaded, and click any real slide from Tanzania, Brazil, or Europe — or drag-and-drop one of their own microscope photos — to watch red parasite boxes and navy WBC anchors render locally in under a second with **0 bytes ever uploaded**.
+
 *(Published baselines for context: Official NIH Malaria Screener — Yang et al. 2020, IEEE JBHI, same Bangladesh cohort, *P. falciparum* only — reported **98.39% AUC**, 92.6% sensitivity, 94.3% specificity; Motic/FIND **EasyScan GO** \$15k+ hardware across 11-country field trials of 2,250 patients achieved **91.1% sensitivity** — 57% on `<200/µL` — and **75.6% specificity** / 85.1% on good slides.)*
 
 ### Four Additional Field-Engineering Lessons We Uncovered
@@ -105,7 +114,7 @@ Fixing the root cause with **Multi-Scale Training (`0.55×–2.3×` zoom crops) 
 - **Prospective local site validation still required:** All 290 thick-smear patients come from Chittagong Medical College Hospital; real clinical deployment requires local calibration slides, prospective validation against WHO Level-1 microscopists (and ideally PCR) on local phones/microscopes, quantitative parasites/µL estimation via WBC counting, and local ethics/regulatory clearance.
 - **Immediate field value:** Existing smartphone-microscopy projects can drop our **0.66-ms focus/brightness gate + plug-and-play Asymmetric Split Conformal calibrator** (`calibrate_clinic_safety_valve.py`) directly onto their own already-trained models in under an afternoon.
 
-## Try the Interactive Rural-Clinic Safety-Valve Simulator
+## Try the Live 100% Offline Browser Tester & Safety-Valve Simulator
 
-- **[Test the interactive Rural-Clinic Phone Malaria AI Simulator & 290-Patient Thick-Smear Results](/impact/#malaria-edge)**
+- **[Test Real Clinical Slides Live Offline in Your Browser (Drag-and-Drop Parasite + WBC Heatmap Tester)](/impact/#malaria-edge)**
 - **[Explore our 5 km Sub-National Africa Malaria Aid Allocation Map (263 Provinces)](/impact/#malaria-map)**
