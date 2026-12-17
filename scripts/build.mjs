@@ -8,7 +8,7 @@ const DIST = path.join(ROOT, 'dist');
 const DRAFTS_DIR = path.join(ROOT, 'content', 'drafts');
 const DISPATCHES_DIR = path.join(ROOT, 'content', 'dispatches');
 const SITE_URL = (process.env.PUBLICFIGURES_SITE_URL || process.env.OPENRECORD_SITE_URL || 'https://publicfigures.com.au').replace(/\/+$/, '');
-const ASSET_V = '51';
+const ASSET_V = '52';
 
 const INCLUDE_DRAFTS =
   process.argv.includes('--drafts') ||
@@ -108,6 +108,7 @@ const NAV_GROUPS = [
     activeKeys: ['environment'],
     items: [
       { label: 'Interactive Industrial Mortality Map', sub: '~920 est. deaths/yr, plume reach rings & coal closures', href: '/environment/', dot: 'var(--pillar-environment)' },
+      { label: '8-Year Coal & Pollution Trajectory (2018–2025)', sub: '1.01M NPI rows: Liddell closed vs Bayswater +30% & 2,306 lives by 2035', href: '/environment/#coal-trajectory', dot: 'var(--pillar-environment)' },
       { label: 'Corporate Carbon × ATO Tax (NGER 2024–25)', sub: '398 emitters (294.6 Mt Scope 1) matched by exact ABN to ATO tax', href: '/environment/#carbon', dot: 'var(--pillar-environment)' },
       { label: 'Pollution by Postcode (923)', sub: 'Look up PM2.5, SO₂, NOx, lead & mercury near you', href: '/environment/#postcodes', dot: 'var(--pillar-environment)' },
       { label: 'Heavy Metals & Carcinogens (Top 300)', sub: 'Facility lookup including Benzene, Arsenic & Lead', href: '/environment/#facilities', dot: 'var(--pillar-environment)' },
@@ -124,6 +125,7 @@ const NAV_GROUPS = [
     alignRight: true,
     items: [
       { label: 'Cost of Living (Banking & Energy)', sub: 'Ad-free CDR mortgages, savings cliffs & AEMO power', href: '/cost/', dot: 'var(--pillar-cost)' },
+      { label: 'Australian Childcare Fees & Cap Trap (Sep 2026)', sub: 'A$15.54B CCS · 38.2% centres above cap across 318 SA3 regions', href: '/cost/#childcare', dot: 'var(--pillar-cost)' },
       { label: 'Victoria Pokies Register (483 Venues)', sub: 'A$3.15B annual losses across 483 pubs/clubs & 70 LGAs', href: '/cost/#pokies', dot: 'var(--pillar-cost)' },
       { label: 'DSS Welfare & Rent Assistance (Sep 2026)', sub: '1.44M CRA & 926k JobSeeker across 547 LGAs & 150 seats', href: '/cost/#welfare', dot: 'var(--pillar-cost)' },
       { label: 'QLAR Global & Australian Impact Ledger', sub: '43 issues scored on Important × Neglected × Tractable', href: '/impact/', dot: 'var(--pillar-impact)' },
@@ -201,6 +203,8 @@ function resolveOgImage(canonicalPath, navKey) {
   if (canonicalPath.includes('nsw-ministerial-diaries-donors-2026')) return '/assets/og/og-dispatch-40.jpg';
   if (canonicalPath.includes('australia-aged-care-homes-pollution-bans-2026')) return '/assets/og/og-dispatch-41.jpg';
   if (canonicalPath.includes('global-malaria-aid-5km-allocation-map-2026')) return '/assets/og/og-dispatch-42.jpg';
+  if (canonicalPath.includes('australia-childcare-fees-cap-trap-2026')) return '/assets/og/og-dispatch-43.jpg';
+  if (canonicalPath.includes('australia-coal-pollution-mortality-trajectory-2018-2025')) return '/assets/og/og-dispatch-44.jpg';
   const byNav = {
     impact: '/assets/og/og-impact.jpg',
     local: '/assets/og/og-local.jpg',
@@ -594,6 +598,8 @@ const HOME_BODY = `
 
       <div class="note-strip" style="margin-top:-0.4rem;margin-bottom:2.1rem;display:flex;flex-wrap:wrap;gap:0.55rem 1.4rem;align-items:center;">
         <strong>More Dispatches:</strong>
+        <a href="/dispatches/australia-coal-pollution-mortality-trajectory-2018-2025/">44 · 8-Yr Coal Mortality (Liddell vs Bayswater)</a>
+        <a href="/dispatches/australia-childcare-fees-cap-trap-2026/">43 · A$15.5B Childcare Cap Trap</a>
         <a href="/dispatches/global-malaria-aid-5km-allocation-map-2026/">42 · 5 km Malaria Aid Map</a>
         <a href="/dispatches/australia-aged-care-homes-pollution-bans-2026/">41 · 2,596 Nursing Homes</a>
         <a href="/dispatches/nsw-ministerial-diaries-donors-2026/">40 · NSW Cabinet Diaries</a>
@@ -2016,6 +2022,7 @@ const COST_BODY = `
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-welfare" data-tab="welfare">5. DSS Welfare &amp; Rent Assistance (Sep 2026)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-solar" data-tab="solar">6. Solar &amp; Home Batteries (CER Oct 2026)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-super" data-tab="super">7. Superannuation Fees (APRA Aug 2026)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-childcare" data-tab="childcare">8. Childcare Fees &amp; Cap Trap (Sep 2026)</button>
       </div>
 
       <div id="cost-status" class="desk-status"></div>
@@ -2284,6 +2291,51 @@ const COST_BODY = `
           </table>
         </div>
       </section>
+
+      <section id="panel-childcare" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>Department of Education Child Care Subsidy Report (September Quarter 2026 · 318 SA3 Regions × ABS 2024 ERP):</strong> Federal CCS hit <strong>A$15.54B/yr</strong> across <strong>1.42M children</strong> and <strong>15,444 services</strong>, while <strong>38.2% (3,809/9,960)</strong> of long-day-care centres now charge above the federal hourly cap (ACT 83.4%, WA 48.7%, NSW 44.3%). Read <a href="/dispatches/australia-childcare-fees-cap-trap-2026/">Dispatch 43 &rarr;</a>
+        </div>
+        <section class="stat-ledger" aria-label="Childcare CCS headline metrics">
+          <div class="stat-cell">
+            <div class="stat-k">Rolling 12m Federal CCS</div>
+            <div class="stat-v is-accent" id="kpi-cc-ccs">—</div>
+            <div class="stat-sub" id="kpi-cc-ccs-sub">Loading Dept of Education Sep 2026…</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">CBDC Centres Above Cap</div>
+            <div class="stat-v is-bad" id="kpi-cc-cap">—</div>
+            <div class="stat-sub" id="kpi-cc-cap-sub">Parents pay 100% of excess out of pocket</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Mean CBDC Hourly Fee</div>
+            <div class="stat-v" id="kpi-cc-fee">—</div>
+            <div class="stat-sub" id="kpi-cc-fee-sub">Sep 2025 → Sep 2026 YoY inflation</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Priciest SA3 Region</div>
+            <div class="stat-v is-bad" id="kpi-cc-top">—</div>
+            <div class="stat-sub" id="kpi-cc-top-sub">3.6× national fee spread across 318 SA3s</div>
+          </div>
+        </section>
+        <div class="view-toggle-bar" role="group" aria-label="Childcare view mode">
+          <span class="view-toggle-lbl">View:</span>
+          <button type="button" class="ctl-btn" data-cc-view="sa3" aria-pressed="true">318 SA3 Regions (Fees &amp; Above Cap)</button>
+          <button type="button" class="ctl-btn" data-cc-view="states" aria-pressed="false">8 States &amp; Territories</button>
+          <button type="button" class="ctl-btn" data-cc-view="quarterly" aria-pressed="false">5-Quarter Trend (2025–2026)</button>
+          <span class="view-toggle-hint">Click any column header to sort</span>
+        </div>
+        <div class="controls-bar">
+          <input class="ctl-input" id="cc-search" type="search" placeholder="Search SA3 region or state (e.g. Mosman, Canberra, Pilbara, QLD)…">
+          <span class="ctl-count" id="cc-count">Loading…</span>
+        </div>
+        <div class="table-wrap">
+          <table class="almanac-table" id="cc-table">
+            <thead id="cc-thead"></thead>
+            <tbody id="cc-tbody"></tbody>
+          </table>
+        </div>
+      </section>
     </div>
 `;
 
@@ -2353,6 +2405,7 @@ const ENV_BODY = `
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-bushfire" data-tab="bushfire">7. Bushfire Smoke &amp; WUI Cliff</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-methane" data-tab="methane">8. Satellite Methane (58 AU Sites)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-flood" data-tab="flood">9. Floodplain &amp; Climate Cliff (2,349 SA2s)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-coal-trajectory" data-tab="coal-trajectory">10. 8-Yr Coal Mortality Trajectory (2018–25)</button>
       </div>
 
       <div id="env-status" class="desk-status"></div>
@@ -2740,6 +2793,51 @@ const ENV_BODY = `
           <table class="almanac-table" id="fl-table">
             <thead id="fl-thead"></thead>
             <tbody id="fl-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-coal-trajectory" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>8-Year NPI Industrial &amp; Coal Mortality Audit (2017/18–2024/25 · 1,008,823 Official NPI Rows × Fixed 2024 ABS SA2 Pop):</strong> National industrial deaths fell <strong>−20.4% (1,155 → 920/yr)</strong>, yet NSW rose after Liddell closed (51.9 → 0.0/yr) because neighbouring <strong>Bayswater surged +30% (81.5 → 105.7/yr)</strong>. Read <a href="/dispatches/australia-coal-pollution-mortality-trajectory-2018-2025/">Dispatch 44 &rarr;</a>
+        </div>
+        <section class="stat-ledger" aria-label="8-year NPI coal trajectory metrics">
+          <div class="stat-cell">
+            <div class="stat-k">7-Year National Drop</div>
+            <div class="stat-v is-good" id="kpi-ct-drop">—</div>
+            <div class="stat-sub" id="kpi-ct-drop-sub">Loading 8-year NPI trajectory…</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Liddell vs Bayswater</div>
+            <div class="stat-v is-bad" id="kpi-ct-lid">—</div>
+            <div class="stat-sub" id="kpi-ct-lid-sub">Hunter Valley load-shifting rebound</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">2035 Coal Closure Dividend</div>
+            <div class="stat-v is-good" id="kpi-ct-2035">—</div>
+            <div class="stat-sub" id="kpi-ct-2035-sub">Under scheduled AEMO ISP retirements</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Cost of Eraring Delay</div>
+            <div class="stat-v is-bad" id="kpi-ct-eraring">—</div>
+            <div class="stat-sub" id="kpi-ct-eraring-sub">If not replaced by clean generation</div>
+          </div>
+        </section>
+        <div class="view-toggle-bar" role="group" aria-label="Coal trajectory view mode">
+          <span class="view-toggle-lbl">View:</span>
+          <button type="button" class="ctl-btn" data-ct-view="facilities" aria-pressed="true">Top 60 Industrial Sites (8-Yr)</button>
+          <button type="button" class="ctl-btn" data-ct-view="yearly" aria-pressed="false">8-Year National &amp; State Ledger</button>
+          <button type="button" class="ctl-btn" data-ct-view="projection" aria-pressed="false">2025–2040 Closure Dividend</button>
+          <span class="view-toggle-hint">Click any column header to sort</span>
+        </div>
+        <div class="controls-bar">
+          <input class="ctl-input" id="ct-search" type="search" placeholder="Search plant, company, or state (e.g. Eraring, Bayswater, Liddell, Loy Yang)…">
+          <span class="ctl-count" id="ct-count">Loading…</span>
+        </div>
+        <div class="table-wrap">
+          <table class="almanac-table" id="ct-table">
+            <thead id="ct-thead"></thead>
+            <tbody id="ct-tbody"></tbody>
           </table>
         </div>
       </section>
@@ -5850,6 +5948,138 @@ function renderDispatchEmbed(kind, id) {
     return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">5 km Province-Targeting Beats Country-Flat Allocation by +21% to +29%</h3><p class="figure-sub">Targeting the highest-mortality provinces lifts the next US$100M from 27.5× to 33.4× cash (+654,768 extra QLARs) and US$250M from 22.8× to 29.4×.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Sources: MAP Aug 2025 5 km Rasters × GiveWell Oct 2026</span><span><a href="/impact/#malaria-map">Open live interactive map &rarr;</a></span></div></figure>`;
   }
 
+  if (kind === 'chart' && id === 'childcare-state-cap') {
+    const rows = [
+      { s: 'ACT (A$16.85/hr)', p: 83.4, c: '#96281B' },
+      { s: 'WA (A$15.30/hr)', p: 48.7, c: '#96281B' },
+      { s: 'NSW (A$15.20/hr)', p: 44.3, c: '#B85D19' },
+      { s: 'VIC (A$15.00/hr)', p: 38.9, c: '#B85D19' },
+      { s: 'Australia Avg (A$14.95)', p: 38.2, c: '#132A4A' },
+      { s: 'SA (A$14.50/hr)', p: 26.2, c: '#5B6770' },
+      { s: 'QLD (A$14.50/hr)', p: 23.5, c: '#2D6A4F' },
+      { s: 'NT (A$13.60/hr)', p: 11.6, c: '#2D6A4F' },
+      { s: 'TAS (A$13.85/hr)', p: 10.4, c: '#2D6A4F' },
+    ];
+    const W = 760, H = 290, l = 178, r = 74, t = 18, b = 30;
+    const x = (v) => l + (v / 92) * (W - l - r);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Share of Australian long-day-care centres charging above the federal CCS hourly cap by state">`;
+    [0, 20, 40, 60, 80].forEach((v) => {
+      svg += `<line x1="${x(v).toFixed(1)}" y1="${t}" x2="${x(v).toFixed(1)}" y2="${H - b}" stroke="var(--rule)" stroke-dasharray="${v ? '2,3' : '0'}"/>`;
+      svg += `<text x="${x(v).toFixed(1)}" y="${H - 12}" text-anchor="middle" font-family="var(--font-meta)" font-size="9" fill="var(--ink-muted)">${v}%</text>`;
+    });
+    const step = (H - t - b) / rows.length;
+    rows.forEach((rw, i) => {
+      const y = t + i * step + 4;
+      const bh = step - 8;
+      svg += `<text x="${l - 8}" y="${(y + bh * 0.72).toFixed(1)}" text-anchor="end" font-family="var(--font-meta)" font-size="9.5" font-weight="${i <= 2 || i === 4 ? '700' : '400'}" fill="var(--ink)">${escHtml(rw.s)}</text>`;
+      svg += `<rect x="${l}" y="${y.toFixed(1)}" width="${(x(rw.p) - l).toFixed(1)}" height="${bh.toFixed(1)}" fill="${rw.c}" opacity="0.92"/>`;
+      svg += `<text x="${(x(rw.p) + 6).toFixed(1)}" y="${(y + bh * 0.72).toFixed(1)}" font-family="var(--font-meta)" font-size="9.5" font-weight="700" fill="${rw.c}">${rw.p.toFixed(1)}%</text>`;
+    });
+    svg += `</svg>`;
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">Share of Long-Day-Care Centres Charging Above the Federal CCS Cap (Sep Q 2026)</h3><p class="figure-sub">38.2% of Australian CBDC centres (3,809 / 9,960) exceed the federal hourly cap — led by ACT (83.4%) and WA (48.7%).</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Source: Australian Government Dept of Education (Sep Q 2026 CCS Data Tables)</span><span><a href="/cost/#childcare">Search all 318 SA3 regions &rarr;</a></span></div></figure>`;
+  }
+
+  if (kind === 'chart' && id === 'childcare-top-sa3') {
+    const rows = [
+      { n: 'Eastern Suburbs – North (NSW)', v: 19.42, cap: '100% cap', c: '#96281B' },
+      { n: 'North Sydney – Mosman (NSW)', v: 18.91, cap: '97% cap', c: '#96281B' },
+      { n: 'Stonnington – West (VIC)', v: 18.04, cap: '92% cap', c: '#96281B' },
+      { n: 'Manly (NSW)', v: 17.76, cap: '95% cap', c: '#B85D19' },
+      { n: 'North Canberra (ACT)', v: 17.40, cap: '86% cap', c: '#B85D19' },
+      { n: 'Woden Valley (ACT, +10.6%)', v: 17.38, cap: '82% cap', c: '#B85D19' },
+      { n: 'West Pilbara (WA, Mining)', v: 17.11, cap: '73% cap', c: '#B85D19' },
+      { n: 'Australia Mean (CBDC)', v: 14.95, cap: '38% cap', c: '#132A4A' },
+      { n: 'Alice Springs (NT)', v: 8.83, cap: '4% cap', c: '#2D6A4F' },
+    ];
+    const W = 760, H = 290, l = 212, r = 112, t = 18, b = 30;
+    const x = (v) => l + (v / 21) * (W - l - r);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Highest and lowest Australian SA3 childcare hourly fees Sep 2026">`;
+    [0, 5, 10, 15, 20].forEach((v) => {
+      svg += `<line x1="${x(v).toFixed(1)}" y1="${t}" x2="${x(v).toFixed(1)}" y2="${H - b}" stroke="var(--rule)" stroke-dasharray="${v ? '2,3' : '0'}"/>`;
+      svg += `<text x="${x(v).toFixed(1)}" y="${H - 12}" text-anchor="middle" font-family="var(--font-meta)" font-size="9" fill="var(--ink-muted)">A$${v}/hr</text>`;
+    });
+    const step = (H - t - b) / rows.length;
+    rows.forEach((rw, i) => {
+      const y = t + i * step + 4;
+      const bh = step - 8;
+      svg += `<text x="${l - 8}" y="${(y + bh * 0.72).toFixed(1)}" text-anchor="end" font-family="var(--font-meta)" font-size="9.3" font-weight="${i <= 2 || i === 7 ? '700' : '400'}" fill="var(--ink)">${escHtml(rw.n)}</text>`;
+      svg += `<rect x="${l}" y="${y.toFixed(1)}" width="${(x(rw.v) - l).toFixed(1)}" height="${bh.toFixed(1)}" fill="${rw.c}" opacity="0.92"/>`;
+      svg += `<text x="${(x(rw.v) + 6).toFixed(1)}" y="${(y + bh * 0.72).toFixed(1)}" font-family="var(--font-meta)" font-size="9.0" font-weight="700" fill="${rw.c}">A$${rw.v.toFixed(2)} · ${rw.cap}</text>`;
+    });
+    svg += `</svg>`;
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">Australia’s 3.6× Regional Childcare Fee Spread (Mean CBDC Hourly Fee, Sep 2026)</h3><p class="figure-sub">Eastern Suburbs North (A$19.42/hr, 61/61 above cap) &amp; West Pilbara (A$17.11/hr) vs national average (A$14.95/hr).</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Source: Dept of Education Sep Q 2026 (Table 9.1 CBDC Fees)</span><span><a href="/cost/#childcare">Explore live table &rarr;</a></span></div></figure>`;
+  }
+
+  if (kind === 'chart' && id === 'coal-trajectory-8yr') {
+    const pts = [
+      { y: '17/18', tot: 1155.2, nsw: 586.9, coal: 800.5 },
+      { y: '18/19', tot: 1159.8, nsw: 629.8, coal: 785.2 },
+      { y: '19/20', tot: 1046.6, nsw: 546.5, coal: 708.4 },
+      { y: '20/21', tot: 1006.7, nsw: 519.8, coal: 690.2 },
+      { y: '21/22', tot: 990.1, nsw: 507.5, coal: 680.6 },
+      { y: '22/23', tot: 948.3, nsw: 514.9, coal: 663.2 },
+      { y: '23/24', tot: 951.1, nsw: 522.2, coal: 675.1 },
+      { y: '24/25', tot: 919.5, nsw: 524.4, coal: 664.4 },
+    ];
+    const W = 760, H = 260, l = 56, r = 104, t = 24, b = 46;
+    const x = (i) => l + (i / (pts.length - 1)) * (W - l - r);
+    const y = (v) => H - b - ((v - 400) / 820) * (H - t - b);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="8-year Australian industrial and NSW pollution mortality trajectory 2017-18 to 2024-25">`;
+    [400, 600, 800, 1000, 1200].forEach((v) => {
+      svg += `<line x1="${l}" y1="${y(v).toFixed(1)}" x2="${W - r}" y2="${y(v).toFixed(1)}" stroke="var(--rule)" stroke-dasharray="${v > 400 ? '2,3' : '0'}"/>`;
+      svg += `<text x="${l - 8}" y="${(y(v) + 3).toFixed(1)}" text-anchor="end" font-family="var(--font-meta)" font-size="9" fill="var(--ink-muted)">${v}</text>`;
+    });
+    // Liddell closure vertical marker at 22/23
+    svg += `<line x1="${x(5).toFixed(1)}" y1="${t}" x2="${x(5).toFixed(1)}" y2="${H - b}" stroke="#2D6A4F" stroke-width="1.3" stroke-dasharray="4,3"/>`;
+    svg += `<text x="${(x(5) + 4).toFixed(1)}" y="${t + 10}" font-family="var(--font-meta)" font-size="8.6" font-weight="700" fill="#2D6A4F">Liddell closes (Apr 2023)</text>`;
+    const poly = (k) => pts.map((p, i) => `${x(i).toFixed(1)},${y(p[k]).toFixed(1)}`).join(' ');
+    svg += `<polyline fill="none" stroke="#132A4A" stroke-width="2.6" points="${poly('tot')}"/>`;
+    svg += `<polyline fill="none" stroke="#96281B" stroke-width="2.4" points="${poly('coal')}"/>`;
+    svg += `<polyline fill="none" stroke="#B85D19" stroke-width="2.2" stroke-dasharray="5,3" points="${poly('nsw')}"/>`;
+    pts.forEach((p, i) => {
+      svg += `<circle cx="${x(i).toFixed(1)}" cy="${y(p.tot).toFixed(1)}" r="3.6" fill="#132A4A"/>`;
+      if (i === 0 || i === 7) svg += `<text x="${x(i).toFixed(1)}" y="${(y(p.tot) - 8).toFixed(1)}" text-anchor="middle" font-family="var(--font-meta)" font-size="8.8" font-weight="700" fill="#132A4A">${Math.round(p.tot)}</text>`;
+      svg += `<circle cx="${x(i).toFixed(1)}" cy="${y(p.nsw).toFixed(1)}" r="3.2" fill="#B85D19"/>`;
+      if (i === 4 || i === 7) svg += `<text x="${x(i).toFixed(1)}" y="${(y(p.nsw) + 13).toFixed(1)}" text-anchor="middle" font-family="var(--font-meta)" font-size="8.6" font-weight="700" fill="#B85D19">${Math.round(p.nsw)}</text>`;
+      svg += `<text x="${x(i).toFixed(1)}" y="${H - 18}" text-anchor="middle" font-family="var(--font-meta)" font-size="9" font-weight="700" fill="var(--ink)">${p.y}</text>`;
+    });
+    svg += `<text x="${(x(7) + 8).toFixed(1)}" y="${(y(919.5) + 3).toFixed(1)}" font-family="var(--font-meta)" font-size="9" font-weight="700" fill="#132A4A">All AU (−20%)</text>`;
+    svg += `<text x="${(x(7) + 8).toFixed(1)}" y="${(y(664.4) + 3).toFixed(1)}" font-family="var(--font-meta)" font-size="9" font-weight="700" fill="#96281B">Coal Power</text>`;
+    svg += `<text x="${(x(7) + 8).toFixed(1)}" y="${(y(524.4) + 3).toFixed(1)}" font-family="var(--font-meta)" font-size="9" font-weight="700" fill="#B85D19">NSW (+3% post-22)</text>`;
+    svg += `<text x="12" y="${H - 4}" font-family="var(--font-meta)" font-size="8.6" fill="var(--ink-muted)">Estimated annual premature deaths (fixed 2024 ABS SA2 population &amp; calibrated dispersion kernel across 1.01M NPI rows).</text></svg>`;
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">8-Year Industrial Pollution Mortality Trajectory (2017–18 to 2024–25)</h3><p class="figure-sub">National deaths fell −20.4% (1,155 → 920/yr), but NSW ticked up from 508 → 524/yr as Bayswater surged +30% after Liddell closed.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Sources: data.gov.au NPI 2017/18–2024/25 × ABS 2024 SA2 ERP</span><span><a href="/environment/#coal-trajectory">Explore all 60 sites &rarr;</a></span></div></figure>`;
+  }
+
+  if (kind === 'chart' && id === 'coal-closure-dividend') {
+    const pts = [
+      { y: '2025', s: 0, tot: 920 },
+      { y: '2027', s: 152, tot: 768 },
+      { y: '2028', s: 193, tot: 727 },
+      { y: '2030', s: 196, tot: 723 },
+      { y: '2033', s: 389, tot: 530 },
+      { y: '2035', s: 455, tot: 464 },
+      { y: '2040', s: 571, tot: 349 },
+    ];
+    const W = 760, H = 240, l = 56, r = 34, t = 24, b = 42;
+    const step = (W - l - r) / pts.length;
+    const y = (v) => H - b - (v / 640) * (H - t - b);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Projected annual Australian lives saved by scheduled coal power station retirements 2025 to 2040">`;
+    [0, 200, 400, 600].forEach((v) => {
+      svg += `<line x1="${l}" y1="${y(v).toFixed(1)}" x2="${W - r}" y2="${y(v).toFixed(1)}" stroke="var(--rule)" stroke-dasharray="${v ? '2,3' : '0'}"/>`;
+      svg += `<text x="${l - 8}" y="${(y(v) + 3).toFixed(1)}" text-anchor="end" font-family="var(--font-meta)" font-size="9" fill="var(--ink-muted)">+${v}</text>`;
+    });
+    pts.forEach((p, i) => {
+      const xm = l + (i + 0.5) * step;
+      const bw = step * 0.56;
+      const h = (H - b) - y(p.s);
+      svg += `<rect x="${(xm - bw / 2).toFixed(1)}" y="${y(p.s).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(2, h).toFixed(1)}" fill="${p.s >= 350 ? '#2D6A4F' : '#132A4A'}" opacity="0.92"/>`;
+      svg += `<text x="${xm.toFixed(1)}" y="${(y(p.s) - 6).toFixed(1)}" text-anchor="middle" font-family="var(--font-meta)" font-size="9.2" font-weight="700" fill="${p.s >= 350 ? '#2D6A4F' : '#132A4A'}">+${p.s}/yr</text>`;
+      svg += `<text x="${xm.toFixed(1)}" y="${H - 18}" text-anchor="middle" font-family="var(--font-meta)" font-size="9.2" font-weight="700" fill="var(--ink)">${p.y}</text>`;
+    });
+    svg += `<text x="12" y="${H - 4}" font-family="var(--font-meta)" font-size="8.6" fill="var(--ink-muted)">Projected annual Australian lives saved relative to 2024/25 under AEMO ISP coal closure dates (Eraring 2027 · Yallourn 2028 · Bayswater/Vales Point 2033 · Loy Yang A 2035).</text></svg>`;
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">The 2025–2040 Coal Closure Health Dividend (Lives Saved per Year)</h3><p class="figure-sub">Scheduled closures save +455 lives/yr (5,236 QLARs/yr) by 2035 — 2,306 cumulative Australian lives saved in one decade.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Sources: NPI 2024/25 × AEMO 2024 ISP Retirement Dates</span><span><a href="/environment/#coal-trajectory">Open interactive schedule &rarr;</a></span></div></figure>`;
+  }
+
   return '';
 }
 
@@ -5947,6 +6177,8 @@ function mdToHtml(md) {
 function buildDispatches() {
   if (!fs.existsSync(DISPATCHES_DIR)) return [];
   const preferredOrder = [
+    'australia-coal-pollution-mortality-trajectory-2018-2025.md',
+    'australia-childcare-fees-cap-trap-2026.md',
     'global-malaria-aid-5km-allocation-map-2026.md',
     'australia-aged-care-homes-pollution-bans-2026.md',
     'nsw-ministerial-diaries-donors-2026.md',

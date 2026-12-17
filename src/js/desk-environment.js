@@ -1720,4 +1720,150 @@ async function loadFlood() {
   }
 }
 
+// --- Tab 10: 8-Year NPI Coal & Industrial Mortality Trajectory (2018-2025) & Closure Dividend ---
+let ctData = null;
+const ctState = { view: 'facilities', search: '', sortKey: 'cum_8yr_deaths', sortDir: 'desc' };
+
+const CT_VIEWS = {
+  facilities: {
+    defaultSort: 'cum_8yr_deaths',
+    cols: [
+      { key: 'facility', label: 'Facility & Operator', num: false, dir: 'asc', tip: 'NPI reporting facility, state, suburb, and operating status / scheduled retirement.' },
+      { key: 'deaths_2018', label: '2017–18 / yr', num: true, dir: 'desc', tip: 'Estimated annual attributable premature deaths in 2017/18 on fixed 2024 SA2 population.' },
+      { key: 'deaths_2025', label: '2024–25 / yr', num: true, dir: 'desc', tip: 'Estimated annual attributable premature deaths in 2024/25 (0.0 = closed).' },
+      { key: 'delta_18_25', label: '7-Yr Change', num: true, dir: 'asc', tip: 'Change in annual attributable deaths from 2017/18 to 2024/25.' },
+      { key: 'cum_8yr_deaths', label: '8-Yr Total', num: true, dir: 'desc', tip: 'Cumulative attributable premature deaths across all 8 reporting years (2017/18–2024/25).' },
+      { key: 'retire_year', label: 'Retirement', num: true, dir: 'asc', tip: 'Announced AEMO ISP / operator coal closure year (blank for non-coal industrial plants).' },
+    ],
+  },
+  yearly: {
+    defaultSort: 'fy_end',
+    cols: [
+      { key: 'fy_end', label: 'Reporting Year', num: false, dir: 'asc', tip: 'NPI reporting year (July–June).' },
+      { key: 'total_deaths', label: 'Total Deaths', num: true, dir: 'desc', tip: 'Total annual industrial attributable deaths nationwide (fixed 2024 population).' },
+      { key: 'coal_deaths', label: 'Coal Power', num: true, dir: 'desc', tip: 'Deaths attributable to coal-fired power stations.' },
+      { key: 'other_deaths', label: 'Other Industry', num: true, dir: 'desc', tip: 'Deaths attributable to smelters, steelworks, refineries, and mining.' },
+      { key: 'so2_kt', label: 'NPI SO₂ (kt)', num: true, dir: 'desc', tip: 'Total reported industrial sulfur dioxide air emissions (thousand tonnes).' },
+      { key: 'qlars_lost', label: 'Life-Yrs Lost', num: true, dir: 'desc', tip: 'Estimated annual QLARs / Years of Life Lost (11.5 YLL per PM2.5 death).' },
+    ],
+  },
+  projection: {
+    defaultSort: 'year',
+    cols: [
+      { key: 'year', label: 'Year', num: true, dir: 'asc', tip: 'Projected calendar year under announced AEMO ISP coal retirement schedule.' },
+      { key: 'coal_deaths', label: 'Coal Deaths/yr', num: true, dir: 'desc', tip: 'Remaining annual coal-power attributable deaths assuming clean replacement.' },
+      { key: 'total_deaths', label: 'Total Deaths/yr', num: true, dir: 'desc', tip: 'Remaining total industrial deaths/yr (holding non-coal constant at 2024/25).' },
+      { key: 'annual_lives_saved', label: 'Lives Saved/yr', num: true, dir: 'desc', tip: 'Annual Australian lives saved relative to 2024/25 baseline.' },
+      { key: 'cum_lives_saved', label: 'Cum. Lives Saved', num: true, dir: 'desc', tip: 'Cumulative Australian lives saved since 2025.' },
+      { key: 'closures', label: 'Scheduled Closures', num: false, dir: 'asc', tip: 'Coal power stations scheduled to close in this year.' },
+    ],
+  },
+};
+
+function renderCoalTrajectory() {
+  const thead = document.getElementById('ct-thead');
+  const tbody = document.getElementById('ct-tbody');
+  if (!thead || !tbody || !ctData) return;
+  const view = CT_VIEWS[ctState.view];
+  thead.innerHTML = `<tr>${view.cols.map((c) => {
+    const active = ctState.sortKey === c.key;
+    const arrow = active ? (ctState.sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+    return `<th class="${c.num ? 'num ' : ''}is-sortable" data-ct-sort="${esc(c.key)}" data-default-dir="${c.dir}" data-tip="${esc(c.tip)}" tabindex="0">${esc(c.label)}${arrow}</th>`;
+  }).join('')}</tr>`;
+  thead.querySelectorAll('th[data-ct-sort]').forEach((th) => {
+    const trigger = () => {
+      const k = th.dataset.ctSort;
+      if (ctState.sortKey === k) ctState.sortDir = ctState.sortDir === 'asc' ? 'desc' : 'asc';
+      else {
+        ctState.sortKey = k;
+        ctState.sortDir = th.dataset.defaultDir || 'desc';
+      }
+      renderCoalTrajectory();
+    };
+    th.addEventListener('click', trigger);
+    th.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        trigger();
+      }
+    });
+  });
+
+  const q = ctState.search.trim().toLowerCase();
+  if (ctState.view === 'yearly') {
+    let rows = [...(ctData.yearly || [])];
+    rows = sortBy(rows, ctState.sortKey, ctState.sortDir);
+    setText('ct-count', `Showing ${rows.length} consecutive NPI reporting years (2017/18–2024/25)`);
+    tbody.innerHTML = rows.map((r) => `<tr>
+      <td><span class="cell-primary">${esc(r.year)}</span><span class="cell-sub">NSW ${r.by_state?.NSW || '—'} · VIC ${r.by_state?.VIC || '—'} · QLD ${r.by_state?.QLD || '—'} · ${fmtInt(r.all_sites)} sites</span></td>
+      <td class="num cell-mono"><strong>${r.total_deaths.toFixed(1)}</strong></td>
+      <td class="num cell-mono" style="color:var(--bad)">${r.coal_deaths.toFixed(1)}</td>
+      <td class="num cell-mono">${r.other_deaths.toFixed(1)}</td>
+      <td class="num cell-mono">${r.so2_kt.toFixed(1)} kt</td>
+      <td class="num cell-mono">${fmtInt(r.qlars_lost)}</td>
+    </tr>`).join('');
+    return;
+  }
+
+  if (ctState.view === 'projection') {
+    let rows = [...(ctData.projection_2025_2040 || [])];
+    rows = sortBy(rows, ctState.sortKey, ctState.sortDir);
+    setText('ct-count', `Showing ${rows.length} projected years (2025–2040 coal closure dividend)`);
+    tbody.innerHTML = rows.map((r) => `<tr>
+      <td class="num cell-mono"><strong>${r.year}</strong></td>
+      <td class="num cell-mono">${r.coal_deaths.toFixed(1)}</td>
+      <td class="num cell-mono">${r.total_deaths.toFixed(1)}</td>
+      <td class="num cell-mono" style="${r.annual_lives_saved > 0 ? 'color:var(--good);font-weight:700' : ''}">+${r.annual_lives_saved.toFixed(1)}/yr</td>
+      <td class="num cell-mono" style="${r.cum_lives_saved >= 1000 ? 'color:var(--good);font-weight:700' : ''}">+${fmtInt(Math.round(r.cum_lives_saved))}</td>
+      <td>${r.closures?.length ? `<span class="cell-primary">${esc(r.closures.join(', '))}</span>` : '<span class="cell-sub">—</span>'}</td>
+    </tr>`).join('');
+    return;
+  }
+
+  let rows = (ctData.facilities || []).filter((r) => !q || `${r.facility} ${r.company} ${r.state} ${r.suburb} ${r.status}`.toLowerCase().includes(q));
+  rows = sortBy(rows, ctState.sortKey, ctState.sortDir);
+  setText('ct-count', `Showing ${rows.length} of ${(ctData.facilities || []).length} highest-impact Australian industrial sites (2018–2025)`);
+  tbody.innerHTML = rows.map((r) => `<tr>
+    <td><span class="cell-primary">${esc(r.facility)} (${esc(r.state)})</span><span class="cell-sub">${esc(r.company || r.industry)} · ${esc(r.status)}</span></td>
+    <td class="num cell-mono">${r.deaths_2018.toFixed(1)}</td>
+    <td class="num cell-mono" style="${r.deaths_2025 >= 50 ? 'color:var(--bad);font-weight:700' : r.deaths_2025 === 0 ? 'color:var(--good);font-weight:700' : ''}"><strong>${r.deaths_2025.toFixed(1)}</strong></td>
+    <td class="num cell-mono" style="${r.delta_18_25 <= -15 ? 'color:var(--good);font-weight:700' : r.delta_18_25 >= 10 ? 'color:var(--bad);font-weight:700' : ''}">${r.delta_18_25 >= 0 ? '+' : ''}${r.delta_18_25.toFixed(1)}</td>
+    <td class="num cell-mono"><strong>${r.cum_8yr_deaths.toFixed(0)}</strong></td>
+    <td class="num cell-mono">${r.retire_year || '—'}</td>
+  </tr>`).join('');
+}
+
+async function bootCoalTrajectory() {
+  document.querySelectorAll('[data-ct-view]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      ctState.view = btn.dataset.ctView;
+      ctState.sortKey = CT_VIEWS[ctState.view].defaultSort;
+      ctState.sortDir = ctState.view === 'facilities' ? 'desc' : 'asc';
+      document.querySelectorAll('[data-ct-view]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderCoalTrajectory();
+    });
+  });
+  document.getElementById('ct-search')?.addEventListener('input', (e) => {
+    ctState.search = e.target.value;
+    renderCoalTrajectory();
+  });
+  try {
+    ctData = await fetchJson('ausenv/npi_mortality_trajectory_2018_2025.json');
+    const s = ctData.summary || {};
+    setText('kpi-ct-drop', `${s.drop_since_2018_pct}% (${s.drop_since_2018}/yr)`);
+    setText('kpi-ct-drop-sub', `${s.deaths_2018} (2017–18) → ${s.deaths_2025} (2024–25) · ${fmtInt(s.cum_8yr_industrial_deaths)} 8-yr total`);
+    setText('kpi-ct-lid', `−${s.liddell_pre_closure_avg_deaths_yr}/yr vs +24.2`);
+    setText('kpi-ct-lid-sub', `Liddell dropped to 0.0, but Bayswater surged 81.5 → 105.7/yr`);
+    setText('kpi-ct-2035', `+${s.projected_2035_annual_lives_saved}/yr saved`);
+    setText('kpi-ct-2035-sub', `${fmtInt(Math.round(s.projected_2035_cum_lives_saved))} cumulative lives saved by 2035 (${fmtInt(s.projected_2035_annual_qlars_saved)} QLARs/yr)`);
+    setText('kpi-ct-eraring', `~287 deaths / 2 yrs`);
+    setText('kpi-ct-eraring-sub', `Eraring (143.6/yr) accounts for 1,110 deaths in 8 yrs`);
+    renderCoalTrajectory();
+  } catch (err) {
+    const tbody = document.getElementById('ct-tbody');
+    if (tbody) tbody.innerHTML = `<tr><td colspan="6">Failed to load NPI Trajectory feed: ${esc(err.message)}</td></tr>`;
+  }
+}
+
 loadFlood();
+bootCoalTrajectory();
