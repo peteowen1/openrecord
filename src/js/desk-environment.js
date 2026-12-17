@@ -1865,5 +1865,203 @@ async function bootCoalTrajectory() {
   }
 }
 
+// --- Tab 11: All-150 Australian Federal Electorates Satellite Urban Heat & Tree Canopy Atlas ---
+let ehData = null;
+let ehMap = null;
+let ehGeoLayer = null;
+const ehState = { view: 'seats', metric: 'vuln', party: 'ALL', search: '', sortKey: 'heat_vuln_score', sortDir: 'desc' };
+
+const EH_SEAT_COLS = [
+  { key: 'electorate', label: 'Electorate, State & Sitting MP', num: false, dir: 'asc', tip: 'Official ABS ASGS 2021 Commonwealth Electoral Division & sitting Federal MP (IPEA 2026).' },
+  { key: 'party_group', label: 'Party', num: false, dir: 'asc', tip: 'Sitting MP party grouping.' },
+  { key: 'summer_lst_c', label: 'Summer LST', num: true, dir: 'desc', tip: 'Mean midday summer Land Surface Temperature (°C) from 30m NASA Landsat 8/9 thermal imagery.' },
+  { key: 'canopy_pct', label: 'Tree Canopy', num: true, dir: 'asc', tip: 'Share of populated urban-core pixels with green canopy vegetation cover (Landsat 8/9 NDVI).' },
+  { key: 'rent_assist', label: 'Rent Assist', num: true, dir: 'desc', tip: 'DSS Sep 2026 Commonwealth Rent Assistance recipients in this federal electorate.' },
+  { key: 'mean_icsea', label: 'School ICSEA', num: true, dir: 'asc', tip: 'Mean ACARA 2026 school socio-educational advantage score across schools in this seat (1000 = AU avg).' },
+  { key: 'heat_vuln_score', label: 'Vuln. Score', num: true, dir: 'desc', tip: 'Composite 0–100 Heat-Welfare Vulnerability Index (40% LST + 30% low canopy + 20% Rent Assistance + 10% JobSeeker).' },
+];
+
+const EH_PARTY_COLS = [
+  { key: 'party_group', label: 'Federal Party Group', num: false, dir: 'asc', tip: 'Sitting federal party grouping across all 150 mapped Australian seats.' },
+  { key: 'seats', label: 'Seats', num: true, dir: 'desc', tip: 'Number of federal electorates mapped in this party group.' },
+  { key: 'mean_lst_c', label: 'Mean LST', num: true, dir: 'desc', tip: 'Mean summer Land Surface Temperature (°C).' },
+  { key: 'mean_canopy_pct', label: 'Mean Canopy', num: true, dir: 'desc', tip: 'Mean populated urban-core tree/vegetation canopy (%).' },
+  { key: 'mean_icsea', label: 'Mean ICSEA', num: true, dir: 'desc', tip: 'Mean school socio-educational advantage score.' },
+  { key: 'mean_rent_assist', label: 'Avg Rent Assist', num: true, dir: 'desc', tip: 'Average Commonwealth Rent Assistance recipients per electorate.' },
+  { key: 'mean_vuln', label: 'Mean Vuln.', num: true, dir: 'desc', tip: 'Mean 0–100 Heat-Welfare Vulnerability Index.' },
+];
+
+function ehColor(s, metric) {
+  if (!s) return '#CBD5E1';
+  if (metric === 'lst') {
+    const v = s.summer_lst_c;
+    if (v >= 45) return '#6E0D0D';
+    if (v >= 42) return '#A6281B';
+    if (v >= 39) return '#D4622A';
+    if (v >= 36) return '#E0A13B';
+    if (v >= 32) return '#7BA68E';
+    return '#2F6F5E';
+  }
+  if (metric === 'canopy') {
+    const v = s.canopy_pct;
+    if (v < 20) return '#8B1E1E';
+    if (v < 40) return '#D4622A';
+    if (v < 60) return '#E0A13B';
+    if (v < 75) return '#6CA07A';
+    return '#1F6B4E';
+  }
+  const v = s.heat_vuln_score;
+  if (v >= 80) return '#6E0D0D';
+  if (v >= 65) return '#A6281B';
+  if (v >= 50) return '#D4622A';
+  if (v >= 35) return '#E0A13B';
+  return '#5A8F76';
+}
+
+function renderElectorateHeat() {
+  if (!ehData) return;
+  const seatMap = new Map((ehData.seats || []).map((s) => [s.ced_code, s]));
+  if (ehGeoLayer) {
+    ehGeoLayer.setStyle((feat) => {
+      const s = seatMap.get(feat.id || feat.properties?.id);
+      const matchP = ehState.party === 'ALL' || (s && s.party_group === ehState.party);
+      return {
+        fillColor: ehColor(s, ehState.metric),
+        fillOpacity: matchP ? 0.84 : 0.16,
+        color: '#1E293B',
+        weight: matchP ? 0.85 : 0.35,
+      };
+    });
+  }
+
+  const thead = document.getElementById('eh-thead');
+  const tbody = document.getElementById('eh-tbody');
+  if (!thead || !tbody) return;
+  const cols = ehState.view === 'parties' ? EH_PARTY_COLS : EH_SEAT_COLS;
+  thead.innerHTML = `<tr>${cols.map((c) => {
+    const active = ehState.sortKey === c.key;
+    const arrow = active ? (ehState.sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+    return `<th class="${c.num ? 'num ' : ''}is-sortable" data-eh-sort="${esc(c.key)}" data-default-dir="${c.dir}" data-tip="${esc(c.tip)}" tabindex="0">${esc(c.label)}${arrow}</th>`;
+  }).join('')}</tr>`;
+  thead.querySelectorAll('th[data-eh-sort]').forEach((th) => {
+    const trigger = () => {
+      const k = th.dataset.ehSort;
+      if (ehState.sortKey === k) ehState.sortDir = ehState.sortDir === 'asc' ? 'desc' : 'asc';
+      else { ehState.sortKey = k; ehState.sortDir = th.dataset.defaultDir || 'desc'; }
+      renderElectorateHeat();
+    };
+    th.addEventListener('click', trigger);
+    th.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); trigger(); } });
+  });
+
+  if (ehState.view === 'parties') {
+    let rows = sortBy([...(ehData.parties || [])], ehState.sortKey, ehState.sortDir);
+    setText('eh-count', `Comparing all ${rows.length} federal parliamentary party groups across 150 seats`);
+    tbody.innerHTML = rows.map((r) => `<tr>
+      <td><span class="cell-primary">${esc(r.party_group)}</span></td>
+      <td class="num cell-mono"><strong>${r.seats}</strong></td>
+      <td class="num cell-mono">${r.mean_lst_c.toFixed(2)}°C</td>
+      <td class="num cell-mono">${r.mean_canopy_pct.toFixed(1)}%</td>
+      <td class="num cell-mono">${r.mean_icsea.toFixed(0)}</td>
+      <td class="num cell-mono">${fmtInt(r.mean_rent_assist)}</td>
+      <td class="num cell-mono" style="${r.mean_vuln >= 52 ? 'color:var(--bad);font-weight:700' : r.mean_vuln <= 43 ? 'color:var(--good);font-weight:700' : ''}"><strong>${r.mean_vuln.toFixed(1)}</strong></td>
+    </tr>`).join('');
+    return;
+  }
+
+  const q = ehState.search.trim().toLowerCase();
+  let rows = (ehData.seats || []).filter((s) => {
+    if (ehState.party !== 'ALL' && s.party_group !== ehState.party) return false;
+    if (q && !`${s.electorate} ${s.state} ${s.mp} ${s.party} ${s.party_group}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  rows = sortBy(rows, ehState.sortKey, ehState.sortDir);
+  setText('eh-count', `Showing ${rows.length} of ${(ehData.seats || []).length} Australian federal electorates`);
+  tbody.innerHTML = rows.map((s) => `<tr>
+    <td><span class="cell-primary">${esc(s.electorate)} (${esc(s.state)})</span><span class="cell-sub">${esc(s.mp || 'Sitting MP')} · JobSeeker ${fmtInt(s.jobseeker)} · Cool roof −${s.cool_roof_drop_c.toFixed(1)}°C</span></td>
+    <td>${esc(s.party_group)}</td>
+    <td class="num cell-mono" style="${s.summer_lst_c >= 43 ? 'color:var(--bad);font-weight:700' : ''}"><strong>${s.summer_lst_c.toFixed(1)}°C</strong></td>
+    <td class="num cell-mono" style="${s.canopy_pct < 30 ? 'color:var(--bad);font-weight:700' : s.canopy_pct >= 75 ? 'color:var(--good);font-weight:700' : ''}">${s.canopy_pct.toFixed(1)}%</td>
+    <td class="num cell-mono">${fmtInt(s.rent_assist)}</td>
+    <td class="num cell-mono">${s.mean_icsea ? Math.round(s.mean_icsea) : '—'}</td>
+    <td class="num cell-mono" style="${s.heat_vuln_score >= 75 ? 'color:var(--bad);font-weight:700' : s.heat_vuln_score <= 25 ? 'color:var(--good);font-weight:700' : ''}"><strong>${s.heat_vuln_score.toFixed(1)}</strong></td>
+  </tr>`).join('');
+}
+
+async function bootElectorateHeat() {
+  const mapEl = document.getElementById('eh-leaflet-map');
+  if (!mapEl) return;
+
+  document.querySelectorAll('[data-eh-metric]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      ehState.metric = btn.dataset.ehMetric;
+      document.querySelectorAll('[data-eh-metric]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderElectorateHeat();
+    });
+  });
+  document.querySelectorAll('[data-eh-view]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      ehState.view = btn.dataset.ehView;
+      ehState.sortKey = ehState.view === 'parties' ? 'mean_vuln' : 'heat_vuln_score';
+      ehState.sortDir = 'desc';
+      document.querySelectorAll('[data-eh-view]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderElectorateHeat();
+    });
+  });
+  document.getElementById('eh-party-filter')?.addEventListener('change', (e) => {
+    ehState.party = e.target.value;
+    renderElectorateHeat();
+  });
+  document.getElementById('eh-search')?.addEventListener('input', (e) => {
+    ehState.search = e.target.value;
+    renderElectorateHeat();
+  });
+  document.querySelector('[data-tab="electorate-heat"]')?.addEventListener('click', () => {
+    setTimeout(() => { if (ehMap) ehMap.invalidateSize(); }, 80);
+  });
+
+  try {
+    ehData = await fetchJson('ausenv/electorate_heat_canopy_2026.json');
+    const s = ehData.summary || {};
+    setText('kpi-eh-hot', `${s.hottest_lst_c.toFixed(1)}°C (${s.hottest_seat})`);
+    setText('kpi-eh-hot-sub', `+${s.heat_gap_c}°C hotter than ${s.coolest_seat} (${s.coolest_lst_c.toFixed(1)}°C)`);
+    setText('kpi-eh-vuln', 'Spence (95.3) · Parkes (94.0)');
+    setText('kpi-eh-vuln-sub', 'Grey 91.6 · Leichhardt 86.5 · Watson 86.4 · Blaxland 85.9');
+    setText('kpi-eh-party', 'Nats 58.4 vs Ind 42.4');
+    setText('kpi-eh-party-sub', 'Labor 51.3 · Liberal/LNP 45.9 · Greens 16.9');
+    setText('kpi-eh-ra', `${(s.total_rent_assist / 1e6).toFixed(2)}M renters`);
+    setText('kpi-eh-ra-sub', `All ${s.seats_mapped} seats mapped on 30m NASA Landsat 8/9`);
+
+    const seatMap = new Map((ehData.seats || []).map((x) => [x.ced_code, x]));
+    if (typeof window.L !== 'undefined' && ehData.geojson) {
+      ehMap = window.L.map(mapEl, { zoomControl: true, scrollWheelZoom: false }).setView([-27.5, 134.5], 4);
+      const dark = document.documentElement.dataset.theme === 'dark';
+      const baseUrl = dark
+        ? 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}'
+        : 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}';
+      window.L.tileLayer(baseUrl, { attribution: 'Tiles &copy; Esri · NASA Landsat 8/9 · ABS ASGS 2021 CED · DSS Sep 2026', maxZoom: 10, minZoom: 3 }).addTo(ehMap);
+      ehGeoLayer = window.L.geoJSON(ehData.geojson, {
+        onEachFeature: (feat, layer) => {
+          const x = seatMap.get(feat.id || feat.properties?.id);
+          if (!x) return;
+          layer.bindPopup(
+            `<strong>${esc(x.electorate)} (${esc(x.state)}) — ${esc(x.party_group)}</strong><br>` +
+            `${esc(x.mp || '')}<br>` +
+            `Summer LST: <strong>${x.summer_lst_c.toFixed(1)}°C</strong> (Rank #${x.heat_rank}/150) · Tree Canopy: <strong>${x.canopy_pct.toFixed(1)}%</strong><br>` +
+            `Rent Assistance: <strong>${fmtInt(x.rent_assist)}</strong> · JobSeeker: ${fmtInt(x.jobseeker)} · ICSEA: ${x.mean_icsea ? Math.round(x.mean_icsea) : '—'}<br>` +
+            `Heat-Welfare Vulnerability: <strong>${x.heat_vuln_score.toFixed(1)} / 100</strong>`
+          );
+        },
+      }).addTo(ehMap);
+      setTimeout(() => { if (ehMap) ehMap.invalidateSize(); }, 180);
+    }
+    renderElectorateHeat();
+  } catch (err) {
+    const tbody = document.getElementById('eh-tbody');
+    if (tbody) tbody.innerHTML = `<tr><td colspan="7">Failed to load 150-Electorate Heat Atlas feed: ${esc(err.message)}</td></tr>`;
+  }
+}
+
 loadFlood();
 bootCoalTrajectory();
+bootElectorateHeat();

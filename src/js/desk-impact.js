@@ -1797,5 +1797,333 @@ async function bootMalariaMap() {
   }
 }
 
+/* ── Tab 10: Interactive 19-Country Africa Sub-National Zero-Dose Vaccine Targeting Map (301 Provinces) ── */
+let vaxData = null;
+let vaxMap = null;
+let vaxGeoLayer = null;
+const vaxState = { budgetM: 100, mode: 'cct', search: '', sortKey: 'cct_xcash', sortDir: 'desc' };
+
+const VAX_COLS = [
+  { key: 'rank', label: 'Rank', num: true, dir: 'asc', tip: 'Sub-national priority rank across all 301 ADM1 provinces by Clinic CCT return (× cash).' },
+  { key: 'province', label: 'Province & Country', num: false, dir: 'asc', tip: 'Official geoBoundaries ADM1 province/state matched to live DHS STATcompiler sub-national survey.' },
+  { key: 'dtp3_pct', label: 'DTP3 %', num: true, dir: 'asc', tip: 'Share of infants receiving 3 doses of DTP/Pentavalent vaccine in latest DHS survey (lower = larger zero-dose gap).' },
+  { key: 'u5mr', label: 'U5MR / 1k', num: true, dir: 'desc', tip: 'Under-5 mortality rate per 1,000 live births from live DHS sub-national survey.' },
+  { key: 'cct_xcash', label: 'Clinic CCT (×)', num: true, dir: 'desc', tip: 'GiveWell New Incentives-style clinic CCT return (× GiveDirectly cash; counterfactual additionality adjusted, 50k MC).' },
+  { key: 'mobile_xcash', label: 'Mobile $156 (×)', num: true, dir: 'desc', tip: 'Gavi May 2024 full 13-dose mobile outreach ($156/child) return (× cash).' },
+  { key: 'zero_dose_k', label: 'Zero-Dose / yr', num: true, dir: 'desc', tip: 'Estimated annual infants missing DTP3 in this province (thousands/yr).' },
+];
+
+function vaxColor(x) {
+  if (x >= 22) return '#6E0D0D';
+  if (x >= 16) return '#A6281B';
+  if (x >= 10) return '#D4622A';
+  if (x >= 7) return '#E0A13B';
+  if (x >= 4) return '#7BA68E';
+  return '#CBD9CF';
+}
+
+function computeVaxAlloc(budgetM, mode) {
+  const provs = [...(vaxData?.provinces || [])];
+  const metric = mode === 'mobile' ? 'mobile_xcash' : 'cct_xcash';
+  const capKey = mode === 'mobile' ? 'mob_cap_m' : 'cct_cap_m';
+  const usdKey = mode === 'mobile' ? 'mobile_usd_life' : 'cct_usd_life';
+  provs.sort((a, b) => b[metric] - a[metric]);
+
+  let rem = budgetM;
+  let lives = 0;
+  let fundedN = 0;
+  let margX = 0;
+  const fundedIds = new Set();
+  for (const p of provs) {
+    if (rem <= 0) break;
+    const spend = Math.min(rem, p[capKey]);
+    lives += (spend * 1e6) / Math.max(100, p[usdKey]);
+    fundedIds.add(p.id);
+    fundedN += 1;
+    margX = p[metric];
+    rem -= spend;
+  }
+  const avgX = (lives * 72388) / Math.max(1, budgetM * 1e6);
+  const unifX = mode === 'mobile' ? (vaxData?.summary?.uniform_avg_xcash || 9.6) * 0.34 : (vaxData?.summary?.uniform_avg_xcash || 9.6);
+  const unifLives = (budgetM * 1e6 * unifX) / 72388;
+  const liftPct = 100 * (lives / Math.max(1, unifLives) - 1);
+  return { avgX, margX, lives, extraLives: lives - unifLives, liftPct, fundedN, fundedIds, qlars: lives * 33.4 };
+}
+
+function updateVaccinesView() {
+  if (!vaxData) return;
+  const alloc = computeVaxAlloc(vaxState.budgetM, vaxState.mode);
+  const provMap = new Map((vaxData.provinces || []).map((p) => [p.id, p]));
+  setText('vax-budget-val', `US$${vaxState.budgetM}M`);
+  setText('vax-kpi-lives', `${fmtInt(Math.round(alloc.lives))} lives`);
+  setText('vax-kpi-lives-sub', `~${Math.round((vaxState.budgetM * 1e6) / Math.max(1, alloc.lives)).toLocaleString()} US$/life · ${(alloc.qlars / 1e3).toFixed(0)}k QLARs`);
+  setText('vax-kpi-lift', `+${alloc.liftPct.toFixed(1)}%`);
+  setText('vax-kpi-lift-sub', `+${fmtInt(Math.round(alloc.extraLives))} extra children vs uniform`);
+  setText('vax-kpi-xcash', `${alloc.avgX.toFixed(1)}× cash`);
+  setText('vax-kpi-xcash-sub', `Marginal province: ${alloc.margX.toFixed(1)}× (${vaxState.mode === 'mobile' ? '$156 Mobile' : 'Clinic CCT'})`);
+  setText('vax-kpi-provs', `${alloc.fundedN} / ${vaxData.provinces.length}`);
+  setText('vax-kpi-provs-sub', `${vaxData.summary.provinces_cct_10x} clear 10× CCT vs ${vaxData.summary.provinces_mobile_10x} Mobile`);
+
+  if (vaxGeoLayer) {
+    vaxGeoLayer.setStyle((feat) => {
+      const p = provMap.get(feat.id || feat.properties?.id);
+      const val = p ? (vaxState.mode === 'mobile' ? p.mobile_xcash : p.cct_xcash) : 0;
+      const funded = p && alloc.fundedIds.has(p.id);
+      return {
+        fillColor: vaxColor(val),
+        fillOpacity: funded ? 0.92 : 0.42,
+        color: funded ? '#F5C542' : '#2E3A46',
+        weight: funded ? 2.0 : 0.6,
+      };
+    });
+  }
+
+  const thead = document.getElementById('vax-thead');
+  const tbody = document.getElementById('vax-tbody');
+  if (!thead || !tbody) return;
+  thead.innerHTML = `<tr>${VAX_COLS.map((c) => {
+    const active = vaxState.sortKey === c.key;
+    const arrow = active ? (vaxState.sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+    return `<th class="${c.num ? 'num ' : ''}is-sortable" data-vax-sort="${esc(c.key)}" data-default-dir="${c.dir}" data-tip="${esc(c.tip)}" tabindex="0">${esc(c.label)}${arrow}</th>`;
+  }).join('')}</tr>`;
+  thead.querySelectorAll('th[data-vax-sort]').forEach((th) => {
+    const trigger = () => {
+      const k = th.dataset.vaxSort;
+      if (vaxState.sortKey === k) vaxState.sortDir = vaxState.sortDir === 'asc' ? 'desc' : 'asc';
+      else { vaxState.sortKey = k; vaxState.sortDir = th.dataset.defaultDir || 'desc'; }
+      updateVaccinesView();
+    };
+    th.addEventListener('click', trigger);
+    th.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); trigger(); } });
+  });
+
+  const q = vaxState.search.trim().toLowerCase();
+  let rows = (vaxData.provinces || []).filter((p) => !q || `${p.province} ${p.country} ${p.iso3} ${p.dhs_region}`.toLowerCase().includes(q));
+  rows = sortBy(rows, vaxState.sortKey, vaxState.sortDir);
+  setText('vax-count', `Showing ${rows.length} of ${vaxData.provinces.length} African ADM1 provinces (gold = funded by US$${vaxState.budgetM}M)`);
+  tbody.innerHTML = rows.map((p) => {
+    const funded = alloc.fundedIds.has(p.id);
+    const bg = funded ? 'background:rgba(245,197,66,0.14);' : '';
+    return `<tr style="${bg}">
+      <td class="num cell-mono"><strong>#${p.rank}</strong>${funded ? ' <span style="color:var(--good);font-weight:700">★</span>' : ''}</td>
+      <td><span class="cell-primary">${esc(p.province)}</span><span class="cell-sub">${esc(p.country)} · DHS ${p.survey_yr} · Measles ${p.measles_pct.toFixed(0)}% · P10–P90: ${p.cct_p10.toFixed(1)}–${p.cct_p90.toFixed(1)}×</span></td>
+      <td class="num cell-mono" style="${p.dtp3_pct <= 35 ? 'color:var(--bad);font-weight:700' : ''}">${p.dtp3_pct.toFixed(1)}%</td>
+      <td class="num cell-mono">${p.u5mr.toFixed(0)}</td>
+      <td class="num cell-mono" style="${p.cct_xcash >= 15 ? 'color:var(--bad);font-weight:700' : p.cct_xcash >= 10 ? 'color:var(--good);font-weight:700' : ''}"><strong>${p.cct_xcash.toFixed(1)}×</strong><span class="cell-sub">$${fmtInt(p.cct_usd_life)}/life</span></td>
+      <td class="num cell-mono" style="${p.mobile_xcash >= 10 ? 'color:var(--good);font-weight:700' : 'color:var(--ink-muted)'}">${p.mobile_xcash.toFixed(1)}×</td>
+      <td class="num cell-mono">${p.zero_dose_k.toFixed(1)}k</td>
+    </tr>`;
+  }).join('');
+}
+
+async function bootVaccinesMap() {
+  const slider = document.getElementById('vax-budget-slider');
+  const mapEl = document.getElementById('vax-leaflet-map');
+  if (!slider || !mapEl) return;
+
+  slider.addEventListener('input', () => {
+    vaxState.budgetM = Number(slider.value);
+    document.querySelectorAll('[data-vax-budget]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.vaxBudget) === vaxState.budgetM)));
+    updateVaccinesView();
+  });
+  document.querySelectorAll('[data-vax-budget]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      vaxState.budgetM = Number(btn.dataset.vaxBudget);
+      slider.value = String(vaxState.budgetM);
+      document.querySelectorAll('[data-vax-budget]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      updateVaccinesView();
+    });
+  });
+  document.querySelectorAll('[data-vax-mode]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      vaxState.mode = btn.dataset.vaxMode;
+      vaxState.sortKey = vaxState.mode === 'mobile' ? 'mobile_xcash' : 'cct_xcash';
+      vaxState.sortDir = 'desc';
+      document.querySelectorAll('[data-vax-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      updateVaccinesView();
+    });
+  });
+  document.getElementById('vax-search')?.addEventListener('input', (e) => {
+    vaxState.search = e.target.value;
+    updateVaccinesView();
+  });
+  document.querySelector('[data-tab="vaccines-map"]')?.addEventListener('click', () => {
+    setTimeout(() => { if (vaxMap) vaxMap.invalidateSize(); }, 80);
+  });
+
+  try {
+    vaxData = await fetchJson('impactverse/vaccines_zero_dose_map_2026.json');
+    const provMap = new Map((vaxData.provinces || []).map((p) => [p.id, p]));
+    if (typeof window.L !== 'undefined' && vaxData.geojson) {
+      vaxMap = window.L.map(mapEl, { zoomControl: true, scrollWheelZoom: false }).setView([1.5, 16.5], 3);
+      const dark = document.documentElement.dataset.theme === 'dark';
+      const baseUrl = dark
+        ? 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}'
+        : 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}';
+      window.L.tileLayer(baseUrl, { attribution: 'Tiles &copy; Esri · DHS STATcompiler · UN IGME · geoBoundaries', maxZoom: 8, minZoom: 2 }).addTo(vaxMap);
+      vaxGeoLayer = window.L.geoJSON(vaxData.geojson, {
+        onEachFeature: (feat, layer) => {
+          const p = provMap.get(feat.id || feat.properties?.id);
+          if (!p) return;
+          layer.bindPopup(
+            `<strong>#${p.rank} ${esc(p.province)} (${esc(p.country)})</strong><br>` +
+            `DHS ${p.survey_yr} · DTP3: <strong>${p.dtp3_pct.toFixed(1)}%</strong> · Measles: ${p.measles_pct.toFixed(1)}% · U5MR: ${p.u5mr.toFixed(0)}/1k<br>` +
+            `Clinic CCT (New Incentives): <strong>${p.cct_xcash.toFixed(1)}× cash</strong> ($${fmtInt(p.cct_usd_life)}/life)<br>` +
+            `Gavi $156 Mobile Outreach: <strong>${p.mobile_xcash.toFixed(1)}× cash</strong> ($${fmtInt(p.mobile_usd_life)}/life)<br>` +
+            `Est. Zero-Dose Infants: <strong>${p.zero_dose_k.toFixed(1)}k / yr</strong>`
+          );
+        },
+      }).addTo(vaxMap);
+      setTimeout(() => { if (vaxMap) vaxMap.invalidateSize(); }, 180);
+    }
+    updateVaccinesView();
+  } catch (err) {
+    const tbody = document.getElementById('vax-tbody');
+    if (tbody) tbody.innerHTML = `<tr><td colspan="7">Failed to load Africa Zero-Dose Vaccine dataset: ${esc(err.message)}</td></tr>`;
+  }
+}
+
+/* ── Tab 11: 800-Trial Full-Text Global Health RCT Cochrane RoB-2 & Evidence Shrinkage Explorer ── */
+let rctData = null;
+const rctState = { view: 'domains', domain: 'ALL', rob: 'ALL', search: '', sortKey: 'low_rob_pct', sortDir: 'desc' };
+
+const RCT_DOM_COLS = [
+  { key: 'domain', label: 'Global Health Domain', dir: 'asc', tip: 'PubMed Central Open-Access clinical RCT corpus across 8 global-health intervention areas.' },
+  { key: 'trials', label: 'RCTs', num: true, dir: 'desc', tip: 'Number of verified full-text clinical RCTs audited via Qwen2.5 on Colab GPU.' },
+  { key: 'low_rob_pct', label: 'Low RoB %', num: true, dir: 'desc', tip: 'Share rated Low Risk of Bias under Cochrane RoB-2 full-text Methods & Results audit.' },
+  { key: 'high_rob_pct', label: 'High RoB %', num: true, dir: 'desc', tip: 'Share rated High Risk of Bias (e.g. open-label self-report, severe attrition, underpowered pilot).' },
+  { key: 'prereg_pct', label: 'Pre-Reg %', num: true, dir: 'desc', tip: 'Share with a verified clinical trial registry ID (NCT, ISRCTN, PACTR, ANZCTR, AEA, etc.).' },
+  { key: 'objective_pct', label: 'Objective %', num: true, dir: 'desc', tip: 'Share using objective mortality, lab biomarker, or clinical record outcomes (vs self-report).' },
+  { key: 'mean_shrinkage_pct', label: 'Rec. Shrinkage', num: true, dir: 'desc', tip: 'Recommended GiveWell-style internal-validity discount (%) before extrapolating headline trial effects.' },
+];
+
+const RCT_TRIAL_COLS = [
+  { key: 'title', label: 'Trial Title, Journal & PMC Link', dir: 'asc', tip: 'Full-text open-access RCT audited from PubMed Central XML (click title to verify source paper).' },
+  { key: 'domain', label: 'Domain', dir: 'asc', tip: 'Global health intervention domain.' },
+  { key: 'year', label: 'Year', num: true, dir: 'desc', tip: 'Publication year.' },
+  { key: 'n', label: 'Sample N', num: true, dir: 'desc', tip: 'Total randomised participants extracted from full-text Methods.' },
+  { key: 'rob2', label: 'RoB-2 Tier', dir: 'asc', tip: 'Cochrane Risk of Bias 2 rating: Low, Some concerns, or High.' },
+  { key: 'shrinkage_pct', label: 'Shrinkage', num: true, dir: 'desc', tip: 'Recommended empirical discount (%) based on RoB-2, blinding, outcome objectivity, pre-registration, and sample size.' },
+];
+
+function renderRctAudit() {
+  if (!rctData) return;
+  const thead = document.getElementById('rct-thead');
+  const tbody = document.getElementById('rct-tbody');
+  if (!thead || !tbody) return;
+  const cols = rctState.view === 'domains' ? RCT_DOM_COLS : RCT_TRIAL_COLS;
+
+  thead.innerHTML = `<tr>${cols.map((c) => {
+    const active = rctState.sortKey === c.key;
+    const arrow = active ? (rctState.sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+    return `<th class="${c.num ? 'num ' : ''}is-sortable" data-rct-sort="${esc(c.key)}" data-default-dir="${c.dir}" data-tip="${esc(c.tip)}" tabindex="0">${esc(c.label)}${arrow}</th>`;
+  }).join('')}</tr>`;
+  thead.querySelectorAll('th[data-rct-sort]').forEach((th) => {
+    const trigger = () => {
+      const k = th.dataset.rctSort;
+      if (rctState.sortKey === k) rctState.sortDir = rctState.sortDir === 'asc' ? 'desc' : 'asc';
+      else { rctState.sortKey = k; rctState.sortDir = th.dataset.defaultDir || 'desc'; }
+      renderRctAudit();
+    };
+    th.addEventListener('click', trigger);
+    th.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); trigger(); } });
+  });
+
+  const q = rctState.search.trim().toLowerCase();
+  if (rctState.view === 'domains') {
+    let rows = (rctData.domains || []).filter((d) => !q || d.domain.toLowerCase().includes(q));
+    rows = sortBy(rows, rctState.sortKey, rctState.sortDir);
+    setText('rct-count', `Comparing ${rows.length} global health domains across ${fmtInt(rctData.summary.total_trials)} full-text RCTs`);
+    tbody.innerHTML = rows.map((d) => `<tr>
+      <td><span class="cell-primary">${esc(d.domain)}</span><span class="cell-sub">Median N = ${fmtInt(d.median_n)} · Double-blind ${d.double_blind_pct.toFixed(0)}% · Pos-sig ${d.pos_sig_pct.toFixed(0)}%</span></td>
+      <td class="num cell-mono"><strong>${fmtInt(d.trials)}</strong></td>
+      <td class="num cell-mono" style="${d.low_rob_pct >= 45 ? 'color:var(--good);font-weight:700' : ''}"><strong>${d.low_rob_pct.toFixed(1)}%</strong></td>
+      <td class="num cell-mono" style="${d.high_rob_pct >= 25 ? 'color:var(--bad);font-weight:700' : ''}">${d.high_rob_pct.toFixed(1)}%</td>
+      <td class="num cell-mono">${d.prereg_pct.toFixed(1)}%</td>
+      <td class="num cell-mono">${d.objective_pct.toFixed(1)}%</td>
+      <td class="num cell-mono" style="${d.mean_shrinkage_pct >= 42 ? 'color:var(--bad);font-weight:700' : ''}">−${d.mean_shrinkage_pct.toFixed(1)}%</td>
+    </tr>`).join('');
+    return;
+  }
+
+  let rows = (rctData.trials || []).filter((t) => {
+    if (rctState.domain !== 'ALL' && t.domain !== rctState.domain) return false;
+    if (rctState.rob !== 'ALL' && t.rob2 !== rctState.rob) return false;
+    if (q && !`${t.title} ${t.journal} ${t.domain} ${t.country} ${t.pmcid} ${t.reg_id} ${t.note}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  rows = sortBy(rows, rctState.sortKey, rctState.sortDir);
+  const shown = rows.slice(0, 200);
+  setText('rct-count', `Showing ${shown.length} of ${fmtInt(rows.length)} matching full-text RCTs (total corpus: ${fmtInt(rctData.summary.total_trials)})`);
+  tbody.innerHTML = shown.map((t) => {
+    const robCol = t.rob2 === 'Low' ? 'color:var(--good);font-weight:700' : t.rob2 === 'High' ? 'color:var(--bad);font-weight:700' : 'color:var(--accent);font-weight:600';
+    const link = t.pmc_url ? `<a href="${esc(t.pmc_url)}" target="_blank" rel="noopener">${esc(t.title)}</a>` : esc(t.title);
+    return `<tr>
+      <td><span class="cell-primary">${link}</span><span class="cell-sub">${esc(t.journal)} · ${esc(t.country)} · ${esc(t.blinding)} · ${esc(t.outcome.replace('objective_', ''))}${t.reg_id ? ` · ${esc(t.reg_id)}` : ''}${t.note ? ` · ${esc(t.note)}` : ''}</span></td>
+      <td>${esc(t.domain)}</td>
+      <td class="num cell-mono">${t.year || '—'}</td>
+      <td class="num cell-mono">${t.n > 0 ? fmtInt(t.n) : '—'}</td>
+      <td class="cell-mono" style="${robCol}">${esc(t.rob2)}</td>
+      <td class="num cell-mono" style="${t.shrinkage_pct >= 50 ? 'color:var(--bad);font-weight:700' : ''}">−${Math.round(t.shrinkage_pct)}%</td>
+    </tr>`;
+  }).join('');
+}
+
+async function bootRctAudit() {
+  document.querySelectorAll('[data-rct-view]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      rctState.view = btn.dataset.rctView;
+      rctState.sortKey = rctState.view === 'domains' ? 'low_rob_pct' : 'year';
+      rctState.sortDir = 'desc';
+      document.querySelectorAll('[data-rct-view]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderRctAudit();
+    });
+  });
+  document.getElementById('rct-dom-filter')?.addEventListener('change', (e) => {
+    rctState.domain = e.target.value;
+    if (rctState.domain !== 'ALL') {
+      rctState.view = 'trials';
+      document.querySelectorAll('[data-rct-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.rctView === 'trials')));
+    }
+    renderRctAudit();
+  });
+  document.getElementById('rct-rob-filter')?.addEventListener('change', (e) => {
+    rctState.rob = e.target.value;
+    if (rctState.rob !== 'ALL') {
+      rctState.view = 'trials';
+      document.querySelectorAll('[data-rct-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.rctView === 'trials')));
+    }
+    renderRctAudit();
+  });
+  document.getElementById('rct-search')?.addEventListener('input', (e) => {
+    rctState.search = e.target.value;
+    renderRctAudit();
+  });
+
+  try {
+    rctData = await fetchJson('impactverse/rct_rob2_explorer_2026.json');
+    const s = rctData.summary || {};
+    setText('kpi-rct-tot', fmtInt(s.total_trials));
+    setText('kpi-rct-tot-sub', `${s.domains} domains · Median N = ${fmtInt(s.median_n)} · ${s.prereg_pct}% pre-registered`);
+    setText('kpi-rct-low', `${s.low_rob_pct}% Low / ${s.high_rob_pct}% High`);
+    setText('kpi-rct-low-sub', `${fmtInt(s.low_rob_n)} Low RoB vs ${fmtInt(s.high_rob_n)} High RoB trials`);
+    setText('kpi-rct-bias', `${s.prereg_pct}% / ${s.objective_pct}%`);
+    setText('kpi-rct-bias-sub', `Verified trial registry ID · objective endpoints`);
+    setText('kpi-rct-shrink', `−${s.mean_shrinkage_pct}%`);
+    setText('kpi-rct-shrink-sub', `Mean GiveWell-style internal-validity discount`);
+
+    const domSel = document.getElementById('rct-dom-filter');
+    if (domSel && rctData.domains) {
+      domSel.innerHTML = '<option value="ALL">All 8 domains</option>' + rctData.domains.map((d) => `<option value="${esc(d.domain)}">${esc(d.domain)} (${d.trials})</option>`).join('');
+    }
+    renderRctAudit();
+  } catch (err) {
+    const tbody = document.getElementById('rct-tbody');
+    if (tbody) tbody.innerHTML = `<tr><td colspan="6">Failed to load Global Health RCT Audit feed: ${esc(err.message)}</td></tr>`;
+  }
+}
+
 boot();
 bootMalariaMap();
+bootVaccinesMap();
+bootRctAudit();
