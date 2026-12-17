@@ -1558,3 +1558,175 @@ async function bootLobbyistsGraph() {
 }
 
 bootLobbyistsGraph();
+
+/* ── Tab 12: Australian Parliamentary Committee Inquiry Submissions GPU Audit (Dispatch 56) ── */
+let inqData = null;
+const inqState = { view: 'inquiries', inquiry: 'ALL', stance: 'ALL', search: '', sortKey: 'anti_reg_pct', sortDir: 'desc' };
+
+const INQ_VIEWS = {
+  inquiries: {
+    defaultSort: 'anti_reg_pct',
+    cols: [
+      { key: 'inquiry', label: 'Parliamentary Inquiry (10 Flagship)', dir: 'asc', tip: 'Official Australian Senate or House Committee Inquiry (aph.gov.au).' },
+      { key: 'n_docs', label: 'Audited', num: true, dir: 'desc', tip: 'Official submission PDFs extracted and audited via open-weights Qwen2.5-7B GPU.' },
+      { key: 'industry_pct', label: 'Industry %', num: true, dir: 'desc', tip: 'Share of submissions filed by corporations or industry peak bodies.' },
+      { key: 'pro_reform_pct', label: 'Pro-Reform %', num: true, dir: 'desc', tip: 'Share arguing for stronger rules, caps, transparency, or consumer protections.' },
+      { key: 'anti_reg_pct', label: 'Anti-Reg %', num: true, dir: 'desc', tip: 'Share arguing against new laws/caps or defending industry self-regulation.' },
+      { key: 'self_interest_pct', label: 'Self-Interest %', num: true, dir: 'desc', tip: 'Share primarily defending their own commercial sector revenue or seeking sector breaks.' },
+    ],
+  },
+  types: {
+    defaultSort: 'n_docs',
+    cols: [
+      { key: 'submitter_type', label: 'Submitter Category', dir: 'asc', tip: 'Submitter role classified directly from full-text PDF submission.' },
+      { key: 'n_docs', label: 'Submissions', num: true, dir: 'desc', tip: 'Number of audited submissions in this group.' },
+      { key: 'share_pct', label: 'Share %', num: true, dir: 'desc', tip: 'Percentage of all audited submissions.' },
+      { key: 'pro_reform_pct', label: 'Pro-Reform %', num: true, dir: 'desc', tip: 'Share calling for stronger laws or public-interest reform.' },
+      { key: 'anti_reg_pct', label: 'Anti-Reg %', num: true, dir: 'desc', tip: 'Share opposing new regulation or defending status quo.' },
+      { key: 'self_interest_pct', label: 'Self-Interest %', num: true, dir: 'desc', tip: 'Share defending commercial/sector self-interest.' },
+    ],
+  },
+  submissions: {
+    defaultSort: 'aec_aud',
+    cols: [
+      { key: 'submitter', label: 'Submitter & Plain-English Core Ask (PDF Link)', dir: 'asc', tip: 'Official submitter name linking straight to their APH DocumentStore PDF + GPU-extracted policy ask.' },
+      { key: 'inquiry', label: 'Inquiry', dir: 'asc', tip: 'Parliamentary committee inquiry.' },
+      { key: 'submitter_type', label: 'Type', dir: 'asc', tip: 'Submitter category.' },
+      { key: 'stance', label: 'Stance', dir: 'asc', tip: 'Pro-Reform vs Anti-Regulation vs Mixed.' },
+      { key: 'aec_aud', label: 'AEC / Lobby', num: true, dir: 'desc', tip: 'Verified 6-year AEC political donations and registered lobbyist client flag.' },
+    ],
+  },
+};
+
+function renderSenateInquiries() {
+  if (!inqData) return;
+  const thead = document.getElementById('inq-thead');
+  const tbody = document.getElementById('inq-tbody');
+  if (!thead || !tbody) return;
+  const cfg = INQ_VIEWS[inqState.view];
+  const q = inqState.search.trim().toLowerCase();
+
+  thead.innerHTML = `<tr>${cfg.cols.map((c) => {
+    const active = inqState.sortKey === c.key;
+    const arrow = active ? (inqState.sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+    return `<th class="${c.num ? 'num ' : ''}is-sortable" data-inq-sort="${esc(c.key)}" data-default-dir="${c.dir}" data-tip="${esc(c.tip)}" tabindex="0">${esc(c.label)}${arrow}</th>`;
+  }).join('')}</tr>`;
+  thead.querySelectorAll('th[data-inq-sort]').forEach((th) => {
+    const trigger = () => {
+      const k = th.dataset.inqSort;
+      if (inqState.sortKey === k) inqState.sortDir = inqState.sortDir === 'asc' ? 'desc' : 'asc';
+      else { inqState.sortKey = k; inqState.sortDir = th.dataset.defaultDir || 'desc'; }
+      renderSenateInquiries();
+    };
+    th.addEventListener('click', trigger);
+    th.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); trigger(); } });
+  });
+
+  if (inqState.view === 'types') {
+    let rows = (inqData.by_type || []).filter((r) => !q || r.submitter_type.toLowerCase().includes(q));
+    rows = sortBy(rows, inqState.sortKey, inqState.sortDir);
+    setText('inq-count', `Comparing ${rows.length} submitter groups across ${fmtInt(inqData.summary?.n_audited)} official APH submissions`);
+    tbody.innerHTML = rows.map((r) => `<tr>
+      <td><span class="cell-primary">${esc(r.submitter_type)}</span></td>
+      <td class="num cell-mono"><strong>${fmtInt(r.n_docs)}</strong></td>
+      <td class="num cell-mono">${r.share_pct.toFixed(1)}%</td>
+      <td class="num cell-mono" style="${r.pro_reform_pct >= 65 ? 'color:var(--good);font-weight:700' : ''}">${r.pro_reform_pct.toFixed(1)}%</td>
+      <td class="num cell-mono" style="${r.anti_reg_pct >= 25 ? 'color:var(--bad);font-weight:700' : ''}"><strong>${r.anti_reg_pct.toFixed(1)}%</strong></td>
+      <td class="num cell-mono" style="${r.self_interest_pct >= 40 ? 'color:var(--bad);font-weight:700' : ''}"><strong>${r.self_interest_pct.toFixed(1)}%</strong></td>
+    </tr>`).join('');
+    return;
+  }
+
+  if (inqState.view === 'submissions') {
+    let rows = (inqData.submissions || []).filter((r) => {
+      if (inqState.inquiry !== 'ALL' && r.inquiry !== inqState.inquiry) return false;
+      if (inqState.stance !== 'ALL' && r.stance !== inqState.stance) return false;
+      if (q && !`${r.submitter} ${r.inquiry} ${r.submitter_type} ${r.core_ask}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    rows = sortBy(rows, inqState.sortKey, inqState.sortDir);
+    setText('inq-count', `Showing ${rows.length} of ${fmtInt(inqData.summary?.n_audited)} official APH Parliamentary Inquiry PDFs`);
+    tbody.innerHTML = rows.map((r) => {
+      const stCol = r.stance === 'Anti-Regulation' ? 'color:var(--bad);font-weight:700' : r.stance === 'Pro-Reform' ? 'color:var(--good);font-weight:700' : '';
+      return `<tr>
+        <td>
+          <span class="cell-primary"><a href="${esc(r.pdf_url)}" target="_blank" rel="noopener">${esc(r.submitter)} ↗</a></span>
+          <span class="cell-sub">${esc(r.core_ask)}</span>
+          <span class="cell-sub cell-mono">Sub #${esc(r.sub_no)} · ${fmtInt(r.pages)} pp${r.self_interest ? ' · Commercial self-interest' : ''}</span>
+        </td>
+        <td>${esc(r.inquiry)}</td>
+        <td>${esc(r.submitter_type)}</td>
+        <td class="cell-mono" style="${stCol}">${esc(r.stance)}</td>
+        <td class="num cell-mono">${r.aec_aud > 0 ? fmtAud(r.aec_aud) : '—'}${r.hires_lobbyist ? '<span class="cell-sub" style="color:var(--bad)">Lobby client</span>' : ''}</td>
+      </tr>`;
+    }).join('');
+    return;
+  }
+
+  let rows = (inqData.inquiries || []).filter((r) => !q || r.inquiry.toLowerCase().includes(q));
+  rows = sortBy(rows, inqState.sortKey, inqState.sortDir);
+  setText('inq-count', `Showing ${rows.length} Australian Parliamentary Inquiries (${fmtInt(inqData.summary?.n_audited)} audited PDFs)`);
+  tbody.innerHTML = rows.map((r) => `<tr>
+    <td><span class="cell-primary">${esc(r.inquiry)}</span><span class="cell-sub">${r.donors_n} AEC donors · ${r.lobby_clients_n} lobbyist clients</span></td>
+    <td class="num cell-mono">${fmtInt(r.n_docs)}</td>
+    <td class="num cell-mono">${r.industry_pct.toFixed(1)}%</td>
+    <td class="num cell-mono" style="${r.pro_reform_pct >= 65 ? 'color:var(--good);font-weight:700' : ''}">${r.pro_reform_pct.toFixed(1)}%</td>
+    <td class="num cell-mono" style="${r.anti_reg_pct >= 20 ? 'color:var(--bad);font-weight:700' : ''}"><strong>${r.anti_reg_pct.toFixed(1)}%</strong></td>
+    <td class="num cell-mono" style="${r.self_interest_pct >= 35 ? 'color:var(--bad);font-weight:700' : ''}"><strong>${r.self_interest_pct.toFixed(1)}%</strong></td>
+  </tr>`).join('');
+}
+
+async function bootSenateInquiries() {
+  document.querySelectorAll('[data-inq-view]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      inqState.view = btn.dataset.inqView;
+      inqState.sortKey = INQ_VIEWS[inqState.view].defaultSort;
+      inqState.sortDir = 'desc';
+      document.querySelectorAll('[data-inq-view]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderSenateInquiries();
+    });
+  });
+  document.getElementById('inq-filter')?.addEventListener('change', (e) => {
+    inqState.inquiry = e.target.value;
+    if (inqState.inquiry !== 'ALL') {
+      inqState.view = 'submissions';
+      document.querySelectorAll('[data-inq-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.inqView === 'submissions')));
+    }
+    renderSenateInquiries();
+  });
+  document.getElementById('inq-stance')?.addEventListener('change', (e) => {
+    inqState.stance = e.target.value;
+    if (inqState.stance !== 'ALL') {
+      inqState.view = 'submissions';
+      document.querySelectorAll('[data-inq-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.inqView === 'submissions')));
+    }
+    renderSenateInquiries();
+  });
+  document.getElementById('inq-search')?.addEventListener('input', (e) => {
+    inqState.search = e.target.value;
+    renderSenateInquiries();
+  });
+  try {
+    inqData = await fetchJson('ausspend/senate_inquiries_audit_2026.json');
+    const s = inqData.summary || {};
+    setText('kpi-inq-tot', `${fmtInt(s.n_audited)} PDFs`);
+    setText('kpi-inq-tot-sub', `${s.n_inquiries} flagship APH inquiries · Qwen2.5-7B ($0 API)`);
+    setText('kpi-inq-ind', `${s.industry_anti_reg_pct}% vs ${s.civil_anti_reg_pct}%`);
+    setText('kpi-inq-ind-sub', `Industry vs Civil Society anti-regulation rate`);
+    setText('kpi-inq-self', `${s.industry_self_interest_pct}% vs ${s.civil_self_interest_pct}%`);
+    setText('kpi-inq-self-sub', `Industry vs Civil Society commercial self-interest`);
+    setText('kpi-inq-don', `${fmtInt(s.donors_n)} donors`);
+    setText('kpi-inq-don-sub', `${fmtInt(s.lobby_clients_n)} also hire registered lobbyists`);
+
+    const sel = document.getElementById('inq-filter');
+    if (sel && inqData.inquiries) {
+      sel.innerHTML = '<option value="ALL">All 10 inquiries</option>' + inqData.inquiries.map((q) => `<option value="${esc(q.inquiry)}">${esc(q.inquiry)} (${q.n_docs})</option>`).join('');
+    }
+    renderSenateInquiries();
+  } catch (err) {
+    const tbody = document.getElementById('inq-tbody');
+    if (tbody) tbody.innerHTML = `<tr><td colspan="6">Failed to load Parliamentary Inquiries Audit: ${esc(err.message)}</td></tr>`;
+  }
+}
+
+bootSenateInquiries();

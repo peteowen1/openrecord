@@ -1737,6 +1737,119 @@ def card_54_edge_malaria():
     save_card(fig, "og-dispatch-54.jpg")
 
 
+def card_55_follow_the_dollar():
+    fig, ax = make_navy_canvas(
+        pill="7 OFFICIAL REGISTERS · 4,267 CORPS",
+        title="Follow the Dollar: Australia’s Corporate Power Dossier",
+        subtitle="ATO FY25 tax × NGER carbon × GrantConnect grants × AusTender × AEC donors × lobbyists × Cabinet diaries — searchable on /companies/.",
+        footer_src="Sources: ATO FY 2024–25 · NGER FY25 · GrantConnect 2025–26 · AusTender · AEC · NSW/VIC Lobbyists & Diaries",
+        url_slug="companies/",
+    )
+
+    lx, ly, lw, lh = 46, 72, 576, 442
+    draw_panel(ax, lx, ly, lw, lh, CRIMSON, "Zero-Tax Corporations (A$0 ATO Tax, FY 2024–25)", "1,140 companies (26.7%) · A$626.8B income · 97 emit 93.2 Mt CO₂")
+
+    zrows = [
+        ("Santos Limited (6/7 regs)", 5.12, "A$5.12B · 2.77Mt · A$18M gr · 21m", CRIMSON),
+        ("EnergyAustralia (4/7)", 7.49, "A$7.49B · 17.6Mt CO₂ · 5m", CRIMSON),
+        ("IAG Insurance (4/7)", 17.78, "A$17.8B · A$321k AEC · 6m", ORANGE),
+        ("Mineral Resources (4/7)", 4.81, "A$4.81B · 0.71Mt · A$647k AEC", ORANGE),
+        ("Transurban Holdings (4/7)", 2.86, "A$2.86B · A$258k AEC · 20m", ORANGE),
+        ("Tabcorp Holdings (4/7)", 2.26, "A$2.26B · A$549k AEC · 3L · 6m", NAVY),
+        ("Lion Pty Ltd (5/7)", 2.02, "A$2.02B · A$355k AEC · 3L · 5m", NAVY),
+        ("Star Entertainment (5/7)", 1.38, "A$1.38B · A$192k · 5L · 8m", SLATE),
+        ("Qld Alumina Ltd (Grants)", 0.93, "A$0.93B · A$103.4M Grants!", CRIMSON),
+    ]
+    bx0, max_w = lx + 188, lw - 356
+    for i, (nm, val, txt, col) in enumerate(zrows):
+        yc = ly + 356 - i * 36
+        ax.text(bx0 - 10, yc, nm, fontsize=8.0, fontweight="bold" if i in (0, 1, 4, 8) else "normal", fontfamily="DejaVu Sans", color=INK, ha="right", va="center", zorder=3)
+        w = max(8, (min(val, 18.0) / 18.5) * max_w)
+        ax.add_patch(patches.Rectangle((bx0, yc - 8.0), w, 16, facecolor=col, alpha=0.93, zorder=3))
+        ax.text(bx0 + w + 6, yc, txt, fontsize=7.3, fontweight="bold", fontfamily="DejaVu Sans Mono", color=col, va="center", zorder=4)
+    ax.text(lx + 18, ly + 16, "Note: A$0 tax reflects losses/depreciation/PRRT; private vs GBE (NBN/ARTC) split inside.", fontsize=7.5, fontfamily="DejaVu Sans", color=MUTED, va="center", zorder=3)
+
+    rx, ry, rw, rh = 644, 72, 510, 442
+    draw_panel(ax, rx, ry, rw, rh, NAVY, "Inside the 1,140 Zero-Tax Footprint (FY 2024–25)", "Exact 11-digit ABN & canonical join across all 7 official public registers")
+
+    kpis = [
+        ("ZERO-TAX TAXPAYER GRANTS & CONTRACTS", "A$5.75 Billion (26 Corps)", "A$1.04B GrantConnect + A$4.71B AusTender (Hanwha A$4.70B, QAL A$103M)", CRIMSON),
+        ("ZERO-TAX CORPORATE CARBON", "93.2 Mt CO₂-e (97 Corps)", "Scope 1 emissions matched by exact ABN to NGER FY 2024–25", ORANGE),
+        ("ZERO-TAX POLITICAL INFLUENCE", "103 Corps · A$8.49M AEC", "Donating to federal parties, hiring lobbyists & meeting Cabinet Ministers", NAVY),
+        ("INTERACTIVE 7-REGISTER LOOKUP LIVE", "Compare Any 2 Corporations", "Search 524 most-connected companies live at publicfigures.com.au/companies/", FOREST),
+    ]
+    for i, (k, v, sub, col) in enumerate(kpis):
+        yb = ry + 298 - i * 92
+        ax.add_patch(patches.Rectangle((rx + 18, yb), rw - 36, 78, facecolor="#FAF7F0", edgecolor=RULE, lw=1.0, zorder=2))
+        ax.add_patch(patches.Rectangle((rx + 18, yb), 6, 78, facecolor=col, zorder=3))
+        ax.text(rx + 34, yb + 70, k, fontsize=7.5, fontweight="bold", fontfamily="DejaVu Sans", color=MUTED, va="top", zorder=3)
+        ax.text(rx + 34, yb + 50, v, fontsize=13.2, fontweight="bold", fontfamily="DejaVu Serif", color=col, va="top", zorder=3)
+        ax.text(rx + 34, yb + 22, sub, fontsize=7.4, fontfamily="DejaVu Sans", color=INK, va="top", zorder=3)
+    save_card(fig, "og-dispatch-55.jpg")
+
+
+def card_56_senate_inquiries():
+    fig, ax = make_navy_canvas(
+        pill="APH PARLIAMENT · 10 INQUIRIES (GPU)",
+        title="Who Shapes Australia’s Parliamentary Inquiries?",
+        subtitle="191 official APH submissions audited via Qwen2.5-7B ($0 API): Industry argues anti-regulation 3.8× more & self-interest 6.9× more.",
+        footer_src="Sources: Parliament of Australia (aph.gov.au · 10 Inquiries · 191 PDFs) · Qwen2.5-7B GPU · AEC",
+        url_slug="spend/#inquiries",
+    )
+
+    lx, ly, lw, lh = 46, 72, 576, 442
+    draw_panel(ax, lx, ly, lw, lh, CRIMSON, "Anti-Regulation & Self-Interest by Submitter Type", "Coral = Anti-Regulation % · Navy = Commercial Self-Interest %")
+
+    types = [
+        ("Peak Bodies (n=23)", 30.4, 17.4),
+        ("Corporations (n=13)", 15.4, 30.8),
+        ("Citizens / Farms (51)", 13.7, 5.9),
+        ("Gov / Regs (n=23)", 8.7, 8.7),
+        ("Academics (n=27)", 3.7, 0.0),
+        ("Charities / NGOs (48)", 0.0, 0.0),
+        ("Unions (n=6)", 0.0, 0.0),
+    ]
+    bx0, max_w = lx + 168, lw - 270
+    for i, (nm, anti, si) in enumerate(types):
+        yc = ly + 350 - i * 44
+        ax.text(bx0 - 10, yc, nm, fontsize=8.1, fontweight="bold" if i in (0, 1, 5) else "normal", fontfamily="DejaVu Sans", color=INK, ha="right", va="center", zorder=3)
+        w1 = max(4, (anti / 35.0) * max_w)
+        w2 = max(4, (si / 35.0) * max_w)
+        ax.add_patch(patches.Rectangle((bx0, yc + 1), w1, 12, facecolor=CRIMSON if anti >= 15 else (FOREST if anti == 0 else ORANGE), alpha=0.92, zorder=3))
+        ax.text(bx0 + w1 + 6, yc + 7, f"{anti:.1f}% anti-reg", fontsize=7.5, fontweight="bold", fontfamily="DejaVu Sans Mono", color=CRIMSON if anti >= 15 else FOREST, va="center", zorder=4)
+        ax.add_patch(patches.Rectangle((bx0, yc - 13), w2, 12, facecolor=NAVY if si >= 10 else (FOREST if si == 0 else SLATE), alpha=0.90, zorder=3))
+        ax.text(bx0 + w2 + 6, yc - 7, f"{si:.1f}% self-int", fontsize=7.5, fontweight="bold", fontfamily="DejaVu Sans Mono", color=NAVY if si >= 10 else MUTED, va="center", zorder=4)
+    ax.text(lx + 18, ly + 16, "Charities (48/48) & Unions (6/6) were 100% Pro-Reform · 19 submitters are AEC donors.", fontsize=7.6, fontfamily="DejaVu Sans", color=MUTED, va="center", zorder=3)
+
+    rx, ry, rw, rh = 644, 72, 510, 442
+    draw_panel(ax, rx, ry, rw, rh, NAVY, "Industry Pushback Across 10 Inquiries", "Anti-Regulation % across official APH DocumentStore PDFs")
+
+    inqs = [
+        ("Supermarket Prices", 30.0, "30% anti · 35% Ind", CRIMSON),
+        ("Regional Bank Closures", 16.7, "17% anti · 1 donor", ORANGE),
+        ("Cost of Living", 15.0, "15% anti · 3 donors", ORANGE),
+        ("Online Gambling", 11.8, "12% anti · 1 donor", GOLD),
+        ("Middle Arm Gas Hub", 11.1, "11% anti · 4 donors", GOLD),
+        ("Greenwashing", 10.0, "10% anti · 30% Ind", NAVY),
+        ("Optus Outage", 5.0, "5% anti · 30% Ind", SLATE),
+        ("AI / Housing / PwC", 0.0, "0% anti · 95–100% Ref", FOREST),
+    ]
+    px0, pmax = rx + 174, rw - 322
+    for i, (nm, val, txt, col) in enumerate(inqs):
+        yc = ry + 356 - i * 33
+        ax.text(px0 - 10, yc, nm, fontsize=8.0, fontweight="bold" if i in (0, 7) else "normal", fontfamily="DejaVu Sans", color=INK, ha="right", va="center", zorder=3)
+        w = max(5, (val / 34.0) * pmax)
+        ax.add_patch(patches.Rectangle((px0, yc - 7.5), w, 15, facecolor=col, alpha=0.92, zorder=3))
+        ax.text(px0 + w + 6, yc, txt, fontsize=7.5, fontweight="bold", fontfamily="DejaVu Sans Mono", color=col, va="center", zorder=4)
+
+    ax.add_patch(patches.Rectangle((rx + 18, ry + 16), rw - 36, 76, facecolor="#FAF7F0", edgecolor=RULE, lw=1.0, zorder=2))
+    ax.add_patch(patches.Rectangle((rx + 18, ry + 16), 6, 76, facecolor=CRIMSON, zorder=3))
+    ax.text(rx + 34, ry + 84, "OPEN-WEIGHTS GPU AUDIT (QWEN2.5-7B · $0 API)", fontsize=7.6, fontweight="bold", fontfamily="DejaVu Sans", color=MUTED, va="top", zorder=3)
+    ax.text(rx + 34, ry + 63, "3.8× Anti-Reg · 6.9× Self-Interest", fontsize=11.6, fontweight="bold", fontfamily="DejaVu Serif", color=CRIMSON, va="top", zorder=3)
+    ax.text(rx + 34, ry + 36, "Every audited submission links directly to its official APH PDF.", fontsize=7.7, fontfamily="DejaVu Sans", color=INK, va="top", zorder=3)
+    save_card(fig, "og-dispatch-56.jpg")
+
+
 def generate_flagships():
     card_27_pacific()
     card_28_mysuper()
@@ -1762,6 +1875,8 @@ def generate_flagships():
     card_52_foi_pdfs()
     card_53_lobbyists()
     card_54_edge_malaria()
+    card_55_follow_the_dollar()
+    card_56_senate_inquiries()
 
 
 if __name__ == "__main__":
