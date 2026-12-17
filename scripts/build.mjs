@@ -8,7 +8,7 @@ const DIST = path.join(ROOT, 'dist');
 const DRAFTS_DIR = path.join(ROOT, 'content', 'drafts');
 const DISPATCHES_DIR = path.join(ROOT, 'content', 'dispatches');
 const SITE_URL = (process.env.PUBLICFIGURES_SITE_URL || process.env.OPENRECORD_SITE_URL || 'https://publicfigures.com.au').replace(/\/+$/, '');
-const ASSET_V = '64';
+const ASSET_V = '65';
 
 const INCLUDE_DRAFTS =
   process.argv.includes('--drafts') ||
@@ -23,6 +23,7 @@ const NAV_GROUPS = [
     activeKeys: ['dispatches'],
     items: [
       { label: 'All Dispatches & Investigations', sub: 'Original Australian data journalism & maps', href: '/dispatches/', dot: 'var(--accent)' },
+      { label: 'A$6.27B NHMRC Research vs Disease Burden: The 30× Gap', sub: '4,783 grants (2020–Dec 2026) × AIHW 5.8M DALYs · Back pain A$33/DALY · VIC 44.7%', href: '/dispatches/nhmrc-medical-research-vs-disease-burden-2026/', dot: 'var(--pillar-impact)' },
       { label: 'Who Shapes Parliamentary Inquiries? 191 APH Submissions Audited', sub: '10 flagship inquiries · Qwen2.5-7B GPU: 3.8× industry anti-reg & 6.9× self-interest', href: '/dispatches/australia-parliament-inquiries-submissions-gpu-audit-2026/', dot: 'var(--pillar-spend)' },
       { label: 'Follow the Dollar: 7 Official Registers Joined on 4,267 Corporations', sub: 'ATO FY25 tax × NGER carbon × GrantConnect (ABN) × AEC × Lobbyists × Diaries', href: '/dispatches/australia-follow-the-dollar-corporate-power-dossier-2026/', dot: 'var(--pillar-spend)' },
       { label: '1.61 MB Offline Malaria AI for Cheap Rural Clinic Phones', sub: '+34.5 pp harsh-field recovery · 1.15s/slide on 1 CPU thread · 97.3–99.2% conformal', href: '/dispatches/rural-clinic-edge-malaria-phone-ai-conformal-2026/', dot: 'var(--pillar-impact)' },
@@ -249,6 +250,7 @@ function resolveOgImage(canonicalPath, navKey) {
   if (canonicalPath.includes('australia-follow-the-dollar-corporate-power-dossier-2026')) return '/assets/og/og-dispatch-55.jpg';
   if (canonicalPath === '/companies/') return '/assets/og/og-dispatch-55.jpg';
   if (canonicalPath.includes('australia-parliament-inquiries-submissions-gpu-audit-2026')) return '/assets/og/og-dispatch-56.jpg';
+  if (canonicalPath.includes('nhmrc-medical-research-vs-disease-burden-2026')) return '/assets/og/og-dispatch-57.jpg';
   const byNav = {
     impact: '/assets/og/og-impact.jpg',
     local: '/assets/og/og-local.jpg',
@@ -644,11 +646,11 @@ const HOME_BODY = `
 
       <div class="note-strip" style="margin-top:-0.4rem;margin-bottom:2.1rem;display:flex;flex-wrap:wrap;gap:0.55rem 1.4rem;align-items:center;">
         <strong>Latest Dispatches:</strong>
+        <a href="/dispatches/nhmrc-medical-research-vs-disease-burden-2026/">57 · A$6.27B NHMRC vs Disease Burden</a>
         <a href="/dispatches/australia-parliament-inquiries-submissions-gpu-audit-2026/">56 · 191 Parliamentary Submissions (GPU)</a>
         <a href="/dispatches/australia-follow-the-dollar-corporate-power-dossier-2026/">55 · Follow the Dollar (7 Registers)</a>
-        <a href="/dispatches/rural-clinic-edge-malaria-phone-ai-conformal-2026/">54 · 1.61 MB Offline Malaria Phone AI</a>
+        <a href="/dispatches/rural-clinic-edge-malaria-phone-ai-conformal-2026/">54 · Offline Malaria &amp; TB Phone AI</a>
         <a href="/dispatches/australia-lobbyists-influence-graph-donors-diaries-2026/">53 · 501 Lobbying Firms × AEC &amp; Diaries</a>
-        <a href="/dispatches/australia-18000-federal-foi-pdfs-secrecy-audit-2026/">52 · 18k Federal FOI PDFs Audit</a>
         <a href="/dispatches/australia-federal-grants-marginal-electorates-2026/">51 · A$59.3B GrantConnect × 150 Seats</a>
         <a href="/dispatches/australia-150-electorates-heat-canopy-welfare-atlas-2026/">50 · All-150 Seats Heat &amp; Canopy Atlas</a>
         <a href="/dispatches/global-health-rcts-rob2-shrinkage-audit-2026/">49 · 691 Global Health RCTs RoB-2</a>
@@ -7150,6 +7152,7 @@ function mdToHtml(md) {
 function buildDispatches() {
   if (!fs.existsSync(DISPATCHES_DIR)) return [];
   const preferredOrder = [
+    'nhmrc-medical-research-vs-disease-burden-2026.md',
     'australia-parliament-inquiries-submissions-gpu-audit-2026.md',
     'australia-follow-the-dollar-corporate-power-dossier-2026.md',
     'rural-clinic-edge-malaria-phone-ai-conformal-2026.md',
@@ -8045,7 +8048,7 @@ const IMPACT_BODY = `
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-malaria-map" data-tab="malaria-map">9. 5 km Malaria Aid Map (263 Provinces)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-vaccines-map" data-tab="vaccines-map">10. Zero-Dose Vaccine Map (301 Provinces)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-rct-audit" data-tab="rct-audit">11. Global Health RCT RoB-2 Auditor</button>
-        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-malaria-edge" data-tab="malaria-edge">12. Offline Malaria AI + Live Tester</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-malaria-edge" data-tab="malaria-edge">12. Offline Malaria + TB AI (Live Tester)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-method" data-tab="method">13. Methodology &amp; Caveats</button>
       </div>
 
@@ -8618,59 +8621,68 @@ const IMPACT_BODY = `
 
       <section id="panel-malaria-edge" class="tab-panel" role="tabpanel" hidden>
         <div class="note-strip">
-          <strong>Offline Rural-Clinic Malaria AI (v5 Move 37 · <code>5.81 MB</code> DINOv2-Distilled 3-Class Web/Phone ONNX · 4 Continents · 0 Bytes Uploaded):</strong> Try our live 100% offline browser tester right below — click any real clinical blood smear from East Africa, South America, or Europe (or drag-and-drop your own microscope photo) to run local WASM parasite &amp; white-blood-cell detection right on your device, even in Airplane Mode. Read <a href="/dispatches/rural-clinic-edge-malaria-phone-ai-conformal-2026/">Dispatch 54 &rarr;</a>
+          <strong>2-Disease Offline Rural-Clinic Microscopy AI (v6 Move 37 · Malaria 5 Clinics / 4 Continents + Tuberculosis ZN Sputum · <code>~6 MB</code> ONNX · 0 Bytes Uploaded):</strong> Switch between <strong>Malaria</strong> (Parasite + WBC + WHO parasites/&mu;L proxy + 4-species) and <strong>Tuberculosis (TB)</strong> below — click any real clinical slide or drop your own microscope photo to run 100% locally in your browser, even in Airplane Mode. Read <a href="/dispatches/rural-clinic-edge-malaria-phone-ai-conformal-2026/">Dispatch 54 &rarr;</a>
         </div>
         <div id="ml-web-demo-host" class="figure-block" style="padding:1.1rem 1.25rem;margin-top:0.85rem;margin-bottom:1.15rem;border-top:3px solid var(--pillar-impact);">
-          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:0.75rem;margin-bottom:0.85rem;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:0.75rem;margin-bottom:0.8rem;">
             <div>
-              <div style="font-family:var(--font-meta);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--pillar-impact);font-weight:700;">Live 100% Offline In-Browser Microscopy Tester (ONNX Runtime Web · WASM)</div>
-              <h3 style="font-family:var(--font-serif);font-size:1.25rem;margin:0.12rem 0 0;">Test Any Real Blood Smear Locally — Zero Cloud, Zero Upload</h3>
-              <p style="font-size:0.84rem;color:var(--ink-muted);margin:0.25rem 0 0;">Loads our <strong>5.81 MB DINOv2-distilled 3-class model</strong> (<code>Background/RBC</code>, <span style="color:var(--bad);font-weight:600;">Malaria Parasite</span>, <span style="color:#1B4965;font-weight:600;">White Blood Cell</span>) directly in your browser. Click a real clinical slide or drop your own microscope image.</p>
+              <div style="font-family:var(--font-meta);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--pillar-impact);font-weight:700;">Live 100% Offline 2-Disease In-Browser Microscopy Suite (ONNX Runtime Web · WASM)</div>
+              <h3 style="font-family:var(--font-serif);font-size:1.25rem;margin:0.12rem 0 0;">Test Any Real Malaria or Tuberculosis Slide Locally — Zero Upload</h3>
+              <p style="font-size:0.84rem;color:var(--ink-muted);margin:0.25rem 0 0;">Runs our DINOv2-distilled offline models directly inside your browser (<strong>5.81 MB Malaria 3-class + 6.10 MB 4-Species</strong>, or <strong>6.09 MB TB ZN AFB</strong>). Click any real slide below or drop your own photo.</p>
+            </div>
+            <div class="view-toggle-bar" style="margin:0;" role="group" aria-label="Disease microscopy mode">
+              <button type="button" class="ctl-btn" data-ml-mode="malaria" aria-pressed="true">Malaria Blood Smear (5 Slides)</button>
+              <button type="button" class="ctl-btn" data-ml-mode="tb" aria-pressed="false">Tuberculosis (TB) ZN Sputum (2 Slides)</button>
             </div>
           </div>
-          <div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:0.85rem;" role="group" aria-label="Real clinical demo blood smears">
+          <div id="ml-demos-malaria" style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:0.85rem;" role="group" aria-label="Real clinical malaria demo slides">
             <button type="button" class="ctl-btn" data-ml-demo="tz_inf" aria-pressed="false">1. Tanzania Infected (East Africa)</button>
             <button type="button" class="ctl-btn" data-ml-demo="tz_uninf" aria-pressed="false">2. Tanzania Uninfected Control</button>
-            <button type="button" class="ctl-btn" data-ml-demo="br_pv" aria-pressed="false">3. Brazil P. vivax (South America)</button>
-            <button type="button" class="ctl-btn" data-ml-demo="eu_pf" aria-pressed="false">4. Europe MP-IDB P. falciparum (Unseen 4th Continent)</button>
+            <button type="button" class="ctl-btn" data-ml-demo="ug_kiruddu" aria-pressed="false">3. Uganda Kiruddu (Makerere)</button>
+            <button type="button" class="ctl-btn" data-ml-demo="br_pv" aria-pressed="false">4. Brazil P. vivax (South America)</button>
+            <button type="button" class="ctl-btn" data-ml-demo="eu_pf" aria-pressed="false">5. Europe MP-IDB P. falciparum</button>
+          </div>
+          <div id="ml-demos-tb" hidden style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:0.85rem;" role="group" aria-label="Real clinical tuberculosis demo slides">
+            <button type="button" class="ctl-btn" data-ml-demo="tb_pos" aria-pressed="false">1. Uganda ZN Sputum — AFB-Positive TB</button>
+            <button type="button" class="ctl-btn" data-ml-demo="tb_neg" aria-pressed="false">2. Uganda ZN Sputum — AFB-Negative Control</button>
           </div>
           <div id="ml-web-drop" style="border:1.5px dashed var(--rule);border-radius:6px;background:var(--bg-elev);padding:0.75rem 1rem;margin-bottom:0.85rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.65rem;cursor:pointer;transition:border-color 0.15s,background 0.15s;">
             <div style="font-size:0.84rem;color:var(--ink-muted);">
-              <strong style="color:var(--ink);">Or drop your own microscope JPG / PNG here</strong> (processed 100% inside your browser — 0 bytes ever leave your device).
+              <strong style="color:var(--ink);">Or drop your own Malaria or TB microscope JPG / PNG here</strong> (processed 100% locally — 0 bytes leave your device).
             </div>
             <label style="display:inline-flex;align-items:center;gap:0.4rem;cursor:pointer;font-family:var(--font-meta);font-size:0.76rem;font-weight:600;padding:0.35rem 0.7rem;border:1px solid var(--rule);border-radius:4px;background:var(--bg);">
               <span>Choose Slide Image</span>
               <input id="ml-web-file" type="file" accept="image/*" style="display:none;">
             </label>
           </div>
-          <div id="ml-web-status" style="font-family:var(--font-meta);font-size:0.8rem;color:var(--ink-muted);margin-bottom:0.75rem;">Ready — click any real clinical blood smear button above (or drop your own microscope image) to run 100% offline WASM detection.</div>
+          <div id="ml-web-status" style="font-family:var(--font-meta);font-size:0.8rem;color:var(--ink-muted);margin-bottom:0.75rem;">Ready — click any real clinical blood or sputum smear above (or drop your own microscope photo) to run 100% offline WASM detection.</div>
           <section class="stat-ledger" style="margin:0 0 0.9rem;" aria-label="Live offline microscopy inference readouts">
             <div class="stat-cell">
               <div class="stat-k">Conformal Triage Verdict</div>
-              <div class="stat-v" id="ml-res-verdict" style="font-size:1.08rem;">—</div>
+              <div class="stat-v" id="ml-res-verdict" style="font-size:1.05rem;">—</div>
               <div class="stat-sub" id="ml-res-verdict-sub">Click a slide to run local AI</div>
             </div>
             <div class="stat-cell">
               <div class="stat-k">Detected Regions</div>
-              <div class="stat-v" id="ml-res-boxes" style="font-size:1.08rem;">—</div>
-              <div class="stat-sub" id="ml-res-boxes-sub">Red = Parasite · Navy = White Blood Cell</div>
+              <div class="stat-v" id="ml-res-boxes" style="font-size:1.05rem;">—</div>
+              <div class="stat-sub" id="ml-res-boxes-sub">Red = Parasite / AFB · Navy = WBC</div>
             </div>
             <div class="stat-cell">
-              <div class="stat-k">Focus &amp; Light Pre-Gate</div>
-              <div class="stat-v" id="ml-res-gate" style="font-size:1.08rem;">—</div>
-              <div class="stat-sub" id="ml-res-gate-sub">Laplacian sharpness + luminance check</div>
+              <div class="stat-k">Species &amp; WHO Density</div>
+              <div class="stat-v" id="ml-res-who" style="font-size:1.05rem;">—</div>
+              <div class="stat-sub" id="ml-res-who-sub">4-species head + WHO 8,000 WBC/&mu;L proxy</div>
             </div>
             <div class="stat-cell">
-              <div class="stat-k">Local Browser Speed</div>
-              <div class="stat-v" id="ml-res-time" style="font-size:1.08rem;">—</div>
-              <div class="stat-sub" id="ml-res-time-sub">Single-thread WASM (5.81 MB FP32 ONNX)</div>
+              <div class="stat-k">Focus Gate &amp; Speed</div>
+              <div class="stat-v" id="ml-res-gate" style="font-size:1.05rem;">—</div>
+              <div class="stat-sub" id="ml-res-gate-sub">Laplacian sharpness + local WASM ms</div>
             </div>
           </section>
           <div style="background:#0B1320;border-radius:6px;padding:0.5rem;text-align:center;overflow:hidden;">
             <canvas id="ml-web-canvas" width="760" height="360" style="max-width:100%;height:auto;display:block;margin:0 auto;border-radius:4px;background:#111B2E;"></canvas>
           </div>
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.5rem;margin-top:0.55rem;font-family:var(--font-meta);font-size:0.74rem;color:var(--ink-muted);">
-            <span><strong style="color:#B42318;">&#9632; Red box</strong> = High-confidence Malaria Parasite suspect tile &nbsp;&middot;&nbsp; <strong style="color:#1B4965;">&#9632; Navy box</strong> = Human White Blood Cell (WBC) anchor</span>
+            <span><strong style="color:#B42318;">&#9632; Red box</strong> = High-confidence Parasite / TB AFB region &nbsp;&middot;&nbsp; <strong style="color:#1B4965;">&#9632; Navy box</strong> = Human White Blood Cell (WBC) anchor</span>
             <span>Research prototype (not a certified medical device) &middot; MIT-licensed ONNX weights</span>
           </div>
         </div>
