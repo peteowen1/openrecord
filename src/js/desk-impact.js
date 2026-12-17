@@ -2195,7 +2195,7 @@ async function bootEdgeMalaria() {
     renderEdgeMalaria();
   });
   try {
-    edgeMalData = await fetchJson('impactverse/edge_malaria_clinic_da_2026.json');
+    edgeMalData = await fetchJson('impactverse/edge_malaria_clinic_da_2026_v2.json');
     const b = edgeMalData.onnx_benchmark || {};
     setText('em-onnx-size', `${b.onnx_int8_mb} MB INT8`);
     setText('em-onnx-speed', `${b.est_100cell_slide_sec}s / 100 cells`);
