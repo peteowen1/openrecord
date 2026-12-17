@@ -856,7 +856,203 @@ async function bootNswDiaries() {
   }
 }
 
+// ── Tab 8: Australian Universities 2025 × ACNC 2024 Finances & Exec Pay ──
+let uniData = null;
+const uniState = {
+  view: 'all',
+  search: '',
+  sortKey: 'total_students',
+  sortDir: 'desc',
+};
+
+const UNI_VIEWS = {
+  all: {
+    defaultSort: 'total_students',
+    cols: [
+      { key: 'name', label: 'University & Group', dir: 'asc', tip: 'Australian university, state, and university grouping (Go8, ATN, IRU, RUN).' },
+      { key: 'total_students', label: '2025 Students', num: true, dir: 'desc', tip: 'Total enrolled students in 2025 (Dept of Education Table 2.5).' },
+      { key: 'intl_share_pct', label: 'Intl %', num: true, dir: 'desc', tip: 'Overseas students as % of all students (Table 2.5 minus Table 2.6; includes offshore campuses).' },
+      { key: 'dom_attrition_2024', label: 'Dom Dropout', num: true, dir: 'desc', tip: '2024 first-year domestic commencing bachelor sector attrition rate (Table 15.1).' },
+      { key: 'completion_6yr_pct', label: '6-Yr Compl.', num: true, dir: 'desc', tip: 'Share of commencing bachelor cohort completing within 6 years (2020–2025, Table 17.3).' },
+      { key: 'revenue_m', label: '2024 Revenue', num: true, dir: 'desc', tip: 'Total annual revenue reported in ACNC 2024 AIS (A$M).' },
+      { key: 'net_surplus_m', label: 'Surplus / Def.', num: true, dir: 'desc', tip: 'Net operating surplus or deficit in ACNC 2024 AIS (A$M).' },
+    ],
+  },
+  intl: {
+    defaultSort: 'intl_share_pct',
+    cols: [
+      { key: 'name', label: 'University', dir: 'asc', tip: 'Australian university and state.' },
+      { key: 'intl_students', label: 'Intl Students', num: true, dir: 'desc', tip: 'Overseas student headcount in 2025 (All minus Domestic).' },
+      { key: 'intl_share_pct', label: 'Total Intl %', num: true, dir: 'desc', tip: 'Overseas share of all enrolled students (2025).' },
+      { key: 'pg_cw_intl_share_pct', label: 'PG Coursework Intl %', num: true, dir: 'desc', tip: 'Overseas share of postgraduate coursework degrees (Masters/GradDip).' },
+      { key: 'external_pct', label: 'Online / Ext %', num: true, dir: 'desc', tip: 'Share of students enrolled externally/online (Table 2.7).' },
+      { key: 'dom_attrition_2024', label: 'Dom Dropout', num: true, dir: 'desc', tip: '2024 domestic commencing bachelor attrition rate (%).' },
+      { key: 'completion_6yr_pct', label: '6-Yr Compl.', num: true, dir: 'desc', tip: '6-year domestic bachelor completion rate (2020–2025 cohort).' },
+    ],
+  },
+  fin: {
+    defaultSort: 'revenue_m',
+    cols: [
+      { key: 'name', label: 'University (ACNC 2024)', dir: 'asc', tip: 'Matched ACNC 2024 Annual Information Statement charity entity (42 of 43 unis).' },
+      { key: 'revenue_m', label: 'Revenue (A$M)', num: true, dir: 'desc', tip: 'Total annual revenue in ACNC 2024 AIS (A$M).' },
+      { key: 'gov_rev_pct', label: 'Gov Share %', num: true, dir: 'desc', tip: 'Share of total revenue coming from Australian government grants.' },
+      { key: 'net_surplus_m', label: 'Surplus / Def.', num: true, dir: 'desc', tip: 'Net surplus (+) or deficit (−) in ACNC 2024 AIS (A$M).' },
+      { key: 'net_assets_m', label: 'Net Assets', num: true, dir: 'desc', tip: 'Total net assets / equity reported in ACNC 2024 AIS (A$M).' },
+      { key: 'kmp_pay_m', label: 'Exec (KMP) Pay', num: true, dir: 'desc', tip: 'Total paid to Key Management Personnel (executives & reportable officers) in 2024.' },
+      { key: 'kmp_avg_k', label: 'Avg / KMP', num: true, dir: 'desc', tip: 'Average pay per reported KMP (note: some unis include council members in KMP count).' },
+    ],
+  },
+  groups: {
+    defaultSort: 'revenue_b',
+    cols: [
+      { key: 'group', label: 'University Group', dir: 'asc', tip: 'Peak Australian university grouping (Go8, ATN, IRU, Regional RUN, Other Public, Private).' },
+      { key: 'total_students', label: '2025 Students', num: true, dir: 'desc', tip: 'Total enrolled students across all universities in group (2025).' },
+      { key: 'intl_share_pct', label: 'Intl %', num: true, dir: 'desc', tip: 'Overseas share of group enrolments.' },
+      { key: 'pg_cw_intl_share_pct', label: 'PG CW Intl %', num: true, dir: 'desc', tip: 'Overseas share of postgraduate coursework enrolments.' },
+      { key: 'revenue_b', label: '2024 Revenue', num: true, dir: 'desc', tip: 'Combined ACNC 2024 annual revenue (A$B).' },
+      { key: 'avg_dom_attrition_2024', label: 'Avg Dom Dropout', num: true, dir: 'desc', tip: 'Mean 2024 domestic commencing bachelor attrition rate across group.' },
+      { key: 'avg_completion_6yr_pct', label: 'Avg 6-Yr Compl.', num: true, dir: 'desc', tip: 'Mean 6-year bachelor completion rate (2020–2025 cohort).' },
+    ],
+  },
+};
+
+function fmtUniM(v, signed = false) {
+  if (v == null || Number.isNaN(v)) return '—';
+  const sign = signed ? (v > 0 ? '+' : v < 0 ? '−' : '') : (v < 0 ? '−' : '');
+  const av = Math.abs(v);
+  return av >= 1000 ? `${sign}A$${(av / 1000).toFixed(2)}B` : `${sign}A$${av.toFixed(1)}M`;
+}
+
+function renderUniversities() {
+  if (!uniData) return;
+  const thead = document.getElementById('uni-thead');
+  const tbody = document.getElementById('uni-tbody');
+  if (!thead || !tbody) return;
+  const cfg = UNI_VIEWS[uniState.view];
+  const q = uniState.search.trim().toLowerCase();
+
+  thead.innerHTML = `<tr>${cfg.cols.map((c) => {
+    const active = uniState.sortKey === c.key;
+    const arrow = active ? (uniState.sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+    return `<th class="${c.num ? 'num ' : ''}is-sortable" data-uni-sort="${esc(c.key)}" data-default-dir="${c.dir}" data-tip="${esc(c.tip)}" tabindex="0">${esc(c.label)}${arrow}</th>`;
+  }).join('')}</tr>`;
+
+  thead.querySelectorAll('th[data-uni-sort]').forEach((th) => {
+    const trigger = () => {
+      const k = th.dataset.uniSort;
+      if (uniState.sortKey === k) uniState.sortDir = uniState.sortDir === 'asc' ? 'desc' : 'asc';
+      else {
+        uniState.sortKey = k;
+        uniState.sortDir = th.dataset.defaultDir || 'desc';
+      }
+      renderUniversities();
+    };
+    th.addEventListener('click', trigger);
+    th.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        trigger();
+      }
+    });
+  });
+
+  if (uniState.view === 'groups') {
+    let rows = (uniData.by_group || []).filter((r) => !q || r.group.toLowerCase().includes(q));
+    rows = sortBy(rows, uniState.sortKey, uniState.sortDir);
+    setText('uni-count', `Showing ${rows.length} Australian university groupings (43 institutions)`);
+    tbody.innerHTML = rows.map((r) => `<tr>
+      <td><span class="cell-primary">${esc(r.group)}</span><span class="cell-sub">${r.n_unis} universities · Gov funding ${r.gov_rev_pct != null ? r.gov_rev_pct + '%' : '—'} · Avg KMP A$${r.kmp_avg_k != null ? Math.round(r.kmp_avg_k) + 'k' : '—'}</span></td>
+      <td class="num cell-mono"><strong>${fmtInt(r.total_students)}</strong></td>
+      <td class="num cell-mono" style="${r.intl_share_pct >= 40 ? 'color:var(--bad);font-weight:700' : ''}">${r.intl_share_pct.toFixed(1)}%</td>
+      <td class="num cell-mono">${r.pg_cw_intl_share_pct.toFixed(1)}%</td>
+      <td class="num cell-mono"><strong>A$${r.revenue_b.toFixed(2)}B</strong></td>
+      <td class="num cell-mono" style="${r.avg_dom_attrition_2024 >= 15 ? 'color:var(--bad);font-weight:700' : r.avg_dom_attrition_2024 <= 6 ? 'color:var(--good);font-weight:700' : ''}">${r.avg_dom_attrition_2024 != null ? r.avg_dom_attrition_2024.toFixed(1) + '%' : '—'}</td>
+      <td class="num cell-mono" style="${r.avg_completion_6yr_pct < 55 ? 'color:var(--bad);font-weight:700' : r.avg_completion_6yr_pct >= 72 ? 'color:var(--good);font-weight:700' : ''}">${r.avg_completion_6yr_pct != null ? r.avg_completion_6yr_pct.toFixed(1) + '%' : '—'}</td>
+    </tr>`).join('');
+    return;
+  }
+
+  let rows = (uniData.universities || []).filter((r) =>
+    !q || `${r.name} ${r.state} ${r.group} ${r.abn || ''}`.toLowerCase().includes(q)
+  );
+  rows = sortBy(rows, uniState.sortKey, uniState.sortDir);
+  setText('uni-count', `Showing ${rows.length} of ${uniData.universities?.length || 43} Australian universities`);
+
+  if (uniState.view === 'intl') {
+    tbody.innerHTML = rows.map((r) => `<tr>
+      <td><span class="cell-primary">${esc(r.name)}</span><span class="cell-sub">${esc(r.state)} · ${esc(r.group)} · ${fmtInt(r.total_students)} total</span></td>
+      <td class="num cell-mono"><strong>${fmtInt(r.intl_students)}</strong></td>
+      <td class="num cell-mono" style="${r.intl_share_pct >= 45 ? 'color:var(--bad);font-weight:700' : ''}">${r.intl_share_pct.toFixed(1)}%</td>
+      <td class="num cell-mono" style="${(r.pg_cw_intl_share_pct || 0) >= 65 ? 'color:var(--bad);font-weight:700' : ''}">${r.pg_cw_intl_share_pct != null ? r.pg_cw_intl_share_pct.toFixed(1) + '%' : '—'}</td>
+      <td class="num cell-mono">${r.external_pct != null ? r.external_pct.toFixed(1) + '%' : '—'}</td>
+      <td class="num cell-mono" style="${(r.dom_attrition_2024 || 0) >= 16 ? 'color:var(--bad);font-weight:700' : (r.dom_attrition_2024 || 99) <= 5 ? 'color:var(--good);font-weight:700' : ''}">${r.dom_attrition_2024 != null ? r.dom_attrition_2024.toFixed(1) + '%' : '—'}</td>
+      <td class="num cell-mono" style="${(r.completion_6yr_pct || 99) < 52 ? 'color:var(--bad);font-weight:700' : (r.completion_6yr_pct || 0) >= 75 ? 'color:var(--good);font-weight:700' : ''}">${r.completion_6yr_pct != null ? r.completion_6yr_pct.toFixed(1) + '%' : '—'}</td>
+    </tr>`).join('');
+    return;
+  }
+
+  if (uniState.view === 'fin') {
+    tbody.innerHTML = rows.map((r) => {
+      const sCls = r.net_surplus_m == null ? '' : r.net_surplus_m < 0 ? 'color:var(--bad);font-weight:700' : r.net_surplus_m >= 100 ? 'color:var(--good);font-weight:700' : '';
+      return `<tr>
+        <td><span class="cell-primary">${esc(r.name)}</span><span class="cell-sub">${esc(r.state)} · ${esc(r.group)}${r.abn ? ` · ABN ${esc(r.abn)}` : ' · Private (non-ACNC)'}${r.staff_casual ? ` · ${fmtInt(r.staff_casual)} casual staff` : ''}</span></td>
+        <td class="num cell-mono"><strong>${fmtUniM(r.revenue_m)}</strong></td>
+        <td class="num cell-mono">${r.gov_rev_pct != null ? r.gov_rev_pct.toFixed(1) + '%' : '—'}</td>
+        <td class="num cell-mono" style="${sCls}">${fmtUniM(r.net_surplus_m, true)}</td>
+        <td class="num cell-mono">${fmtUniM(r.net_assets_m)}</td>
+        <td class="num cell-mono">${r.kmp_pay_m != null ? `A$${r.kmp_pay_m.toFixed(2)}M` : '—'}${r.kmp_count ? ` <span class="cell-sub">(${r.kmp_count})</span>` : ''}</td>
+        <td class="num cell-mono" style="${(r.kmp_avg_k || 0) >= 450 ? 'color:var(--bad);font-weight:700' : ''}">${r.kmp_avg_k != null ? `A$${Math.round(r.kmp_avg_k)}k` : '—'}</td>
+      </tr>`;
+    }).join('');
+    return;
+  }
+
+  tbody.innerHTML = rows.map((r) => {
+    const sCls = r.net_surplus_m == null ? '' : r.net_surplus_m < 0 ? 'color:var(--bad);font-weight:700' : r.net_surplus_m >= 100 ? 'color:var(--good);font-weight:700' : '';
+    return `<tr>
+      <td><span class="cell-primary">${esc(r.name)}</span><span class="cell-sub">${esc(r.state)} · ${esc(r.group)} · ${fmtInt(r.intl_students)} intl (${r.pg_cw_intl_share_pct != null ? r.pg_cw_intl_share_pct.toFixed(0) + '% PG CW' : '—'})</span></td>
+      <td class="num cell-mono"><strong>${fmtInt(r.total_students)}</strong></td>
+      <td class="num cell-mono" style="${r.intl_share_pct >= 45 ? 'color:var(--bad);font-weight:700' : ''}">${r.intl_share_pct.toFixed(1)}%</td>
+      <td class="num cell-mono" style="${(r.dom_attrition_2024 || 0) >= 16 ? 'color:var(--bad);font-weight:700' : (r.dom_attrition_2024 || 99) <= 5 ? 'color:var(--good);font-weight:700' : ''}">${r.dom_attrition_2024 != null ? r.dom_attrition_2024.toFixed(1) + '%' : '—'}</td>
+      <td class="num cell-mono" style="${(r.completion_6yr_pct || 99) < 52 ? 'color:var(--bad);font-weight:700' : (r.completion_6yr_pct || 0) >= 75 ? 'color:var(--good);font-weight:700' : ''}">${r.completion_6yr_pct != null ? r.completion_6yr_pct.toFixed(1) + '%' : '—'}</td>
+      <td class="num cell-mono">${fmtUniM(r.revenue_m)}</td>
+      <td class="num cell-mono" style="${sCls}">${fmtUniM(r.net_surplus_m, true)}</td>
+    </tr>`;
+  }).join('');
+}
+
+async function bootUniversities() {
+  document.querySelectorAll('[data-uni-view]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      uniState.view = btn.dataset.uniView;
+      uniState.sortKey = UNI_VIEWS[uniState.view].defaultSort;
+      uniState.sortDir = 'desc';
+      document.querySelectorAll('[data-uni-view]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderUniversities();
+    });
+  });
+  document.getElementById('uni-search')?.addEventListener('input', (e) => {
+    uniState.search = e.target.value;
+    renderUniversities();
+  });
+  try {
+    uniData = await fetchJson('ausspend/universities_2025.json');
+    const s = uniData.summary || {};
+    setText('kpi-uni-tot', fmtInt(s.uni_total_students));
+    setText('kpi-uni-tot-sub', `${fmtInt(s.uni_domestic_students)} domestic · ${fmtInt(s.uni_intl_students)} overseas (${s.n_universities} unis)`);
+    setText('kpi-uni-intl', `${s.uni_intl_share_pct}% (PG ${s.uni_pg_cw_intl_share_pct}%)`);
+    setText('kpi-uni-rev', `A$${s.total_revenue_b}B (${s.n_in_deficit} deficits)`);
+    setText('kpi-uni-rev-sub', `A$${s.total_gov_rev_b}B gov · +A$${(s.total_net_surplus_m / 1000).toFixed(2)}B net (USyd +A$545M)`);
+    setText('kpi-uni-kmp', `A$${s.total_kmp_pay_m}M (${fmtInt(s.total_kmp_count)} KMP)`);
+    renderUniversities();
+  } catch (err) {
+    const tbody = document.getElementById('uni-tbody');
+    if (tbody) tbody.innerHTML = `<tr><td colspan="7">Failed to load Australian Universities 2025 feed: ${esc(err.message)}</td></tr>`;
+  }
+}
+
 bootHansard();
 bootAnaoFoi();
 bootServicesAustralia();
 bootNswDiaries();
+bootUniversities();
