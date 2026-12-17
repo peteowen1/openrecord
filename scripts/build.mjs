@@ -8,7 +8,7 @@ const DIST = path.join(ROOT, 'dist');
 const DRAFTS_DIR = path.join(ROOT, 'content', 'drafts');
 const DISPATCHES_DIR = path.join(ROOT, 'content', 'dispatches');
 const SITE_URL = (process.env.PUBLICFIGURES_SITE_URL || process.env.OPENRECORD_SITE_URL || 'https://publicfigures.com.au').replace(/\/+$/, '');
-const ASSET_V = '53';
+const ASSET_V = '54';
 
 const INCLUDE_DRAFTS =
   process.argv.includes('--drafts') ||
@@ -23,6 +23,7 @@ const NAV_GROUPS = [
     activeKeys: ['dispatches'],
     items: [
       { label: 'All Dispatches & Investigations', sub: 'Original Australian data journalism & maps', href: '/dispatches/', dot: 'var(--accent)' },
+      { label: '−109k Leaving NSW, +96k to QLD: Population Reshuffle (Jun 26)', sub: 'ABS ERP × Visas × 340 SA3s: NOM −47% (286k) · Inner-city churn vs outer boom', href: '/dispatches/australia-migration-population-reshuffle-2026/', dot: 'var(--pillar-housing)' },
       { label: '50.6% Overseas at Sydney, 42% Completion at UNE (43 Unis)', sub: 'Dept of Ed 2025 × ACNC 2024: A$44.7B rev · 15 deficits · 3.9× regional dropout', href: '/dispatches/australia-universities-international-attrition-pay-2026/', dot: 'var(--pillar-spend)' },
       { label: '8-Year Coal Mortality Audit: Liddell Closed, Bayswater +30%', sub: '1.01M NPI rows (2018–25) · National −20.4% · 2,306 lives by 2035', href: '/dispatches/australia-coal-pollution-mortality-trajectory-2018-2025/', dot: 'var(--pillar-environment)' },
       { label: 'A$15.54B Childcare Cap Trap: 38.2% Above Cap (Sep Q 2026)', sub: '1.42M kids across 318 SA3s · ACT 83.4% · Eastern Suburbs 100% above cap', href: '/dispatches/australia-childcare-fees-cap-trap-2026/', dot: 'var(--pillar-cost)' },
@@ -102,6 +103,7 @@ const NAV_GROUPS = [
       { label: 'Signed Rents & Bond Disputes (NSW & VIC)', sub: 'Real lodged leases (2021–2026) & landlord bond claims', href: '/housing/#rents', dot: 'var(--pillar-housing)' },
       { label: 'ASIC Builder & Corporate Insolvencies (Dec 2026)', sub: '15,484 construction collapses since 2021 × Housing Accord gap', href: '/housing/#insolvencies', dot: 'var(--pillar-housing)' },
       { label: 'NSW Planning Panels & LEC Appeals (2,577 Matters)', sub: '44 live pre-vote risk scores · 5.3× panel gap · 88.2% LEC win rate', href: '/housing/#panels', dot: 'var(--pillar-housing)' },
+      { label: 'Australian Migration & Population Reshuffle (Jun 2026)', sub: 'ABS 27.99M pop · 340 SA3s · NSW −109k vs QLD +96k · 15 visa streams', href: '/housing/#migration', dot: 'var(--pillar-housing)' },
       { label: 'NSW Housing × Hospital Crunch', sub: 'Live 13-LHD scatter plot (Spearman ρ = −0.52)', href: '/crosslinks/#crunch', dot: 'var(--pillar-crosslinks)' },
     ],
   },
@@ -210,6 +212,7 @@ function resolveOgImage(canonicalPath, navKey) {
   if (canonicalPath.includes('australia-childcare-fees-cap-trap-2026')) return '/assets/og/og-dispatch-43.jpg';
   if (canonicalPath.includes('australia-coal-pollution-mortality-trajectory-2018-2025')) return '/assets/og/og-dispatch-44.jpg';
   if (canonicalPath.includes('australia-universities-international-attrition-pay-2026')) return '/assets/og/og-dispatch-45.jpg';
+  if (canonicalPath.includes('australia-migration-population-reshuffle-2026')) return '/assets/og/og-dispatch-46.jpg';
   const byNav = {
     impact: '/assets/og/og-impact.jpg',
     local: '/assets/og/og-local.jpg',
@@ -982,6 +985,7 @@ const HOUSING_BODY = `
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-insolvencies" data-tab="insolvencies">5. Builder &amp; Corporate Insolvencies (ASIC Dec 2026)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-ghost" data-tab="ghost">6. Satellite Ghost Approvals (327 NSW DAs)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-panels" data-tab="panels">7. NSW Planning Panels &amp; LEC Appeals (2,577)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-migration" data-tab="migration">8. Migration &amp; Population Reshuffle (Jun 2026)</button>
       </div>
 
       <div id="housing-status" class="desk-status"></div>
@@ -1246,6 +1250,52 @@ const HOUSING_BODY = `
           <table class="almanac-table" id="pp-table">
             <thead id="pp-thead"></thead>
             <tbody id="pp-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-migration" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>Australian Migration &amp; Population Reshuffle (ABS June 2026 · 27.99M Population):</strong> Live ABS SDMX cross-link of <strong>National &amp; State Components (<code>ERP_COMP_Q</code>)</strong>, <strong>Interstate Corridors (<code>ABS_DEM_QIM</code>)</strong>, <strong>15 Visa Streams (<code>OMAD_VISA</code>)</strong>, and <strong>all 340 SA3 regions (<code>RIME_ROME</code> 2022–2025)</strong> matched against Sep 2026 Childcare Fees. Read <a href="/dispatches/australia-migration-population-reshuffle-2026/">Dispatch 46 &rarr;</a>
+        </div>
+        <section class="stat-ledger" style="margin-top:0.85rem;margin-bottom:1.15rem;" aria-label="Australian Migration June 2026 metrics">
+          <div class="stat-cell">
+            <div class="stat-k">Population (Jun 2026)</div>
+            <div class="stat-v is-accent" id="kpi-mig-pop">—</div>
+            <div class="stat-sub" id="kpi-mig-pop-sub">Loading ABS ERP_COMP_Q…</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">FY 2025–26 Net Overseas</div>
+            <div class="stat-v is-bad" id="kpi-mig-nom">—</div>
+            <div class="stat-sub" id="kpi-mig-nom-sub">Down −46.8% from 538k peak · 73.6% of growth</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">4-Yr Interstate Reshuffle</div>
+            <div class="stat-v" id="kpi-mig-nim">—</div>
+            <div class="stat-sub" id="kpi-mig-nim-sub">NSW −109.3k vs QLD +95.6k &amp; WA +53.0k</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Top Corridor &amp; Fastest State</div>
+            <div class="stat-v is-good" id="kpi-mig-top">—</div>
+            <div class="stat-sub" id="kpi-mig-top-sub">340 SA3 regions · 318 matched to Childcare</div>
+          </div>
+        </section>
+        <div class="view-toggle-bar" role="group" aria-label="Australian Migration view">
+          <span class="view-toggle-lbl">View:</span>
+          <button type="button" class="ctl-btn" data-mig-view="sa3" aria-pressed="true">All 340 SA3 Regions (4-Yr)</button>
+          <button type="button" class="ctl-btn" data-mig-view="states" aria-pressed="false">8 States &amp; Territories</button>
+          <button type="button" class="ctl-btn" data-mig-view="corridors" aria-pressed="false">Interstate Corridors</button>
+          <button type="button" class="ctl-btn" data-mig-view="visas" aria-pressed="false">15 Visa Streams (2026)</button>
+          <span class="view-toggle-hint">Sources: ABS ERP_COMP_Q · ABS_DEM_QIM · OMAD_VISA · RIME_ROME</span>
+        </div>
+        <div class="controls-bar">
+          <input class="ctl-input" id="mig-search" type="search" placeholder="Search SA3 region, state, corridor, or visa (e.g. Sydney, Melton, QLD, Student)…">
+          <span class="ctl-count" id="mig-count">Loading…</span>
+        </div>
+        <div class="table-wrap">
+          <table class="almanac-table" id="mig-table">
+            <thead id="mig-thead"></thead>
+            <tbody id="mig-tbody"></tbody>
           </table>
         </div>
       </section>
@@ -6193,6 +6243,81 @@ function renderDispatchEmbed(kind, id) {
     });
     svg += `<text x="12" y="${H - 6}" font-family="var(--font-meta)" font-size="8.6" fill="var(--ink-muted)">ACNC 2024 net surplus/deficit across 42 matched universities (sector total +A$2.12B; 15 in deficit; USyd alone = 25.7% of all surplus).</text></svg>`;
     return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">Nine-Figure Go8 Surpluses vs 15 Universities in Deficit (ACNC 2024)</h3><p class="figure-sub">Sydney (+A$545.3M), Melbourne, UNSW, and Monash generated 54% of the sector’s net surplus while 15 universities ran deficits led by UTS (−A$80.8M).</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Source: ACNC 2024 Annual Information Statement × Dept of Education 2025</span><span><a href="/spend/#universities">Sort all 42 financial filings &rarr;</a></span></div></figure>`;
+  }
+
+  if (kind === 'chart' && id === 'mig-fy-nom-vs-nat') {
+    const pts = [
+      { fy: '19/20', nom: 192.7, nat: 134.8 },
+      { fy: '20/21', nom: -85.0, nat: 139.4 },
+      { fy: '21/22', nom: 207.9, nat: 125.5 },
+      { fy: '22/23', nom: 538.3, nat: 102.8 },
+      { fy: '23/24', nom: 429.2, nat: 105.2 },
+      { fy: '24/25', nom: 301.4, nat: 105.9 },
+      { fy: '25/26', nom: 286.4, nat: 102.8 },
+    ];
+    const W = 760, H = 264, l = 58, r = 24, t = 24, b = 46;
+    const step = (W - l - r) / pts.length;
+    const y = (v) => H - b - ((v + 110) / 690) * (H - t - b);
+    const y0 = y(0);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Australian annual Net Overseas Migration vs Natural Increase FY 2019-20 to FY 2025-26">`;
+    [-100, 0, 200, 400, 550].forEach((v) => {
+      svg += `<line x1="${l}" y1="${y(v).toFixed(1)}" x2="${W - r}" y2="${y(v).toFixed(1)}" stroke="${v === 0 ? 'var(--ink)' : 'var(--rule)'}" stroke-width="${v === 0 ? '1.2' : '0.9'}" stroke-dasharray="${v === 0 ? 'none' : '2,3'}"/>`;
+      svg += `<text x="${l - 8}" y="${(y(v) + 3).toFixed(1)}" text-anchor="end" font-family="var(--font-meta)" font-size="9" fill="var(--ink-muted)">${v === 0 ? '0' : `${v}k`}</text>`;
+    });
+    pts.forEach((p, i) => {
+      const xm = l + (i + 0.5) * step;
+      const bw = step * 0.34;
+      const yNom = y(p.nom);
+      const hNom = Math.abs(yNom - y0);
+      const colNom = p.nom < 0 ? '#586B85' : p.nom >= 400 ? '#96281B' : '#132A4A';
+      svg += `<rect x="${(xm - bw - 1).toFixed(1)}" y="${Math.min(yNom, y0).toFixed(1)}" width="${bw.toFixed(1)}" height="${hNom.toFixed(1)}" fill="${colNom}" opacity="0.93"/>`;
+      svg += `<text x="${(xm - bw / 2 - 1).toFixed(1)}" y="${p.nom >= 0 ? (yNom - 5).toFixed(1) : (yNom + 11).toFixed(1)}" text-anchor="middle" font-family="var(--font-meta)" font-size="8.6" font-weight="700" fill="${colNom}">${p.nom > 0 ? '+' : ''}${Math.round(p.nom)}k</text>`;
+      const yNat = y(p.nat);
+      svg += `<rect x="${(xm + 1).toFixed(1)}" y="${yNat.toFixed(1)}" width="${bw.toFixed(1)}" height="${(y0 - yNat).toFixed(1)}" fill="#2D6A4F" opacity="0.88"/>`;
+      if (i === 0 || i === 3 || i === 6) {
+        svg += `<text x="${(xm + bw / 2 + 1).toFixed(1)}" y="${(yNat - 5).toFixed(1)}" text-anchor="middle" font-family="var(--font-meta)" font-size="8.3" font-weight="700" fill="#2D6A4F">+${Math.round(p.nat)}k</text>`;
+      }
+      svg += `<text x="${xm.toFixed(1)}" y="${H - 18}" text-anchor="middle" font-family="var(--font-meta)" font-size="9.0" font-weight="700" fill="var(--ink)">${p.fy}</text>`;
+    });
+    svg += `<text x="12" y="${H - 4}" font-family="var(--font-meta)" font-size="8.5" fill="var(--ink-muted)">Navy/Red = Net Overseas Migration (NOM) · Green = Natural Increase (Births − Deaths). FY 2025–26: +286.4k NOM (73.6% of growth).</text></svg>`;
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">Net Overseas Migration vs Natural Increase (FY 2019–20 to FY 2025–26)</h3><p class="figure-sub">NOM fell −46.8% from its 2022–23 peak (538k → 286k), but shrinking natural increase (103k) leaves overseas arrivals driving 73.6% of growth.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Source: ABS National, State &amp; Territory Population (ERP_COMP_Q, Jun 2026)</span><span><a href="/housing/#migration">Explore all 340 SA3s &rarr;</a></span></div></figure>`;
+  }
+
+  if (kind === 'chart' && id === 'mig-state-4yr-split') {
+    const sts = [
+      { s: 'Queensland (+1.60% 1y)', nim: 95.6, nom: 271.6 },
+      { s: 'Western Australia (+2.14%)', nim: 53.0, nom: 210.0 },
+      { s: 'South Australia (+0.99%)', nim: -4.8, nom: 89.1 },
+      { s: 'ACT (+1.16%)', nim: -5.3, nom: 23.2 },
+      { s: 'Northern Territory (+1.58%)', nim: -7.4, nom: 16.0 },
+      { s: 'Tasmania (+0.52%)', nim: -8.2, nom: 15.0 },
+      { s: 'Victoria (+1.52%)', nim: -13.6, nom: 452.4 },
+      { s: 'New South Wales (+1.10%)', nim: -109.3, nom: 477.9 },
+    ];
+    const W = 760, H = 290, l = 178, r = 92, t = 22, rh = 30;
+    const x0 = l + 130;
+    const posS = (W - r - x0) / 500;
+    const negS = (x0 - l) / 120;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="4-year cumulative net overseas vs net interstate migration by Australian state FY 2022-23 to FY 2025-26">`;
+    svg += `<line x1="${x0}" y1="${t - 4}" x2="${x0}" y2="${t + sts.length * rh}" stroke="var(--ink)" stroke-width="1.2"/>`;
+    sts.forEach((d, i) => {
+      const y = t + i * rh;
+      svg += `<text x="${l - 10}" y="${y + 14}" text-anchor="end" font-family="var(--font-ui)" font-size="9.5" font-weight="${i === 0 || i === 1 || i === 7 ? '700' : '500'}" fill="var(--ink)">${d.s}</text>`;
+      const wNom = d.nom * posS;
+      svg += `<rect x="${x0}" y="${y + 2}" width="${wNom.toFixed(1)}" height="10" fill="#132A4A" opacity="0.90"/>`;
+      svg += `<text x="${(x0 + wNom + 5).toFixed(1)}" y="${y + 10}" font-family="var(--font-meta)" font-size="8.3" font-weight="700" fill="#132A4A">+${d.nom.toFixed(0)}k NOM</text>`;
+      if (d.nim >= 0) {
+        const wNim = d.nim * posS;
+        svg += `<rect x="${x0}" y="${y + 13}" width="${wNim.toFixed(1)}" height="9" fill="#2D6A4F" opacity="0.92"/>`;
+        svg += `<text x="${(x0 + wNim + 5).toFixed(1)}" y="${y + 21}" font-family="var(--font-meta)" font-size="8.2" font-weight="700" fill="#2D6A4F">+${d.nim.toFixed(1)}k dom</text>`;
+      } else {
+        const wNim = Math.abs(d.nim) * negS;
+        svg += `<rect x="${(x0 - wNim).toFixed(1)}" y="${y + 13}" width="${wNim.toFixed(1)}" height="9" fill="#96281B" opacity="0.92"/>`;
+        svg += `<text x="${(x0 - wNim - 4).toFixed(1)}" y="${y + 21}" text-anchor="end" font-family="var(--font-meta)" font-size="8.2" font-weight="700" fill="#96281B">−${Math.abs(d.nim).toFixed(1)}k</text>`;
+      }
+    });
+    svg += `<text x="12" y="${H - 5}" font-family="var(--font-meta)" font-size="8.5" fill="var(--ink-muted)">4-yr cumulative (2022-Q3 – 2026-Q2): Navy = Net Overseas (NOM), Green/Red = Net Interstate (NIM). NSW −109.3k dom vs QLD +95.6k &amp; WA +53.0k.</text></svg>`;
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">Four-Year State Reshuffle: Overseas Inflows vs Interstate Exodus (2022–2026)</h3><p class="figure-sub">NSW and Victoria absorbed 930k overseas migrants while NSW lost −109,318 residents interstate — mostly to Queensland (+95,556) and WA (+52,984).</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Source: ABS ERP_COMP_Q (16 quarters through June 2026)</span><span><a href="/housing/#migration">Compare states &amp; corridors &rarr;</a></span></div></figure>`;
   }
 
   return '';

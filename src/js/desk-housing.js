@@ -905,4 +905,185 @@ async function bootPanels() {
   }
 }
 
+// ── Tab 8: Australian Migration & Population Reshuffle (ABS June 2026) ──
+let migData = null;
+const migState = {
+  view: 'sa3',
+  search: '',
+  sortKey: 'total_net_4yr',
+  sortDir: 'desc',
+};
+
+const MIG_VIEWS = {
+  sa3: {
+    defaultSort: 'total_net_4yr',
+    cols: [
+      { key: 'sa3_name', label: 'SA3 Region & State', dir: 'asc', tip: 'ASGS Edition 3 Statistical Area Level 3 (all 340 Australian SA3 regions).' },
+      { key: 'nom_4yr', label: '4-Yr Overseas', num: true, dir: 'desc', tip: 'Cumulative Net Overseas Migration into this SA3 (2022–2025, ABS RIME_ROME).' },
+      { key: 'nim_4yr', label: '4-Yr Domestic', num: true, dir: 'desc', tip: 'Cumulative Net Internal (domestic) Migration into/out of this SA3 (2022–2025).' },
+      { key: 'total_net_4yr', label: '4-Yr Total Net', num: true, dir: 'desc', tip: 'Combined 4-year net migration (Overseas + Domestic, 2022–2025).' },
+      { key: 'net_4yr_pct_pop', label: '4-Yr % of Pop', num: true, dir: 'desc', tip: '4-year total net migration as a % of 2024 resident population (318 matched SA3s).' },
+      { key: 'childcare_fee_hr', label: 'Childcare $/hr', num: true, dir: 'desc', tip: 'Cross-linked Sep Q 2026 mean long-day-care hourly fee (Dept of Education).' },
+    ],
+  },
+  states: {
+    defaultSort: 'growth_pct_1y',
+    cols: [
+      { key: 'state', label: 'State / Territory', dir: 'asc', tip: 'Australian state or territory (ABS ERP_COMP_Q through June 2026).' },
+      { key: 'pop', label: 'Jun 2026 Pop', num: true, dir: 'desc', tip: 'Estimated Resident Population as at 30 June 2026.' },
+      { key: 'growth_pct_1y', label: '1-Yr Growth %', num: true, dir: 'desc', tip: 'Annual population growth rate in FY 2025–26 (%).' },
+      { key: 'nom_1y', label: 'FY26 Overseas', num: true, dir: 'desc', tip: 'FY 2025–26 Net Overseas Migration.' },
+      { key: 'nim_1y', label: 'FY26 Interstate', num: true, dir: 'desc', tip: 'FY 2025–26 Net Interstate Migration.' },
+      { key: 'nom_4y', label: '4-Yr Overseas', num: true, dir: 'desc', tip: '4-year cumulative Net Overseas Migration (2022-Q3 to 2026-Q2).' },
+      { key: 'nim_4y', label: '4-Yr Interstate', num: true, dir: 'desc', tip: '4-year cumulative Net Interstate Migration (2022-Q3 to 2026-Q2).' },
+    ],
+  },
+  corridors: {
+    defaultSort: 'net_flow',
+    cols: [
+      { key: 'corridor', label: 'Interstate Corridor (FY 2025–26)', dir: 'asc', tip: 'Directional state-to-state net migration corridor over the 4 quarters ending June 2026.' },
+      { key: 'gross_to', label: 'Moved To Dest.', num: true, dir: 'desc', tip: 'Total people moving from origin state to destination state in FY 2025–26.' },
+      { key: 'gross_back', label: 'Moved Back', num: true, dir: 'desc', tip: 'Total people moving in the reverse direction in FY 2025–26.' },
+      { key: 'net_flow', label: 'Net Flow', num: true, dir: 'desc', tip: 'Net population gain for the destination state from this corridor.' },
+    ],
+  },
+  visas: {
+    defaultSort: 'net',
+    cols: [
+      { key: 'visa', label: 'Visa / Citizenship Stream (2026)', dir: 'asc', tip: 'ABS OMAD_VISA overseas migrant stream (excluding rolled-up totals).' },
+      { key: 'arrivals', label: '2026 Arrivals', num: true, dir: 'desc', tip: 'Long-term overseas migrant arrivals on this visa stream in 2026.' },
+      { key: 'departures', label: '2026 Departures', num: true, dir: 'desc', tip: 'Long-term overseas migrant departures on this visa stream in 2026.' },
+      { key: 'net', label: '2026 Net', num: true, dir: 'desc', tip: 'Arrivals minus departures in 2026.' },
+      { key: 'yoy_delta', label: 'YoY Change', num: true, dir: 'desc', tip: 'Change in net arrivals vs 2025.' },
+    ],
+  },
+};
+
+function fmtSignedInt(v) {
+  if (v == null || Number.isNaN(v)) return '—';
+  return `${v > 0 ? '+' : v < 0 ? '−' : ''}${fmtInt(Math.abs(v))}`;
+}
+
+function renderMigration() {
+  if (!migData) return;
+  const thead = document.getElementById('mig-thead');
+  const tbody = document.getElementById('mig-tbody');
+  if (!thead || !tbody) return;
+  const cfg = MIG_VIEWS[migState.view];
+  const q = migState.search.trim().toLowerCase();
+
+  thead.innerHTML = `<tr>${cfg.cols.map((c) => {
+    const active = migState.sortKey === c.key;
+    const arrow = active ? (migState.sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+    return `<th class="${c.num ? 'num ' : ''}is-sortable" data-mig-sort="${esc(c.key)}" data-default-dir="${c.dir}" data-tip="${esc(c.tip)}" tabindex="0">${esc(c.label)}${arrow}</th>`;
+  }).join('')}</tr>`;
+
+  thead.querySelectorAll('th[data-mig-sort]').forEach((th) => {
+    const trigger = () => {
+      const k = th.dataset.migSort;
+      if (migState.sortKey === k) migState.sortDir = migState.sortDir === 'asc' ? 'desc' : 'asc';
+      else {
+        migState.sortKey = k;
+        migState.sortDir = th.dataset.defaultDir || 'desc';
+      }
+      renderMigration();
+    };
+    th.addEventListener('click', trigger);
+    th.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        trigger();
+      }
+    });
+  });
+
+  if (migState.view === 'states') {
+    let rows = (migData.states || []).filter((r) => !q || r.state.toLowerCase().includes(q));
+    rows = sortBy(rows, migState.sortKey, migState.sortDir);
+    setText('mig-count', `Showing ${rows.length} Australian states & territories (through June 2026)`);
+    tbody.innerHTML = rows.map((r) => `<tr>
+      <td><span class="cell-primary">${esc(r.state)}</span><span class="cell-sub">FY26 growth ${fmtSignedInt(r.growth_1y)} · Nat. increase ${fmtSignedInt(r.nat_inc_1y)}</span></td>
+      <td class="num cell-mono"><strong>${fmtInt(r.pop)}</strong></td>
+      <td class="num cell-mono" style="${r.growth_pct_1y >= 1.6 ? 'color:var(--good);font-weight:700' : ''}">${r.growth_pct_1y.toFixed(2)}%</td>
+      <td class="num cell-mono">${fmtSignedInt(r.nom_1y)}</td>
+      <td class="num cell-mono" style="${r.nim_1y < -5000 ? 'color:var(--bad);font-weight:700' : r.nim_1y > 5000 ? 'color:var(--good);font-weight:700' : ''}">${fmtSignedInt(r.nim_1y)}</td>
+      <td class="num cell-mono">${fmtSignedInt(r.nom_4y)}</td>
+      <td class="num cell-mono" style="${r.nim_4y < -20000 ? 'color:var(--bad);font-weight:700' : r.nim_4y > 20000 ? 'color:var(--good);font-weight:700' : ''}">${fmtSignedInt(r.nim_4y)}</td>
+    </tr>`).join('');
+    return;
+  }
+
+  if (migState.view === 'corridors') {
+    let rows = (migData.corridors || []).filter((r) => !q || r.corridor.toLowerCase().includes(q));
+    rows = sortBy(rows, migState.sortKey, migState.sortDir);
+    setText('mig-count', `Showing ${rows.length} interstate migration corridors (FY 2025–26)`);
+    tbody.innerHTML = rows.map((r) => `<tr>
+      <td><span class="cell-primary">${esc(r.corridor)}</span><span class="cell-sub">Net shift from ${esc(r.from_state)} into ${esc(r.to_state)}</span></td>
+      <td class="num cell-mono">${fmtInt(r.gross_to)}</td>
+      <td class="num cell-mono">${fmtInt(r.gross_back)}</td>
+      <td class="num cell-mono" style="${r.net_flow >= 4000 ? 'color:var(--good);font-weight:700' : 'font-weight:700'}">+${fmtInt(r.net_flow)}</td>
+    </tr>`).join('');
+    return;
+  }
+
+  if (migState.view === 'visas') {
+    let rows = (migData.visas || []).filter((r) => !q || r.visa.toLowerCase().includes(q));
+    rows = sortBy(rows, migState.sortKey, migState.sortDir);
+    setText('mig-count', `Showing ${rows.length} overseas migrant visa & citizenship streams (2026)`);
+    tbody.innerHTML = rows.map((r) => `<tr>
+      <td><span class="cell-primary">${esc(r.visa)}</span></td>
+      <td class="num cell-mono">${fmtInt(r.arrivals)}</td>
+      <td class="num cell-mono">${fmtInt(r.departures)}</td>
+      <td class="num cell-mono" style="${r.net >= 30000 ? 'color:var(--bad);font-weight:700' : 'font-weight:700'}">${fmtSignedInt(r.net)}</td>
+      <td class="num cell-mono" style="${r.yoy_delta < 0 ? 'color:var(--good)' : 'color:var(--bad)'}">${fmtSignedInt(r.yoy_delta)}</td>
+    </tr>`).join('');
+    return;
+  }
+
+  let rows = (migData.sa3s || []).filter((r) =>
+    !q || `${r.sa3_name} ${r.state} ${r.sa3_code}`.toLowerCase().includes(q)
+  );
+  rows = sortBy(rows, migState.sortKey, migState.sortDir);
+  setText('mig-count', `Showing ${Math.min(rows.length, 150)} of ${rows.length} Australian SA3 regions (2022–2025)`);
+  tbody.innerHTML = rows.slice(0, 150).map((r) => `<tr>
+    <td><span class="cell-primary">${esc(r.sa3_name)}</span><span class="cell-sub">${esc(r.state)} · SA3 ${esc(r.sa3_code)}${r.pop_2024 ? ` · Pop ${fmtInt(r.pop_2024)}` : ''}${r.childcare_above_cap_pct != null ? ` · ${r.childcare_above_cap_pct}% childcare >cap` : ''}</span></td>
+    <td class="num cell-mono" style="${r.nom_4yr >= 20000 ? 'color:var(--accent);font-weight:700' : ''}">${fmtSignedInt(r.nom_4yr)}</td>
+    <td class="num cell-mono" style="${r.nim_4yr <= -8000 ? 'color:var(--bad);font-weight:700' : r.nim_4yr >= 10000 ? 'color:var(--good);font-weight:700' : ''}">${fmtSignedInt(r.nim_4yr)}</td>
+    <td class="num cell-mono"><strong>${fmtSignedInt(r.total_net_4yr)}</strong></td>
+    <td class="num cell-mono" style="${(r.net_4yr_pct_pop || 0) >= 12 ? 'color:var(--bad);font-weight:700' : ''}">${r.net_4yr_pct_pop != null ? `${r.net_4yr_pct_pop > 0 ? '+' : ''}${r.net_4yr_pct_pop.toFixed(1)}%` : '—'}</td>
+    <td class="num cell-mono">${r.childcare_fee_hr != null ? `A$${Number(r.childcare_fee_hr).toFixed(2)}` : '—'}</td>
+  </tr>`).join('');
+}
+
+async function bootMigration() {
+  document.querySelectorAll('[data-mig-view]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      migState.view = btn.dataset.migView;
+      migState.sortKey = MIG_VIEWS[migState.view].defaultSort;
+      migState.sortDir = 'desc';
+      document.querySelectorAll('[data-mig-view]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderMigration();
+    });
+  });
+  document.getElementById('mig-search')?.addEventListener('input', (e) => {
+    migState.search = e.target.value;
+    renderMigration();
+  });
+  try {
+    migData = await fetchJson('aushousing/migration_2026.json');
+    const s = migData.summary || {};
+    setText('kpi-mig-pop', `${(s.aus_pop / 1e6).toFixed(2)}M`);
+    setText('kpi-mig-pop-sub', `+${fmtInt(s.aus_growth_1y)} in FY26 (+${s.aus_growth_pct_1y}%) · Nat. +${fmtInt(s.aus_nat_inc_1y)}`);
+    setText('kpi-mig-nom', `+${fmtInt(s.aus_nom_1y)}`);
+    setText('kpi-mig-nim', `NSW ${fmtSignedInt(s.nsw_nim_4y)}`);
+    setText('kpi-mig-top', `${s.top_corridor} (+${fmtInt(s.top_corridor_net)})`);
+    setText('kpi-mig-top-sub', `Fastest state: WA +${s.wa_growth_pct_1y}% · ${s.n_sa3s} SA3s (${s.n_sa3_cc_matched} w/ Childcare)`);
+    renderMigration();
+  } catch (err) {
+    const tbody = document.getElementById('mig-tbody');
+    if (tbody) tbody.innerHTML = `<tr><td colspan="6">Failed to load Australian Migration feed: ${esc(err.message)}</td></tr>`;
+  }
+}
+
 bootPanels();
+bootMigration();
