@@ -752,8 +752,153 @@ async function bootSuper() {
   }
 }
 
+/* ── Tab 8: Australian Child Care Subsidy & SA3 Fee-Cap Explorer (Sep Q 2026) ── */
+let ccData = null;
+const ccState = { view: 'sa3', search: '', sortKey: 'cbdc_fee_hr', sortDir: 'desc' };
+
+const CC_VIEWS = {
+  sa3: {
+    defaultSort: 'cbdc_fee_hr',
+    cols: [
+      { key: 'sa3_name', label: 'SA3 Region & State', num: false, dir: 'asc', tip: 'ABS Statistical Area Level 3 (SA3) region, parent SA4, and state.' },
+      { key: 'cbdc_fee_hr', label: 'CBDC Fee / hr', num: true, dir: 'desc', tip: 'Mean Centre-Based Day Care hourly fee in Sep Quarter 2026 (10-hour daily cost shown below).' },
+      { key: 'cbdc_yoy_pct', label: 'YoY Growth', num: true, dir: 'desc', tip: 'Percentage increase in mean CBDC hourly fee from Sep Quarter 2025 to Sep Quarter 2026.' },
+      { key: 'above_cap_pct', label: '% Above Cap', num: true, dir: 'desc', tip: 'Share of local CBDC centres charging ABOVE the federal CCS hourly cap (parents pay 100% of excess out of pocket).' },
+      { key: 'cbdc_services', label: 'Centres', num: true, dir: 'desc', tip: 'Approved Centre-Based Day Care services operating in this SA3 (Sep Quarter 2026).' },
+      { key: 'children_per_cbdc', label: '0–5 Kids / Ctr', num: true, dir: 'desc', tip: 'Children aged 0–5 using approved care divided by local CBDC service count (supply crowding indicator).' },
+    ],
+  },
+  states: {
+    defaultSort: 'cbdc_above_cap_pct',
+    cols: [
+      { key: 'state', label: 'State / Territory', num: false, dir: 'asc', tip: 'Australian state or territory.' },
+      { key: 'children', label: 'Children', num: true, dir: 'desc', tip: 'Total children using approved childcare in Sep Quarter 2026.' },
+      { key: 'services', label: 'Services', num: true, dir: 'desc', tip: 'Total approved childcare services (CBDC, FDC, OSHC).' },
+      { key: 'ccs_q_m', label: 'Sep Q CCS', num: true, dir: 'desc', tip: 'Federal Child Care Subsidy + ACCS paid in September Quarter 2026 (A$ millions).' },
+      { key: 'cbdc_fee_hr', label: 'CBDC / hr', num: true, dir: 'desc', tip: 'Statewide mean Centre-Based Day Care hourly fee (Sep Quarter 2026).' },
+      { key: 'cbdc_above_cap_pct', label: '% Above Cap', num: true, dir: 'desc', tip: 'Share of CBDC services charging above the federal CCS hourly cap.' },
+    ],
+  },
+  quarterly: {
+    defaultSort: 'quarter',
+    cols: [
+      { key: 'quarter', label: 'Reporting Quarter', num: false, dir: 'asc', tip: 'Department of Education quarterly Child Care Subsidy reporting window.' },
+      { key: 'subsidy_m', label: 'Quarterly CCS', num: true, dir: 'desc', tip: 'Total federal CCS + ACCS paid across Australia in the quarter (A$ millions).' },
+      { key: 'avg_hourly_fee', label: 'Mean Fee / hr', num: true, dir: 'desc', tip: 'National mean hourly fee across all approved care types (excluding In Home Care).' },
+      { key: 'services', label: 'Services', num: true, dir: 'desc', tip: 'Total approved childcare services operating nationally.' },
+      { key: 'children', label: 'Children', num: true, dir: 'desc', tip: 'Total children attending approved childcare during the quarter.' },
+      { key: 'families', label: 'Families', num: true, dir: 'desc', tip: 'Total families using approved childcare during the quarter.' },
+    ],
+  },
+};
+
+function renderChildcare() {
+  const thead = document.getElementById('cc-thead');
+  const tbody = document.getElementById('cc-tbody');
+  if (!thead || !tbody || !ccData) return;
+  const view = CC_VIEWS[ccState.view];
+  thead.innerHTML = `<tr>${view.cols.map((c) => {
+    const active = ccState.sortKey === c.key;
+    const arrow = active ? (ccState.sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+    return `<th class="${c.num ? 'num ' : ''}is-sortable" data-cc-sort="${esc(c.key)}" data-default-dir="${c.dir}" data-tip="${esc(c.tip)}" tabindex="0">${esc(c.label)}${arrow}</th>`;
+  }).join('')}</tr>`;
+  thead.querySelectorAll('th[data-cc-sort]').forEach((th) => {
+    const trigger = () => {
+      const k = th.dataset.ccSort;
+      if (ccState.sortKey === k) ccState.sortDir = ccState.sortDir === 'asc' ? 'desc' : 'asc';
+      else {
+        ccState.sortKey = k;
+        ccState.sortDir = th.dataset.defaultDir || 'desc';
+      }
+      renderChildcare();
+    };
+    th.addEventListener('click', trigger);
+    th.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        trigger();
+      }
+    });
+  });
+
+  const q = ccState.search.trim().toLowerCase();
+  if (ccState.view === 'states') {
+    let rows = (ccData.states || []).filter((r) => !q || r.state.toLowerCase().includes(q));
+    rows = sortBy(rows, ccState.sortKey, ccState.sortDir);
+    setText('cc-count', `Showing ${rows.length} states & territories (Sep Q 2026)`);
+    tbody.innerHTML = rows.map((r) => `<tr>
+      <td><span class="cell-primary">${esc(r.state)}</span><span class="cell-sub">${fmtInt(r.families)} families · ~A$${fmtInt(r.ccs_per_family_q)}/family/qtr · OSHC A$${r.oshc_fee_hr.toFixed(2)}/hr</span></td>
+      <td class="num cell-mono">${fmtInt(r.children)}</td>
+      <td class="num cell-mono">${fmtInt(r.services)}</td>
+      <td class="num cell-mono"><strong>A$${r.ccs_q_m.toFixed(1)}M</strong></td>
+      <td class="num cell-mono" style="${r.cbdc_fee_hr >= 15.2 ? 'color:var(--bad);font-weight:700' : ''}">A$${r.cbdc_fee_hr.toFixed(2)}</td>
+      <td class="num cell-mono" style="${r.cbdc_above_cap_pct >= 45 ? 'color:var(--bad);font-weight:700' : r.cbdc_above_cap_pct <= 25 ? 'color:var(--good);font-weight:700' : ''}">${r.cbdc_above_cap_pct.toFixed(1)}% <span class="cell-sub">(${r.cbdc_above_cap_n}/${r.cbdc_sa3_services})</span></td>
+    </tr>`).join('');
+    return;
+  }
+
+  if (ccState.view === 'quarterly') {
+    const rows = ccData.quarterly || [];
+    setText('cc-count', `Showing ${rows.length} federal reporting quarters (Sep 2025 – Sep 2026)`);
+    tbody.innerHTML = rows.map((r) => `<tr>
+      <td><span class="cell-primary">${esc(r.quarter)}</span></td>
+      <td class="num cell-mono"><strong>A$${(r.subsidy_m / 1000).toFixed(2)}B</strong></td>
+      <td class="num cell-mono">A$${r.avg_hourly_fee.toFixed(2)}/hr</td>
+      <td class="num cell-mono">${fmtInt(r.services)}</td>
+      <td class="num cell-mono">${fmtInt(r.children)}</td>
+      <td class="num cell-mono">${fmtInt(r.families)}</td>
+    </tr>`).join('');
+    return;
+  }
+
+  let rows = (ccData.sa3_regions || []).filter((r) => !q || `${r.sa3_name} ${r.sa4_name} ${r.state}`.toLowerCase().includes(q));
+  rows = sortBy(rows, ccState.sortKey, ccState.sortDir);
+  setText('cc-count', `Showing ${rows.length} of ${(ccData.sa3_regions || []).length} Australian SA3 regions`);
+  tbody.innerHTML = rows.map((r) => `<tr>
+    <td><span class="cell-primary">${esc(r.sa3_name)} (${esc(r.state)})</span><span class="cell-sub">${esc(r.sa4_name)} · ${fmtInt(r.children_0_5)} kids 0–5 · ${fmtInt(r.families)} families</span></td>
+    <td class="num cell-mono" style="${r.cbdc_fee_hr >= 16.5 ? 'color:var(--bad);font-weight:700' : ''}"><strong>A$${r.cbdc_fee_hr.toFixed(2)}</strong><span class="cell-sub">A$${r.cbdc_day_10h.toFixed(0)}/10h</span></td>
+    <td class="num cell-mono" style="${(r.cbdc_yoy_pct || 0) >= 7 ? 'color:var(--bad);font-weight:700' : ''}">${r.cbdc_yoy_pct != null ? `${r.cbdc_yoy_pct >= 0 ? '+' : ''}${r.cbdc_yoy_pct.toFixed(1)}%` : '—'}</td>
+    <td class="num cell-mono" style="${r.above_cap_pct >= 75 ? 'color:var(--bad);font-weight:700' : r.above_cap_pct <= 15 ? 'color:var(--good);font-weight:700' : ''}">${r.above_cap_pct.toFixed(1)}% <span class="cell-sub">(${r.above_cap_n}/${r.cbdc_services})</span></td>
+    <td class="num cell-mono">${fmtInt(r.cbdc_services)}</td>
+    <td class="num cell-mono">${r.children_per_cbdc != null ? r.children_per_cbdc.toFixed(1) : '—'}</td>
+  </tr>`).join('');
+}
+
+async function bootChildcare() {
+  document.querySelectorAll('[data-cc-view]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      ccState.view = btn.dataset.ccView;
+      ccState.sortKey = CC_VIEWS[ccState.view].defaultSort;
+      ccState.sortDir = ccState.view === 'quarterly' ? 'asc' : 'desc';
+      document.querySelectorAll('[data-cc-view]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderChildcare();
+    });
+  });
+  document.getElementById('cc-search')?.addEventListener('input', (e) => {
+    ccState.search = e.target.value;
+    renderChildcare();
+  });
+  try {
+    ccData = await fetchJson('auscost/childcare_ccs_sep2026.json');
+    const s = ccData.summary || {};
+    setText('kpi-cc-ccs', `A$${s.ccs_rolling_12m_b}B/yr`);
+    setText('kpi-cc-ccs-sub', `A$${s.ccs_sep26_q_b}B in Sep Q 2026 · ${fmtInt(s.families_total)} families`);
+    setText('kpi-cc-cap', `${s.cbdc_above_cap_pct}% above cap`);
+    setText('kpi-cc-cap-sub', `${fmtInt(s.cbdc_above_cap_n)} of ${fmtInt(s.cbdc_above_cap_denom)} centres (${s.sa3_ge_80pct_above_cap} SA3s ≥80%)`);
+    setText('kpi-cc-fee', `A$${Number(s.avg_hourly_fee_cbdc).toFixed(2)}/hr`);
+    setText('kpi-cc-fee-sub', `+${s.yoy_fee_growth_pct}% YoY · ACT A$16.85 vs NT A$13.60`);
+    setText('kpi-cc-top', `A$19.42/hr (100%)`);
+    setText('kpi-cc-top-sub', `Eastern Suburbs North (61/61 above cap) vs NT A$5.39`);
+    renderChildcare();
+  } catch (err) {
+    const tbody = document.getElementById('cc-tbody');
+    if (tbody) tbody.innerHTML = `<tr><td colspan="6">Failed to load Childcare CCS feed: ${esc(err.message)}</td></tr>`;
+  }
+}
+
 boot();
 bootPokies();
 bootDss();
 bootSolar();
 bootSuper();
+bootChildcare();

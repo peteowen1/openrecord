@@ -947,6 +947,152 @@ def card_42_malaria_5km():
     save_card(fig, "og-dispatch-42.jpg")
 
 
+def card_43_childcare():
+    fig, ax = make_navy_canvas(
+        pill="DEPT OF EDUCATION · SEP Q 2026",
+        title="A$15.54B in Childcare Subsidies — 38.2% Above the Cap",
+        subtitle="1.42M children across 318 SA3 regions: 3,809 long-day-care centres exceed the federal hourly cap (ACT 83.4% · Eastern Suburbs 100%).",
+        footer_src="Sources: Australian Government Dept of Education (Child Care Subsidy Sep Q 2026) · ABS 2024 SA2 ERP",
+        url_slug="cost/#childcare",
+    )
+
+    # Left panel: State % Above Federal CCS Cap
+    lx, ly, lw, lh = 46, 72, 578, 442
+    draw_panel(ax, lx, ly, lw, lh, CRIMSON, "Long-Day-Care Centres Above Federal Cap (%)", "Parents pay 100% of every dollar above the cap out of pocket")
+
+    rows = [
+        ("ACT  (A$16.85/hr)", 83.4, CRIMSON),
+        ("WA   (A$15.30/hr)", 48.7, CRIMSON),
+        ("NSW  (A$15.20/hr)", 44.3, ORANGE),
+        ("VIC  (A$15.00/hr)", 38.9, ORANGE),
+        ("Australia Avg", 38.2, NAVY),
+        ("SA   (A$14.50/hr)", 26.2, SLATE),
+        ("QLD  (A$14.50/hr)", 23.5, FOREST),
+        ("NT   (A$13.60/hr)", 11.6, FOREST),
+        ("TAS  (A$13.85/hr)", 10.4, FOREST),
+    ]
+    bx0 = lx + 158
+    max_w = lw - 234
+    for i, (nm, pct, col) in enumerate(rows):
+        yc = ly + 358 - i * 35
+        ax.text(bx0 - 10, yc, nm, fontsize=8.4, fontweight="bold" if i in (0, 1, 4) else "normal", fontfamily="DejaVu Sans", color=INK, ha="right", va="center", zorder=3)
+        w = (pct / 90.0) * max_w
+        ax.add_patch(patches.Rectangle((bx0, yc - 8.5), w, 17, facecolor=col, alpha=0.93, zorder=3))
+        ax.text(bx0 + w + 7, yc, f"{pct:.1f}%", fontsize=8.4, fontweight="bold", fontfamily="DejaVu Sans Mono", color=col, va="center", zorder=4)
+
+    ax.text(lx + 18, ly + 18, "26 SA3 regions sit ≥80% above cap · 80 SA3 regions sit ≥50% above cap.", fontsize=8.0, fontfamily="DejaVu Sans", color=MUTED, va="center", zorder=3)
+
+    # Right panel: Most Expensive SA3 Regions (CBDC $/hr)
+    rx, ry, rw, rh = 644, 72, 510, 442
+    draw_panel(ax, rx, ry, rw, rh, NAVY, "Priciest SA3 Childcare Markets (Sep Q 2026)", "Mean CBDC hourly fee (A$/hr · 3.6× national spread across 318 regions)")
+
+    sa3s = [
+        ("Eastern Suburbs N (NSW)", 19.42, "A$19.42 · 100%", CRIMSON),
+        ("North Sydney–Mosman", 18.91, "A$18.91 · 97%", CRIMSON),
+        ("Stonnington West (VIC)", 18.04, "A$18.04 · 92%", CRIMSON),
+        ("Manly (NSW)", 17.76, "A$17.76 · 95%", ORANGE),
+        ("North Canberra (ACT)", 17.40, "A$17.40 · 86%", ORANGE),
+        ("Woden Valley (ACT)", 17.38, "A$17.38 · +11%", ORANGE),
+        ("Ku-ring-gai (NSW)", 17.13, "A$17.13 · 91%", GOLD),
+        ("West Pilbara (WA)", 17.11, "A$17.11 · 73%", GOLD),
+    ]
+    bx1 = rx + 186
+    max_w2 = rw - 318
+    for i, (nm, val, txt, col) in enumerate(sa3s):
+        yc = ry + 356 - i * 33
+        ax.text(bx1 - 10, yc, nm, fontsize=8.3, fontweight="bold" if i <= 2 else "normal", fontfamily="DejaVu Sans", color=INK, ha="right", va="center", zorder=3)
+        w = (val / 21.0) * max_w2
+        ax.add_patch(patches.Rectangle((bx1, yc - 8.0), w, 16, facecolor=col, alpha=0.93, zorder=3))
+        ax.text(bx1 + w + 7, yc, txt, fontsize=7.9, fontweight="bold", fontfamily="DejaVu Sans Mono", color=col, va="center", zorder=4)
+
+    ax.add_patch(patches.Rectangle((rx + 18, ry + 16), rw - 36, 72, facecolor="#FAF7F0", edgecolor=RULE, lw=1.0, zorder=2))
+    ax.add_patch(patches.Rectangle((rx + 18, ry + 16), 6, 72, facecolor=CRIMSON, zorder=3))
+    ax.text(rx + 34, ry + 79, "ROLLING 12-MONTH FEDERAL SUBSIDY", fontsize=7.9, fontweight="bold", fontfamily="DejaVu Sans", color=MUTED, va="top", zorder=3)
+    ax.text(rx + 34, ry + 58, "A$15.54B / yr · +4.0% Fees", fontsize=12.4, fontweight="bold", fontfamily="DejaVu Serif", color=CRIMSON, va="top", zorder=3)
+    ax.text(rx + 34, ry + 32, "1.01M families · 15,444 services · Colac–Corangamite +16.8% YoY.", fontsize=7.8, fontfamily="DejaVu Sans", color=INK, va="top", zorder=3)
+    save_card(fig, "og-dispatch-43.jpg")
+
+
+def card_44_coal_trajectory():
+    fig, ax = make_navy_canvas(
+        pill="NPI 8-YEAR AUDIT (2018–2025)",
+        title="Liddell Closed — Why Didn’t NSW’s Death Toll Fall?",
+        subtitle="1.01M NPI rows across 8 years: AU deaths fell −20.4% (1,155 → 920/yr), but NSW rose as Bayswater surged +30%.",
+        footer_src="Sources: data.gov.au National Pollutant Inventory (2017/18–2024/25) · ABS 2024 SA2 ERP · AEMO ISP",
+        url_slug="environment/#coal-trajectory",
+    )
+
+    # Left panel: 8-Year Trajectory (All AU vs Coal vs NSW)
+    lx, ly, lw, lh = 46, 72, 620, 442
+    draw_panel(ax, lx, ly, lw, lh, NAVY, "8-Year Industrial Mortality Trajectory (2017–25)", "Attributable premature deaths/yr on fixed 2024 ABS SA2 population")
+
+    yrs = ["17/18", "18/19", "19/20", "20/21", "21/22", "22/23", "23/24", "24/25"]
+    tot = [1155.2, 1159.8, 1046.6, 1006.7, 990.1, 948.3, 951.1, 919.5]
+    coal = [800.5, 785.2, 708.4, 690.2, 680.6, 663.2, 675.1, 664.4]
+    nsw = [586.9, 629.8, 546.5, 519.8, 507.5, 514.9, 522.2, 524.4]
+
+    cx0, cx1 = lx + 56, lx + lw - 96
+    cy0, cy1 = ly + 66, ly + lh - 74
+    mx_x = lambda i: cx0 + (i / 7.0) * (cx1 - cx0)
+    mx_y = lambda v: cy0 + ((v - 400.0) / 840.0) * (cy1 - cy0)
+
+    for tv in [400, 600, 800, 1000, 1200]:
+        yy = mx_y(tv)
+        ax.plot([cx0, cx1], [yy, yy], color=RULE, ls=":" if tv > 400 else "-", lw=1.0, zorder=2)
+        ax.text(cx0 - 8, yy, str(tv), fontsize=8.2, fontfamily="DejaVu Sans Mono", color=MUTED, ha="right", va="center", zorder=3)
+
+    # Liddell closure line at index 5 (22/23)
+    ax.plot([mx_x(5), mx_x(5)], [cy0, cy1], color=FOREST, ls="--", lw=1.4, zorder=2)
+    ax.text(mx_x(5) - 4, cy1 - 6, "Liddell closes\n(Apr 2023)", fontsize=7.6, fontweight="bold", fontfamily="DejaVu Sans", color=FOREST, ha="right", va="top", zorder=4)
+
+    xs = [mx_x(i) for i in range(8)]
+    ax.plot(xs, [mx_y(v) for v in tot], color=NAVY, lw=2.8, zorder=4)
+    ax.plot(xs, [mx_y(v) for v in coal], color=CRIMSON, lw=2.5, zorder=4)
+    ax.plot(xs, [mx_y(v) for v in nsw], color=ORANGE, lw=2.3, ls="--", zorder=4)
+
+    for i in range(8):
+        ax.scatter([xs[i]], [mx_y(tot[i])], color=NAVY, s=28, zorder=5)
+        ax.scatter([xs[i]], [mx_y(nsw[i])], color=ORANGE, s=24, zorder=5)
+        ax.text(xs[i], cy0 - 12, yrs[i], fontsize=7.8, fontweight="bold" if i in (0, 5, 7) else "normal", fontfamily="DejaVu Sans Mono", color=INK, ha="center", va="top", zorder=4)
+
+    ax.text(xs[0] + 4, mx_y(tot[0]) - 16, "1,155", fontsize=8.2, fontweight="bold", fontfamily="DejaVu Sans Mono", color=NAVY, ha="left", zorder=5)
+    ax.text(xs[7] + 8, mx_y(tot[7]), "920 (−20%)", fontsize=8.3, fontweight="bold", fontfamily="DejaVu Sans Mono", color=NAVY, va="center", zorder=5)
+    ax.text(xs[7] + 8, mx_y(coal[7]), "664 Coal", fontsize=8.2, fontweight="bold", fontfamily="DejaVu Sans Mono", color=CRIMSON, va="center", zorder=5)
+    ax.text(xs[7] + 8, mx_y(nsw[7]), "524 NSW", fontsize=8.2, fontweight="bold", fontfamily="DejaVu Sans Mono", color=ORANGE, va="center", zorder=5)
+    ax.text(xs[4], mx_y(nsw[4]) - 15, "508", fontsize=8.0, fontweight="bold", fontfamily="DejaVu Sans Mono", color=ORANGE, ha="center", zorder=5)
+
+    ax.text(lx + 18, ly + 18, "8,177 cumulative deaths (2018–25) · VIC Loy Yang −35%, Yallourn −32%.", fontsize=8.0, fontfamily="DejaVu Sans", color=MUTED, va="center", zorder=3)
+
+    # Right panel: Station Shifts + 2035 Closure Dividend
+    rx, ry, rw, rh = 684, 72, 470, 442
+    draw_panel(ax, rx, ry, rw, rh, CRIMSON, "Top Coal Stations: 2017–18 vs 2024–25", "Annual deaths/yr · Liddell closed while neighbouring Bayswater jumped")
+
+    stns = [
+        ("Eraring (NSW · ret 2027)", 143.6, "143.6/yr (1,110 8yr)", CRIMSON),
+        ("Bayswater (NSW · +30%!)", 105.7, "105.7/yr (+24.2 ↑)", CRIMSON),
+        ("Vales Point (NSW · 2033)", 88.8, "88.8/yr (735 8yr)", ORANGE),
+        ("Mount Piper (NSW · 2040)", 81.6, "81.6/yr (606 8yr)", ORANGE),
+        ("AGL Loy Yang (VIC · −35%)", 66.0, "66.0/yr (−35.9 ↓)", FOREST),
+        ("Yallourn (VIC · −32%)", 31.4, "31.4/yr (−14.7 ↓)", FOREST),
+        ("Liddell (Closed Apr 23)", 0.0, "0.0/yr (−51.9 avg)", FOREST),
+    ]
+    bx1 = rx + 188
+    max_w2 = rw - 322
+    for i, (nm, val, txt, col) in enumerate(stns):
+        yc = ry + 354 - i * 35
+        ax.text(bx1 - 10, yc, nm, fontsize=8.1, fontweight="bold" if i in (0, 1, 6) else "normal", fontfamily="DejaVu Sans", color=INK, ha="right", va="center", zorder=3)
+        w = max(4, (val / 155.0) * max_w2)
+        ax.add_patch(patches.Rectangle((bx1, yc - 8.5), w, 17, facecolor=col, alpha=0.93, zorder=3))
+        ax.text(bx1 + w + 7, yc, txt, fontsize=7.8, fontweight="bold", fontfamily="DejaVu Sans Mono", color=col, va="center", zorder=4)
+
+    ax.add_patch(patches.Rectangle((rx + 18, ry + 16), rw - 36, 78, facecolor="#FAF7F0", edgecolor=RULE, lw=1.0, zorder=2))
+    ax.add_patch(patches.Rectangle((rx + 18, ry + 16), 6, 78, facecolor=FOREST, zorder=3))
+    ax.text(rx + 34, ry + 85, "2025–2035 SCHEDULED COAL CLOSURE DIVIDEND", fontsize=7.8, fontweight="bold", fontfamily="DejaVu Sans", color=MUTED, va="top", zorder=3)
+    ax.text(rx + 34, ry + 64, "2,306 Lives Saved (+455/yr by 2035)", fontsize=11.6, fontweight="bold", fontfamily="DejaVu Serif", color=FOREST, va="top", zorder=3)
+    ax.text(rx + 34, ry + 38, "Every 2-yr Eraring delay costs ~287 deaths (~3,300 life-years).", fontsize=7.8, fontfamily="DejaVu Sans", color=INK, va="top", zorder=3)
+    save_card(fig, "og-dispatch-44.jpg")
+
+
 def generate_flagships():
     card_27_pacific()
     card_28_mysuper()
@@ -960,6 +1106,8 @@ def generate_flagships():
     card_40_nsw_diaries()
     card_41_aged_care()
     card_42_malaria_5km()
+    card_43_childcare()
+    card_44_coal_trajectory()
 
 
 if __name__ == "__main__":
