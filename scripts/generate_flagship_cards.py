@@ -1246,6 +1246,258 @@ def card_46_migration():
     save_card(fig, "og-dispatch-46.jpg")
 
 
+def card_47_qld_diaries():
+    fig, ax = make_navy_canvas(
+        pill="QLD VS NSW DIARIES · 617 PDFs",
+        title="50.7% 'Portfolio Matters' in QLD vs 16.9% in NSW",
+        subtitle="617 QLD diary PDFs (16,014 ext. meetings) · 196 verified AEC donors (A$58.85M) · Integrity Min 80.1%",
+        footer_src="Sources: cabinet.qld.gov.au (617 PDFs) × NSW Cabinet Office (164 PDFs) × AEC · Qwen2.5-14B",
+        url_slug="spend/#qld-diaries",
+    )
+
+    lx, ly, lw, lh = 46, 72, 576, 442
+    draw_panel(ax, lx, ly, lw, lh, CRIMSON, "The 'Portfolio Matters' Transparency Dodge", "% of external stakeholder meetings with generic non-answer purpose")
+
+    mins = [
+        ("Tim Nicholls (Health · QLD)", 89.4, CRIMSON),
+        ("Donna Kirkland (Mental H. · QLD)", 88.6, CRIMSON),
+        ("David Janetzki (Treasurer · QLD)", 81.7, CRIMSON),
+        ("Deb Frecklington (Integrity · QLD)", 80.1, CRIMSON),
+        ("Brent Mickelberg (Transp · QLD)", 72.8, ORANGE),
+        ("David Crisafulli (Premier · QLD)", 56.7, ORANGE),
+        ("QLD Cabinet Avg (28 Mins)", 50.7, NAVY),
+        ("NSW Cabinet Avg (22 Mins)", 16.9, FOREST),
+        ("Ann Leahy (Local Gov · QLD)", 3.3, FOREST),
+        ("Jarrod Bleijie (Dep Prem · QLD)", 1.3, FOREST),
+    ]
+    bx0, max_w = lx + 236, lw - 310
+    for i, (nm, val, col) in enumerate(mins):
+        yc = ly + 356 - i * 33
+        bold = i in (0, 3, 6, 7, 9)
+        ax.text(bx0 - 10, yc, nm, fontsize=8.1, fontweight="bold" if bold else "normal", fontfamily="DejaVu Sans", color=INK, ha="right", va="center", zorder=3)
+        w = max(4.0, (val / 100.0) * max_w)
+        ax.add_patch(patches.Rectangle((bx0, yc - 8), w, 16, facecolor=col, alpha=0.92, zorder=3))
+        ax.text(bx0 + w + 7, yc, f"{val:.1f}%", fontsize=8.3, fontweight="bold", fontfamily="DejaVu Sans Mono", color=col, va="center", zorder=4)
+    ax.text(lx + 18, ly + 16, "Deputy Premier Bleijie (1.3%) & Ann Leahy (3.3%) prove real disclosure is easy.", fontsize=7.9, fontfamily="DejaVu Sans", color=MUTED, va="center", zorder=3)
+
+    rx, ry, rw, rh = 644, 72, 510, 442
+    draw_panel(ax, rx, ry, rw, rh, NAVY, "QLD LNP vs NSW Labor Sector Airtime", "Share of external Cabinet meetings (%) across identical 12 sectors")
+    secs = [
+        ("Local Councils", 24.1, 14.9),
+        ("Ag, Water & Env", 13.0, 7.8),
+        ("Gambling & Hosp", 7.6, 4.0),
+        ("Property & Dev", 13.1, 10.5),
+        ("Finance & Consult", 17.6, 15.9),
+        ("Unions & Labour", 10.2, 12.7),
+        ("Transport & Infra", 6.2, 12.4),
+    ]
+    sx0, smax = rx + 144, rw - 282
+    for i, (nm, qv, nv) in enumerate(secs):
+        yc = ry + 352 - i * 36
+        ax.text(sx0 - 10, yc, nm, fontsize=8.2, fontweight="bold" if i in (0, 2, 5) else "normal", fontfamily="DejaVu Sans", color=INK, ha="right", va="center", zorder=3)
+        wq = (qv / 26.0) * smax
+        wn = (nv / 26.0) * smax
+        ax.add_patch(patches.Rectangle((sx0, yc + 1), wq, 9.5, facecolor=NAVY, alpha=0.92, zorder=3))
+        ax.add_patch(patches.Rectangle((sx0, yc - 10), wn, 8.5, facecolor=ORANGE, alpha=0.88, zorder=3))
+        diff = qv - nv
+        ax.text(sx0 + max(wq, wn) + 7, yc, f"{qv:.1f}% vs {nv:.1f}% ({diff:+.1f})", fontsize=7.5, fontweight="bold", fontfamily="DejaVu Sans Mono", color=NAVY if diff >= 0 else CRIMSON, va="center", zorder=4)
+
+    ax.add_patch(patches.Rectangle((rx + 18, ry + 16), rw - 36, 92, facecolor="#FAF7F0", edgecolor=RULE, lw=1.0, zorder=2))
+    ax.add_patch(patches.Rectangle((rx + 18, ry + 16), 6, 92, facecolor=CRIMSON, zorder=3))
+    ax.text(rx + 34, ry + 99, "196 VERIFIED AEC POLITICAL DONORS (A$58.85M · 881 MTGS)", fontsize=7.6, fontweight="bold", fontfamily="DejaVu Sans", color=MUTED, va="top", zorder=3)
+    ax.text(rx + 34, ry + 78, "QRC 38 · Pharm Guild 19 · Sportsbet 13", fontsize=11.4, fontweight="bold", fontfamily="DejaVu Serif", color=CRIMSON, va="top", zorder=3)
+    ax.text(rx + 34, ry + 51, "Santos 16 (A$659k) · Senex 17 · Sportsbet met 12 ministers (A$847k)", fontsize=7.7, fontfamily="DejaVu Sans", color=INK, va="top", zorder=3)
+    ax.text(rx + 34, ry + 32, "Navy = QLD LNP (16,014 mtgs) · Coral = NSW Labor (6,616 mtgs).", fontsize=7.7, fontfamily="DejaVu Sans", color=MUTED, va="top", zorder=3)
+    save_card(fig, "og-dispatch-47.jpg")
+
+
+def card_48_vaccines_301():
+    fig, ax = make_navy_canvas(
+        pill="AFRICA VACCINES · 301 PROVINCES",
+        title="Next US$100M in Vaccines: +51.1% More Lives via Targeting",
+        subtitle="Live DHS 2014–2025 (13.39M zero-dose/yr) · 61 provinces ≥ 10× under Clinic CCTs vs just 1 under $156 mobile",
+        footer_src="Sources: DHS STATcompiler API (19 nations) × UN IGME × GiveWell vs Gavi (50k MC)",
+        url_slug="impact/#vaccines-map",
+    )
+
+    lx, ly, lw, lh = 46, 72, 576, 442
+    draw_panel(ax, lx, ly, lw, lh, FOREST, "Clinic CCTs ($18–$39) vs Mobile Teams ($156)", "Expected return (× GiveDirectly cash; 50,000-draw MC · GiveWell bar = 10×)")
+
+    provs = [
+        ("Mongala, DRC (DTP3 5.9%)", 36.9, 11.4),
+        ("Tshuapa, DRC (7.7%)", 28.6, 8.8),
+        ("Kebbi, Nigeria (25.1%)", 24.9, 8.5),
+        ("Sankuru, DRC (25.6%)", 24.1, 8.3),
+        ("Chari-Baguirmi, Chad (5.5%)", 22.1, 6.8),
+        ("Sud-Ubangi, DRC (23.6%)", 21.5, 7.3),
+        ("Sokoto, Nigeria (15.7%)", 18.9, 6.1),
+        ("Kaduna, Nigeria (46.7%)", 18.6, 7.4),
+        ("301-Province Uniform Avg", 9.6, 3.2),
+    ]
+    bx0, max_w = lx + 216, lw - 310
+    x10 = bx0 + (10.0 / 40.0) * max_w
+    ax.plot([x10, x10], [ly + 42, ly + 368], color=NAVY, ls="--", lw=1.3, zorder=2)
+    ax.text(x10 + 4, ly + 365, "10× Bar", fontsize=7.6, fontweight="bold", fontfamily="DejaVu Sans Mono", color=NAVY, va="top", zorder=4)
+    for i, (nm, vc, vm) in enumerate(provs):
+        yc = ly + 345 - i * 35
+        is_u = i == len(provs) - 1
+        ax.text(bx0 - 10, yc, nm, fontsize=8.0, fontweight="bold" if (i < 3 or is_u) else "normal", fontfamily="DejaVu Sans", color=INK, ha="right", va="center", zorder=3)
+        wc = (vc / 40.0) * max_w
+        wm = (vm / 40.0) * max_w
+        ax.add_patch(patches.Rectangle((bx0, yc + 1), wc, 10, facecolor=SLATE if is_u else FOREST, alpha=0.93, zorder=3))
+        ax.add_patch(patches.Rectangle((bx0, yc - 9), wm, 8, facecolor=ORANGE, alpha=0.88, zorder=3))
+        ax.text(bx0 + wc + 6, yc + 5, f"{vc:.1f}×", fontsize=7.8, fontweight="bold", fontfamily="DejaVu Sans Mono", color=SLATE if is_u else FOREST, va="center", zorder=4)
+        ax.text(bx0 + wm + 5, yc - 6, f"{vm:.1f}×", fontsize=7.0, fontfamily="DejaVu Sans Mono", color=ORANGE, va="center", zorder=5, bbox=dict(facecolor="#F5F0E4", edgecolor="none", pad=0.4))
+    ax.text(lx + 18, ly + 16, "Green = Clinic CCT (additionality-adjusted) · Coral = Gavi $156 mobile outreach.", fontsize=7.8, fontfamily="DejaVu Sans", color=MUTED, va="center", zorder=3)
+
+    rx, ry, rw, rh = 644, 72, 510, 442
+    draw_panel(ax, rx, ry, rw, rh, NAVY, "Targeting Lift Across US$25M–$500M Budgets", "Under-5 children saved via sub-national targeting vs flat spend")
+    buds = [
+        ("US$50M", 10720, 6640),
+        ("US$100M", 20075, 13286),
+        ("US$200M", 36100, 26572),
+        ("US$300M", 49500, 39858),
+    ]
+    cx0, cmax = rx + 88, rw - 175
+    for i, (lbl, t_l, u_l) in enumerate(buds):
+        yc = ry + 332 - i * 56
+        ax.text(cx0 - 10, yc, lbl, fontsize=9.0, fontweight="bold", fontfamily="DejaVu Sans Mono", color=INK, ha="right", va="center", zorder=3)
+        wt = (t_l / 54000.0) * cmax
+        wu = (u_l / 54000.0) * cmax
+        ax.add_patch(patches.Rectangle((cx0, yc + 2), wt, 13, facecolor=FOREST, alpha=0.93, zorder=3))
+        ax.add_patch(patches.Rectangle((cx0, yc - 13), wu, 11, facecolor=SLATE, alpha=0.78, zorder=3))
+        ax.text(cx0 + wt + 7, yc + 8, f"{t_l:,} targeted", fontsize=8.0, fontweight="bold", fontfamily="DejaVu Sans Mono", color=FOREST, va="center", zorder=4)
+        ax.text(cx0 + wu + 7, yc - 8, f"{u_l:,} uniform", fontsize=7.6, fontfamily="DejaVu Sans Mono", color=SLATE, va="center", zorder=4)
+
+    ax.add_patch(patches.Rectangle((rx + 18, ry + 16), rw - 36, 102, facecolor="#FAF7F0", edgecolor=RULE, lw=1.0, zorder=2))
+    ax.add_patch(patches.Rectangle((rx + 18, ry + 16), 6, 102, facecolor=FOREST, zorder=3))
+    ax.text(rx + 34, ry + 109, "HEADLINE EFFICIENCY GAIN (US$100M WAVE)", fontsize=7.8, fontweight="bold", fontfamily="DejaVu Sans", color=MUTED, va="top", zorder=3)
+    ax.text(rx + 34, ry + 86, "+6,789 Extra Children Saved (+51.1%)", fontsize=12.2, fontweight="bold", fontfamily="DejaVu Serif", color=FOREST, va="top", zorder=3)
+    ax.text(rx + 34, ry + 58, "61 of 301 provinces clear GiveWell's 10× bar via Clinic CCTs", fontsize=7.9, fontfamily="DejaVu Sans", color=INK, va="top", zorder=3)
+    ax.text(rx + 34, ry + 36, "vs just 1 province (Mongala, DRC 11.4×) under $156 mobile teams.", fontsize=7.9, fontfamily="DejaVu Sans", color=INK, va="top", zorder=3)
+    save_card(fig, "og-dispatch-48.jpg")
+
+
+def card_49_rct_audit():
+    fig, ax = make_navy_canvas(
+        pill="691 GLOBAL HEALTH RCTs · RoB-2",
+        title="691 Full-Text RCTs Audited: A 6.3× Evidence-Rigor Gap",
+        subtitle="PubMed Central XML across 8 domains: Vaccines (27.8%) & Nutrition (23.1%) vs WASH (4.4%) & Mental Health (6.2%)",
+        footer_src="Sources: PubMed Central Open-Access Full-Text XML (2010–26, n=691) · Qwen2.5-7B Cochrane RoB-2 Audit",
+        url_slug="impact/#rct-audit",
+    )
+
+    lx, ly, lw, lh = 46, 72, 576, 442
+    draw_panel(ax, lx, ly, lw, lh, FOREST, "Cochrane Low Risk-of-Bias Rate by Domain", "% of full-text clinical RCTs rated Low RoB-2 (6.3× top-to-bottom spread)")
+
+    doms = [
+        ("Vaccines & Immunisation (90)", 27.8, FOREST),
+        ("Vision & Cataracts (93)", 25.8, FOREST),
+        ("Nutrition & Vitamin A (91)", 23.1, FOREST),
+        ("Deworming & Helminths (65)", 15.4, NAVY),
+        ("Malaria ITN/SMC/Vax (83)", 7.2, ORANGE),
+        ("Global Mental Health (96)", 6.2, CRIMSON),
+        ("Cash Transfers & Econ (83)", 6.0, CRIMSON),
+        ("Water & Sanitation WASH (90)", 4.4, CRIMSON),
+    ]
+    bx0, max_w = lx + 236, lw - 310
+    for i, (nm, val, col) in enumerate(doms):
+        yc = ly + 350 - i * 40
+        bold = i in (0, 5, 7)
+        ax.text(bx0 - 10, yc, nm, fontsize=8.3, fontweight="bold" if bold else "normal", fontfamily="DejaVu Sans", color=INK, ha="right", va="center", zorder=3)
+        w = (val / 32.0) * max_w
+        ax.add_patch(patches.Rectangle((bx0, yc - 9), w, 18, facecolor=col, alpha=0.92, zorder=3))
+        ax.text(bx0 + w + 7, yc, f"{val:.1f}%", fontsize=8.5, fontweight="bold", fontfamily="DejaVu Sans Mono", color=col, va="center", zorder=4)
+    ax.text(lx + 18, ly + 16, "Blinded biomedical domains clear Low RoB-2 4×–6× more often than open-label field trials.", fontsize=7.7, fontfamily="DejaVu Sans", color=MUTED, va="center", zorder=3)
+
+    rx, ry, rw, rh = 644, 72, 510, 442
+    draw_panel(ax, rx, ry, rw, rh, CRIMSON, "Recommended Validity Shrinkage Discount", "GiveWell-style discount (%) from RoB-2, blinding, self-report & sample N")
+    shs = [
+        ("Mental Health (25% self-rep)", 40.9, CRIMSON),
+        ("Cash Transfers (med N=1,306)", 37.5, ORANGE),
+        ("Malaria (36% pre-reg)", 36.7, ORANGE),
+        ("Vision (tiny med N=111)", 36.4, ORANGE),
+        ("WASH (4.4% Low RoB)", 35.8, ORANGE),
+        ("Deworming (72% pre-reg)", 29.6, NAVY),
+        ("Nutrition (98% objective)", 28.8, FOREST),
+        ("Vaccines (med N=1,006)", 27.7, FOREST),
+    ]
+    sx0, smax = rx + 206, rw - 282
+    for i, (nm, val, col) in enumerate(shs):
+        yc = ry + 352 - i * 32
+        ax.text(sx0 - 10, yc, nm, fontsize=8.0, fontweight="bold" if i in (0, 7) else "normal", fontfamily="DejaVu Sans", color=INK, ha="right", va="center", zorder=3)
+        w = (val / 45.0) * smax
+        ax.add_patch(patches.Rectangle((sx0, yc - 7.5), w, 15, facecolor=col, alpha=0.92, zorder=3))
+        ax.text(sx0 + w + 6, yc, f"−{val:.1f}%", fontsize=8.1, fontweight="bold", fontfamily="DejaVu Sans Mono", color=col, va="center", zorder=4)
+
+    ax.add_patch(patches.Rectangle((rx + 18, ry + 16), rw - 36, 86, facecolor="#FAF7F0", edgecolor=RULE, lw=1.0, zorder=2))
+    ax.add_patch(patches.Rectangle((rx + 18, ry + 16), 6, 86, facecolor=NAVY, zorder=3))
+    ax.text(rx + 34, ry + 93, "CORPUS AUDIT HIGHLIGHTS (691 VERIFIED RCTS)", fontsize=7.6, fontweight="bold", fontfamily="DejaVu Sans", color=MUTED, va="top", zorder=3)
+    ax.text(rx + 34, ry + 72, "51.2% Pre-Reg · 88.6% Objective", fontsize=11.8, fontweight="bold", fontfamily="DejaVu Serif", color=NAVY, va="top", zorder=3)
+    ax.text(rx + 34, ry + 45, "Median N = 513 · Every trial links straight to PubMed Central full text.", fontsize=7.8, fontfamily="DejaVu Sans", color=INK, va="top", zorder=3)
+    ax.text(rx + 34, ry + 27, "Mean recommended discount across all 691 trials: −34.3%.", fontsize=7.8, fontfamily="DejaVu Sans", color=INK, va="top", zorder=3)
+    save_card(fig, "og-dispatch-49.jpg")
+
+
+def card_50_electorate_heat():
+    fig, ax = make_navy_canvas(
+        pill="150 FEDERAL SEATS · LANDSAT 8/9",
+        title="Spence (95.3), Parkes (94.0), Grey (91.6): Australia's Heat Divide",
+        subtitle="30m NASA Landsat 8/9 across all 150 seats × 1.42M DSS Rent Assistance · 27.2°C national heat gap",
+        footer_src="Sources: NASA Landsat 8/9 (2023–26) × ABS ASGS 2021 CED × DSS Sep 2026 × ACARA",
+        url_slug="environment/#electorate-heat",
+    )
+
+    lx, ly, lw, lh = 46, 72, 576, 442
+    draw_panel(ax, lx, ly, lw, lh, CRIMSON, "Most Heat-Vulnerable Federal Electorates", "0–100 Index (40% LST + 30% low canopy + 20% Rent Assist + 10% JobSeeker)")
+
+    seats = [
+        ("Spence, SA (Labor · 19.7k RA)", 95.3, "43.8°C · 14% can", CRIMSON),
+        ("Parkes, NSW (Nats · 13.3k RA)", 94.0, "46.5°C · 21% can", CRIMSON),
+        ("Grey, SA (Lib · 10.0k RA)", 91.6, "49.8°C · 1.4% can", CRIMSON),
+        ("Leichhardt, QLD (Labor)", 86.5, "45.5°C · 43% can", ORANGE),
+        ("Watson, NSW (Labor · 14.4k RA)", 86.4, "45.0°C · 51% can", ORANGE),
+        ("Blaxland, NSW (Labor · 15.2k RA)", 85.9, "44.5°C · 52% can", ORANGE),
+        ("Mallee, VIC (Nats · 10.3k RA)", 85.0, "43.4°C · 8.9% can", ORANGE),
+        ("Fowler, NSW (Ind · 18.6k RA)", 84.7, "44.0°C · 56% can", ORANGE),
+        ("Coolest: Clark, TAS (Ind)", 12.0, "22.5°C · 72% can", FOREST),
+    ]
+    bx0, max_w = lx + 220, lw - 386
+    for i, (nm, val, note, col) in enumerate(seats):
+        yc = ly + 354 - i * 36
+        bold = i in (0, 1, 2, 8)
+        ax.text(bx0 - 10, yc, nm, fontsize=8.0, fontweight="bold" if bold else "normal", fontfamily="DejaVu Sans", color=INK, ha="right", va="center", zorder=3)
+        w = (val / 100.0) * max_w
+        ax.add_patch(patches.Rectangle((bx0, yc - 8), w, 16, facecolor=col, alpha=0.92, zorder=3))
+        ax.text(bx0 + w + 6, yc, f"{val:.1f} ({note})", fontsize=7.4, fontweight="bold", fontfamily="DejaVu Sans Mono", color=col, va="center", zorder=4)
+    ax.text(lx + 18, ly + 16, "Outer-metro renter belts + inland seats face 27.2°C hotter surfaces than Hobart.", fontsize=7.8, fontfamily="DejaVu Sans", color=MUTED, va="center", zorder=3)
+
+    rx, ry, rw, rh = 644, 72, 510, 442
+    draw_panel(ax, rx, ry, rw, rh, NAVY, "The Parliamentary Shade & Equity Divide", "Mean Heat-Welfare Vulnerability, Canopy & Rent Assistance by Party")
+    parties = [
+        ("Nationals (15)", 58.4, "60% can · 12.7k RA", CRIMSON),
+        ("Labor (93)", 51.3, "62% can · 9.3k RA", ORANGE),
+        ("Liberal / LNP (28)", 45.9, "70% can · 9.6k RA", NAVY),
+        ("Independent (13)", 42.4, "72% can · 7.0k RA", FOREST),
+        ("Greens (1 · Ryan)", 16.9, "94% can · 5.7k RA", FOREST),
+    ]
+    px0, pmax = rx + 148, rw - 292
+    for i, (nm, val, note, col) in enumerate(parties):
+        yc = ry + 340 - i * 44
+        ax.text(px0 - 10, yc, nm, fontsize=8.4, fontweight="bold" if i in (0, 3) else "normal", fontfamily="DejaVu Sans", color=INK, ha="right", va="center", zorder=3)
+        w = (val / 68.0) * pmax
+        ax.add_patch(patches.Rectangle((px0, yc - 9), w, 18, facecolor=col, alpha=0.92, zorder=3))
+        ax.text(px0 + w + 6, yc, f"{val:.1f} ({note})", fontsize=7.6, fontweight="bold", fontfamily="DejaVu Sans Mono", color=col, va="center", zorder=4)
+
+    ax.add_patch(patches.Rectangle((rx + 18, ry + 16), rw - 36, 98, facecolor="#FAF7F0", edgecolor=RULE, lw=1.0, zorder=2))
+    ax.add_patch(patches.Rectangle((rx + 18, ry + 16), 6, 98, facecolor=NAVY, zorder=3))
+    ax.text(rx + 34, ry + 106, "ALL 150 SEATS ON ONE SATELLITE YARDSTICK", fontsize=7.8, fontweight="bold", fontfamily="DejaVu Sans", color=MUTED, va="top", zorder=3)
+    ax.text(rx + 34, ry + 83, "49.8°C (Grey) vs 22.5°C (Clark)", fontsize=12.2, fontweight="bold", fontfamily="DejaVu Serif", color=NAVY, va="top", zorder=3)
+    ax.text(rx + 34, ry + 56, "93 metro SA2 basins + 57 regional/ACT/TAS/NT urban cores.", fontsize=7.9, fontfamily="DejaVu Sans", color=INK, va="top", zorder=3)
+    ax.text(rx + 34, ry + 35, "Cool roofs + urban greening deliver highest payoff in Nats & outer Labor seats.", fontsize=7.8, fontfamily="DejaVu Sans", color=INK, va="top", zorder=3)
+    save_card(fig, "og-dispatch-50.jpg")
+
+
 def generate_flagships():
     card_27_pacific()
     card_28_mysuper()
@@ -1263,6 +1515,10 @@ def generate_flagships():
     card_44_coal_trajectory()
     card_45_universities()
     card_46_migration()
+    card_47_qld_diaries()
+    card_48_vaccines_301()
+    card_49_rct_audit()
+    card_50_electorate_heat()
 
 
 if __name__ == "__main__":

@@ -1051,8 +1051,174 @@ async function bootUniversities() {
   }
 }
 
+// ── Tab 9: Queensland Ministerial Diaries (617 PDFs, 2025–2026) × NSW Head-to-Head × AEC Donors ──
+let qdData = null;
+const qdState = { view: 'ministers', search: '', sortKey: 'generic_purpose_pct', sortDir: 'desc' };
+
+const QD_VIEWS = {
+  ministers: {
+    defaultSort: 'generic_purpose_pct',
+    cols: [
+      { key: 'minister', label: 'QLD Minister & Portfolio', dir: 'asc', tip: 'Crisafulli LNP Cabinet or Assistant Minister tracked across Jan 2025 – Oct 2026 monthly diary PDFs.' },
+      { key: 'meetings', label: 'Ext. Meetings', num: true, dir: 'desc', tip: 'External stakeholder meetings (excluding pure Parliament Sitting, Cabinet, and internal staff rows).' },
+      { key: 'generic_purpose_pct', label: 'Generic Dodge %', num: true, dir: 'desc', tip: 'Share of external meetings hiding behind non-answer purposes like "Portfolio Matters" or "Meeting" (NSW avg = 16.9%).' },
+      { key: 'donor_meetings', label: 'AEC Donor Mtgs', num: true, dir: 'desc', tip: 'External meetings attended by at least one Qwen2.5-14B verified AEC political donor.' },
+      { key: 'donor_pct', label: 'Donor Share', num: true, dir: 'desc', tip: 'Share of external meetings involving a verified federal AEC donor (excludes state ECQ-only donors).' },
+      { key: 'top_sector', label: 'Top Lobby Sector', dir: 'asc', tip: 'Most frequent external stakeholder sector in this minister’s diary.' },
+    ],
+  },
+  showdown: {
+    defaultSort: 'diff_pp',
+    cols: [
+      { key: 'sector', label: 'Stakeholder Sector (12-Sector Taxonomy)', dir: 'asc', tip: 'Identical 12-sector classification applied to both QLD (617 PDFs) and NSW (164 PDFs) diaries.' },
+      { key: 'qld_share_pct', label: 'QLD LNP Share', num: true, dir: 'desc', tip: 'Share of QLD external stakeholder meetings touching this sector (%).' },
+      { key: 'nsw_share_pct', label: 'NSW Labor Share', num: true, dir: 'desc', tip: 'Share of NSW external stakeholder meetings touching this sector (%).' },
+      { key: 'diff_pp', label: 'QLD − NSW Gap', num: true, dir: 'desc', tip: 'Percentage-point difference in Cabinet airtime between QLD LNP and NSW Labor.' },
+      { key: 'qld_meetings', label: 'QLD Mtgs', num: true, dir: 'desc', tip: 'Total QLD external meetings touching this sector.' },
+      { key: 'nsw_meetings', label: 'NSW Mtgs', num: true, dir: 'desc', tip: 'Total NSW external meetings touching this sector.' },
+    ],
+  },
+  donors: {
+    defaultSort: 'meetings',
+    cols: [
+      { key: 'org', label: 'Verified AEC Donor & Matched Entity', dir: 'asc', tip: 'Organisation from QLD Ministerial Diaries verified by Qwen2.5-14B against AEC federal party receipts (>=A$5k).' },
+      { key: 'sector', label: 'Sector', dir: 'asc', tip: 'Assigned lobby/stakeholder sector.' },
+      { key: 'meetings', label: 'QLD Mtgs', num: true, dir: 'desc', tip: 'External meetings with QLD ministers (Jan 2025 – Oct 2026).' },
+      { key: 'ministers', label: 'Ministers', num: true, dir: 'desc', tip: 'Distinct QLD Cabinet & Assistant Ministers met.' },
+      { key: 'aec_total_aud', label: 'AEC 6-Yr Receipts', num: true, dir: 'desc', tip: 'Total federal AEC political party receipts across 6 FYs (excludes local council admin receipts).' },
+      { key: 'aec_coalition_aud', label: 'To Coalition', num: true, dir: 'desc', tip: 'Share of AEC 6-year receipts directed to Liberal / LNP / Nationals parties.' },
+    ],
+  },
+  orgs: {
+    defaultSort: 'meetings',
+    cols: [
+      { key: 'org', label: 'Organisation & Sample Purpose', dir: 'asc', tip: 'Most active external organisations across all 617 QLD Ministerial Diary PDFs.' },
+      { key: 'sector', label: 'Sector', dir: 'asc', tip: 'Assigned lobby/stakeholder sector.' },
+      { key: 'meetings', label: 'QLD Mtgs', num: true, dir: 'desc', tip: 'External stakeholder meetings logged (Jan 2025 – Oct 2026).' },
+      { key: 'ministers', label: 'Ministers', num: true, dir: 'desc', tip: 'Distinct QLD ministers met.' },
+      { key: 'quarters', label: 'Quarters', num: true, dir: 'desc', tip: 'Active quarters across 2025–2026 (max 8).' },
+      { key: 'aec_total_aud', label: 'AEC Receipts', num: true, dir: 'desc', tip: 'Verified federal AEC 6-year party receipts (if matched).' },
+    ],
+  },
+};
+
+function renderQldDiaries() {
+  if (!qdData) return;
+  const thead = document.getElementById('qd-thead');
+  const tbody = document.getElementById('qd-tbody');
+  if (!thead || !tbody) return;
+  const cfg = QD_VIEWS[qdState.view];
+  const q = qdState.search.trim().toLowerCase();
+
+  thead.innerHTML = `<tr>${cfg.cols.map((c) => {
+    const active = qdState.sortKey === c.key;
+    const arrow = active ? (qdState.sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+    return `<th class="${c.num ? 'num ' : ''}is-sortable" data-qd-sort="${esc(c.key)}" data-default-dir="${c.dir}" data-tip="${esc(c.tip)}" tabindex="0">${esc(c.label)}${arrow}</th>`;
+  }).join('')}</tr>`;
+  thead.querySelectorAll('th[data-qd-sort]').forEach((th) => {
+    const trigger = () => {
+      const k = th.dataset.qdSort;
+      if (qdState.sortKey === k) qdState.sortDir = qdState.sortDir === 'asc' ? 'desc' : 'asc';
+      else { qdState.sortKey = k; qdState.sortDir = th.dataset.defaultDir || 'desc'; }
+      renderQldDiaries();
+    };
+    th.addEventListener('click', trigger);
+    th.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); trigger(); } });
+  });
+
+  if (qdState.view === 'ministers') {
+    let rows = (qdData.ministers || []).filter((r) => !q || `${r.minister} ${r.portfolio} ${r.top_sector} ${r.top_org}`.toLowerCase().includes(q));
+    rows = sortBy(rows, qdState.sortKey, qdState.sortDir);
+    setText('qd-count', `Showing ${rows.length} Queensland Ministers & Assistant Ministers (Jan 2025 – Oct 2026)`);
+    tbody.innerHTML = rows.map((r) => `<tr>
+      <td><span class="cell-primary">${esc(r.minister)}</span><span class="cell-sub">${esc((r.portfolio || '').slice(0, 78))} · Top: ${esc(r.top_org)}</span></td>
+      <td class="num cell-mono"><strong>${fmtInt(r.meetings)}</strong><span class="cell-sub">${fmtInt(r.total_logged)} total rows</span></td>
+      <td class="num cell-mono" style="${r.generic_purpose_pct >= 65 ? 'color:var(--bad);font-weight:700' : r.generic_purpose_pct <= 15 ? 'color:var(--good);font-weight:700' : ''}"><strong>${r.generic_purpose_pct.toFixed(1)}%</strong></td>
+      <td class="num cell-mono">${fmtInt(r.donor_meetings)}</td>
+      <td class="num cell-mono">${r.donor_pct.toFixed(1)}%</td>
+      <td>${esc(r.top_sector)}</td>
+    </tr>`).join('');
+    return;
+  }
+
+  if (qdState.view === 'showdown') {
+    let rows = (qdData.vs_nsw_sectors || []).filter((r) => !q || r.sector.toLowerCase().includes(q));
+    rows = sortBy(rows, qdState.sortKey, qdState.sortDir);
+    setText('qd-count', `Comparing QLD LNP (16,014 ext. mtgs) vs NSW Labor (6,616 mtgs) across 12 lobby sectors`);
+    tbody.innerHTML = rows.map((r) => `<tr>
+      <td><span class="cell-primary">${esc(r.sector)}</span></td>
+      <td class="num cell-mono"><strong>${r.qld_share_pct.toFixed(1)}%</strong></td>
+      <td class="num cell-mono">${r.nsw_share_pct.toFixed(1)}%</td>
+      <td class="num cell-mono" style="${r.diff_pp >= 2.5 ? 'color:var(--accent);font-weight:700' : r.diff_pp <= -2.5 ? 'color:var(--bad);font-weight:700' : ''}"><strong>${r.diff_pp >= 0 ? '+' : ''}${r.diff_pp.toFixed(1)} pp</strong></td>
+      <td class="num cell-mono">${fmtInt(r.qld_meetings)}</td>
+      <td class="num cell-mono">${fmtInt(r.nsw_meetings)}</td>
+    </tr>`).join('');
+    return;
+  }
+
+  if (qdState.view === 'donors') {
+    let rows = (qdData.verified_donors || []).filter((r) => !q || `${r.org} ${r.aec_canonical} ${r.sector}`.toLowerCase().includes(q));
+    rows = sortBy(rows, qdState.sortKey, qdState.sortDir);
+    setText('qd-count', `Showing ${rows.length} Qwen2.5-14B verified AEC political donors in QLD diaries`);
+    tbody.innerHTML = rows.map((r) => `<tr>
+      <td><span class="cell-primary">${esc(r.org)}</span><span class="cell-sub">AEC: ${esc(r.aec_canonical || '')}</span></td>
+      <td>${esc(r.sector)}</td>
+      <td class="num cell-mono"><strong>${fmtInt(r.meetings)}</strong></td>
+      <td class="num cell-mono">${fmtInt(r.ministers)}</td>
+      <td class="num cell-mono" style="color:var(--bad);font-weight:700">${fmtAud(r.aec_total_aud)}</td>
+      <td class="num cell-mono">${fmtAud(r.aec_coalition_aud)}</td>
+    </tr>`).join('');
+    return;
+  }
+
+  let rows = (qdData.top_orgs || []).filter((r) => !q || `${r.org} ${r.sector}`.toLowerCase().includes(q));
+  rows = sortBy(rows, qdState.sortKey, qdState.sortDir);
+  setText('qd-count', `Showing ${rows.length} most-active external organisations in QLD diaries`);
+  tbody.innerHTML = rows.map((r) => `<tr>
+    <td><span class="cell-primary">${esc(r.org)}</span><span class="cell-sub">${esc((r.sample_purpose || '').slice(0, 82))}</span></td>
+    <td>${esc(r.sector)}</td>
+    <td class="num cell-mono"><strong>${fmtInt(r.meetings)}</strong></td>
+    <td class="num cell-mono">${fmtInt(r.ministers)}</td>
+    <td class="num cell-mono">${fmtInt(r.quarters)} / 8</td>
+    <td class="num cell-mono" style="${r.aec_total_aud > 0 ? 'color:var(--bad);font-weight:700' : 'color:var(--ink-muted)'}">${r.aec_total_aud > 0 ? fmtAud(r.aec_total_aud) : '—'}</td>
+  </tr>`).join('');
+}
+
+async function bootQldDiaries() {
+  document.querySelectorAll('[data-qd-view]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      qdState.view = btn.dataset.qdView;
+      qdState.sortKey = QD_VIEWS[qdState.view].defaultSort;
+      qdState.sortDir = 'desc';
+      document.querySelectorAll('[data-qd-view]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderQldDiaries();
+    });
+  });
+  document.getElementById('qd-search')?.addEventListener('input', (e) => {
+    qdState.search = e.target.value;
+    renderQldDiaries();
+  });
+  try {
+    qdData = await fetchJson('ausspend/qld_ministerial_diaries_2026.json');
+    const s = qdData.summary || {};
+    setText('kpi-qd-dodge', `${s.generic_purpose_pct}%`);
+    setText('kpi-qd-dodge-sub', `3.0× worse than NSW (${s.nsw_comparison?.nsw_generic_purpose_pct || 16.9}%) · Nicholls 89.4%`);
+    setText('kpi-qd-mtgs', fmtInt(s.external_meetings));
+    setText('kpi-qd-mtgs-sub', `From ${fmtInt(s.total_logged_rows)} rows · ${s.total_pdfs} PDFs · ${s.ministers_tracked} ministers`);
+    setText('kpi-qd-donors', `${fmtInt(s.unique_verified_aec_donors)} (${fmtAud(s.matched_aec_donor_aud)})`);
+    setText('kpi-qd-donors-sub', `${fmtInt(s.donor_meetings)} meetings (${s.donor_meeting_pct}% · excl. ECQ-only donors)`);
+    setText('kpi-qd-gap', '+9.2pp Councils · +3.6pp Gambling');
+    setText('kpi-qd-gap-sub', 'QLD LNP vs NSW Labor sector airtime gap');
+    renderQldDiaries();
+  } catch (err) {
+    const tbody = document.getElementById('qd-tbody');
+    if (tbody) tbody.innerHTML = `<tr><td colspan="6">Failed to load Queensland Ministerial Diaries feed: ${esc(err.message)}</td></tr>`;
+  }
+}
+
 bootHansard();
 bootAnaoFoi();
 bootServicesAustralia();
 bootNswDiaries();
 bootUniversities();
+bootQldDiaries();

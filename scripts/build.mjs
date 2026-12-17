@@ -8,7 +8,7 @@ const DIST = path.join(ROOT, 'dist');
 const DRAFTS_DIR = path.join(ROOT, 'content', 'drafts');
 const DISPATCHES_DIR = path.join(ROOT, 'content', 'dispatches');
 const SITE_URL = (process.env.PUBLICFIGURES_SITE_URL || process.env.OPENRECORD_SITE_URL || 'https://publicfigures.com.au').replace(/\/+$/, '');
-const ASSET_V = '54';
+const ASSET_V = '55';
 
 const INCLUDE_DRAFTS =
   process.argv.includes('--drafts') ||
@@ -23,6 +23,10 @@ const NAV_GROUPS = [
     activeKeys: ['dispatches'],
     items: [
       { label: 'All Dispatches & Investigations', sub: 'Original Australian data journalism & maps', href: '/dispatches/', dot: 'var(--accent)' },
+      { label: 'Spence (95.3), Parkes (94.0), Grey: All 150 Seats Heat Atlas', sub: '30m NASA Landsat 8/9 × DSS Rent Assistance (1.42M) × Party Divide', href: '/dispatches/australia-150-electorates-heat-canopy-welfare-atlas-2026/', dot: 'var(--pillar-environment)' },
+      { label: '691 Global Health RCTs Audited: Cochrane RoB-2 & Shrinkage', sub: 'Full-text PMC XML across 8 domains · Vaccines 27.8% vs WASH 4.4% Low RoB', href: '/dispatches/global-health-rcts-rob2-shrinkage-audit-2026/', dot: 'var(--pillar-impact)' },
+      { label: 'Next US$100M in Zero-Dose Vaccines: 301 African Provinces', sub: 'Live DHS 2025 × UN IGME: +51.1% (+6,789 lives) · 61 vs 1 ≥ 10× bar', href: '/dispatches/global-zero-dose-vaccines-allocation-map-2026/', dot: 'var(--pillar-impact)' },
+      { label: '50.7% "Portfolio Matters" vs 16.9% NSW: All 617 QLD Diaries', sub: '36,535 rows (Qwen2.5-14B) · 196 AEC donors (A$58.9M) · Integrity Min 80.1%', href: '/dispatches/qld-vs-nsw-ministerial-diaries-donors-2026/', dot: 'var(--pillar-spend)' },
       { label: '−109k Leaving NSW, +96k to QLD: Population Reshuffle (Jun 26)', sub: 'ABS ERP × Visas × 340 SA3s: NOM −47% (286k) · Inner-city churn vs outer boom', href: '/dispatches/australia-migration-population-reshuffle-2026/', dot: 'var(--pillar-housing)' },
       { label: '50.6% Overseas at Sydney, 42% Completion at UNE (43 Unis)', sub: 'Dept of Ed 2025 × ACNC 2024: A$44.7B rev · 15 deficits · 3.9× regional dropout', href: '/dispatches/australia-universities-international-attrition-pay-2026/', dot: 'var(--pillar-spend)' },
       { label: '8-Year Coal Mortality Audit: Liddell Closed, Bayswater +30%', sub: '1.01M NPI rows (2018–25) · National −20.4% · 2,306 lives by 2035', href: '/dispatches/australia-coal-pollution-mortality-trajectory-2018-2025/', dot: 'var(--pillar-environment)' },
@@ -82,6 +86,7 @@ const NAV_GROUPS = [
       { label: 'Federal MP Expenses (IPEA FY 2025–26)', sub: 'Search all 280 MPs, Senators & former PMs (A$175.1M)', href: '/spend/#mp-expenses', dot: 'var(--pillar-spend)' },
       { label: 'Centrelink & Services Australia Waits (Q1 26–27)', sub: '2.62M failed calls, 52.9% overdue Child Support & 318 offices', href: '/spend/#services-australia', dot: 'var(--pillar-spend)' },
       { label: 'NSW Ministerial Diaries × AEC Donors (6,616 Meetings)', sub: '164 PDFs (2025–26) · 199 verified donors & transparency dodge', href: '/spend/#nsw-diaries', dot: 'var(--pillar-spend)' },
+      { label: 'QLD vs NSW Ministerial Diaries (617 PDFs · 16k Ext. Mtgs)', sub: '50.7% generic dodge (3× NSW) · 196 verified AEC donors (A$58.9M)', href: '/spend/#qld-diaries', dot: 'var(--pillar-spend)' },
       { label: 'Australian Universities 2025 × ACNC Finances & Pay (43)', sub: '1.57M students (34% intl) · A$44.7B rev · 15 deficits · 3.9× dropout gap', href: '/spend/#universities', dot: 'var(--pillar-spend)' },
       { label: 'ATO 2024–25 Corporate Tax Cross-Link', sub: '4,298 entities matched to contractors & polluters', href: '/crosslinks/#tax', dot: 'var(--pillar-crosslinks)' },
       { label: 'FOI Secrecy × Contract Blowouts', sub: 'Accountability quadrant across 43 federal agencies', href: '/crosslinks/#secrecy', dot: 'var(--pillar-foi)' },
@@ -115,6 +120,7 @@ const NAV_GROUPS = [
     items: [
       { label: 'Interactive Industrial Mortality Map', sub: '~920 est. deaths/yr, plume reach rings & coal closures', href: '/environment/', dot: 'var(--pillar-environment)' },
       { label: '8-Year Coal & Pollution Trajectory (2018–2025)', sub: '1.01M NPI rows: Liddell closed vs Bayswater +30% & 2,306 lives by 2035', href: '/environment/#coal-trajectory', dot: 'var(--pillar-environment)' },
+      { label: 'All-150 Federal Electorates Urban Heat & Canopy Atlas', sub: '30m NASA Landsat 8/9 × DSS Rent Assistance (1.42M) × Sitting MPs', href: '/environment/#electorate-heat', dot: 'var(--pillar-environment)' },
       { label: 'Corporate Carbon × ATO Tax (NGER 2024–25)', sub: '398 emitters (294.6 Mt Scope 1) matched by exact ABN to ATO tax', href: '/environment/#carbon', dot: 'var(--pillar-environment)' },
       { label: 'Pollution by Postcode (923)', sub: 'Look up PM2.5, SO₂, NOx, lead & mercury near you', href: '/environment/#postcodes', dot: 'var(--pillar-environment)' },
       { label: 'Heavy Metals & Carcinogens (Top 300)', sub: 'Facility lookup including Benzene, Arsenic & Lead', href: '/environment/#facilities', dot: 'var(--pillar-environment)' },
@@ -135,6 +141,8 @@ const NAV_GROUPS = [
       { label: 'Victoria Pokies Register (483 Venues)', sub: 'A$3.15B annual losses across 483 pubs/clubs & 70 LGAs', href: '/cost/#pokies', dot: 'var(--pillar-cost)' },
       { label: 'DSS Welfare & Rent Assistance (Sep 2026)', sub: '1.44M CRA & 926k JobSeeker across 547 LGAs & 150 seats', href: '/cost/#welfare', dot: 'var(--pillar-cost)' },
       { label: 'QLAR Global & Australian Impact Ledger', sub: '43 issues scored on Important × Neglected × Tractable', href: '/impact/', dot: 'var(--pillar-impact)' },
+      { label: 'Africa Zero-Dose Vaccine Targeting Map (301 Provinces)', sub: 'Live DHS 2025 × UN IGME: +51.1% lives per $100M · CCT vs $156 mobile', href: '/impact/#vaccines-map', dot: 'var(--pillar-impact)' },
+      { label: 'Global Health RCT Evidence & Shrinkage Auditor (691 Trials)', sub: 'Full-text PMC Cochrane RoB-2 audit across 8 domains (Vaccines to Mental Health)', href: '/impact/#rct-audit', dot: 'var(--pillar-impact)' },
       { label: 'My Tax & Impact Calculator (FY 2025–26)', sub: 'See where your ATO tax goes & your personal QLAR multiplier', href: '/impact/#my-impact', dot: 'var(--pillar-impact)' },
       { label: 'Animal Welfare Moral-Weight Slider & AU Ledger', sub: '830.6M ABS land animals vs 1.45B prawns · break-even w* vs AMF', href: '/impact/#moral-weights', dot: 'var(--pillar-impact)' },
       { label: 'Australia in Global Perspective (29 Countries)', sub: 'Compare AU vs UK, US, EU, Sweden, Indonesia, PNG & Low-Income', href: '/impact/#global-perspective', dot: 'var(--pillar-impact)' },
@@ -213,6 +221,10 @@ function resolveOgImage(canonicalPath, navKey) {
   if (canonicalPath.includes('australia-coal-pollution-mortality-trajectory-2018-2025')) return '/assets/og/og-dispatch-44.jpg';
   if (canonicalPath.includes('australia-universities-international-attrition-pay-2026')) return '/assets/og/og-dispatch-45.jpg';
   if (canonicalPath.includes('australia-migration-population-reshuffle-2026')) return '/assets/og/og-dispatch-46.jpg';
+  if (canonicalPath.includes('qld-vs-nsw-ministerial-diaries-donors-2026')) return '/assets/og/og-dispatch-47.jpg';
+  if (canonicalPath.includes('global-zero-dose-vaccines-allocation-map-2026')) return '/assets/og/og-dispatch-48.jpg';
+  if (canonicalPath.includes('global-health-rcts-rob2-shrinkage-audit-2026')) return '/assets/og/og-dispatch-49.jpg';
+  if (canonicalPath.includes('australia-150-electorates-heat-canopy-welfare-atlas-2026')) return '/assets/og/og-dispatch-50.jpg';
   const byNav = {
     impact: '/assets/og/og-impact.jpg',
     local: '/assets/og/og-local.jpg',
@@ -1367,6 +1379,7 @@ const SPEND_BODY = `
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-services-australia" data-tab="services-australia">6. Centrelink &amp; Services Australia (Q1 26–27)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-nsw-diaries" data-tab="nsw-diaries">7. NSW Ministerial Diaries (6,616 Mtgs)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-universities" data-tab="universities">8. Universities 2025 × ACNC (43)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-qld-diaries" data-tab="qld-diaries">9. QLD vs NSW Diaries (617 PDFs)</button>
       </div>
 
       <div id="spend-status" class="desk-status"></div>
@@ -1699,6 +1712,52 @@ const SPEND_BODY = `
           <table class="almanac-table" id="uni-table">
             <thead id="uni-thead"></thead>
             <tbody id="uni-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-qld-diaries" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>Queensland Ministerial &amp; Assistant Ministerial Diaries (617 PDFs · Jan 2025 – Oct 2026) × NSW Head-to-Head × AEC Donors:</strong> Parsed <strong>36,535 diary rows (16,014 external stakeholder meetings)</strong> across 28 Crisafulli LNP ministers via Qwen2.5-14B-Instruct — exposing <strong>50.7% generic "Portfolio Matters" non-answers (3.0× worse than NSW’s 16.9%)</strong> and <strong>196 verified AEC donors (A$58.85M)</strong>. Read <a href="/dispatches/qld-vs-nsw-ministerial-diaries-donors-2026/">Dispatch 47 &rarr;</a>
+        </div>
+        <section class="stat-ledger" style="margin-top:0.85rem;margin-bottom:1.15rem;" aria-label="Queensland Ministerial Diaries metrics">
+          <div class="stat-cell">
+            <div class="stat-k">QLD Generic Dodge %</div>
+            <div class="stat-v is-bad" id="kpi-qd-dodge">—</div>
+            <div class="stat-sub" id="kpi-qd-dodge-sub">Loading 617 QLD diary PDFs…</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">External Meetings</div>
+            <div class="stat-v is-accent" id="kpi-qd-mtgs">—</div>
+            <div class="stat-sub" id="kpi-qd-mtgs-sub">28 ministers · Jan 2025 – Oct 2026</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Verified AEC Donors</div>
+            <div class="stat-v is-bad" id="kpi-qd-donors">—</div>
+            <div class="stat-sub" id="kpi-qd-donors-sub">Strict federal AEC 6-yr match</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">QLD vs NSW Sector Shift</div>
+            <div class="stat-v" id="kpi-qd-gap">—</div>
+            <div class="stat-sub" id="kpi-qd-gap-sub">Same 12-sector taxonomy</div>
+          </div>
+        </section>
+        <div class="view-toggle-bar" role="group" aria-label="QLD Ministerial Diaries view">
+          <span class="view-toggle-lbl">View:</span>
+          <button type="button" class="ctl-btn" data-qd-view="ministers" aria-pressed="true">28 QLD Ministers (Dodge %)</button>
+          <button type="button" class="ctl-btn" data-qd-view="showdown" aria-pressed="false">QLD LNP vs NSW Labor Sectors</button>
+          <button type="button" class="ctl-btn" data-qd-view="donors" aria-pressed="false">196 Verified AEC Donors</button>
+          <button type="button" class="ctl-btn" data-qd-view="orgs" aria-pressed="false">Top 250 Organisations</button>
+          <span class="view-toggle-hint">Sources: cabinet.qld.gov.au (617 PDFs) × AEC Transparency Register</span>
+        </div>
+        <div class="controls-bar">
+          <input class="ctl-input" id="qd-search" type="search" placeholder="Search minister, org, donor, or sector (e.g. Nicholls, Frecklington, Santos, Sportsbet, QRC)…">
+          <span class="ctl-count" id="qd-count">Loading…</span>
+        </div>
+        <div class="table-wrap">
+          <table class="almanac-table" id="qd-table">
+            <thead id="qd-thead"></thead>
+            <tbody id="qd-tbody"></tbody>
           </table>
         </div>
       </section>
@@ -2508,6 +2567,7 @@ const ENV_BODY = `
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-methane" data-tab="methane">8. Satellite Methane (58 AU Sites)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-flood" data-tab="flood">9. Floodplain &amp; Climate Cliff (2,349 SA2s)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-coal-trajectory" data-tab="coal-trajectory">10. 8-Yr Coal Mortality Trajectory (2018–25)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-electorate-heat" data-tab="electorate-heat">11. All-150 Electorates Heat Atlas</button>
       </div>
 
       <div id="env-status" class="desk-status"></div>
@@ -2940,6 +3000,67 @@ const ENV_BODY = `
           <table class="almanac-table" id="ct-table">
             <thead id="ct-thead"></thead>
             <tbody id="ct-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-electorate-heat" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>All-150 Australian Federal Electorates Urban Heat, Tree Canopy &amp; Welfare Atlas (30m NASA Landsat 8/9 × DSS Sep 2026):</strong> Combines 93 metro SA2 basins with 57 regional/ACT/TAS/NT populated urban cores cross-linked to <strong>1.42M Rent Assistance households</strong>, ACARA ICSEA, and sitting Federal MPs. Read <a href="/dispatches/australia-150-electorates-heat-canopy-welfare-atlas-2026/">Dispatch 50 &rarr;</a>
+        </div>
+        <section class="stat-ledger" style="margin-top:0.85rem;margin-bottom:1.15rem;" aria-label="150-Electorate Heat Atlas metrics">
+          <div class="stat-cell">
+            <div class="stat-k">Hottest Federal Seat</div>
+            <div class="stat-v is-bad" id="kpi-eh-hot">—</div>
+            <div class="stat-sub" id="kpi-eh-hot-sub">Loading 150 seats…</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Most Heat-Vulnerable</div>
+            <div class="stat-v is-bad" id="kpi-eh-vuln">—</div>
+            <div class="stat-sub" id="kpi-eh-vuln-sub">Heat + Low Canopy + Renters</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Party Vulnerability Gap</div>
+            <div class="stat-v is-accent" id="kpi-eh-party">—</div>
+            <div class="stat-sub" id="kpi-eh-party-sub">Nationals &amp; Labor vs Independents</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Rent Assistance Mapped</div>
+            <div class="stat-v" id="kpi-eh-ra">—</div>
+            <div class="stat-sub" id="kpi-eh-ra-sub">DSS Sep 2026 × Landsat 8/9</div>
+          </div>
+        </section>
+        <div class="figure-block" style="padding:1rem 1.15rem;margin-bottom:1.15rem;">
+          <div class="view-toggle-bar" style="margin-top:0;" role="group" aria-label="Electorate map metric">
+            <span class="view-toggle-lbl">Map Colour:</span>
+            <button type="button" class="ctl-btn" data-eh-metric="vuln" aria-pressed="true">Heat-Welfare Vulnerability (0–100)</button>
+            <button type="button" class="ctl-btn" data-eh-metric="lst" aria-pressed="false">Summer Surface Temp (°C)</button>
+            <button type="button" class="ctl-btn" data-eh-metric="canopy" aria-pressed="false">Urban Tree Canopy (%)</button>
+            <span class="view-toggle-hint">Click any electorate on map for MP, LST, canopy &amp; renters</span>
+          </div>
+          <div id="eh-leaflet-map" style="height:450px;width:100%;border:1px solid var(--rule);border-radius:4px;background:#EAE6DA;" aria-label="Interactive choropleth map of all 150 Australian federal electorates by summer heat and canopy"></div>
+        </div>
+        <div class="view-toggle-bar" role="group" aria-label="Electorate heat table view">
+          <span class="view-toggle-lbl">Table:</span>
+          <button type="button" class="ctl-btn" data-eh-view="seats" aria-pressed="true">All 150 Federal Seats</button>
+          <button type="button" class="ctl-btn" data-eh-view="parties" aria-pressed="false">By Parliamentary Party</button>
+        </div>
+        <div class="controls-bar">
+          <input class="ctl-input" id="eh-search" type="search" placeholder="Search electorate, state, MP, or party (e.g. Spence, Parkes, Grey, Blaxland, Fowler)…">
+          <select class="ctl-select" id="eh-party-filter" aria-label="Filter by party">
+            <option value="ALL">All parties (150)</option>
+            <option value="Labor">Labor</option>
+            <option value="Liberal / LNP">Liberal / LNP</option>
+            <option value="Nationals">Nationals</option>
+            <option value="Independent">Independent</option>
+            <option value="Greens">Greens</option>
+          </select>
+          <span class="ctl-count" id="eh-count">Loading…</span>
+        </div>
+        <div class="table-wrap">
+          <table class="almanac-table" id="eh-table">
+            <thead id="eh-thead"></thead>
+            <tbody id="eh-tbody"></tbody>
           </table>
         </div>
       </section>
@@ -6320,6 +6441,161 @@ function renderDispatchEmbed(kind, id) {
     return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">Four-Year State Reshuffle: Overseas Inflows vs Interstate Exodus (2022–2026)</h3><p class="figure-sub">NSW and Victoria absorbed 930k overseas migrants while NSW lost −109,318 residents interstate — mostly to Queensland (+95,556) and WA (+52,984).</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Source: ABS ERP_COMP_Q (16 quarters through June 2026)</span><span><a href="/housing/#migration">Compare states &amp; corridors &rarr;</a></span></div></figure>`;
   }
 
+  if (kind === 'chart' && id === 'qld-vs-nsw-transparency') {
+    const rows = [
+      { n: 'Tim Nicholls MP (Health · QLD)', v: 89.4, col: '#96281B' },
+      { n: 'Donna Kirkland MP (Mental Health · QLD)', v: 88.6, col: '#96281B' },
+      { n: 'David Janetzki MP (Treasurer · QLD)', v: 81.7, col: '#96281B' },
+      { n: 'Deb Frecklington MP (Integrity · QLD)', v: 80.1, col: '#96281B' },
+      { n: 'Brent Mickelberg MP (Transport · QLD)', v: 72.8, col: '#C85A32' },
+      { n: 'David Crisafulli MP (Premier · QLD)', v: 56.7, col: '#C85A32' },
+      { n: 'QLD Cabinet Average (28 Mins · 16,014)', v: 50.7, col: '#132A4A' },
+      { n: 'NSW Cabinet Average (22 Mins · 6,616)', v: 16.9, col: '#1F6B4E' },
+      { n: 'Ann Leahy MP (Local Gov · QLD)', v: 3.3, col: '#2D6A4F' },
+      { n: 'Jarrod Bleijie MP (Deputy Premier · QLD)', v: 1.3, col: '#2D6A4F' },
+    ];
+    const W = 760, H = 320, l = 258, r = 80, t = 22, rh = 27;
+    const pw = W - l - r;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Queensland vs NSW Ministerial Diary generic purpose dodge rates">`;
+    [0, 25, 50, 75, 100].forEach((v) => {
+      const x = l + (v / 100) * pw;
+      svg += `<line x1="${x.toFixed(1)}" y1="${t - 4}" x2="${x.toFixed(1)}" y2="${t + rows.length * rh}" stroke="var(--rule)" stroke-dasharray="2,3"/>`;
+      svg += `<text x="${x.toFixed(1)}" y="14" text-anchor="middle" font-family="var(--font-meta)" font-size="8.6" fill="var(--ink-muted)">${v}%</text>`;
+    });
+    rows.forEach((d, i) => {
+      const y = t + i * rh;
+      const w = Math.max(3, (d.v / 100) * pw);
+      const bold = i === 0 || i === 3 || i === 6 || i === 7 || i === 9;
+      svg += `<text x="${l - 10}" y="${y + 14}" text-anchor="end" font-family="var(--font-ui)" font-size="9.4" font-weight="${bold ? '700' : '500'}" fill="var(--ink)">${d.n}</text>`;
+      svg += `<rect x="${l}" y="${y + 3}" width="${w.toFixed(1)}" height="16" fill="${d.col}" opacity="0.92"/>`;
+      svg += `<text x="${(l + w + 6).toFixed(1)}" y="${y + 14}" font-family="var(--font-meta)" font-size="9.0" font-weight="700" fill="${d.col}">${d.v.toFixed(1)}%</text>`;
+    });
+    svg += `<text x="12" y="${H - 6}" font-family="var(--font-meta)" font-size="8.5" fill="var(--ink-muted)">Share of external stakeholder meetings logged only as "Portfolio Matters", "Meeting", or boilerplate (617 QLD PDFs vs 164 NSW PDFs).</text></svg>`;
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">The "Portfolio Matters" Dodge: 50.7% in Queensland vs 16.9% in NSW</h3><p class="figure-sub">Queensland’s Health Minister (89.4%), Treasurer (81.7%), and Minister for Integrity (80.1%) hide four-fifths of external meetings — while Deputy Premier Bleijie (1.3%) proves real disclosure is possible.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Sources: cabinet.qld.gov.au (617 PDFs) × NSW Cabinet Office (164 PDFs)</span><span><a href="/spend/#qld-diaries">Explore all 28 QLD ministers &rarr;</a></span></div></figure>`;
+  }
+
+  if (kind === 'chart' && id === 'qld-vs-nsw-sectors') {
+    const secs = [
+      { s: 'Local Councils & Shires', q: 24.1, n: 14.9 },
+      { s: 'Agriculture, Water & Env.', q: 13.0, n: 7.8 },
+      { s: 'Gambling, Racing & Hosp.', q: 7.6, n: 4.0 },
+      { s: 'Property & Development', q: 13.1, n: 10.5 },
+      { s: 'Finance, Super & Consult.', q: 17.6, n: 15.9 },
+      { s: 'Unions & Labour', q: 10.2, n: 12.7 },
+      { s: 'Mining, Fossil Fuels & Energy', q: 5.9, n: 10.6 },
+      { s: 'Transport & Infrastructure', q: 6.2, n: 12.4 },
+    ];
+    const W = 760, H = 288, l = 192, r = 84, t = 24, rh = 30;
+    const pw = W - l - r;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="QLD LNP vs NSW Labor ministerial diary stakeholder sector shares">`;
+    svg += `<text x="${l}" y="14" font-family="var(--font-meta)" font-size="8.8" font-weight="700" fill="#132A4A">■ QLD LNP (16,014 ext. mtgs)</text>`;
+    svg += `<text x="${l + 190}" y="14" font-family="var(--font-meta)" font-size="8.8" font-weight="700" fill="#C85A32">■ NSW Labor (6,616 mtgs)</text>`;
+    secs.forEach((d, i) => {
+      const y = t + i * rh;
+      const wq = (d.q / 28) * pw;
+      const wn = (d.n / 28) * pw;
+      const diff = d.q - d.n;
+      svg += `<text x="${l - 10}" y="${y + 15}" text-anchor="end" font-family="var(--font-ui)" font-size="9.5" font-weight="600" fill="var(--ink)">${d.s}</text>`;
+      svg += `<rect x="${l}" y="${y + 2}" width="${wq.toFixed(1)}" height="10" fill="#132A4A" opacity="0.92"/>`;
+      svg += `<text x="${(l + wq + 5).toFixed(1)}" y="${y + 10}" font-family="var(--font-meta)" font-size="8.3" font-weight="700" fill="#132A4A">${d.q.toFixed(1)}% (${diff >= 0 ? '+' : ''}${diff.toFixed(1)}pp)</text>`;
+      svg += `<rect x="${l}" y="${y + 14}" width="${wn.toFixed(1)}" height="9" fill="#C85A32" opacity="0.88"/>`;
+      svg += `<text x="${(l + wn + 5).toFixed(1)}" y="${y + 21}" font-family="var(--font-meta)" font-size="8.2" fill="#C85A32">${d.n.toFixed(1)}%</text>`;
+    });
+    svg += `<text x="12" y="${H - 6}" font-family="var(--font-meta)" font-size="8.5" fill="var(--ink-muted)">Identical 12-sector taxonomy classified via Qwen2.5 + BAAI/bge-small. Note: multi-attendee meetings can count in &gt;1 sector.</text></svg>`;
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">Who Gets in the Room? QLD LNP vs NSW Labor Sector Airtime</h3><p class="figure-sub">Queensland ministers spend markedly higher shares meeting councils (+9.2pp), agriculture (+5.2pp), gambling/racing (+3.6pp), and property (+2.6pp) vs NSW Labor’s heavier union and transport tilt.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Sources: QLD 617 Diary PDFs × NSW 164 Diary PDFs</span><span><a href="/spend/#qld-diaries">Compare all 12 sectors &amp; 196 donors &rarr;</a></span></div></figure>`;
+  }
+
+  if (kind === 'chart' && id === 'vaccines-301-frontier') {
+    const pts = [
+      { l: 'Mongala, DRC (DTP3 5.9%)', cct: 36.9, mob: 11.4 },
+      { l: 'Tshuapa, DRC (7.7%)', cct: 28.6, mob: 8.8 },
+      { l: 'Kebbi, Nigeria (25.1%)', cct: 24.9, mob: 8.5 },
+      { l: 'Sankuru, DRC (25.6%)', cct: 24.1, mob: 8.3 },
+      { l: 'Chari-Baguirmi, Chad (5.5%)', cct: 22.1, mob: 6.8 },
+      { l: 'Sud-Ubangi, DRC (23.6%)', cct: 21.5, mob: 7.3 },
+      { l: 'Sokoto, Nigeria (15.7%)', cct: 18.9, mob: 6.1 },
+      { l: 'Kaduna, Nigeria (46.7%)', cct: 18.6, mob: 7.4 },
+      { l: 'Uniform 301-Prov Avg', cct: 9.6, mob: 3.2 },
+    ];
+    const W = 760, H = 304, l = 212, r = 92, t = 26, rh = 28;
+    const pw = W - l - r;
+    const x10 = l + (10 / 40) * pw;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Clinic CCT vs Gavi $156 Mobile Outreach return across top African zero-dose vaccine provinces">`;
+    svg += `<line x1="${x10.toFixed(1)}" y1="${t - 6}" x2="${x10.toFixed(1)}" y2="${t + pts.length * rh}" stroke="#132A4A" stroke-width="1.4" stroke-dasharray="4,3"/>`;
+    svg += `<text x="${(x10 + 4).toFixed(1)}" y="15" font-family="var(--font-meta)" font-size="8.6" font-weight="700" fill="#132A4A">GiveWell 10× Bar</text>`;
+    pts.forEach((d, i) => {
+      const y = t + i * rh;
+      const wc = (d.cct / 40) * pw;
+      const wm = (d.mob / 40) * pw;
+      const isUnif = i === pts.length - 1;
+      svg += `<text x="${l - 10}" y="${y + 15}" text-anchor="end" font-family="var(--font-ui)" font-size="9.4" font-weight="${isUnif || i < 3 ? '700' : '500'}" fill="var(--ink)">${d.l}</text>`;
+      svg += `<rect x="${l}" y="${y + 2}" width="${wc.toFixed(1)}" height="11" fill="${isUnif ? '#586B85' : '#1F6B4E'}" opacity="0.93"/>`;
+      svg += `<text x="${(l + wc + 5).toFixed(1)}" y="${y + 11}" font-family="var(--font-meta)" font-size="8.5" font-weight="700" fill="${isUnif ? '#586B85' : '#1F6B4E'}">${d.cct.toFixed(1)}× CCT</text>`;
+      svg += `<rect x="${l}" y="${y + 14}" width="${wm.toFixed(1)}" height="8" fill="#C85A32" opacity="0.88"/>`;
+      svg += `<text x="${(l + wm + 5).toFixed(1)}" y="${y + 21}" font-family="var(--font-meta)" font-size="8.0" fill="#C85A32">${d.mob.toFixed(1)}× Mob</text>`;
+    });
+    svg += `<text x="12" y="${H - 6}" font-family="var(--font-meta)" font-size="8.5" fill="var(--ink-muted)">Green = Clinic CCT (New Incentives $18–$39, additionality-adjusted) · Coral = Gavi $156 Mobile Outreach. 61 vs 1 provinces clear 10×.</text></svg>`;
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">Clinic CCTs vs US$156 Mobile Outreach Across Africa’s Zero-Dose Hotspots</h3><p class="figure-sub">Targeting the highest-mortality provinces lifts US$100M impact by +51.1% (+6,789 extra under-5 lives) — and 61 provinces clear 10× under Clinic CCTs vs just 1 under mobile teams.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Sources: Live DHS STATcompiler (2014–2025) × UN IGME × 50,000-draw MC</span><span><a href="/impact/#vaccines-map">Open interactive 301-province map &rarr;</a></span></div></figure>`;
+  }
+
+  if (kind === 'chart' && id === 'electorate-heat-vuln') {
+    const seats = [
+      { n: 'Spence, SA (Labor · 19.7k RA)', v: 95.3, lst: '43.8°C · 13.9% can', col: '#96281B' },
+      { n: 'Parkes, NSW (Nationals · 13.3k RA)', v: 94.0, lst: '46.5°C · 20.7% can', col: '#96281B' },
+      { n: 'Grey, SA (Liberal · 10.0k RA)', v: 91.6, lst: '49.8°C · 1.4% can', col: '#96281B' },
+      { n: 'Leichhardt, QLD (Labor · 12.0k RA)', v: 86.5, lst: '45.5°C · 42.9% can', col: '#C85A32' },
+      { n: 'Watson, NSW (Labor · 14.4k RA)', v: 86.4, lst: '45.0°C · 50.9% can', col: '#C85A32' },
+      { n: 'Blaxland, NSW (Labor · 15.2k RA)', v: 85.9, lst: '44.5°C · 51.5% can', col: '#C85A32' },
+      { n: 'Mallee, VIC (Nationals · 10.3k RA)', v: 85.0, lst: '43.4°C · 8.9% can', col: '#C85A32' },
+      { n: 'Fowler, NSW (Ind · 18.6k RA)', v: 84.7, lst: '44.0°C · 55.5% can', col: '#C85A32' },
+      { n: 'Nationals Avg (15 seats)', v: 58.4, lst: '39.1°C · 60.0% can', col: '#132A4A' },
+      { n: 'Independent Avg (13 seats)', v: 42.4, lst: '38.6°C · 71.7% can', col: '#1F6B4E' },
+    ];
+    const W = 760, H = 320, l = 238, r = 136, t = 22, rh = 27;
+    const pw = W - l - r;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Australia most heat-vulnerable federal electorates combining Landsat LST, tree canopy, and DSS Rent Assistance">`;
+    seats.forEach((d, i) => {
+      const y = t + i * rh;
+      const w = (d.v / 100) * pw;
+      const bold = i < 3 || i >= 8;
+      svg += `<text x="${l - 10}" y="${y + 14}" text-anchor="end" font-family="var(--font-ui)" font-size="9.3" font-weight="${bold ? '700' : '500'}" fill="var(--ink)">${d.n}</text>`;
+      svg += `<rect x="${l}" y="${y + 3}" width="${w.toFixed(1)}" height="16" fill="${d.col}" opacity="0.92"/>`;
+      svg += `<text x="${(l + w + 6).toFixed(1)}" y="${y + 14}" font-family="var(--font-meta)" font-size="8.6" font-weight="700" fill="${d.col}">${d.v.toFixed(1)} (${d.lst})</text>`;
+    });
+    svg += `<text x="12" y="${H - 6}" font-family="var(--font-meta)" font-size="8.5" fill="var(--ink-muted)">Heat-Welfare Vulnerability Index (0–100): 40% Landsat summer LST + 30% low canopy + 20% Rent Assistance + 10% JobSeeker.</text></svg>`;
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">Australia’s Most Heat-Vulnerable Federal Electorates (30m Landsat × DSS)</h3><p class="figure-sub">Northern Adelaide (Spence), inland NSW/SA (Parkes, Grey), and south-west Sydney renter belts (Watson, Blaxland, Fowler) top the nation’s heat-equity risk.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Sources: NASA Landsat 8/9 (2023–26) × ABS CED × DSS Sep 2026</span><span><a href="/environment/#electorate-heat">Open interactive 150-seat Australia map &rarr;</a></span></div></figure>`;
+  }
+
+  if (kind === 'chart' && id === 'rct-691-rigor') {
+    const doms = [
+      { d: 'Vaccines & Immunisation (n=90)', low: 27.8, sh: 27.7, col: '#1F6B4E' },
+      { d: 'Vision & Cataracts (n=93)', low: 25.8, sh: 36.4, col: '#1F6B4E' },
+      { d: 'Nutrition & Vitamin A (n=91)', low: 23.1, sh: 28.8, col: '#1F6B4E' },
+      { d: 'Deworming & Helminths (n=65)', low: 15.4, sh: 29.6, col: '#132A4A' },
+      { d: 'Malaria ITN/SMC/Vax (n=83)', low: 7.2, sh: 36.7, col: '#C85A32' },
+      { d: 'Global Mental Health (n=96)', low: 6.2, sh: 40.9, col: '#96281B' },
+      { d: 'Cash Transfers & Econ (n=83)', low: 6.0, sh: 37.5, col: '#96281B' },
+      { d: 'Water & Sanitation WASH (n=90)', low: 4.4, sh: 35.8, col: '#96281B' },
+    ];
+    const W = 760, H = 294, l = 216, mid = 468, t = 28, rh = 30;
+    const lw = 190, rw = 195;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="691 Global Health RCTs audited: Low RoB-2 rate vs recommended shrinkage across 8 domains">`;
+    svg += `<text x="${l}" y="16" font-family="var(--font-meta)" font-size="9.0" font-weight="700" fill="#1F6B4E">COCHRANE LOW RoB-2 (%)</text>`;
+    svg += `<text x="${mid + 20}" y="16" font-family="var(--font-meta)" font-size="9.0" font-weight="700" fill="#96281B">REC. SHRINKAGE DISCOUNT (%)</text>`;
+    doms.forEach((r, i) => {
+      const y = t + i * rh;
+      const w1 = (r.low / 32) * lw;
+      const w2 = (r.sh / 46) * rw;
+      svg += `<text x="${l - 10}" y="${y + 15}" text-anchor="end" font-family="var(--font-ui)" font-size="9.4" font-weight="${i === 0 || i === 5 || i === 7 ? '700' : '500'}" fill="var(--ink)">${r.d}</text>`;
+      svg += `<rect x="${l}" y="${y + 3}" width="${w1.toFixed(1)}" height="16" fill="${r.col}" opacity="0.92"/>`;
+      svg += `<text x="${(l + w1 + 6).toFixed(1)}" y="${y + 14}" font-family="var(--font-meta)" font-size="8.8" font-weight="700" fill="${r.col}">${r.low.toFixed(1)}%</text>`;
+      svg += `<rect x="${mid + 20}" y="${y + 3}" width="${w2.toFixed(1)}" height="16" fill="${r.sh >= 37 ? '#96281B' : r.sh <= 30 ? '#1F6B4E' : '#C85A32'}" opacity="0.90"/>`;
+      svg += `<text x="${(mid + 20 + w2 + 6).toFixed(1)}" y="${y + 14}" font-family="var(--font-meta)" font-size="8.8" font-weight="700" fill="${r.sh >= 37 ? '#96281B' : r.sh <= 30 ? '#1F6B4E' : '#C85A32'}">−${r.sh.toFixed(1)}%</text>`;
+    });
+    svg += `<text x="12" y="${H - 6}" font-family="var(--font-meta)" font-size="8.5" fill="var(--ink-muted)">Full-text Methods + Results audit of 691 PMC Open-Access RCTs (2010–2026) via Qwen2.5-7B + regex trial-registry verification.</text></svg>`;
+    return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">6.3× Evidence-Rigor Gap Across 691 Full-Text Global Health RCTs</h3><p class="figure-sub">Blinded biomedical domains (Vaccines 27.8%, Nutrition 23.1%) clear Low RoB-2 up to 6× more often than open-label field trials (WASH 4.4%, Mental Health 6.2%).</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Source: PubMed Central Open-Access Full-Text XML (n=691) · Qwen2.5-7B RoB-2</span><span><a href="/impact/#rct-audit">Search all 691 audited RCTs &rarr;</a></span></div></figure>`;
+  }
+
   return '';
 }
 
@@ -7298,7 +7574,9 @@ const IMPACT_BODY = `
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-pacific" data-tab="pacific">7. Australia × Pacific (13)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-moral-weights" data-tab="moral-weights">8. Animal Moral-Weight Slider</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-malaria-map" data-tab="malaria-map">9. 5 km Malaria Aid Map (263 Provinces)</button>
-        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-method" data-tab="method">10. Methodology &amp; Caveats</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-vaccines-map" data-tab="vaccines-map">10. Zero-Dose Vaccine Map (301 Provinces)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-rct-audit" data-tab="rct-audit">11. Global Health RCT RoB-2 Auditor</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-method" data-tab="method">12. Methodology &amp; Caveats</button>
       </div>
 
       <section id="panel-leaderboard" class="tab-panel" role="tabpanel">
@@ -7753,6 +8031,117 @@ const IMPACT_BODY = `
           <table class="almanac-table" id="mal-table">
             <thead id="mal-thead"></thead>
             <tbody id="mal-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-vaccines-map" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>Interactive 19-Country Africa Zero-Dose Vaccine Targeting Map (Live DHS 2014–2025 × UN IGME × 301 Provinces):</strong> Compare <strong>Clinic CCTs (New Incentives model: $18–$39/child, additionality-adjusted)</strong> vs <strong>Gavi $156 Full 13-Dose Mobile Outreach</strong> across <strong>13.39M annual zero-dose infants</strong> — sub-national targeting saves <strong>+51.1% more children (+6,789 lives)</strong> per US$100M. Read <a href="/dispatches/global-zero-dose-vaccines-allocation-map-2026/">Dispatch 48 &rarr;</a>
+        </div>
+        <div class="figure-block" style="padding:1rem 1.15rem;margin-top:0.85rem;margin-bottom:1.15rem;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem 1.25rem;margin-bottom:0.85rem;">
+            <div style="flex:1 1 300px;">
+              <label for="vax-budget-slider" style="display:flex;justify-content:space-between;font-family:var(--font-meta);font-size:0.78rem;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.35rem;">
+                <span>Global Zero-Dose Vaccine Budget</span>
+                <strong id="vax-budget-val" style="color:var(--bad);font-size:0.95rem;">US$100M</strong>
+              </label>
+              <input id="vax-budget-slider" type="range" min="25" max="500" step="25" value="100" style="width:100%;accent-color:var(--bad);">
+              <div style="display:flex;justify-content:space-between;font-family:var(--font-meta);font-size:0.7rem;color:var(--ink-muted);">
+                <span>US$25M</span><span>US$100M</span><span>US$250M</span><span>US$500M</span>
+              </div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:0.4rem;">
+              <button type="button" class="ctl-btn" data-vax-mode="cct" aria-pressed="true">Clinic CCT (New Incentives)</button>
+              <button type="button" class="ctl-btn" data-vax-mode="mobile" aria-pressed="false">Gavi $156 Mobile Outreach</button>
+              <button type="button" class="ctl-btn" data-vax-budget="50">$50M</button>
+              <button type="button" class="ctl-btn" data-vax-budget="100" aria-pressed="true">$100M</button>
+              <button type="button" class="ctl-btn" data-vax-budget="250">$250M</button>
+            </div>
+          </div>
+          <section class="stat-ledger" style="margin:0 0 0.9rem;" aria-label="Live Zero-Dose Vaccine Allocation metrics">
+            <div class="stat-cell">
+              <div class="stat-k">Under-5 Lives Saved</div>
+              <div class="stat-v is-good" id="vax-kpi-lives">—</div>
+              <div class="stat-sub" id="vax-kpi-lives-sub">Loading 301 African provinces…</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-k">Lift vs Uniform Spend</div>
+              <div class="stat-v is-accent" id="vax-kpi-lift">—</div>
+              <div class="stat-sub" id="vax-kpi-lift-sub">Extra children saved from same budget</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-k">Targeted Avg Return</div>
+              <div class="stat-v is-good" id="vax-kpi-xcash">—</div>
+              <div class="stat-sub" id="vax-kpi-xcash-sub">GiveWell 10× cash benchmark</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-k">Provinces Funded</div>
+              <div class="stat-v" id="vax-kpi-provs">—</div>
+              <div class="stat-sub" id="vax-kpi-provs-sub">61 clear 10× CCT vs 1 Mobile</div>
+            </div>
+          </section>
+          <div id="vax-leaflet-map" style="height:450px;width:100%;border:1px solid var(--rule);border-radius:4px;background:#EAE6DA;" aria-label="Interactive 19-country Africa zero-dose vaccine targeting choropleth map"></div>
+        </div>
+        <div class="controls-bar">
+          <input class="ctl-input" id="vax-search" type="search" placeholder="Search province or country (e.g. Mongala, Kebbi, Sokoto, Kaduna, Ethiopia, Kenya)…">
+          <span class="ctl-count" id="vax-count">Loading 301 provinces…</span>
+        </div>
+        <div class="table-wrap">
+          <table class="almanac-table" id="vax-table">
+            <thead id="vax-thead"></thead>
+            <tbody id="vax-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-rct-audit" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>Full-Text Global Health RCT Cochrane RoB-2 &amp; Evidence Shrinkage Auditor (PubMed Central Open-Access XML × Colab GPU Qwen2.5):</strong> Audits Methods &amp; Results full text across <strong>8 global-health domains</strong> (Malaria, Deworming, WASH, Cash Transfers, Vaccines, Nutrition, Mental Health, Vision) to quantify pre-registration, blinding, self-report bias inflation, and recommended GiveWell-style internal-validity shrinkage. Read <a href="/dispatches/global-health-rcts-rob2-shrinkage-audit-2026/">Dispatch 49 &rarr;</a>
+        </div>
+        <section class="stat-ledger" style="margin-top:0.85rem;margin-bottom:1.15rem;" aria-label="Global Health RCT RoB-2 metrics">
+          <div class="stat-cell">
+            <div class="stat-k">Full-Text RCTs Audited</div>
+            <div class="stat-v is-accent" id="kpi-rct-tot">—</div>
+            <div class="stat-sub" id="kpi-rct-tot-sub">Loading PMC Open-Access corpus…</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Cochrane RoB-2 Split</div>
+            <div class="stat-v" id="kpi-rct-low">—</div>
+            <div class="stat-sub" id="kpi-rct-low-sub">Low vs High risk of bias</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Pre-Reg &amp; Objective</div>
+            <div class="stat-v" id="kpi-rct-bias">—</div>
+            <div class="stat-sub" id="kpi-rct-bias-sub">Verified registry ID &amp; objective outcomes</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Mean Evidence Shrinkage</div>
+            <div class="stat-v is-bad" id="kpi-rct-shrink">—</div>
+            <div class="stat-sub" id="kpi-rct-shrink-sub">Recommended validity discount</div>
+          </div>
+        </section>
+        <div class="view-toggle-bar" role="group" aria-label="RCT Auditor view">
+          <span class="view-toggle-lbl">View:</span>
+          <button type="button" class="ctl-btn" data-rct-view="domains" aria-pressed="true">8 Domains Comparison</button>
+          <button type="button" class="ctl-btn" data-rct-view="trials" aria-pressed="false">Search All Audited RCTs</button>
+          <span class="view-toggle-hint">Every trial links directly to its PubMed Central full text</span>
+        </div>
+        <div class="controls-bar">
+          <input class="ctl-input" id="rct-search" type="search" placeholder="Search trial title, journal, country, NCT/ISRCTN ID, or RoB-2 note…">
+          <select class="ctl-select" id="rct-dom-filter" aria-label="Filter by domain"><option value="ALL">All 8 domains</option></select>
+          <select class="ctl-select" id="rct-rob-filter" aria-label="Filter by RoB-2 tier">
+            <option value="ALL">All RoB-2 tiers</option>
+            <option value="Low">Low Risk of Bias</option>
+            <option value="Some concerns">Some concerns</option>
+            <option value="High">High Risk of Bias</option>
+          </select>
+          <span class="ctl-count" id="rct-count">Loading…</span>
+        </div>
+        <div class="table-wrap">
+          <table class="almanac-table" id="rct-table">
+            <thead id="rct-thead"></thead>
+            <tbody id="rct-tbody"></tbody>
           </table>
         </div>
       </section>
