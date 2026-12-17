@@ -6156,7 +6156,7 @@ function renderDispatchEmbed(kind, id) {
       svg += `<rect x="${mid + 64}" y="${y + 3}" width="${w2.toFixed(1)}" height="18" fill="${d.att >= 15 ? '#96281B' : d.att <= 6 ? '#1F6B4E' : '#C85A32'}" opacity="0.92"/>`;
       svg += `<text x="${(mid + 64 + w2 + 6).toFixed(1)}" y="${y + 15}" font-family="var(--font-meta)" font-size="9.0" font-weight="700" fill="${d.att >= 15 ? '#96281B' : d.att <= 6 ? '#1F6B4E' : '#C85A32'}">${d.att.toFixed(1)}% · ${d.rev}</text>`;
     });
-    svg += `<text x="12" y="${H - 6}" font-family="var(--font-meta)" font-size="8.6" fill="var(--ink-muted)">Group of Eight (45.2% intl · A$21.16B rev · 4.7% dropout · 77.1% 6-yr completion) vs Regional RUN (19.1% intl · A$2.94B · 18.3% dropout · 49.6% completion).</text></svg>`;
+    svg += `<text x="12" y="${H - 6}" font-family="var(--font-meta)" font-size="8.6" fill="var(--ink-muted)">Go8 (45.2% intl · A$21.16B · 4.7% dropout · 77.1% 6-yr comp) vs Regional RUN (19.1% intl · A$2.94B · 18.3% dropout · 49.6% comp).</text></svg>`;
     return `<figure class="figure-block dispatch-figure"><figcaption class="figure-head"><h3 class="figure-title">Australia’s Two-Speed University System: Completion &amp; Attrition by Group</h3><p class="figure-sub">Regional universities suffer a 3.9× higher domestic dropout rate (18.3% vs 4.7%) and sub-50% 6-year completion alongside 68% government funding dependence.</p></figcaption><div class="figure-svg-wrap">${svg}</div><div class="figure-foot"><span>Sources: Dept of Education 2025 (Tables 15.1 &amp; 17.3) × ACNC 2024 AIS</span><span><a href="/spend/#universities">Explore all 43 universities &rarr;</a></span></div></figure>`;
   }
 
