@@ -8,7 +8,7 @@ const DIST = path.join(ROOT, 'dist');
 const DRAFTS_DIR = path.join(ROOT, 'content', 'drafts');
 const DISPATCHES_DIR = path.join(ROOT, 'content', 'dispatches');
 const SITE_URL = (process.env.PUBLICFIGURES_SITE_URL || process.env.OPENRECORD_SITE_URL || 'https://publicfigures.com.au').replace(/\/+$/, '');
-const ASSET_V = '66';
+const ASSET_V = '67';
 
 const INCLUDE_DRAFTS =
   process.argv.includes('--drafts') ||
@@ -8048,7 +8048,7 @@ const IMPACT_BODY = `
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-malaria-map" data-tab="malaria-map">9. 5 km Malaria Aid Map (263 Provinces)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-vaccines-map" data-tab="vaccines-map">10. Zero-Dose Vaccine Map (301 Provinces)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-rct-audit" data-tab="rct-audit">11. Global Health RCT RoB-2 Auditor</button>
-        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-malaria-edge" data-tab="malaria-edge">12. Offline Malaria + TB AI (Live Tester)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-malaria-edge" data-tab="malaria-edge">12. 4-Disease Offline Microscope AI</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-method" data-tab="method">13. Methodology &amp; Caveats</button>
       </div>
 
@@ -8621,41 +8621,59 @@ const IMPACT_BODY = `
 
       <section id="panel-malaria-edge" class="tab-panel" role="tabpanel" hidden>
         <div class="note-strip">
-          <strong>2-Disease Offline Rural-Clinic Microscopy AI (v6 Move 37 · Malaria 5 Clinics / 4 Continents + Tuberculosis ZN Sputum · <code>~6 MB</code> ONNX · 0 Bytes Uploaded):</strong> Switch between <strong>Malaria</strong> (Parasite + WBC + WHO parasites/&mu;L proxy + 4-species) and <strong>Tuberculosis (TB)</strong> below — click any real clinical slide or drop your own microscope photo to run 100% locally in your browser, even in Airplane Mode. Read <a href="/dispatches/rural-clinic-edge-malaria-phone-ai-conformal-2026/">Dispatch 54 &rarr;</a>
+          <strong>4-Disease Offline Rural-Clinic Microscopy Suite (v7 Move 37 · Malaria YOLO11n WHO Counter + 2-Continent TB + 11-Species Intestinal Worms + Sickle Cell · <code>6–10 MB</code> ONNX · 0 Bytes Uploaded):</strong> One offline browser app covering 4 WHO-priority killers on the exact same clinic brightfield microscope — click any of the 14 real clinical slides below or drop your own photo (works in Airplane Mode once cached). Read <a href="/dispatches/rural-clinic-edge-malaria-phone-ai-conformal-2026/">Dispatch 54 &rarr;</a>
         </div>
         <div id="ml-web-demo-host" class="figure-block" style="padding:1.1rem 1.25rem;margin-top:0.85rem;margin-bottom:1.15rem;border-top:3px solid var(--pillar-impact);">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:0.75rem;margin-bottom:0.8rem;">
             <div>
-              <div style="font-family:var(--font-meta);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--pillar-impact);font-weight:700;">Live 100% Offline 2-Disease In-Browser Microscopy Suite (ONNX Runtime Web · WASM)</div>
-              <h3 style="font-family:var(--font-serif);font-size:1.25rem;margin:0.12rem 0 0;">Test Any Real Malaria or Tuberculosis Slide Locally — Zero Upload</h3>
-              <p style="font-size:0.84rem;color:var(--ink-muted);margin:0.25rem 0 0;">Runs our DINOv2-distilled offline models directly inside your browser (<strong>5.81 MB Malaria 3-class + 6.10 MB 4-Species</strong>, or <strong>6.09 MB TB ZN AFB</strong>). Click any real slide below or drop your own photo.</p>
+              <div style="font-family:var(--font-meta);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--pillar-impact);font-weight:700;">Live 100% Offline 4-Disease In-Browser Microscopy Suite (ONNX Runtime Web · WASM)</div>
+              <h3 style="font-family:var(--font-serif);font-size:1.25rem;margin:0.12rem 0 0;">Test Any Real Malaria, TB, Helminth, or Sickle Cell Slide Locally — Zero Upload</h3>
+              <p style="font-size:0.84rem;color:var(--ink-muted);margin:0.25rem 0 0;">Runs directly inside your browser: <strong>10.6 MB Malaria YOLO11n WHO Box Counter / 5.8 MB Pyramid + 4-Species</strong>, <strong>6.1 MB 2-Continent TB</strong>, <strong>6.1 MB 11-Species Worms</strong>, and <strong>6.1 MB Sickle Cell</strong> (same Giemsa smear as Malaria!).</p>
             </div>
-            <div class="view-toggle-bar" style="margin:0;" role="group" aria-label="Disease microscopy mode">
-              <button type="button" class="ctl-btn" data-ml-mode="malaria" aria-pressed="true">Malaria Blood Smear (5 Slides)</button>
-              <button type="button" class="ctl-btn" data-ml-mode="tb" aria-pressed="false">Tuberculosis (TB) ZN Sputum (2 Slides)</button>
+            <div class="view-toggle-bar" style="margin:0;flex-wrap:wrap;" role="group" aria-label="Disease microscopy mode">
+              <button type="button" class="ctl-btn" data-ml-mode="malaria" aria-pressed="true">1. Malaria (6 Slides)</button>
+              <button type="button" class="ctl-btn" data-ml-mode="tb" aria-pressed="false">2. Tuberculosis TB (3 Slides)</button>
+              <button type="button" class="ctl-btn" data-ml-mode="helminth" aria-pressed="false">3. Intestinal Worms (3 Slides)</button>
+              <button type="button" class="ctl-btn" data-ml-mode="sickle" aria-pressed="false">4. Sickle Cell (2 Slides)</button>
             </div>
           </div>
+          <div id="ml-malaria-engine-row" style="display:flex;flex-wrap:wrap;align-items:center;gap:0.45rem;margin-bottom:0.65rem;padding:0.45rem 0.65rem;border-radius:5px;background:var(--bg-elev);border:1px solid var(--rule);" role="group" aria-label="Malaria detection engine">
+            <span style="font-family:var(--font-meta);font-size:0.73rem;text-transform:uppercase;letter-spacing:0.04em;color:var(--ink-muted);font-weight:700;margin-right:0.2rem;">Malaria Engine:</span>
+            <button type="button" class="ctl-btn" data-ml-engine="yolo" aria-pressed="true">YOLO11-Nano Exact WHO Boxes (10.6 MB)</button>
+            <button type="button" class="ctl-btn" data-ml-engine="pyramid" aria-pressed="false">Fast 2-Scale Pyramid Triage (5.8 MB · Best for 4K Thick)</button>
+          </div>
           <div id="ml-demos-malaria" style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:0.85rem;" role="group" aria-label="Real clinical malaria demo slides">
-            <button type="button" class="ctl-btn" data-ml-demo="tz_inf" aria-pressed="false">1. Tanzania Infected (East Africa)</button>
-            <button type="button" class="ctl-btn" data-ml-demo="tz_uninf" aria-pressed="false">2. Tanzania Uninfected Control</button>
-            <button type="button" class="ctl-btn" data-ml-demo="ug_kiruddu" aria-pressed="false">3. Uganda Kiruddu (Makerere)</button>
-            <button type="button" class="ctl-btn" data-ml-demo="br_pv" aria-pressed="false">4. Brazil P. vivax (South America)</button>
-            <button type="button" class="ctl-btn" data-ml-demo="eu_pf" aria-pressed="false">5. Europe MP-IDB P. falciparum</button>
+            <button type="button" class="ctl-btn" data-ml-demo="ug_kiruddu" aria-pressed="false">1. Uganda Kiruddu (Makerere · YOLO)</button>
+            <button type="button" class="ctl-btn" data-ml-demo="gh_accra" aria-pressed="false">2. Ghana Accra (Unseen West Africa · YOLO)</button>
+            <button type="button" class="ctl-btn" data-ml-demo="br_pv" aria-pressed="false">3. Brazil P. vivax (South America · YOLO)</button>
+            <button type="button" class="ctl-btn" data-ml-demo="tz_inf" aria-pressed="false">4. Tanzania 4K Thick (Infected)</button>
+            <button type="button" class="ctl-btn" data-ml-demo="tz_uninf" aria-pressed="false">5. Tanzania 4K Thick (Uninfected)</button>
+            <button type="button" class="ctl-btn" data-ml-demo="eu_pf" aria-pressed="false">6. Europe MP-IDB P. falciparum</button>
           </div>
           <div id="ml-demos-tb" hidden style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:0.85rem;" role="group" aria-label="Real clinical tuberculosis demo slides">
             <button type="button" class="ctl-btn" data-ml-demo="tb_pos" aria-pressed="false">1. Uganda ZN Sputum — AFB-Positive TB</button>
             <button type="button" class="ctl-btn" data-ml-demo="tb_neg" aria-pressed="false">2. Uganda ZN Sputum — AFB-Negative Control</button>
+            <button type="button" class="ctl-btn" data-ml-demo="tb_usa" aria-pressed="false">3. USA ARUP Labs Kinyoun — AFB-Positive (2nd Continent)</button>
+          </div>
+          <div id="ml-demos-helminth" hidden style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:0.85rem;" role="group" aria-label="Real clinical helminth egg demo slides">
+            <button type="button" class="ctl-btn" data-ml-demo="egg_ascaris" aria-pressed="false">1. Ascaris lumbricoides (Roundworm)</button>
+            <button type="button" class="ctl-btn" data-ml-demo="egg_hookworm" aria-pressed="false">2. Hookworm Egg (Childhood Anaemia)</button>
+            <button type="button" class="ctl-btn" data-ml-demo="egg_trichuris" aria-pressed="false">3. Trichuris trichiura (Whipworm)</button>
+          </div>
+          <div id="ml-demos-sickle" hidden style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:0.85rem;" role="group" aria-label="Real clinical sickle cell demo slides">
+            <button type="button" class="ctl-btn" data-ml-demo="sc_pos" aria-pressed="false">1. Sickle Cell Disease (Crescent RBCs)</button>
+            <button type="button" class="ctl-btn" data-ml-demo="sc_norm" aria-pressed="false">2. Normal RBC Control (Non-Sickle)</button>
           </div>
           <div id="ml-web-drop" style="border:1.5px dashed var(--rule);border-radius:6px;background:var(--bg-elev);padding:0.75rem 1rem;margin-bottom:0.85rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.65rem;cursor:pointer;transition:border-color 0.15s,background 0.15s;">
             <div style="font-size:0.84rem;color:var(--ink-muted);">
-              <strong style="color:var(--ink);">Or drop your own Malaria or TB microscope JPG / PNG here</strong> (processed 100% locally — 0 bytes leave your device).
+              <strong style="color:var(--ink);">Or drop your own Malaria, TB, Stool Egg, or Sickle Cell JPG / PNG here</strong> (processed 100% locally — 0 bytes leave your device).
             </div>
             <label style="display:inline-flex;align-items:center;gap:0.4rem;cursor:pointer;font-family:var(--font-meta);font-size:0.76rem;font-weight:600;padding:0.35rem 0.7rem;border:1px solid var(--rule);border-radius:4px;background:var(--bg);">
               <span>Choose Slide Image</span>
               <input id="ml-web-file" type="file" accept="image/*" style="display:none;">
             </label>
           </div>
-          <div id="ml-web-status" style="font-family:var(--font-meta);font-size:0.8rem;color:var(--ink-muted);margin-bottom:0.75rem;">Ready — click any real clinical blood or sputum smear above (or drop your own microscope photo) to run 100% offline WASM detection.</div>
+          <div id="ml-web-status" style="font-family:var(--font-meta);font-size:0.8rem;color:var(--ink-muted);margin-bottom:0.75rem;">Ready — pick a disease mode and click any of the 14 real clinical slides above (or drop your own microscope photo) to run 100% offline WASM detection.</div>
           <section class="stat-ledger" style="margin:0 0 0.9rem;" aria-label="Live offline microscopy inference readouts">
             <div class="stat-cell">
               <div class="stat-k">Conformal Triage Verdict</div>
@@ -8663,14 +8681,14 @@ const IMPACT_BODY = `
               <div class="stat-sub" id="ml-res-verdict-sub">Click a slide to run local AI</div>
             </div>
             <div class="stat-cell">
-              <div class="stat-k">Detected Regions</div>
+              <div class="stat-k">Detected Objects / Regions</div>
               <div class="stat-v" id="ml-res-boxes" style="font-size:1.05rem;">—</div>
-              <div class="stat-sub" id="ml-res-boxes-sub">Red = Parasite / AFB · Navy = WBC</div>
+              <div class="stat-sub" id="ml-res-boxes-sub">Red = Parasite/AFB/Egg/Sickle · Navy = WBC</div>
             </div>
             <div class="stat-cell">
-              <div class="stat-k">Species &amp; WHO Density</div>
+              <div class="stat-k">Species / WHO Density / Class</div>
               <div class="stat-v" id="ml-res-who" style="font-size:1.05rem;">—</div>
-              <div class="stat-sub" id="ml-res-who-sub">4-species head + WHO 8,000 WBC/&mu;L proxy</div>
+              <div class="stat-sub" id="ml-res-who-sub">Exact WHO parasites/&mu;L · 4-Species · 11-Egg</div>
             </div>
             <div class="stat-cell">
               <div class="stat-k">Focus Gate &amp; Speed</div>
@@ -8682,7 +8700,7 @@ const IMPACT_BODY = `
             <canvas id="ml-web-canvas" width="760" height="360" style="max-width:100%;height:auto;display:block;margin:0 auto;border-radius:4px;background:#111B2E;"></canvas>
           </div>
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.5rem;margin-top:0.55rem;font-family:var(--font-meta);font-size:0.74rem;color:var(--ink-muted);">
-            <span><strong style="color:#B42318;">&#9632; Red box</strong> = High-confidence Parasite / TB AFB region &nbsp;&middot;&nbsp; <strong style="color:#1B4965;">&#9632; Navy box</strong> = Human White Blood Cell (WBC) anchor</span>
+            <span><strong style="color:#B42318;">&#9632; Red box</strong> = Parasite / TB AFB / Egg / Sickle &nbsp;&middot;&nbsp; <strong style="color:#1B4965;">&#9632; Navy box</strong> = Human WBC anchor &nbsp;&middot;&nbsp; <strong style="color:#D97706;">&#9634; Dashed amber</strong> = Rejected stain artifact</span>
             <span>Research prototype (not a certified medical device) &middot; MIT-licensed ONNX weights</span>
           </div>
         </div>

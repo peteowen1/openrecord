@@ -2200,18 +2200,22 @@ async function bootEdgeMalaria() {
     setText('em-onnx-size', `${b.onnx_int8_mb} MB INT8`);
     setText('em-onnx-speed', `${b.est_100cell_slide_sec}s / 100 cells`);
     renderEdgeMalaria();
-    renderThickValidation(edgeMalData.thick_smartphone_290patients_v2, edgeMalData.thin_patient_split_v2, edgeMalData.v3_two_stage_5fold_tanzania, edgeMalData.v4_universal_3continent, edgeMalData.v5_move37_4continent, edgeMalData.v6_uganda_and_tb);
+    renderThickValidation(edgeMalData.thick_smartphone_290patients_v2, edgeMalData.thin_patient_split_v2, edgeMalData.v3_two_stage_5fold_tanzania, edgeMalData.v4_universal_3continent, edgeMalData.v5_move37_4continent, edgeMalData.v6_uganda_and_tb, edgeMalData.v7_4disease_suite);
   } catch (err) {
     const tbody = document.getElementById('em-tbody');
     if (tbody) tbody.innerHTML = `<tr><td colspan="6">Failed to load Edge Malaria benchmark: ${esc(err.message)}</td></tr>`;
   }
 }
 
-function renderThickValidation(tk, th, v3, v4, v5, v6) {
+function renderThickValidation(tk, th, v3, v4, v5, v6, v7) {
   const host = document.getElementById('em-thick-panel');
   if (!host || !tk) return;
   const ug = v6?.uganda_kiruddu_makerere || null;
   const tb = v6?.tb_uganda_zn_v1 || null;
+  const yv7 = v7?.malaria_v7_yolo11n_who || null;
+  const tb2 = v7?.tb_v2_cross_continent || null;
+  const egg = v7?.helminths_chula11_v1 || null;
+  const sc = v7?.sickle_cell_v1 || null;
   const bd = v3?.bangladesh_5fold_290patients || null;
   const nc = bd?.nested_conformal || tk.conformal_k5;
   const v3cpu = v3?.cpu_benchmark || null;
@@ -2294,13 +2298,16 @@ function renderThickValidation(tk, th, v3, v4, v5, v6) {
         </tbody>
       </table>
     </div>` : ''}
-    ${tb ? `<div style="font-family:var(--font-meta);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--pillar-impact);font-weight:700;margin-top:0.9rem;">2nd Disease · Offline Rural-Clinic Tuberculosis (TB) Sputum Microscopy AI (6.09 MB ONNX · Kills ~1.25M / yr)</div>
-    <h3 style="font-family:var(--font-serif);font-size:1.18rem;margin:0.12rem 0 0.4rem;">Southwestern Uganda Ziehl-Neelsen (ZN) Sputum Smears (n = ${tb.n_slides}: ${tb.n_positive} AFB+ / ${tb.n_negative} AFB&minus; · Strict 5-Fold OOF)</h3>
-    <p style="font-size:0.86rem;color:var(--ink-muted);margin:0 0 0.7rem;">Applying the exact same <strong>DINOv2-Small Teacher (${tb.dinov2_teacher_5fold_auroc.toFixed(4)} AUROC) &rarr; Stain+Phone-Invariant MobileNetV3-Small Student (${tb.onnx_fp32_mb} MB FP32 ONNX) + Split Conformal safety valve</strong> to real Ugandan TB sputum microscopy recovers <strong>+${tb.domains[3]?.gain_pp} pp</strong> on harsh blurred rural phones (AUROC <strong>0.8277 &rarr; 0.9447</strong>; <strong>${tb.domains[3]?.conformal_auto_acc_pct}%</strong> safe auto-read). Try both real Ugandan TB slides in the live offline tester above!</p>
-    <div class="table-wrap" style="margin-bottom:0.95rem;">
+    ${yv7 ? `<div style="font-family:var(--font-meta);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--pillar-impact);font-weight:700;margin-top:0.95rem;">v7 Upgrade · Exact Pixel-Box YOLO11-Nano WHO Parasite/WBC Counter (${yv7.onnx_fp32_mb} MB ONNX) + Unseen West Africa Ghana</div>
+    <h3 style="font-family:var(--font-serif);font-size:1.18rem;margin:0.12rem 0 0.4rem;">True WHO <code>parasites/&mu;L</code> Object Detection (${yv7.n_val_unseen} Unseen Uganda + Brazil Slides · Zero-Shot Ghana Accra)</h3>
+    <p style="font-size:0.86rem;color:var(--ink-muted);margin:0 0 0.7rem;">Trained strictly on verified ground-truth bounding boxes from <strong>Makerere Kiruddu Uganda</strong> and <strong>Broad BBBC041 Brazil</strong> (<code>1,300</code> train / <code>320</code> unseen val), our <strong>${yv7.onnx_fp32_mb} MB YOLO11-Nano</strong> achieves <strong>${yv7.mAP50_parasite.toFixed(4)} Parasite mAP50</strong> &amp; <strong>${yv7.mAP50_wbc.toFixed(4)} WBC mAP50</strong>, counts exact parasites per field at <strong>r = ${yv7.who_counting.parasite_count_pearson_r.toFixed(4)}</strong> (Spearman <strong>${yv7.who_counting.parasite_count_spearman_r.toFixed(4)}</strong>, MAE <strong>${yv7.who_counting.parasite_count_mae_per_fov} / FOV</strong>; Brazil <strong>r = ${yv7.who_counting.by_site.Brazil.parasite_pearson_r.toFixed(4)}</strong>, Uganda <strong>r = ${yv7.who_counting.by_site.Uganda.parasite_pearson_r.toFixed(4)}</strong>), tracks exact WHO <code>parasites/&mu;L</code> density at <strong>Spearman r = ${yv7.who_counting.who_density_spearman_r.toFixed(4)}</strong>, and boxed <strong>${yv7.zeroshot_ghana_west_africa.total_parasites_boxed} parasites zero-shot</strong> across <strong>${yv7.zeroshot_ghana_west_africa.slides_with_parasites_detected}/${yv7.zeroshot_ghana_west_africa.n_slides_scanned} unseen West Africa Ghana slides</strong> (Princess Marie Louise Hospital, Accra)!</p>` : ''}
+    ${tb2 ? `<div style="font-family:var(--font-meta);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--pillar-impact);font-weight:700;margin-top:0.9rem;">Disease #2 · Tuberculosis (TB v2 · ${tb2.onnx_fp32_mb} MB ONNX · Kills ~1.25M / yr, 2&times; Malaria)</div>
+    <h3 style="font-family:var(--font-serif);font-size:1.18rem;margin:0.12rem 0 0.4rem;">Cross-Continent TB Proof: Uganda ZN &rarr; Unseen USA ARUP Labs (${tb2.zeroshot_uganda_v1_to_unseen_usa_arup_auroc.toFixed(4)} Zero-Shot &rarr; ${tb2.universal_2continent_usa_arup_heldout_auroc.toFixed(4)} Universal!)</h3>
+    <p style="font-size:0.86rem;color:var(--ink-muted);margin:0 0 0.7rem;">Testing our Uganda Ziehl-Neelsen TB model zero-shot on <strong>908 unseen North American AFB sputum tiles</strong> (<strong>ARUP Laboratories, Univ. of Utah</strong> <code>kinyoun_afb_50k</code>, with hard stain-debris negatives) collapsed to <strong>${tb2.zeroshot_uganda_v1_to_unseen_usa_arup_auroc.toFixed(4)} AUROC</strong> — reproducing the exact cross-continent trap we found in malaria! Our <strong>Universal 2-Continent Stain-Blind TB v2 (${tb2.onnx_fp32_mb} MB)</strong> jumped <strong>+${tb2.usa_gain_vs_zeroshot_pp.toFixed(1)} pp</strong> to <strong>${tb2.universal_2continent_usa_arup_heldout_auroc.toFixed(4)} AUROC (${tb2.universal_2continent_usa_arup_heldout_acc_pct}% acc)</strong> on unseen USA ARUP tiles while holding <strong>${tb2.universal_2continent_uganda_heldout_auroc.toFixed(4)} AUROC (${tb2.universal_2continent_uganda_heldout_acc_pct}% acc)</strong> on unseen Uganda smears.</p>` : ''}
+    ${tb ? `<div class="table-wrap" style="margin-bottom:0.95rem;">
       <table class="almanac-table">
         <thead><tr>
-          <th>Uganda TB ZN Sputum Clinic Domain (n = 512, 5-Fold OOF)</th>
+          <th>Uganda TB ZN Sputum Clinic Domain (n = 512, 5-Fold OOF · DINOv2 Teacher 0.9863)</th>
           <th class="num">Clean Baseline</th>
           <th class="num">6.09 MB Adapted (AUROC)</th>
           <th class="num">Accuracy Gain</th>
@@ -2312,6 +2319,52 @@ function renderThickValidation(tk, th, v3, v4, v5, v6) {
           <td class="num cell-mono">${d.baseline_acc_pct.toFixed(1)}% (${d.baseline_auroc.toFixed(3)})</td>
           <td class="num cell-mono" style="color:var(--good);font-weight:700">${d.adapted_acc_pct.toFixed(1)}% (${d.adapted_auroc.toFixed(4)})</td>
           <td class="num cell-mono" style="color:var(--good);font-weight:700">+${d.gain_pp.toFixed(2)} pp</td>
+          <td class="num cell-mono" style="color:var(--good);font-weight:700">${d.conformal_auto_acc_pct.toFixed(1)}%</td>
+          <td class="num cell-mono">${d.auto_read_pct}% auto / ${d.human_defer_pct}% human</td>
+        </tr>`).join('')}</tbody>
+      </table>
+    </div>` : ''}
+    ${egg ? `<div style="font-family:var(--font-meta);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--pillar-impact);font-weight:700;margin-top:0.9rem;">Disease #3 · Intestinal Worms / Helminths (${egg.onnx_fp32_mb} MB ONNX · 11 Human Species · GiveWell Deworm the World Cause)</div>
+    <h3 style="font-family:var(--font-serif);font-size:1.18rem;margin:0.12rem 0 0.4rem;">Chula-ParasiteEgg-11 Stool Microscopy (${egg.n_train} Train / ${egg.n_test_eval} Held-Out Test · +${egg.domains[3]?.gain_pp.toFixed(1)} pp Harsh Blur Recovery!)</h3>
+    <p style="font-size:0.86rem;color:var(--ink-muted);margin:0 0 0.7rem;">Covers <strong>11 human helminth egg species</strong> including WHO/GiveWell primary soil-transmitted helminths (<em>Ascaris lumbricoides</em>, Hookworm, <em>Trichuris trichiura</em>) — and because worm eggs are 50–150 &mu;m (40&times; bigger than malaria!), they are visible even on low-cost 100&times;–400&times; rural microscopes. Our DINOv2-distilled <strong>${egg.onnx_fp32_mb} MB</strong> student recovers <strong>+${egg.domains[2]?.gain_pp.toFixed(1)} pp</strong> on cheap Android eyepieces (43.4% &rarr; <strong>86.2%</strong>) and <strong>+${egg.domains[3]?.gain_pp.toFixed(1)} pp</strong> on harsh blur (23.4% &rarr; <strong>74.4%</strong>; <strong>79.7%</strong> conformal).</p>
+    <div class="table-wrap" style="margin-bottom:0.95rem;">
+      <table class="almanac-table">
+        <thead><tr>
+          <th>Intestinal Worms (11-Species Chula-ParasiteEgg-11 · n = ${egg.n_test_eval} Held-Out)</th>
+          <th class="num">Clean Baseline</th>
+          <th class="num">6.13 MB Adapted</th>
+          <th class="num">Accuracy Gain</th>
+          <th class="num">Conformal Auto Acc</th>
+          <th class="num">Auto / Human Split</th>
+        </tr></thead>
+        <tbody>${egg.domains.map((d) => `<tr>
+          <td><strong>${esc(d.domain)}</strong></td>
+          <td class="num cell-mono">${d.baseline_acc_pct.toFixed(1)}%</td>
+          <td class="num cell-mono" style="color:var(--good);font-weight:700">${d.adapted_acc_pct.toFixed(1)}%</td>
+          <td class="num cell-mono" style="color:${d.gain_pp >= 0 ? 'var(--good)' : 'var(--ink-muted)'};font-weight:700">${d.gain_pp >= 0 ? '+' : ''}${d.gain_pp.toFixed(2)} pp</td>
+          <td class="num cell-mono" style="color:var(--good);font-weight:700">${d.conformal_auto_acc_pct.toFixed(1)}%</td>
+          <td class="num cell-mono">${d.auto_read_pct}% auto / ${d.human_defer_pct}% human</td>
+        </tr>`).join('')}</tbody>
+      </table>
+    </div>` : ''}
+    ${sc ? `<div style="font-family:var(--font-meta);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--pillar-impact);font-weight:700;margin-top:0.9rem;">Disease #4 · Sickle Cell Disease (${sc.onnx_fp32_mb} MB ONNX · Exact Same Giemsa Blood Smear as Malaria!)</div>
+    <h3 style="font-family:var(--font-serif);font-size:1.18rem;margin:0.12rem 0 0.4rem;">Sickle Cell Peripheral Blood Smears (3-Class: Sickle / Normal RBC / Artifact · Zero Degradation Under Harsh Blur!)</h3>
+    <p style="font-size:0.86rem;color:var(--ink-muted);margin:0 0 0.7rem;">Sickle Cell Disease kills <strong>100,000+ African children/yr</strong> largely undiagnosed — and can be screened from the <strong>exact same Giemsa blood smear already prepared for Malaria</strong>. While a clean-lab baseline drops 23 pp from 82.5% &rarr; 59.6% under harsh field blur, our <strong>${sc.onnx_fp32_mb} MB</strong> Stain+Phone-Invariant student holds <strong>83.4% (+${sc.domains[3]?.gain_pp.toFixed(1)} pp!)</strong> with zero accuracy drop.</p>
+    <div class="table-wrap" style="margin-bottom:0.95rem;">
+      <table class="almanac-table">
+        <thead><tr>
+          <th>Sickle Cell 3-Class Blood Smear Domain (n = ${sc.n_test_eval} Held-Out)</th>
+          <th class="num">Clean Baseline</th>
+          <th class="num">6.09 MB Adapted</th>
+          <th class="num">Accuracy Gain</th>
+          <th class="num">Conformal Auto Acc</th>
+          <th class="num">Auto / Human Split</th>
+        </tr></thead>
+        <tbody>${sc.domains.map((d) => `<tr>
+          <td><strong>${esc(d.domain)}</strong></td>
+          <td class="num cell-mono">${d.baseline_acc_pct.toFixed(1)}%</td>
+          <td class="num cell-mono" style="color:var(--good);font-weight:700">${d.adapted_acc_pct.toFixed(1)}%</td>
+          <td class="num cell-mono" style="color:${d.gain_pp >= 0 ? 'var(--good)' : 'var(--ink-muted)'};font-weight:700">${d.gain_pp >= 0 ? '+' : ''}${d.gain_pp.toFixed(2)} pp</td>
           <td class="num cell-mono" style="color:var(--good);font-weight:700">${d.conformal_auto_acc_pct.toFixed(1)}%</td>
           <td class="num cell-mono">${d.auto_read_pct}% auto / ${d.human_defer_pct}% human</td>
         </tr>`).join('')}</tbody>
