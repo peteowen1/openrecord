@@ -871,10 +871,22 @@ table.almanac-table thead th {
 .table-wrap.is-wide-scroll table.almanac-table thead th {
   top: 0;
 }
-table.almanac-table thead th.is-sortable { cursor: pointer; }
+table.almanac-table thead th.is-sortable { cursor: pointer; user-select: none; }
 table.almanac-table thead th.is-sortable:hover {
   color: var(--ink);
   background: var(--surface);
+}
+table.almanac-table thead th .pf-sort-glyph {
+  display: inline-block;
+  margin-left: 0.25rem;
+  font-size: 0.68rem;
+  opacity: 0.38;
+  transition: opacity 0.15s;
+}
+table.almanac-table thead th.is-sortable:hover .pf-sort-glyph,
+table.almanac-table thead th.is-sorted .pf-sort-glyph {
+  opacity: 1;
+  color: var(--accent);
 }
 table.almanac-table thead th.num,
 table.almanac-table tbody td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
