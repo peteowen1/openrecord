@@ -2195,7 +2195,7 @@ async function bootEdgeMalaria() {
     renderEdgeMalaria();
   });
   try {
-    edgeMalData = await fetchJson('impactverse/edge_malaria_clinic_da_2026_v5.json');
+    edgeMalData = await fetchJson('impactverse/edge_malaria_clinic_da_2026_v8.json');
     const b = edgeMalData.onnx_benchmark || {};
     setText('em-onnx-size', `${b.onnx_int8_mb} MB INT8`);
     setText('em-onnx-speed', `${b.est_100cell_slide_sec}s / 100 cells`);
@@ -2681,7 +2681,7 @@ async function bootBottlenecks() {
     });
   });
   try {
-    bnData = await fetchJson('impactverse/qlar_bottleneck_registry_2026.json');
+    bnData = await fetchJson('impactverse/qlar_bottleneck_registry_2026_v41.json');
     const m = bnData.meta || {};
     const bs = m.by_status || {};
     setText('bn-kpi-causes', fmtInt(m.total_causes || 43));
