@@ -2218,6 +2218,7 @@ function renderThickValidation(tk, th, v3, v4, v5, v6, v7, v8) {
   const sc = v7?.sickle_cell_v1 || null;
   const an8 = v8?.anemia_conjunctiva_v1 || null;
   const jn8 = v8?.neonatal_jaundice_v1 || null;
+  const pn8 = v8?.pneumonia_lightbox_v1 || null;
   const bd = v3?.bangladesh_5fold_290patients || null;
   const nc = bd?.nested_conformal || tk.conformal_k5;
   const v3cpu = v3?.cpu_benchmark || null;
@@ -2413,6 +2414,29 @@ function renderThickValidation(tk, th, v3, v4, v5, v6, v7, v8) {
           <td class="num cell-mono">${d.baseline_acc_pct.toFixed(1)}% (${d.baseline_auroc.toFixed(3)})</td>
           <td class="num cell-mono" style="color:var(--good);font-weight:700">${d.adapted_acc_pct.toFixed(1)}% (${d.adapted_auroc.toFixed(4)})</td>
           <td class="num cell-mono" style="color:${d.auroc_gain_pp >= 0 ? 'var(--good)' : 'var(--ink-muted)'};font-weight:700">${d.auroc_gain_pp >= 0 ? '+' : ''}${d.auroc_gain_pp.toFixed(2)} pp</td>
+          <td class="num cell-mono" style="color:var(--good);font-weight:700">${d.conformal_auto_acc_pct.toFixed(1)}%</td>
+          <td class="num cell-mono">${d.auto_read_pct}% auto / ${d.human_defer_pct}% retake</td>
+        </tr>`).join('')}</tbody>
+      </table>
+    </div>` : ''}
+    ${pn8 ? `<div style="font-family:var(--font-meta);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--pillar-impact);font-weight:700;margin-top:0.95rem;">Mode 7 · Rural District Hospital Pediatric Pneumonia Phone-Photo-of-Lightbox AI (${pn8.onnx_fp32_mb} MB ONNX · Kills ~740k Under-5s/yr)</div>
+    <h3 style="font-family:var(--font-serif);font-size:1.18rem;margin:0.12rem 0 0.4rem;">Kermany Pediatric Chest X-Rays (n = 5,856 · 624 Held-Out Test · +${pn8.domains[3]?.auroc_gain_pp.toFixed(1)} pp Harsh-Glare AUROC!)</h3>
+    <p style="font-size:0.86rem;color:var(--ink-muted);margin:0 0 0.7rem;">District clinics across LMICs often have a basic X-ray film lightbox but zero pediatric radiologist — clinicians snap a phone photo of the lightbox (adding specular glare, monitor moir&eacute;, off-axis tilt, and blur), collapsing clean-trained X-ray models to coin-flip <code>0.526</code> AUROC. Our glare- &amp; moir&eacute;-invariant <strong>${pn8.onnx_fp32_mb} MB</strong> student holds <strong>0.907–0.931 AUROC</strong> across all 4 domains (<strong>+${pn8.domains[2]?.auroc_gain_pp.toFixed(1)} pp</strong> on cheap Android lightbox photos, <strong>+${pn8.domains[3]?.auroc_gain_pp.toFixed(1)} pp</strong> on harsh glare/blur, and <strong>+${pn8.domains[0]?.auroc_gain_pp.toFixed(1)} pp</strong> even on clean digital X-rays; <strong>88.8–89.9%</strong> Split Conformal auto accuracy!).</p>
+    <div class="table-wrap" style="margin-bottom:0.95rem;">
+      <table class="almanac-table">
+        <thead><tr>
+          <th>Pediatric Pneumonia X-Ray Lightbox Domain (Kermany · n = ${pn8.n_test_eval} Held-Out)</th>
+          <th class="num">Clean Baseline (AUROC)</th>
+          <th class="num">5.81 MB Adapted (AUROC)</th>
+          <th class="num">AUROC Gain</th>
+          <th class="num">Conformal Auto Acc</th>
+          <th class="num">Auto / Retake Split</th>
+        </tr></thead>
+        <tbody>${pn8.domains.map((d) => `<tr>
+          <td><strong>${esc(d.domain)}</strong></td>
+          <td class="num cell-mono">${d.baseline_acc_pct.toFixed(1)}% (${d.baseline_auroc.toFixed(3)})</td>
+          <td class="num cell-mono" style="color:var(--good);font-weight:700">${d.adapted_acc_pct.toFixed(1)}% (${d.adapted_auroc.toFixed(4)})</td>
+          <td class="num cell-mono" style="color:var(--good);font-weight:700">+${d.auroc_gain_pp.toFixed(2)} pp</td>
           <td class="num cell-mono" style="color:var(--good);font-weight:700">${d.conformal_auto_acc_pct.toFixed(1)}%</td>
           <td class="num cell-mono">${d.auto_read_pct}% auto / ${d.human_defer_pct}% retake</td>
         </tr>`).join('')}</tbody>
@@ -2933,3 +2957,217 @@ async function bootNeglectedGaps() {
 }
 
 bootNeglectedGaps();
+
+/* ── Tab 15: Three More Zero-Excuse Killers — 1-Dose HPV, Drowning & Rabies (200 Countries) ── */
+let pgData = null;
+const pgState = {
+  view: 'all',
+  region: 'ALL',
+  income: 'ALL',
+  search: '',
+  sortKey: 'est_drowning_deaths_yr',
+  sortDir: 'desc',
+};
+
+const PG_DEFAULT_SORT = {
+  all: { key: 'est_drowning_deaths_yr', dir: 'desc' },
+  hpv: { key: 'population', dir: 'desc' },
+  drowning: { key: 'est_drowning_deaths_yr', dir: 'desc' },
+  rabies: { key: 'rabies_avg_2018_plus', dir: 'desc' },
+};
+
+const PG_COLUMNS = {
+  all: [
+    { key: 'name', label: 'Country & Region' },
+    { key: 'hpv_cov_pct', label: 'HPV Coverage (2025)', num: true, tip: 'WHO/UNICEF WUENIC 2025 female target cohort HPV coverage (%).' },
+    { key: 'cxca_screened_ever_pct', label: 'Women 30–49 Screened', num: true, tip: 'WHO 2022 prevalence of lifetime cervical cancer screening among women aged 30–49 (%).' },
+    { key: 'drowning_asr_100k', label: 'Drowning Rate / 100k', num: true, tip: 'WHO Global Health Estimates 2021 age-standardized drowning death rate per 100,000.' },
+    { key: 'est_drowning_deaths_yr', label: 'Drownings / Yr', num: true },
+    { key: 'rabies_avg_2018_plus', label: 'Rabies Reported / Yr', num: true, tip: 'WHO NTD_RAB2 average officially reported human rabies deaths/yr (2018–2024).' },
+    { key: 'gaps_flagged', label: 'Gaps', num: true },
+  ],
+  hpv: [
+    { key: 'name', label: 'Country & Region' },
+    { key: 'population', label: 'Population', num: true },
+    { key: 'hpv_2020_pct', label: '2020 HPV %', num: true },
+    { key: 'hpv_cov_pct', label: '2025 HPV %', num: true },
+    { key: 'hpv_national_prog', label: 'National Programme' },
+    { key: 'cxca_screened_ever_pct', label: 'Women 30–49 Screened', num: true },
+    { key: 'cxca_method', label: 'Screening Method' },
+  ],
+  drowning: [
+    { key: 'name', label: 'Country & Region' },
+    { key: 'population', label: 'Population', num: true },
+    { key: 'est_drowning_deaths_yr', label: 'Deaths / Yr (2021)', num: true },
+    { key: 'drowning_asr_100k', label: '2021 Rate / 100k', num: true },
+    { key: 'drowning_asr_2000', label: '2000 Rate / 100k', num: true },
+    { key: 'drowning_chg_2000_2021_pct', label: '2000→2021 Change', num: true },
+  ],
+  rabies: [
+    { key: 'name', label: 'Country & Region' },
+    { key: 'rabies_status', label: 'WHO Surveillance Status' },
+    { key: 'rabies_avg_2018_plus', label: 'Avg Reported (2018–24)', num: true },
+    { key: 'rabies_reported_latest', label: 'Latest Year Deaths', num: true },
+    { key: 'rabies_latest_year', label: 'Latest Year', num: true },
+    { key: 'rabies_max_reported', label: 'Peak Reported', num: true },
+  ],
+};
+
+function renderPreventableGaps() {
+  if (!pgData) return;
+  const thead = document.getElementById('pg-thead');
+  const tbody = document.getElementById('pg-tbody');
+  if (!thead || !tbody) return;
+
+  const cols = PG_COLUMNS[pgState.view] || PG_COLUMNS.all;
+  thead.innerHTML = `<tr>${cols.map((c) => {
+    const isAct = pgState.sortKey === c.key;
+    const aria = isAct ? (pgState.sortDir === 'asc' ? 'ascending' : 'descending') : 'none';
+    return `<th scope="col" class="${c.num ? 'num ' : ''}is-sortable" aria-sort="${aria}" data-pg-sort="${esc(c.key)}"${c.tip ? ` data-tip="${esc(c.tip)}"` : ''}><button type="button" class="th-sort-btn" style="all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:0.25rem;font:inherit;color:inherit;">${esc(c.label)}</button></th>`;
+  }).join('')}</tr>`;
+
+  thead.querySelectorAll('th[data-pg-sort]').forEach((th) => {
+    th.addEventListener('click', () => {
+      const k = th.dataset.pgSort;
+      if (pgState.sortKey === k) {
+        pgState.sortDir = pgState.sortDir === 'desc' ? 'asc' : 'desc';
+      } else {
+        pgState.sortKey = k;
+        pgState.sortDir = (k === 'name' || k === 'rabies_status' || k === 'cxca_method') ? 'asc' : 'desc';
+      }
+      renderPreventableGaps();
+    });
+  });
+
+  const q = pgState.search.trim().toLowerCase();
+  let rows = (pgData.countries || []).filter((r) => {
+    if (pgState.region !== 'ALL' && r.who_region !== pgState.region) return false;
+    if (pgState.income !== 'ALL' && r.income_group !== pgState.income) return false;
+    if (pgState.view === 'drowning' && r.drowning_asr_100k == null) return false;
+    if (q) {
+      const hay = `${r.name} ${r.iso3} ${r.who_region} ${r.income_group} ${r.rabies_status} ${r.cxca_method || ''}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const k = pgState.sortKey;
+  const dir = pgState.sortDir === 'asc' ? 1 : -1;
+  rows.sort((a, b) => {
+    const av = a[k];
+    const bv = b[k];
+    if (av == null && bv == null) return a.name.localeCompare(b.name);
+    if (av == null) return 1;
+    if (bv == null) return -1;
+    if (typeof av === 'number' && typeof bv === 'number') return (av - bv) * dir;
+    return String(av).localeCompare(String(bv)) * dir;
+  });
+
+  setText('pg-count', `Showing ${rows.length} of ${(pgData.countries || []).length} countries · Click any column header to sort.`);
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="${cols.length}">No countries match that filter.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = rows.map((r) => {
+    const nameCell = `<td><span class="cell-primary">${esc(r.name)}</span><span class="cell-sub">${esc(r.who_region)} · ${esc(r.income_group)}${r.population ? ` · ${ngFmtPop(r.population)}` : ''}</span></td>`;
+    if (pgState.view === 'all') {
+      const hpvTone = r.hpv_cov_pct == null ? 'muted' : (r.hpv_cov_pct >= 70 ? 'good' : (r.hpv_cov_pct < 20 ? 'bad' : 'warn'));
+      const hpvTxt = r.hpv_cov_pct != null ? `${r.hpv_cov_pct.toFixed(0)}%` : '—';
+      const scrCol = r.cxca_screened_ever_pct != null && r.cxca_screened_ever_pct < 20 ? 'color:var(--bad);font-weight:700;' : (r.cxca_screened_ever_pct >= 65 ? 'color:var(--good);font-weight:700;' : '');
+      const drCol = r.drowning_asr_100k != null && r.drowning_asr_100k >= 5 ? 'color:var(--bad);font-weight:700;' : (r.drowning_asr_100k != null && r.drowning_asr_100k <= 1.2 ? 'color:var(--good);font-weight:700;' : '');
+      const gapBadge = r.gaps_flagged === 3 ? ngPill('3 / 3', 'bad') : (r.gaps_flagged === 2 ? ngPill('2 / 3', 'warn') : (r.gaps_flagged === 1 ? ngPill('1 / 3', 'muted') : ngPill('0 Gaps', 'good')));
+      return `<tr>
+        ${nameCell}
+        <td class="num">${ngPill(hpvTxt, hpvTone)}</td>
+        <td class="num cell-mono" style="${scrCol}">${r.cxca_screened_ever_pct != null ? `${r.cxca_screened_ever_pct.toFixed(0)}%` : '—'}</td>
+        <td class="num cell-mono" style="${drCol}">${r.drowning_asr_100k != null ? r.drowning_asr_100k.toFixed(2) : '—'}</td>
+        <td class="num cell-mono">${r.est_drowning_deaths_yr != null ? r.est_drowning_deaths_yr.toLocaleString('en-AU') : '—'}</td>
+        <td class="num cell-mono">${r.rabies_avg_2018_plus != null ? r.rabies_avg_2018_plus.toFixed(0) : '—'}</td>
+        <td class="num">${gapBadge}</td>
+      </tr>`;
+    }
+    if (pgState.view === 'hpv') {
+      const hpvTone = r.hpv_cov_pct == null ? 'muted' : (r.hpv_cov_pct >= 70 ? 'good' : (r.hpv_cov_pct < 20 ? 'bad' : 'warn'));
+      const progBadge = r.hpv_national_prog === 'Yes' ? ngPill('Yes', 'good') : (r.hpv_national_prog === 'No' ? ngPill('No programme', 'bad') : ngPill('—', 'muted'));
+      return `<tr>
+        ${nameCell}
+        <td class="num cell-mono">${ngFmtPop(r.population)}</td>
+        <td class="num cell-mono">${r.hpv_2020_pct != null ? `${r.hpv_2020_pct.toFixed(0)}%` : '—'}</td>
+        <td class="num">${ngPill(r.hpv_cov_pct != null ? `${r.hpv_cov_pct.toFixed(0)}%` : '—', hpvTone)}</td>
+        <td>${progBadge}</td>
+        <td class="num cell-mono" style="${(r.cxca_screened_ever_pct ?? 99) < 20 ? 'color:var(--bad);font-weight:700;' : ''}">${r.cxca_screened_ever_pct != null ? `${r.cxca_screened_ever_pct.toFixed(0)}%` : '—'}</td>
+        <td><span class="cell-sub" style="margin:0;color:var(--ink);">${esc(r.cxca_method || '—')}</span></td>
+      </tr>`;
+    }
+    if (pgState.view === 'drowning') {
+      const chg = r.drowning_chg_2000_2021_pct;
+      const chgCol = chg != null && chg <= -25 ? 'color:var(--good);font-weight:700;' : (chg != null && chg >= 15 ? 'color:var(--bad);font-weight:700;' : '');
+      return `<tr>
+        ${nameCell}
+        <td class="num cell-mono">${ngFmtPop(r.population)}</td>
+        <td class="num cell-mono" style="font-weight:700;">${r.est_drowning_deaths_yr != null ? r.est_drowning_deaths_yr.toLocaleString('en-AU') : '—'}</td>
+        <td class="num cell-mono" style="${(r.drowning_asr_100k || 0) >= 5 ? 'color:var(--bad);font-weight:700;' : ''}">${r.drowning_asr_100k != null ? r.drowning_asr_100k.toFixed(2) : '—'}</td>
+        <td class="num cell-mono">${r.drowning_asr_2000 != null ? r.drowning_asr_2000.toFixed(2) : '—'}</td>
+        <td class="num cell-mono" style="${chgCol}">${chg != null ? `${chg > 0 ? '+' : ''}${chg.toFixed(1)}%` : '—'}</td>
+      </tr>`;
+    }
+    // rabies view
+    const stTone = r.rabies_status.includes('Reporting Deaths') ? 'bad' : (r.rabies_status.includes('Under-Reported') ? 'warn' : (r.rabies_status.includes('Free') ? 'good' : 'muted'));
+    return `<tr>
+      ${nameCell}
+      <td>${ngPill(r.rabies_status, stTone)}</td>
+      <td class="num cell-mono" style="${(r.rabies_avg_2018_plus || 0) >= 50 ? 'color:var(--bad);font-weight:700;' : ''}">${r.rabies_avg_2018_plus != null ? r.rabies_avg_2018_plus.toFixed(1) : '—'}</td>
+      <td class="num cell-mono">${r.rabies_reported_latest != null ? r.rabies_reported_latest.toLocaleString('en-AU') : '—'}</td>
+      <td class="num cell-mono">${r.rabies_latest_year || '—'}</td>
+      <td class="num cell-mono">${r.rabies_max_reported != null ? r.rabies_max_reported.toLocaleString('en-AU') : '—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+async function bootPreventableGaps() {
+  document.querySelectorAll('[data-pg-view]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      pgState.view = btn.dataset.pgView;
+      const def = PG_DEFAULT_SORT[pgState.view] || PG_DEFAULT_SORT.all;
+      pgState.sortKey = def.key;
+      pgState.sortDir = def.dir;
+      document.querySelectorAll('[data-pg-view]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderPreventableGaps();
+    });
+  });
+  document.getElementById('pg-region-filter')?.addEventListener('change', (e) => {
+    pgState.region = e.target.value;
+    renderPreventableGaps();
+  });
+  document.getElementById('pg-income-filter')?.addEventListener('change', (e) => {
+    pgState.income = e.target.value;
+    renderPreventableGaps();
+  });
+  document.getElementById('pg-search')?.addEventListener('input', (e) => {
+    pgState.search = e.target.value;
+    renderPreventableGaps();
+  });
+  try {
+    pgData = await fetchJson('impactverse/global_three_preventable_killers_2026.json');
+    const gs = pgData.global_summary || {};
+    const afr = (pgData.by_who_region || []).find((x) => x.who_region === 'AFR');
+    const eur = (pgData.by_who_region || []).find((x) => x.who_region === 'EUR');
+    const lmi = (pgData.by_income || []).find((x) => x.income_group === 'Lower middle income');
+    const hi = (pgData.by_income || []).find((x) => x.income_group === 'High income');
+    setText('pg-kpi-hpv', `${gs.hpv_pop_weighted_pct}%`);
+    setText('pg-kpi-hpv-sub', afr && eur ? `WHO Africa ${afr.hpv_pop_weighted_pct}% > Europe ${eur.hpv_pop_weighted_pct}% · ${gs.no_hpv_prog_countries} nations 0%` : 'WHO/UNICEF WUENIC 2025');
+    if (lmi && hi) {
+      setText('pg-kpi-scr', `${lmi.cxca_screened_pop_weighted_pct}%`);
+      setText('pg-kpi-scr-sub', `vs High-Income ${hi.cxca_screened_pop_weighted_pct}% (Australia 79% HPV DNA)`);
+    }
+    setText('pg-kpi-dr', (gs.est_drowning_deaths_yr || 297494).toLocaleString('en-AU'));
+    setText('pg-kpi-rab', `${(gs.rabies_reported_avg_yr || 3439).toLocaleString('en-AU')} / yr`);
+    renderPreventableGaps();
+  } catch (err) {
+    const tbody = document.getElementById('pg-tbody');
+    if (tbody) tbody.innerHTML = `<tr><td colspan="7">Failed to load Preventable Killers feed: ${esc(err.message)}</td></tr>`;
+  }
+}
+
+bootPreventableGaps();

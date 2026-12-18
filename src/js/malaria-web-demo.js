@@ -32,6 +32,7 @@ const MODEL_URLS = {
   sickle: `${R2_SC_BASE}/sickle_v1_web_fp32.onnx`,
   anemia: `${R2_VLG_BASE}/anemia_v1_conjunctiva_fp32.onnx`,
   jaundice: `${R2_VLG_BASE}/jaundice_v1_neonatal_fp32.onnx`,
+  pneumonia: `${R2_VLG_BASE}/pneumonia_v8_lightbox_mobilev3.onnx`,
 };
 
 const SPECIES_NAMES = ['P. falciparum', 'P. vivax', 'P. ovale', 'P. malariae'];
@@ -169,6 +170,18 @@ const DEMOS = {
     label: 'Newborn Skin — Healthy Control (No Jaundice)',
     url: `${R2_VLG_BASE}/demo_jaundice_normal.jpg`,
     note: 'Real healthy newborn control photo (NJN clinical cohort · zero microscope, zero cloud upload!).',
+  },
+  pn_pos: {
+    mode: 'pneumonia',
+    label: 'Child Chest X-Ray — Pneumonia Positive (Lightbox Phone AI)',
+    url: `${R2_VLG_BASE}/demo_pneumonia_positive.jpg`,
+    note: 'Real Kermany pediatric chest X-ray (ages 1–5 · trained for cheap rural Android photos of film lightboxes with glare, moire & tilt!).',
+  },
+  pn_norm: {
+    mode: 'pneumonia',
+    label: 'Child Chest X-Ray — Normal Clear Lungs Control',
+    url: `${R2_VLG_BASE}/demo_pneumonia_normal.jpg`,
+    note: 'Real Kermany healthy pediatric chest X-ray control (zero server upload, 5.81 MB offline ONNX!).',
   },
 };
 
@@ -901,30 +914,34 @@ async function analyzeSickle(imgEl, ctx, dw, dh, qual, opts) {
 
 async function analyzeZeroHwBinary(mode, imgEl, ctx, dw, dh, qual, opts) {
   const isAnemia = mode === 'anemia';
+  const isPneumo = mode === 'pneumonia';
   const sess = await ensureSession(
-    isAnemia ? 'anemia' : 'jaundice',
-    isAnemia ? '6.09 MB Zero-Hardware Anaemia Eyelid ONNX' : '6.09 MB Card-Free Neonatal Jaundice ONNX'
+    mode,
+    isPneumo
+      ? '5.81 MB Pediatric Pneumonia Lightbox-Phone ONNX'
+      : (isAnemia ? '6.09 MB Zero-Hardware Anaemia Eyelid ONNX' : '6.09 MB Card-Free Neonatal Jaundice ONNX')
   );
-  setStatus(`Running 100% offline zero-hardware ${isAnemia ? 'Lower-Eyelid Anaemia' : 'Card-Free Neonatal Jaundice'} scan (no microscope!)...`);
+  setStatus(`Running 100% offline ${isPneumo ? 'Pediatric Pneumonia Lightbox-Phone X-Ray' : (isAnemia ? 'Zero-Hardware Lower-Eyelid Anaemia' : 'Card-Free Neonatal Jaundice')} scan...`);
 
   const tInfer0 = performance.now();
   const iw = imgEl.naturalWidth || imgEl.width;
   const ih = imgEl.naturalHeight || imgEl.height;
   const sz = 224;
   const x = canvasToNCHW(imgEl, 0, 0, iw, ih, sz);
-  const outMap = await sess.run({ image: new window.ort.Tensor('float32', x, [1, 3, sz, sz]) });
+  const inName = (sess.inputNames && sess.inputNames[0]) || 'image';
+  const outMap = await sess.run({ [inName]: new window.ort.Tensor('float32', x, [1, 3, sz, sz]) });
   const probs = softmaxN(outMap.logits.data, 0, 2);
   const pPos = probs[1];
   const inferMs = Math.round(performance.now() - tInfer0);
 
-  const tau = isAnemia ? 0.65 : 0.74;
-  let verdict = isAnemia ? 'AUTO-CLEAR NON-ANAEMIC' : 'AUTO-CLEAR NO JAUNDICE';
+  const tau = isPneumo ? 0.78 : (isAnemia ? 0.65 : 0.74);
+  let verdict = isPneumo ? 'AUTO-CLEAR NORMAL LUNGS' : (isAnemia ? 'AUTO-CLEAR NON-ANAEMIC' : 'AUTO-CLEAR NO JAUNDICE');
   let vCol = 'var(--good)';
   if (pPos >= tau) {
-    verdict = isAnemia ? 'FLAG ANAEMIA — CHECK Hb' : 'FLAG JAUNDICE — CHECK BILIRUBIN';
+    verdict = isPneumo ? 'FLAG PEDIATRIC PNEUMONIA — CHECK O2' : (isAnemia ? 'FLAG ANAEMIA — CHECK Hb' : 'FLAG JAUNDICE — CHECK BILIRUBIN');
     vCol = 'var(--bad)';
   } else if (pPos > 1 - tau) {
-    verdict = 'UNCERTAIN — RETAKE IN DAYLIGHT';
+    verdict = isPneumo ? 'UNCERTAIN — RETAKE X-RAY / CHECK SpO2' : 'UNCERTAIN — RETAKE IN DAYLIGHT';
     vCol = '#B45309';
   }
 
@@ -934,7 +951,7 @@ async function analyzeZeroHwBinary(mode, imgEl, ctx, dw, dh, qual, opts) {
   ctx.strokeStyle = pPos >= tau ? '#B42318' : (pPos <= 1 - tau ? '#1A5C44' : '#D97706');
   ctx.strokeRect(3, 3, dw - 6, dh - 6);
   ctx.font = 'bold 13px ui-monospace, SFMono-Regular, Menlo, monospace';
-  const tag = `${isAnemia ? 'ANAEMIA' : 'JAUNDICE'} ${(pPos * 100).toFixed(1)}%`;
+  const tag = `${isPneumo ? 'PNEUMONIA' : (isAnemia ? 'ANAEMIA' : 'JAUNDICE')} ${(pPos * 100).toFixed(1)}%`;
   const tw = ctx.measureText(tag).width + 14;
   ctx.fillStyle = ctx.strokeStyle;
   ctx.fillRect(6, 6, tw, 22);
@@ -943,14 +960,14 @@ async function analyzeZeroHwBinary(mode, imgEl, ctx, dw, dh, qual, opts) {
 
   setT('ml-res-verdict', verdict, vCol);
   setT('ml-res-verdict-sub', `Model risk: ${(pPos * 100).toFixed(1)}% (Conformal cutoff ${(tau * 100).toFixed(0)}%) · ${opts.label || 'Custom photo'}`);
-  setT('ml-res-boxes', isAnemia ? 'Lower-Eyelid Conjunctiva' : 'Card-Free Newborn Skin', pPos >= tau ? 'var(--bad)' : 'var(--good)');
-  setT('ml-res-boxes-sub', 'ZERO microscope needed — normal $40 phone camera · 0B uploaded');
-  setT('ml-res-who', isAnemia ? (pPos >= tau ? 'Anaemic Pallor Detected' : 'Healthy Pink Conjunctiva') : (pPos >= tau ? 'Elevated Bilirubin Risk' : 'Normal Newborn Tone'), pPos >= tau ? 'var(--bad)' : 'var(--good)');
-  setT('ml-res-who-sub', isAnemia ? '+24.5 pp cheap-phone AUROC (0.615 → 0.860)' : '+27.0 pp harsh-light AUROC (0.665 → 0.935)');
+  setT('ml-res-boxes', isPneumo ? 'Pediatric Chest X-Ray (Lightbox)' : (isAnemia ? 'Lower-Eyelid Conjunctiva' : 'Card-Free Newborn Skin'), pPos >= tau ? 'var(--bad)' : 'var(--good)');
+  setT('ml-res-boxes-sub', isPneumo ? 'Glare, moire & tilt-invariant phone X-ray AI · 0B uploaded' : 'ZERO microscope needed — normal $40 phone camera · 0B uploaded');
+  setT('ml-res-who', isPneumo ? (pPos >= tau ? 'Lung Consolidation / Opacity' : 'Clear Pediatric Lung Fields') : (isAnemia ? (pPos >= tau ? 'Anaemic Pallor Detected' : 'Healthy Pink Conjunctiva') : (pPos >= tau ? 'Elevated Bilirubin Risk' : 'Normal Newborn Tone')), pPos >= tau ? 'var(--bad)' : 'var(--good)');
+  setT('ml-res-who-sub', isPneumo ? '+40.0 pp harsh-glare AUROC (0.531 → 0.931) · 89.9% conformal' : (isAnemia ? '+24.5 pp cheap-phone AUROC (0.615 → 0.860)' : '+27.0 pp harsh-light AUROC (0.665 → 0.935)'));
   setT('ml-res-gate', qual.gate, qual.gate === 'PASS' ? 'var(--good)' : '#B45309');
   setT('ml-res-gate-sub', `Sharp ${qual.lapVar.toFixed(1)} · Bright ${Math.round(qual.meanBright)} · ${inferMs} ms local`);
 
-  setStatus(`Zero-hardware ${isAnemia ? 'Anaemia' : 'Neonatal Jaundice'} scan done in ${inferMs} ms locally in your browser (no microscope, 0 bytes uploaded). ${opts.note || ''}`);
+  setStatus(`${isPneumo ? 'Pediatric Pneumonia Lightbox-Phone' : (isAnemia ? 'Zero-hardware Anaemia' : 'Zero-hardware Neonatal Jaundice')} scan done in ${inferMs} ms locally in your browser (0 bytes uploaded). ${opts.note || ''}`);
 }
 
 async function analyzeImage(imgEl, opts = {}) {
@@ -976,7 +993,7 @@ async function analyzeImage(imgEl, opts = {}) {
       await analyzeHelminth(imgEl, ctx, dw, dh, qual, opts);
     } else if (mode === 'sickle') {
       await analyzeSickle(imgEl, ctx, dw, dh, qual, opts);
-    } else if (mode === 'anemia' || mode === 'jaundice') {
+    } else if (mode === 'anemia' || mode === 'jaundice' || mode === 'pneumonia') {
       await analyzeZeroHwBinary(mode, imgEl, ctx, dw, dh, qual, opts);
     } else if (malariaEngine === 'yolo') {
       await analyzeMalariaYolo(imgEl, ctx, dw, dh, qual, opts);
@@ -999,11 +1016,11 @@ function setMalariaEngine(eng, rerun = false) {
 }
 
 function setMode(mode) {
-  activeMode = ['malaria', 'tb', 'helminth', 'sickle', 'anemia', 'jaundice'].includes(mode) ? mode : 'malaria';
+  activeMode = ['malaria', 'tb', 'helminth', 'sickle', 'anemia', 'jaundice', 'pneumonia'].includes(mode) ? mode : 'malaria';
   document.querySelectorAll('[data-ml-mode]').forEach((b) => {
     b.setAttribute('aria-pressed', String(b.dataset.mlMode === activeMode));
   });
-  for (const m of ['malaria', 'tb', 'helminth', 'sickle', 'anemia', 'jaundice']) {
+  for (const m of ['malaria', 'tb', 'helminth', 'sickle', 'anemia', 'jaundice', 'pneumonia']) {
     const el = document.getElementById(`ml-demos-${m}`);
     if (el) el.hidden = activeMode !== m;
   }
@@ -1017,6 +1034,7 @@ function setMode(mode) {
     sickle: 'Sickle Cell Disease mode ready — screens the exact same Giemsa blood smear as Malaria! Click a real Sickle Positive or Normal RBC slide above.',
     anemia: 'Zero-Hardware Village Phone Anaemia ready (NO MICROSCOPE!) — click a real Ghanaian child lower-eyelid conjunctiva photo above (CP-AnemiC).',
     jaundice: 'Zero-Hardware Card-Free Neonatal Jaundice ready (NO MICROSCOPE, NO COLOR CARD!) — click a real newborn screening photo above.',
+    pneumonia: 'Pediatric Pneumonia Lightbox-Phone X-Ray AI ready (5.81 MB ONNX · +40.0 pp harsh glare/blur AUROC!) — click a real Kermany child chest X-ray above.',
   };
   setStatus(msgs[activeMode]);
 }

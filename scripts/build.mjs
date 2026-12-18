@@ -8,7 +8,7 @@ const DIST = path.join(ROOT, 'dist');
 const DRAFTS_DIR = path.join(ROOT, 'content', 'drafts');
 const DISPATCHES_DIR = path.join(ROOT, 'content', 'dispatches');
 const SITE_URL = (process.env.PUBLICFIGURES_SITE_URL || process.env.OPENRECORD_SITE_URL || 'https://publicfigures.com.au').replace(/\/+$/, '');
-const ASSET_V = '72';
+const ASSET_V = '73';
 
 const INCLUDE_DRAFTS =
   process.argv.includes('--drafts') ||
@@ -23,6 +23,7 @@ const NAV_GROUPS = [
     activeKeys: ['dispatches'],
     items: [
       { label: 'All Dispatches & Investigations', sub: 'Original Australian data journalism & maps', href: '/dispatches/', dot: 'var(--accent)' },
+      { label: 'Three More Zero-Excuse Killers: 1-Dose HPV, Drowning & Rabies', sub: '200 countries: Africa 54% HPV > Europe 41% · 297k drownings · 94%-invisible rabies', href: '/dispatches/global-hpv-drowning-rabies-preventable-killers-2026/', dot: 'var(--pillar-impact)' },
       { label: 'Three Pennies-a-Life Policy Blind Spots: Hep-B, Morphine & Pesticides', sub: '208 countries: 11% Africa Hep-B birth dose · 1,045× morphine desert · Paraquat bans', href: '/dispatches/global-three-pennies-a-life-policy-blind-spots-2026/', dot: 'var(--pillar-impact)' },
       { label: 'Australia’s A$16.68B Pokies Poverty Tax: 3.1× Heavier in Poorest Councils', sub: '241 NSW/QLD/VIC LGAs × ABS SEIFA × A$5.77M AEC gambling donors & 160 Cabinet mtgs', href: '/dispatches/australia-pokies-poverty-tax-seifa-donors-2026/', dot: 'var(--pillar-spend)' },
       { label: 'A$6.27B NHMRC Research vs Disease Burden: The 30× Gap', sub: '4,783 grants (2020–Dec 2026) × AIHW 5.8M DALYs · Back pain A$33/DALY · VIC 44.7%', href: '/dispatches/nhmrc-medical-research-vs-disease-burden-2026/', dot: 'var(--pillar-impact)' },
@@ -156,6 +157,7 @@ const NAV_GROUPS = [
       { label: 'DSS Welfare & Rent Assistance (Sep 2026)', sub: '1.44M CRA & 926k JobSeeker across 547 LGAs & 150 seats', href: '/cost/#welfare', dot: 'var(--pillar-cost)' },
       { label: 'QLAR Global & Australian Impact Ledger (58 Causes)', sub: '58 issues scored on Important × Neglected × Tractable + 290-stage Bottleneck Registry', href: '/impact/', dot: 'var(--pillar-impact)' },
       { label: 'Three Pennies-a-Life Global Policy Blind Spots (208 Countries)', sub: '$0.25 Hep-B birth dose (11% Africa) · $0.01 Morphine desert (INCB) · Lethal pesticide bans', href: '/impact/#neglected-gaps', dot: 'var(--pillar-impact)' },
+      { label: '1-Dose HPV, Childhood Drowning & Rabies Explorer (200 Nations)', sub: 'WHO/UNICEF 2025 HPV surge vs India/China · WHO GHE 2021 drowning · 94% rabies void', href: '/impact/#preventable-gaps', dot: 'var(--pillar-impact)' },
       { label: 'Africa Zero-Dose Vaccine Targeting Map (301 Provinces)', sub: 'Live DHS 2025 × UN IGME: +51.1% lives per $100M · CCT vs $156 mobile', href: '/impact/#vaccines-map', dot: 'var(--pillar-impact)' },
       { label: 'Global Health RCT Evidence & Shrinkage Auditor (691 Trials)', sub: 'Full-text PMC Cochrane RoB-2 audit across 8 domains (Vaccines to Mental Health)', href: '/impact/#rct-audit', dot: 'var(--pillar-impact)' },
       { label: 'Offline 1.61 MB Rural-Clinic Malaria Phone AI Simulator', sub: '+34.5 pp harsh-field recovery · Split Conformal human safety valve (97.3–99.2%)', href: '/impact/#malaria-edge', dot: 'var(--pillar-impact)' },
@@ -256,6 +258,7 @@ function resolveOgImage(canonicalPath, navKey) {
   if (canonicalPath.includes('nhmrc-medical-research-vs-disease-burden-2026')) return '/assets/og/og-dispatch-57.jpg';
   if (canonicalPath.includes('australia-pokies-poverty-tax-seifa-donors-2026')) return '/assets/og/og-dispatch-58.jpg';
   if (canonicalPath.includes('global-three-pennies-a-life-policy-blind-spots-2026')) return '/assets/og/og-dispatch-59.jpg';
+  if (canonicalPath.includes('global-hpv-drowning-rabies-preventable-killers-2026')) return '/assets/og/og-dispatch-60.jpg';
   const byNav = {
     impact: '/assets/og/og-impact.jpg',
     local: '/assets/og/og-local.jpg',
@@ -651,6 +654,7 @@ const HOME_BODY = `
 
       <div class="note-strip" style="margin-top:-0.4rem;margin-bottom:2.1rem;display:flex;flex-wrap:wrap;gap:0.55rem 1.4rem;align-items:center;">
         <strong>Latest Dispatches:</strong>
+        <a href="/dispatches/global-hpv-drowning-rabies-preventable-killers-2026/">60 · 1-Dose HPV, Drowning &amp; Rabies (200 Nations)</a>
         <a href="/dispatches/global-three-pennies-a-life-policy-blind-spots-2026/">59 · Three Pennies-a-Life Policy Blind Spots (208 Nations)</a>
         <a href="/dispatches/australia-pokies-poverty-tax-seifa-donors-2026/">58 · A$16.68B Pokies Poverty Tax (241 LGAs)</a>
         <a href="/dispatches/nhmrc-medical-research-vs-disease-burden-2026/">57 · A$6.27B NHMRC vs Disease Burden</a>
@@ -7217,6 +7221,7 @@ function mdToHtml(md) {
 function buildDispatches() {
   if (!fs.existsSync(DISPATCHES_DIR)) return [];
   const preferredOrder = [
+    'global-hpv-drowning-rabies-preventable-killers-2026.md',
     'global-three-pennies-a-life-policy-blind-spots-2026.md',
     'australia-pokies-poverty-tax-seifa-donors-2026.md',
     'nhmrc-medical-research-vs-disease-burden-2026.md',
@@ -8115,10 +8120,11 @@ const IMPACT_BODY = `
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-malaria-map" data-tab="malaria-map">9. 5 km Malaria Aid Map (263 Provinces)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-vaccines-map" data-tab="vaccines-map">10. Zero-Dose Vaccine Map (301 Provinces)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-rct-audit" data-tab="rct-audit">11. Global Health RCT RoB-2 Auditor</button>
-        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-malaria-edge" data-tab="malaria-edge">12. 6-Disease Offline Phone AI</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-malaria-edge" data-tab="malaria-edge">12. 7-Disease Offline Phone AI</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-bottlenecks" data-tab="bottlenecks">13. Bottleneck &amp; Flow Registry (58)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-neglected-gaps" data-tab="neglected-gaps">14. Three Policy Blind Spots (208 Nations)</button>
-        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-method" data-tab="method">15. Methodology &amp; Caveats</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-preventable-gaps" data-tab="preventable-gaps">15. HPV, Drowning &amp; Rabies (200 Nations)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-method" data-tab="method">16. Methodology &amp; Caveats</button>
       </div>
 
       <section id="panel-leaderboard" class="tab-panel" role="tabpanel">
@@ -8690,22 +8696,23 @@ const IMPACT_BODY = `
 
       <section id="panel-malaria-edge" class="tab-panel" role="tabpanel" hidden>
         <div class="note-strip">
-          <strong>6-Disease Offline Rural Phone AI Suite (v8 Move 37 · 4 Microscope Diseases + 2 Zero-Hardware Village Camera Diseases — NO Microscope Needed! · <code>6–10 MB</code> ONNX · 0 Bytes Uploaded):</strong> Click any of the <strong>18 real clinical images</strong> below (Malaria, TB, Intestinal Worms, Sickle Cell on a microscope — OR <strong>Severe Anaemia Eyelid &amp; Card-Free Newborn Jaundice</strong> on a plain $40 Android camera!) to run 100% locally in Airplane Mode. Read <a href="/dispatches/rural-clinic-edge-malaria-phone-ai-conformal-2026/">Dispatch 54 &rarr;</a>
+          <strong>7-Disease Offline Rural Phone AI Suite (v8 Move 37 · 4 Microscope Diseases + 2 Zero-Hardware Village Camera Diseases + Pediatric Pneumonia X-Ray Lightbox Phone AI · <code>5.8–10.6 MB</code> ONNX · 0 Bytes Uploaded):</strong> Click any of the <strong>20 real clinical images</strong> below (Malaria, TB, Intestinal Worms, Sickle Cell, Severe Anaemia Eyelid, Card-Free Newborn Jaundice, or <strong>Pediatric Pneumonia Lightbox X-Ray</strong>!) to run 100% locally in Airplane Mode. Read <a href="/dispatches/rural-clinic-edge-malaria-phone-ai-conformal-2026/">Dispatch 54 &rarr;</a>
         </div>
         <div id="ml-web-demo-host" class="figure-block" style="padding:1.1rem 1.25rem;margin-top:0.85rem;margin-bottom:1.15rem;border-top:3px solid var(--pillar-impact);">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:0.75rem;margin-bottom:0.8rem;">
             <div>
-              <div style="font-family:var(--font-meta);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--pillar-impact);font-weight:700;">Live 100% Offline 6-Disease In-Browser Rural Phone AI Suite (ONNX Runtime Web · WASM)</div>
-              <h3 style="font-family:var(--font-serif);font-size:1.25rem;margin:0.12rem 0 0;">4 Microscope Diseases + 2 Zero-Hardware Village Camera Diseases — Zero Upload</h3>
-              <p style="font-size:0.84rem;color:var(--ink-muted);margin:0.25rem 0 0;">Microscope modes: <strong>Malaria YOLO11n / Pyramid</strong>, <strong>2-Continent TB</strong>, <strong>11-Species Worms</strong>, <strong>Sickle Cell</strong>. <strong>Zero-Microscope Village Phone modes:</strong> <strong>Severe Anaemia (Eyelid)</strong> &amp; <strong>Card-Free Newborn Jaundice</strong>!</p>
+              <div style="font-family:var(--font-meta);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--pillar-impact);font-weight:700;">Live 100% Offline 7-Disease In-Browser Rural Phone AI Suite (ONNX Runtime Web · WASM)</div>
+              <h3 style="font-family:var(--font-serif);font-size:1.25rem;margin:0.12rem 0 0;">4 Microscope + 2 Zero-Hardware Camera + Pediatric Pneumonia Lightbox AI — Zero Upload</h3>
+              <p style="font-size:0.84rem;color:var(--ink-muted);margin:0.25rem 0 0;">Microscope: <strong>Malaria YOLO11n/Pyramid</strong>, <strong>2-Continent TB</strong>, <strong>11-Species Worms</strong>, <strong>Sickle Cell</strong>. Zero-Scope Camera: <strong>Severe Anaemia</strong> &amp; <strong>Card-Free Newborn Jaundice</strong>. Lightbox Phone: <strong>Pediatric Pneumonia X-Ray (+40 pp glare AUROC)</strong>!</p>
             </div>
             <div class="view-toggle-bar" style="margin:0;flex-wrap:wrap;" role="group" aria-label="Disease mode">
               <button type="button" class="ctl-btn" data-ml-mode="malaria" aria-pressed="true">1. Malaria (6)</button>
               <button type="button" class="ctl-btn" data-ml-mode="tb" aria-pressed="false">2. TB (3)</button>
               <button type="button" class="ctl-btn" data-ml-mode="helminth" aria-pressed="false">3. Worms (3)</button>
               <button type="button" class="ctl-btn" data-ml-mode="sickle" aria-pressed="false">4. Sickle Cell (2)</button>
-              <button type="button" class="ctl-btn" data-ml-mode="anemia" aria-pressed="false">5. Anaemia Eyelid · No Scope (2)</button>
-              <button type="button" class="ctl-btn" data-ml-mode="jaundice" aria-pressed="false">6. Newborn Jaundice · No Scope (2)</button>
+              <button type="button" class="ctl-btn" data-ml-mode="anemia" aria-pressed="false">5. Anaemia · No Scope (2)</button>
+              <button type="button" class="ctl-btn" data-ml-mode="jaundice" aria-pressed="false">6. Jaundice · No Scope (2)</button>
+              <button type="button" class="ctl-btn" data-ml-mode="pneumonia" aria-pressed="false">7. Child Pneumonia X-Ray (2)</button>
             </div>
           </div>
           <div id="ml-malaria-engine-row" style="display:flex;flex-wrap:wrap;align-items:center;gap:0.45rem;margin-bottom:0.65rem;padding:0.45rem 0.65rem;border-radius:5px;background:var(--bg-elev);border:1px solid var(--rule);" role="group" aria-label="Malaria detection engine">
@@ -8742,6 +8749,10 @@ const IMPACT_BODY = `
           <div id="ml-demos-jaundice" hidden style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:0.85rem;" role="group" aria-label="Zero-hardware card-free neonatal jaundice demos">
             <button type="button" class="ctl-btn" data-ml-demo="jn_pos" aria-pressed="false">1. Newborn Skin — Neonatal Jaundice Positive (Card-Free!)</button>
             <button type="button" class="ctl-btn" data-ml-demo="jn_norm" aria-pressed="false">2. Newborn Skin — Healthy Control</button>
+          </div>
+          <div id="ml-demos-pneumonia" hidden style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:0.85rem;" role="group" aria-label="Pediatric pneumonia chest X-ray lightbox demos">
+            <button type="button" class="ctl-btn" data-ml-demo="pn_pos" aria-pressed="false">1. Child Chest X-Ray — Pediatric Pneumonia Positive (Lightbox Phone AI)</button>
+            <button type="button" class="ctl-btn" data-ml-demo="pn_norm" aria-pressed="false">2. Child Chest X-Ray — Normal Clear Lungs Control</button>
           </div>
           <div id="ml-web-drop" style="border:1.5px dashed var(--rule);border-radius:6px;background:var(--bg-elev);padding:0.75rem 1rem;margin-bottom:0.85rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.65rem;cursor:pointer;transition:border-color 0.15s,background 0.15s;">
             <div style="font-size:0.84rem;color:var(--ink-muted);">
@@ -8893,9 +8904,9 @@ const IMPACT_BODY = `
               </select>
               <select id="bn-status-filter" class="ctl-input" style="min-width:210px;" aria-label="Filter by action status">
                 <option value="ALL">All Action Statuses</option>
-                <option value="built_live">We Built a Live Fix (22)</option>
-                <option value="next_ai_build">Quick Neglected Data/AI Fix Next (7)</option>
-                <option value="policy_data_lever">Policy / Public-Data Lever (26)</option>
+                <option value="built_live">We Built a Live Fix (26)</option>
+                <option value="next_ai_build">Quick Neglected Data/AI Fix Next (5)</option>
+                <option value="policy_data_lever">Policy / Public-Data Lever (24)</option>
                 <option value="capital_partner">Capital / Logistics Partner (3)</option>
               </select>
               <input id="bn-search" type="search" class="ctl-input" placeholder="Search cause, org, stage, drug (e.g. pesticide, rabies, morphine)..." style="min-width:250px;">
@@ -8978,6 +8989,67 @@ const IMPACT_BODY = `
           <table id="ng-table" class="almanac-table">
             <thead id="ng-thead"></thead>
             <tbody id="ng-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-preventable-gaps" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>Three More Zero-Excuse Global Killers (200 Countries &middot; 100% Official WHO &amp; UNICEF Feeds):</strong> Joining <strong>WHO/UNICEF WUENIC 2025</strong> (<code>IM_HPV</code>) &times; <strong>WHO Cervical Screening</strong>, <strong>WHO Global Health Estimates 2021 Drowning</strong> (2000&ndash;2021), and <strong>WHO NTD Rabies 2024</strong> (<code>NTD_RAB2</code>). Read <a href="/dispatches/global-hpv-drowning-rabies-preventable-killers-2026/">Dispatch 60 &rarr;</a>
+        </div>
+        <section class="stat-ledger" style="margin:0.85rem 0 1rem;" aria-label="HPV, Drowning and Rabies headline KPIs">
+          <div class="stat-cell">
+            <div class="stat-k">Global HPV Coverage (2025)</div>
+            <div class="stat-v is-accent" id="pg-kpi-hpv">29.8%</div>
+            <div class="stat-sub" id="pg-kpi-hpv-sub">WHO Africa 54.2% &gt; Europe 41.0% &middot; 87 nations 0%</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">LMIC Cervical Screening</div>
+            <div class="stat-v is-bad" id="pg-kpi-scr">6.1%</div>
+            <div class="stat-sub" id="pg-kpi-scr-sub">vs High-Income 74.2% (Australia 79.0% HPV DNA)</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Annual Drownings (WHO 2021)</div>
+            <div class="stat-v is-bad" id="pg-kpi-dr">297,494</div>
+            <div class="stat-sub" id="pg-kpi-dr-sub">Low-income 3.2&times; rich &middot; Bangladesh &minus;67.7%</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Rabies Officially Reported</div>
+            <div class="stat-v is-bad" id="pg-kpi-rab">3,439 / yr</div>
+            <div class="stat-sub" id="pg-kpi-rab-sub">Only 5.8% of ~59k est. &middot; Americas 17/yr (&minus;95%)</div>
+          </div>
+        </section>
+        <div class="view-toggle-bar" role="group" aria-label="Preventable killers view">
+          <span class="view-toggle-lbl">Killer:</span>
+          <button type="button" class="ctl-btn" data-pg-view="all" aria-pressed="true">All 3 Killers (200 Nations)</button>
+          <button type="button" class="ctl-btn" data-pg-view="hpv" aria-pressed="false">1. 1-Dose HPV &amp; Cervical Cancer</button>
+          <button type="button" class="ctl-btn" data-pg-view="drowning" aria-pressed="false">2. Childhood &amp; Global Drowning</button>
+          <button type="button" class="ctl-btn" data-pg-view="rabies" aria-pressed="false">3. Dog-Mediated Rabies</button>
+        </div>
+        <div class="controls-bar" style="flex-wrap:wrap;gap:0.5rem;">
+          <select id="pg-region-filter" class="ctl-input" style="min-width:190px;" aria-label="Filter by WHO region">
+            <option value="ALL">All WHO Regions</option>
+            <option value="AFR">Africa (WHO AFRO)</option>
+            <option value="SEAR">South-East Asia (SEARO)</option>
+            <option value="EMR">Eastern Mediterranean (EMRO)</option>
+            <option value="AMR">Americas (AMRO)</option>
+            <option value="WPR">Western Pacific (WPRO)</option>
+            <option value="EUR">Europe (EURO)</option>
+          </select>
+          <select id="pg-income-filter" class="ctl-input" style="min-width:185px;" aria-label="Filter by income group">
+            <option value="ALL">All Income Groups</option>
+            <option value="Low income">Low income</option>
+            <option value="Lower middle income">Lower middle income</option>
+            <option value="Upper middle income">Upper middle income</option>
+            <option value="High income">High income</option>
+          </select>
+          <input id="pg-search" type="search" class="ctl-input" placeholder="Search country (e.g. Tanzania, India, Bangladesh, Philippines, Australia)..." style="min-width:240px;">
+          <span class="ctl-count" id="pg-count">Loading 200 countries…</span>
+        </div>
+        <div class="table-wrap">
+          <table id="pg-table" class="almanac-table">
+            <thead id="pg-thead"></thead>
+            <tbody id="pg-tbody"></tbody>
           </table>
         </div>
       </section>
