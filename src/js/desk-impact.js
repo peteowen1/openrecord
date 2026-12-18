@@ -2652,3 +2652,284 @@ async function bootBottlenecks() {
 }
 
 bootBottlenecks();
+
+/* ── Tab 14: Three Pennies-a-Life Global Policy Blind Spots (208 Countries) ── */
+let ngData = null;
+const ngState = {
+  view: 'all',
+  region: 'ALL',
+  income: 'ALL',
+  search: '',
+  sortKey: 'unprotected_newborns_k',
+  sortDir: 'desc',
+};
+
+const NG_DEFAULT_SORT = {
+  all: { key: 'unprotected_newborns_k', dir: 'desc' },
+  hepb: { key: 'unprotected_newborns_k', dir: 'desc' },
+  morphine: { key: 'all_opioid_sddd_3yr', dir: 'asc' },
+  pesticides: { key: 'est_suicide_deaths_yr', dir: 'desc' },
+};
+
+const NG_COLUMNS = {
+  all: [
+    { key: 'name', label: 'Country & Region' },
+    { key: 'hepbb_pct', label: '24-Hr Hep-B BD', num: true, tip: 'WHO/UNICEF WUENIC 2025 timely 24-hour Hep-B birth dose coverage (%).' },
+    { key: 'hepb3_pct', label: 'Routine HepB3', num: true, tip: 'WHO/UNICEF WUENIC 2025 3-dose infant HepB3 coverage (%).' },
+    { key: 'all_opioid_sddd_3yr', label: 'Opioid S-DDD (INCB)', num: true, tip: '2022-24 3-yr avg strong opioid daily doses per million/day. INCB adequacy floor = 200.' },
+    { key: 'who_oral_morphine_public', label: 'Public Oral Morphine', tip: 'WHO NCD Country Capacity Survey: general availability of oral morphine in public health sector.' },
+    { key: 'top8_hhp_banned_n', label: 'Top-8 Suicide HHPs', num: true, tip: 'How many of the 8 deadliest acute-suicide pesticides (incl. Paraquat, Monocrotophos, Al-phosphide) are banned in PAN 7th Ed.' },
+    { key: 'gaps_flagged', label: 'Blind Spots', num: true, tip: 'Number of the 3 pennies-a-life policy gaps flagged for this country (0 to 3).' },
+  ],
+  hepb: [
+    { key: 'name', label: 'Country & WHO Region' },
+    { key: 'annual_births_k', label: 'Annual Births', num: true, tip: 'UN World Population Prospects 2024 annual live births.' },
+    { key: 'hepb3_pct', label: 'Routine HepB3 (6–14 wk)', num: true },
+    { key: 'hepbb_pct', label: '24-Hr Birth Dose ($0.25)', num: true },
+    { key: 'hepb_gap_pp', label: 'Cold-Chain Gap', num: true, tip: 'Routine HepB3 minus 24-Hr Birth Dose (percentage points) — proves vaccine infrastructure already exists.' },
+    { key: 'unprotected_newborns_k', label: 'Unprotected Babies / Yr', num: true },
+    { key: 'hbv_deaths_2022', label: 'HBV Deaths (WHO 2022)', num: true },
+  ],
+  morphine: [
+    { key: 'name', label: 'Country & Income' },
+    { key: 'population', label: 'Population', num: true },
+    { key: 'morphine_sddd_3yr', label: 'Pure Morphine S-DDD', num: true, tip: 'UN INCB 2022-24 3-year average pure morphine S-DDD per million inhabitants per day.' },
+    { key: 'all_opioid_sddd_3yr', label: 'All Strong Opioids S-DDD', num: true, tip: 'UN INCB 2022-24 3-year average across all 12 strong opioid analgesics. Adequacy floor = 200.' },
+    { key: 'morphine_tier', label: 'INCB Adequacy Tier' },
+    { key: 'who_oral_morphine_public', label: 'WHO Public Oral Morphine' },
+    { key: 'who_palliative_prim', label: 'Primary Palliative Care' },
+  ],
+  pesticides: [
+    { key: 'name', label: 'Country & Region' },
+    { key: 'paraquat_banned', label: 'Paraquat Status', tip: 'PAN International 7th Edition (Dec 2024) national ban / EU non-approval status for Paraquat.' },
+    { key: 'top8_hhp_banned_n', label: 'Top-8 HHPs Banned', num: true },
+    { key: 'pan_total_bans', label: 'Total PAN Bans', num: true, tip: 'Total banned active ingredients tracked in PAN 7th Ed. (Dec 2024).' },
+    { key: 'suicide_asr_2023', label: 'Suicide Rate (2023)', num: true, tip: 'WHO GHO MH_12 age-standardized suicide rate per 100,000 (both sexes, 2023).' },
+    { key: 'suicide_chg_2000_2023_pct', label: '2000→2023 Change', num: true },
+    { key: 'est_suicide_deaths_yr', label: 'Est. Suicides / Yr', num: true },
+  ],
+};
+
+function ngFmtPop(n) {
+  if (n == null) return '—';
+  if (n >= 1e9) return `${(n / 1e9).toFixed(2)}B`;
+  if (n >= 1e6) return `${(n / 1e6).toFixed(1)}M`;
+  if (n >= 1e3) return `${Math.round(n / 1e3).toLocaleString('en-AU')}k`;
+  return String(n);
+}
+
+function ngFmtBirthsK(k) {
+  if (k == null) return '—';
+  if (k >= 1000) return `${(k / 1000).toFixed(2)}M`;
+  return `${k.toFixed(1)}k`;
+}
+
+function ngFmtSddd(v) {
+  if (v == null) return '—';
+  if (v >= 1000) return Math.round(v).toLocaleString('en-AU');
+  if (v >= 10) return v.toFixed(1);
+  return v.toFixed(2);
+}
+
+function ngPill(text, tone) {
+  const map = {
+    bad: 'background:rgba(180,35,24,0.12);color:var(--bad);border:1px solid rgba(180,35,24,0.32);',
+    warn: 'background:rgba(180,83,9,0.12);color:#9A4E0B;border:1px solid rgba(180,83,9,0.32);',
+    good: 'background:rgba(26,92,68,0.12);color:var(--good);border:1px solid rgba(26,92,68,0.32);',
+    muted: 'background:rgba(90,101,119,0.10);color:var(--ink-muted);border:1px solid var(--rule);',
+  };
+  return `<span style="display:inline-block;padding:0.14rem 0.45rem;border-radius:4px;font-family:var(--font-meta);font-size:0.71rem;font-weight:700;white-space:nowrap;${map[tone] || map.muted}">${esc(text)}</span>`;
+}
+
+function renderNeglectedGaps() {
+  if (!ngData) return;
+  const thead = document.getElementById('ng-thead');
+  const tbody = document.getElementById('ng-tbody');
+  const expStrip = document.getElementById('ng-exp-strip');
+  if (!thead || !tbody) return;
+
+  // Render Natural-Experiment proof bar in Pesticides view
+  if (expStrip) {
+    if (ngState.view === 'pesticides' && ngData.natural_experiments) {
+      expStrip.style.display = 'block';
+      expStrip.innerHTML = `
+        <div style="font-family:var(--font-meta);font-size:0.71rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--pillar-impact);font-weight:700;margin-bottom:0.45rem;">Natural-Experiment Proof (WHO GHO MH_12 · Age-Standardized Suicide Rate per 100k, 2000 &rarr; 2023)</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:0.55rem;">
+          ${ngData.natural_experiments.map((e) => {
+            const chg = e.iso3 === 'KOR' ? e.chg_2010_2023_pct : e.chg_2000_2023_pct;
+            const spanLbl = e.iso3 === 'KOR' ? '2010→23 (post-2011 ban)' : '2000→2023';
+            const col = chg != null && chg <= -25 ? 'var(--good)' : (chg != null && chg > 0 ? 'var(--bad)' : 'var(--ink)');
+            return `<div style="border:1px solid var(--rule);border-radius:6px;padding:0.55rem 0.65rem;background:var(--bg);">
+              <div style="font-weight:700;font-size:0.86rem;">${esc(e.name)}</div>
+              <div style="font-family:var(--font-meta);font-size:0.86rem;font-weight:700;color:${col};margin:0.12rem 0;">${e.iso3 === 'KOR' ? `${e.asr_2010} → ${e.asr_2023}` : `${e.asr_2000} → ${e.asr_2023}`} (${chg > 0 ? '+' : ''}${chg}%)</div>
+              <div style="font-size:0.72rem;color:var(--ink-muted);line-height:1.3;">${esc(spanLbl)} · ${esc(e.policy_note)}</div>
+            </div>`;
+          }).join('')}
+        </div>`;
+    } else {
+      expStrip.style.display = 'none';
+    }
+  }
+
+  const cols = NG_COLUMNS[ngState.view] || NG_COLUMNS.all;
+  thead.innerHTML = `<tr>${cols.map((c) => {
+    const isAct = ngState.sortKey === c.key;
+    const aria = isAct ? (ngState.sortDir === 'asc' ? 'ascending' : 'descending') : 'none';
+    return `<th scope="col" class="${c.num ? 'num ' : ''}is-sortable" aria-sort="${aria}" data-ng-sort="${esc(c.key)}"${c.tip ? ` data-tip="${esc(c.tip)}"` : ''}><button type="button" class="th-sort-btn" style="all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:0.25rem;font:inherit;color:inherit;">${esc(c.label)}</button></th>`;
+  }).join('')}</tr>`;
+
+  thead.querySelectorAll('th[data-ng-sort]').forEach((th) => {
+    th.addEventListener('click', () => {
+      const k = th.dataset.ngSort;
+      if (ngState.sortKey === k) {
+        ngState.sortDir = ngState.sortDir === 'desc' ? 'asc' : 'desc';
+      } else {
+        ngState.sortKey = k;
+        ngState.sortDir = (k === 'name' || k === 'morphine_tier' || k === 'who_oral_morphine_public') ? 'asc' : 'desc';
+      }
+      renderNeglectedGaps();
+    });
+  });
+
+  const q = ngState.search.trim().toLowerCase();
+  let rows = (ngData.countries || []).filter((r) => {
+    if (ngState.region !== 'ALL' && r.who_region !== ngState.region) return false;
+    if (ngState.income !== 'ALL' && r.income_group !== ngState.income) return false;
+    if (ngState.view === 'hepb' && r.hepb3_pct == null && r.hepbb_pct == null) return false;
+    if (ngState.view === 'morphine' && r.all_opioid_sddd_3yr == null && !r.who_oral_morphine_public) return false;
+    if (ngState.view === 'pesticides' && !r.pan_listed) return false;
+    if (q) {
+      const hay = `${r.name} ${r.iso3} ${r.who_region} ${r.who_region_label} ${r.income_group} ${r.morphine_tier} ${(r.top8_still_legal || []).join(' ')}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const k = ngState.sortKey;
+  const dir = ngState.sortDir === 'asc' ? 1 : -1;
+  rows.sort((a, b) => {
+    const av = a[k];
+    const bv = b[k];
+    if (av == null && bv == null) return a.name.localeCompare(b.name);
+    if (av == null) return 1;
+    if (bv == null) return -1;
+    if (typeof av === 'boolean' && typeof bv === 'boolean') return (Number(av) - Number(bv)) * dir;
+    if (typeof av === 'number' && typeof bv === 'number') return (av - bv) * dir;
+    return String(av).localeCompare(String(bv)) * dir;
+  });
+
+  setText('ng-count', `Showing ${rows.length} of ${(ngData.countries || []).length} countries · Click any column header to sort.`);
+
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="${cols.length}">No countries match that filter.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = rows.map((r) => {
+    const nameCell = `<td><span class="cell-primary">${esc(r.name)}</span><span class="cell-sub">${esc(r.who_region)} · ${esc(r.income_group)}${r.population ? ` · ${ngFmtPop(r.population)}` : ''}</span></td>`;
+    if (ngState.view === 'all') {
+      const bdTxt = r.hepbb_pct == null ? '—' : (r.hepbb_introduced ? `${r.hepbb_pct.toFixed(0)}%` : '0% (no policy)');
+      const bdCol = r.hepbb_pct != null && r.hepbb_pct < 30 ? 'color:var(--bad);font-weight:700;' : (r.hepbb_pct >= 80 ? 'color:var(--good);font-weight:700;' : '');
+      const opCol = r.all_opioid_sddd_3yr != null && r.all_opioid_sddd_3yr < 100 ? 'color:var(--bad);font-weight:700;' : (r.all_opioid_sddd_3yr >= 200 ? 'color:var(--good);font-weight:700;' : '');
+      const oralBadge = r.who_oral_morphine_public === 'No' ? ngPill('No (Absent)', 'bad') : (r.who_oral_morphine_public === 'Yes' ? ngPill('Yes', 'good') : ngPill('No report', 'muted'));
+      const pestTxt = r.pan_listed ? `${r.top8_hhp_banned_n}/8 (${r.paraquat_banned ? 'PQ banned' : 'PQ legal'})` : 'Not in PAN';
+      const pestTone = !r.pan_listed ? 'muted' : (r.paraquat_banned && r.top8_hhp_banned_n >= 6 ? 'good' : (!r.paraquat_banned ? 'bad' : 'warn'));
+      const gapBadge = r.gaps_flagged === 3 ? ngPill('3 / 3 Gaps', 'bad') : (r.gaps_flagged === 2 ? ngPill('2 / 3 Gaps', 'warn') : (r.gaps_flagged === 1 ? ngPill('1 / 3 Gap', 'muted') : ngPill('0 Gaps', 'good')));
+      return `<tr>
+        ${nameCell}
+        <td class="num cell-mono" style="${bdCol}">${esc(bdTxt)}</td>
+        <td class="num cell-mono">${r.hepb3_pct != null ? `${r.hepb3_pct.toFixed(0)}%` : '—'}</td>
+        <td class="num cell-mono" style="${opCol}">${ngFmtSddd(r.all_opioid_sddd_3yr)}</td>
+        <td>${oralBadge}</td>
+        <td class="num">${ngPill(pestTxt, pestTone)}</td>
+        <td class="num">${gapBadge}</td>
+      </tr>`;
+    }
+    if (ngState.view === 'hepb') {
+      const bdTxt = r.hepbb_pct == null ? '—' : (r.hepbb_introduced ? `${r.hepbb_pct.toFixed(0)}%` : '0% (no universal policy)');
+      const bdTone = r.hepbb_pct == null ? 'muted' : (r.hepbb_pct < 25 ? 'bad' : (r.hepbb_pct < 70 ? 'warn' : 'good'));
+      return `<tr>
+        ${nameCell}
+        <td class="num cell-mono">${ngFmtBirthsK(r.annual_births_k)}</td>
+        <td class="num cell-mono">${r.hepb3_pct != null ? `${r.hepb3_pct.toFixed(0)}%` : '—'}</td>
+        <td class="num">${ngPill(bdTxt, bdTone)}</td>
+        <td class="num cell-mono" style="${(r.hepb_gap_pp || 0) >= 40 ? 'color:var(--bad);font-weight:700;' : ''}">${r.hepb_gap_pp != null ? `+${r.hepb_gap_pp.toFixed(0)} pp` : '—'}</td>
+        <td class="num cell-mono" style="font-weight:700;">${ngFmtBirthsK(r.unprotected_newborns_k)}</td>
+        <td class="num cell-mono">${r.hbv_deaths_2022 != null ? r.hbv_deaths_2022.toLocaleString('en-AU') : '—'}</td>
+      </tr>`;
+    }
+    if (ngState.view === 'morphine') {
+      const tierTone = r.morphine_tier.startsWith('Extreme') ? 'bad' : (r.morphine_tier.startsWith('Severe') ? 'bad' : (r.morphine_tier.startsWith('Inadequate') ? 'warn' : (r.morphine_tier.startsWith('Adequate') ? 'good' : 'muted')));
+      const oralBadge = r.who_oral_morphine_public === 'No' ? ngPill('No (Absent)', 'bad') : (r.who_oral_morphine_public === 'Yes' ? ngPill('Yes', 'good') : ngPill('No report', 'muted'));
+      const pallBadge = r.who_palliative_prim === 'No' ? ngPill('No', 'bad') : (r.who_palliative_prim === 'Yes' ? ngPill('Yes', 'good') : ngPill('—', 'muted'));
+      return `<tr>
+        ${nameCell}
+        <td class="num cell-mono">${ngFmtPop(r.population)}</td>
+        <td class="num cell-mono" style="${(r.morphine_sddd_3yr ?? 999) < 10 ? 'color:var(--bad);font-weight:700;' : ''}">${ngFmtSddd(r.morphine_sddd_3yr)}</td>
+        <td class="num cell-mono" style="${(r.all_opioid_sddd_3yr ?? 999) < 200 ? 'color:var(--bad);font-weight:700;' : 'color:var(--good);font-weight:700;'}">${ngFmtSddd(r.all_opioid_sddd_3yr)}</td>
+        <td>${ngPill(r.morphine_tier, tierTone)}</td>
+        <td>${oralBadge}</td>
+        <td>${pallBadge}</td>
+      </tr>`;
+    }
+    // pesticides view
+    const pqBadge = r.paraquat_banned ? ngPill('Paraquat Banned', 'good') : ngPill('Paraquat LEGAL', 'bad');
+    const chg = r.suicide_chg_2000_2023_pct;
+    const chgCol = chg != null && chg <= -25 ? 'color:var(--good);font-weight:700;' : (chg != null && chg >= 15 ? 'color:var(--bad);font-weight:700;' : '');
+    const stillLegal = (r.top8_still_legal || []).slice(0, 4).join(', ');
+    return `<tr>
+      <td><span class="cell-primary">${esc(r.name)}</span><span class="cell-sub">${esc(r.who_region)} · Still legal: ${esc(stillLegal || 'None of Top-8')}${(r.top8_still_legal || []).length > 4 ? '…' : ''}</span></td>
+      <td>${pqBadge}</td>
+      <td class="num cell-mono" style="font-weight:700;">${r.top8_hhp_banned_n} / 8</td>
+      <td class="num cell-mono">${r.pan_total_bans != null ? r.pan_total_bans : '—'}</td>
+      <td class="num cell-mono">${r.suicide_asr_2023 != null ? r.suicide_asr_2023.toFixed(1) : '—'}</td>
+      <td class="num cell-mono" style="${chgCol}">${chg != null ? `${chg > 0 ? '+' : ''}${chg.toFixed(1)}%` : '—'}</td>
+      <td class="num cell-mono">${r.est_suicide_deaths_yr != null ? r.est_suicide_deaths_yr.toLocaleString('en-AU') : '—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+async function bootNeglectedGaps() {
+  document.querySelectorAll('[data-ng-view]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      ngState.view = btn.dataset.ngView;
+      const def = NG_DEFAULT_SORT[ngState.view] || NG_DEFAULT_SORT.all;
+      ngState.sortKey = def.key;
+      ngState.sortDir = def.dir;
+      document.querySelectorAll('[data-ng-view]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderNeglectedGaps();
+    });
+  });
+  document.getElementById('ng-region-filter')?.addEventListener('change', (e) => {
+    ngState.region = e.target.value;
+    renderNeglectedGaps();
+  });
+  document.getElementById('ng-income-filter')?.addEventListener('change', (e) => {
+    ngState.income = e.target.value;
+    renderNeglectedGaps();
+  });
+  document.getElementById('ng-search')?.addEventListener('input', (e) => {
+    ngState.search = e.target.value;
+    renderNeglectedGaps();
+  });
+  try {
+    ngData = await fetchJson('impactverse/global_neglected_policy_gaps_2026.json');
+    const gs = ngData.global_summary || {};
+    const afr = (ngData.by_who_region || []).find((x) => x.who_region === 'AFR');
+    setText('ng-kpi-hepb', `${gs.unprotected_newborns_m}M / yr`);
+    setText('ng-kpi-hepb-sub', afr ? `WHO Africa: ${afr.hepbb_birth_weighted_pct}% BD vs ${afr.hepb3_birth_weighted_pct}% HepB3 (${afr.unprotected_newborns_m}M/yr)` : 'WHO/UNICEF WUENIC 2025');
+    setText('ng-kpi-morph', `${gs.pop_under_200_sddd_b}B (${gs.pop_under_200_sddd_pct}%)`);
+    setText('ng-kpi-morph-sub', `${Math.round(gs.hi_vs_li_all_opioid_ratio || 1045).toLocaleString('en-AU')}× high-vs-low income opioid S-DDD gap`);
+    setText('ng-kpi-oral', `${gs.who_no_oral_morphine_countries} / ${gs.who_oral_morphine_reporting}`);
+    setText('ng-kpi-oral-sub', afr ? `WHO survey (${afr.who_no_oral_morphine_countries}/${afr.who_oral_morphine_reporting} African nations lack public oral morphine)` : 'WHO NCD survey');
+    const pqUnbanned = (gs.pan_tracked_countries || 166) - (gs.paraquat_banned_countries || 71);
+    setText('ng-kpi-pest', `${pqUnbanned} / ${gs.pan_tracked_countries}`);
+    setText('ng-kpi-pest-sub', `Paraquat legal in India, USA & AU · Al-phosphide 3 bans globally`);
+    renderNeglectedGaps();
+  } catch (err) {
+    const tbody = document.getElementById('ng-tbody');
+    if (tbody) tbody.innerHTML = `<tr><td colspan="7">Failed to load Three Policy Blind Spots feed: ${esc(err.message)}</td></tr>`;
+  }
+}
+
+bootNeglectedGaps();
