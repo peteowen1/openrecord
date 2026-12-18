@@ -8,7 +8,7 @@ const DIST = path.join(ROOT, 'dist');
 const DRAFTS_DIR = path.join(ROOT, 'content', 'drafts');
 const DISPATCHES_DIR = path.join(ROOT, 'content', 'dispatches');
 const SITE_URL = (process.env.PUBLICFIGURES_SITE_URL || process.env.OPENRECORD_SITE_URL || 'https://publicfigures.com.au').replace(/\/+$/, '');
-const ASSET_V = '71';
+const ASSET_V = '72';
 
 const INCLUDE_DRAFTS =
   process.argv.includes('--drafts') ||
@@ -23,6 +23,7 @@ const NAV_GROUPS = [
     activeKeys: ['dispatches'],
     items: [
       { label: 'All Dispatches & Investigations', sub: 'Original Australian data journalism & maps', href: '/dispatches/', dot: 'var(--accent)' },
+      { label: 'Three Pennies-a-Life Policy Blind Spots: Hep-B, Morphine & Pesticides', sub: '208 countries: 11% Africa Hep-B birth dose · 1,045× morphine desert · Paraquat bans', href: '/dispatches/global-three-pennies-a-life-policy-blind-spots-2026/', dot: 'var(--pillar-impact)' },
       { label: 'Australia’s A$16.68B Pokies Poverty Tax: 3.1× Heavier in Poorest Councils', sub: '241 NSW/QLD/VIC LGAs × ABS SEIFA × A$5.77M AEC gambling donors & 160 Cabinet mtgs', href: '/dispatches/australia-pokies-poverty-tax-seifa-donors-2026/', dot: 'var(--pillar-spend)' },
       { label: 'A$6.27B NHMRC Research vs Disease Burden: The 30× Gap', sub: '4,783 grants (2020–Dec 2026) × AIHW 5.8M DALYs · Back pain A$33/DALY · VIC 44.7%', href: '/dispatches/nhmrc-medical-research-vs-disease-burden-2026/', dot: 'var(--pillar-impact)' },
       { label: 'Who Shapes Parliamentary Inquiries? 191 APH Submissions Audited', sub: '10 flagship inquiries · Qwen2.5-7B GPU: 3.8× industry anti-reg & 6.9× self-interest', href: '/dispatches/australia-parliament-inquiries-submissions-gpu-audit-2026/', dot: 'var(--pillar-spend)' },
@@ -153,7 +154,8 @@ const NAV_GROUPS = [
       { label: 'Australian Childcare Fees & Cap Trap (Sep 2026)', sub: 'A$15.54B CCS · 38.2% centres above cap across 318 SA3 regions', href: '/cost/#childcare', dot: 'var(--pillar-cost)' },
       { label: 'Victoria Pokies Register (483 Venues)', sub: 'A$3.15B annual losses across 483 pubs/clubs & 70 LGAs', href: '/cost/#pokies', dot: 'var(--pillar-cost)' },
       { label: 'DSS Welfare & Rent Assistance (Sep 2026)', sub: '1.44M CRA & 926k JobSeeker across 547 LGAs & 150 seats', href: '/cost/#welfare', dot: 'var(--pillar-cost)' },
-      { label: 'QLAR Global & Australian Impact Ledger', sub: '43 issues scored on Important × Neglected × Tractable', href: '/impact/', dot: 'var(--pillar-impact)' },
+      { label: 'QLAR Global & Australian Impact Ledger (58 Causes)', sub: '58 issues scored on Important × Neglected × Tractable + 290-stage Bottleneck Registry', href: '/impact/', dot: 'var(--pillar-impact)' },
+      { label: 'Three Pennies-a-Life Global Policy Blind Spots (208 Countries)', sub: '$0.25 Hep-B birth dose (11% Africa) · $0.01 Morphine desert (INCB) · Lethal pesticide bans', href: '/impact/#neglected-gaps', dot: 'var(--pillar-impact)' },
       { label: 'Africa Zero-Dose Vaccine Targeting Map (301 Provinces)', sub: 'Live DHS 2025 × UN IGME: +51.1% lives per $100M · CCT vs $156 mobile', href: '/impact/#vaccines-map', dot: 'var(--pillar-impact)' },
       { label: 'Global Health RCT Evidence & Shrinkage Auditor (691 Trials)', sub: 'Full-text PMC Cochrane RoB-2 audit across 8 domains (Vaccines to Mental Health)', href: '/impact/#rct-audit', dot: 'var(--pillar-impact)' },
       { label: 'Offline 1.61 MB Rural-Clinic Malaria Phone AI Simulator', sub: '+34.5 pp harsh-field recovery · Split Conformal human safety valve (97.3–99.2%)', href: '/impact/#malaria-edge', dot: 'var(--pillar-impact)' },
@@ -253,6 +255,7 @@ function resolveOgImage(canonicalPath, navKey) {
   if (canonicalPath.includes('australia-parliament-inquiries-submissions-gpu-audit-2026')) return '/assets/og/og-dispatch-56.jpg';
   if (canonicalPath.includes('nhmrc-medical-research-vs-disease-burden-2026')) return '/assets/og/og-dispatch-57.jpg';
   if (canonicalPath.includes('australia-pokies-poverty-tax-seifa-donors-2026')) return '/assets/og/og-dispatch-58.jpg';
+  if (canonicalPath.includes('global-three-pennies-a-life-policy-blind-spots-2026')) return '/assets/og/og-dispatch-59.jpg';
   const byNav = {
     impact: '/assets/og/og-impact.jpg',
     local: '/assets/og/og-local.jpg',
@@ -648,6 +651,7 @@ const HOME_BODY = `
 
       <div class="note-strip" style="margin-top:-0.4rem;margin-bottom:2.1rem;display:flex;flex-wrap:wrap;gap:0.55rem 1.4rem;align-items:center;">
         <strong>Latest Dispatches:</strong>
+        <a href="/dispatches/global-three-pennies-a-life-policy-blind-spots-2026/">59 · Three Pennies-a-Life Policy Blind Spots (208 Nations)</a>
         <a href="/dispatches/australia-pokies-poverty-tax-seifa-donors-2026/">58 · A$16.68B Pokies Poverty Tax (241 LGAs)</a>
         <a href="/dispatches/nhmrc-medical-research-vs-disease-burden-2026/">57 · A$6.27B NHMRC vs Disease Burden</a>
         <a href="/dispatches/australia-parliament-inquiries-submissions-gpu-audit-2026/">56 · 191 Parliamentary Submissions (GPU)</a>
@@ -7213,6 +7217,7 @@ function mdToHtml(md) {
 function buildDispatches() {
   if (!fs.existsSync(DISPATCHES_DIR)) return [];
   const preferredOrder = [
+    'global-three-pennies-a-life-policy-blind-spots-2026.md',
     'australia-pokies-poverty-tax-seifa-donors-2026.md',
     'nhmrc-medical-research-vs-disease-burden-2026.md',
     'australia-parliament-inquiries-submissions-gpu-audit-2026.md',
@@ -8112,7 +8117,8 @@ const IMPACT_BODY = `
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-rct-audit" data-tab="rct-audit">11. Global Health RCT RoB-2 Auditor</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-malaria-edge" data-tab="malaria-edge">12. 6-Disease Offline Phone AI</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-bottlenecks" data-tab="bottlenecks">13. Bottleneck &amp; Flow Registry (58)</button>
-        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-method" data-tab="method">14. Methodology &amp; Caveats</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-neglected-gaps" data-tab="neglected-gaps">14. Three Policy Blind Spots (208 Nations)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-method" data-tab="method">15. Methodology &amp; Caveats</button>
       </div>
 
       <section id="panel-leaderboard" class="tab-panel" role="tabpanel">
@@ -8887,9 +8893,9 @@ const IMPACT_BODY = `
               </select>
               <select id="bn-status-filter" class="ctl-input" style="min-width:210px;" aria-label="Filter by action status">
                 <option value="ALL">All Action Statuses</option>
-                <option value="built_live">We Built a Live Fix (19)</option>
+                <option value="built_live">We Built a Live Fix (22)</option>
                 <option value="next_ai_build">Quick Neglected Data/AI Fix Next (7)</option>
-                <option value="policy_data_lever">Policy / Public-Data Lever (29)</option>
+                <option value="policy_data_lever">Policy / Public-Data Lever (26)</option>
                 <option value="capital_partner">Capital / Logistics Partner (3)</option>
               </select>
               <input id="bn-search" type="search" class="ctl-input" placeholder="Search cause, org, stage, drug (e.g. pesticide, rabies, morphine)..." style="min-width:250px;">
@@ -8910,6 +8916,68 @@ const IMPACT_BODY = `
               </tr>
             </thead>
             <tbody id="bn-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-neglected-gaps" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>Three Pennies-a-Life Global Policy Blind Spots (208 Countries &middot; 100% Official UN/WHO/PAN Data):</strong> Joining <strong>WHO/UNICEF WUENIC 2025</strong> (<code>HepB_BD</code> vs <code>HepB3</code>), <strong>UN INCB Narcotic Drugs 2025</strong> (2022&ndash;24 opioid S-DDD), <strong>WHO GHO</strong> (oral morphine &amp; 2000&ndash;2023 suicide), and <strong>PAN International 7th Ed. (Dec 2024)</strong>. Read <a href="/dispatches/global-three-pennies-a-life-policy-blind-spots-2026/">Dispatch 59 &rarr;</a>
+        </div>
+        <section class="stat-ledger" style="margin:0.85rem 0 1rem;" aria-label="Three Policy Blind Spots headline KPIs">
+          <div class="stat-cell">
+            <div class="stat-k">Unprotected Newborns / Yr</div>
+            <div class="stat-v is-bad" id="ng-kpi-hepb">74.0M</div>
+            <div class="stat-sub" id="ng-kpi-hepb-sub">WHO Africa: 10.8% BD vs 75.6% HepB3 (35.8M/yr)</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Below INCB Morphine Floor</div>
+            <div class="stat-v is-bad" id="ng-kpi-morph">6.02B (74.7%)</div>
+            <div class="stat-sub" id="ng-kpi-morph-sub">1,045&times; high-vs-low income opioid S-DDD gap</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">No Public Oral Morphine</div>
+            <div class="stat-v is-accent" id="ng-kpi-oral">84 / 183</div>
+            <div class="stat-sub" id="ng-kpi-oral-sub">WHO NCD survey (31/44 African nations)</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Paraquat Still Unbanned</div>
+            <div class="stat-v is-bad" id="ng-kpi-pest">95 / 166</div>
+            <div class="stat-sub" id="ng-kpi-pest-sub">Legal in India, USA &amp; AU &middot; Al-phosphide 3 bans</div>
+          </div>
+        </section>
+        <div id="ng-exp-strip" class="figure-block" style="padding:0.85rem 1.05rem;margin-bottom:0.9rem;display:none;"></div>
+        <div class="view-toggle-bar" role="group" aria-label="Neglected policy blind spot view">
+          <span class="view-toggle-lbl">Blind Spot:</span>
+          <button type="button" class="ctl-btn" data-ng-view="all" aria-pressed="true">All 3 Blind Spots (208 Nations)</button>
+          <button type="button" class="ctl-btn" data-ng-view="hepb" aria-pressed="false">1. $0.25 Hep-B Birth Dose</button>
+          <button type="button" class="ctl-btn" data-ng-view="morphine" aria-pressed="false">2. $0.01 Morphine Desert (INCB)</button>
+          <button type="button" class="ctl-btn" data-ng-view="pesticides" aria-pressed="false">3. Lethal Pesticide Bans &times; Suicide</button>
+        </div>
+        <div class="controls-bar" style="flex-wrap:wrap;gap:0.5rem;">
+          <select id="ng-region-filter" class="ctl-input" style="min-width:190px;" aria-label="Filter by WHO region">
+            <option value="ALL">All WHO Regions</option>
+            <option value="AFR">Africa (WHO AFRO)</option>
+            <option value="SEAR">South-East Asia (SEARO)</option>
+            <option value="EMR">Eastern Mediterranean (EMRO)</option>
+            <option value="AMR">Americas (AMRO)</option>
+            <option value="WPR">Western Pacific (WPRO)</option>
+            <option value="EUR">Europe (EURO)</option>
+          </select>
+          <select id="ng-income-filter" class="ctl-input" style="min-width:185px;" aria-label="Filter by income group">
+            <option value="ALL">All Income Groups</option>
+            <option value="Low income">Low income</option>
+            <option value="Lower middle income">Lower middle income</option>
+            <option value="Upper middle income">Upper middle income</option>
+            <option value="High income">High income</option>
+          </select>
+          <input id="ng-search" type="search" class="ctl-input" placeholder="Search country (e.g. Nigeria, Uganda, Australia, India, Sri Lanka)..." style="min-width:240px;">
+          <span class="ctl-count" id="ng-count">Loading 208 countries…</span>
+        </div>
+        <div class="table-wrap">
+          <table id="ng-table" class="almanac-table">
+            <thead id="ng-thead"></thead>
+            <tbody id="ng-tbody"></tbody>
           </table>
         </div>
       </section>
