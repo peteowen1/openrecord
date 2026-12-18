@@ -8,7 +8,7 @@ const DIST = path.join(ROOT, 'dist');
 const DRAFTS_DIR = path.join(ROOT, 'content', 'drafts');
 const DISPATCHES_DIR = path.join(ROOT, 'content', 'dispatches');
 const SITE_URL = (process.env.PUBLICFIGURES_SITE_URL || process.env.OPENRECORD_SITE_URL || 'https://publicfigures.com.au').replace(/\/+$/, '');
-const ASSET_V = '73';
+const ASSET_V = '74';
 
 const INCLUDE_DRAFTS =
   process.argv.includes('--drafts') ||
@@ -23,6 +23,7 @@ const NAV_GROUPS = [
     activeKeys: ['dispatches'],
     items: [
       { label: 'All Dispatches & Investigations', sub: 'Original Australian data journalism & maps', href: '/dispatches/', dot: 'var(--accent)' },
+      { label: 'Three Silent Killers: 2.75M Cookstove Deaths, $0.10 ORS & Handwashing', sub: '214 countries: 1.96B polluting stoves · Africa 38% ORS · 1.45B without soap (AMR)', href: '/dispatches/global-cookstove-smoke-wash-ors-sepsis-2026/', dot: 'var(--pillar-impact)' },
       { label: 'Three More Zero-Excuse Killers: 1-Dose HPV, Drowning & Rabies', sub: '200 countries: Africa 54% HPV > Europe 41% · 297k drownings · 94%-invisible rabies', href: '/dispatches/global-hpv-drowning-rabies-preventable-killers-2026/', dot: 'var(--pillar-impact)' },
       { label: 'Three Pennies-a-Life Policy Blind Spots: Hep-B, Morphine & Pesticides', sub: '208 countries: 11% Africa Hep-B birth dose · 1,045× morphine desert · Paraquat bans', href: '/dispatches/global-three-pennies-a-life-policy-blind-spots-2026/', dot: 'var(--pillar-impact)' },
       { label: 'Australia’s A$16.68B Pokies Poverty Tax: 3.1× Heavier in Poorest Councils', sub: '241 NSW/QLD/VIC LGAs × ABS SEIFA × A$5.77M AEC gambling donors & 160 Cabinet mtgs', href: '/dispatches/australia-pokies-poverty-tax-seifa-donors-2026/', dot: 'var(--pillar-spend)' },
@@ -155,7 +156,8 @@ const NAV_GROUPS = [
       { label: 'Australian Childcare Fees & Cap Trap (Sep 2026)', sub: 'A$15.54B CCS · 38.2% centres above cap across 318 SA3 regions', href: '/cost/#childcare', dot: 'var(--pillar-cost)' },
       { label: 'Victoria Pokies Register (483 Venues)', sub: 'A$3.15B annual losses across 483 pubs/clubs & 70 LGAs', href: '/cost/#pokies', dot: 'var(--pillar-cost)' },
       { label: 'DSS Welfare & Rent Assistance (Sep 2026)', sub: '1.44M CRA & 926k JobSeeker across 547 LGAs & 150 seats', href: '/cost/#welfare', dot: 'var(--pillar-cost)' },
-      { label: 'QLAR Global & Australian Impact Ledger (58 Causes)', sub: '58 issues scored on Important × Neglected × Tractable + 290-stage Bottleneck Registry', href: '/impact/', dot: 'var(--pillar-impact)' },
+      { label: 'QLAR Global & Australian Impact Ledger (70 Causes · 20 AU)', sub: '45 global + 20 Australian domestic + 5 frontier issues + 350-stage Bottleneck Registry', href: '/impact/', dot: 'var(--pillar-impact)' },
+      { label: 'Cookstove Smoke, $0.10 ORS & WASH Hygiene Explorer (214 Nations)', sub: '1.96B polluting cookstoves · 831k WASH diarrhoea deaths · 1.45B lack soap & water', href: '/impact/#neglected-infra', dot: 'var(--pillar-impact)' },
       { label: 'Three Pennies-a-Life Global Policy Blind Spots (208 Countries)', sub: '$0.25 Hep-B birth dose (11% Africa) · $0.01 Morphine desert (INCB) · Lethal pesticide bans', href: '/impact/#neglected-gaps', dot: 'var(--pillar-impact)' },
       { label: '1-Dose HPV, Childhood Drowning & Rabies Explorer (200 Nations)', sub: 'WHO/UNICEF 2025 HPV surge vs India/China · WHO GHE 2021 drowning · 94% rabies void', href: '/impact/#preventable-gaps', dot: 'var(--pillar-impact)' },
       { label: 'Africa Zero-Dose Vaccine Targeting Map (301 Provinces)', sub: 'Live DHS 2025 × UN IGME: +51.1% lives per $100M · CCT vs $156 mobile', href: '/impact/#vaccines-map', dot: 'var(--pillar-impact)' },
@@ -259,6 +261,7 @@ function resolveOgImage(canonicalPath, navKey) {
   if (canonicalPath.includes('australia-pokies-poverty-tax-seifa-donors-2026')) return '/assets/og/og-dispatch-58.jpg';
   if (canonicalPath.includes('global-three-pennies-a-life-policy-blind-spots-2026')) return '/assets/og/og-dispatch-59.jpg';
   if (canonicalPath.includes('global-hpv-drowning-rabies-preventable-killers-2026')) return '/assets/og/og-dispatch-60.jpg';
+  if (canonicalPath.includes('global-cookstove-smoke-wash-ors-sepsis-2026')) return '/assets/og/og-dispatch-61.jpg';
   const byNav = {
     impact: '/assets/og/og-impact.jpg',
     local: '/assets/og/og-local.jpg',
@@ -654,6 +657,7 @@ const HOME_BODY = `
 
       <div class="note-strip" style="margin-top:-0.4rem;margin-bottom:2.1rem;display:flex;flex-wrap:wrap;gap:0.55rem 1.4rem;align-items:center;">
         <strong>Latest Dispatches:</strong>
+        <a href="/dispatches/global-cookstove-smoke-wash-ors-sepsis-2026/">61 · 2.75M Cookstove Deaths, $0.10 ORS &amp; WASH (214 Nations)</a>
         <a href="/dispatches/global-hpv-drowning-rabies-preventable-killers-2026/">60 · 1-Dose HPV, Drowning &amp; Rabies (200 Nations)</a>
         <a href="/dispatches/global-three-pennies-a-life-policy-blind-spots-2026/">59 · Three Pennies-a-Life Policy Blind Spots (208 Nations)</a>
         <a href="/dispatches/australia-pokies-poverty-tax-seifa-donors-2026/">58 · A$16.68B Pokies Poverty Tax (241 LGAs)</a>
@@ -7221,6 +7225,7 @@ function mdToHtml(md) {
 function buildDispatches() {
   if (!fs.existsSync(DISPATCHES_DIR)) return [];
   const preferredOrder = [
+    'global-cookstove-smoke-wash-ors-sepsis-2026.md',
     'global-hpv-drowning-rabies-preventable-killers-2026.md',
     'global-three-pennies-a-life-policy-blind-spots-2026.md',
     'australia-pokies-poverty-tax-seifa-donors-2026.md',
@@ -8054,10 +8059,10 @@ const IMPACT_BODY = `
           <div class="ql-ctl-lbl">0. Cause Universe / Lens</div>
           <div class="ql-btn-row" id="lens-group" role="group" aria-label="Cause Universe">
             <button type="button" class="ctl-btn" data-lens="global_human" aria-pressed="true">Global Human (45)</button>
-            <button type="button" class="ctl-btn" data-lens="global_plus_au" aria-pressed="false">+ Australia Domestic (53)</button>
+            <button type="button" class="ctl-btn" data-lens="global_plus_au" aria-pressed="false">+ Australia Domestic (65)</button>
             <button type="button" class="ctl-btn" data-lens="global_plus_ea" aria-pressed="false">+ Animal &amp; X-Risk (50)</button>
-            <button type="button" class="ctl-btn" data-lens="all" aria-pressed="false">All 58 Issues</button>
-            <button type="button" class="ctl-btn" data-lens="australia_only" aria-pressed="false">Australia Only (8)</button>
+            <button type="button" class="ctl-btn" data-lens="all" aria-pressed="false">All 70 Issues</button>
+            <button type="button" class="ctl-btn" data-lens="australia_only" aria-pressed="false">Australia Only (20)</button>
           </div>
           <p class="ql-ctl-desc" id="lens-desc">Expanded 45 global human welfare &amp; health causes (WHO/GBD/Lancet NCDI Poverty, Surgery &amp; high-poverty suffering).</p>
         </div>
@@ -8121,10 +8126,11 @@ const IMPACT_BODY = `
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-vaccines-map" data-tab="vaccines-map">10. Zero-Dose Vaccine Map (301 Provinces)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-rct-audit" data-tab="rct-audit">11. Global Health RCT RoB-2 Auditor</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-malaria-edge" data-tab="malaria-edge">12. 7-Disease Offline Phone AI</button>
-        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-bottlenecks" data-tab="bottlenecks">13. Bottleneck &amp; Flow Registry (58)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-bottlenecks" data-tab="bottlenecks">13. Bottleneck &amp; Flow Registry (70)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-neglected-gaps" data-tab="neglected-gaps">14. Three Policy Blind Spots (208 Nations)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-preventable-gaps" data-tab="preventable-gaps">15. HPV, Drowning &amp; Rabies (200 Nations)</button>
-        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-method" data-tab="method">16. Methodology &amp; Caveats</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-neglected-infra" data-tab="neglected-infra">16. Cookstoves, ORS &amp; WASH (214 Nations)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-method" data-tab="method">17. Methodology &amp; Caveats</button>
       </div>
 
       <section id="panel-leaderboard" class="tab-panel" role="tabpanel">
@@ -8135,7 +8141,7 @@ const IMPACT_BODY = `
           </summary>
           <div class="calc-explainer-body">
             <div class="calc-glossary-grid">
-              <div class="calc-glossary-item"><strong>Global vs Australia Scope:</strong> The default 30-issue view tracks <strong>worldwide</strong> problems (which is why Extreme Material Poverty &lt;US$2.15/day appears at 242M QLAR/yr — virtually nobody in Australia falls under that line). Click <strong>Australia Only (8)</strong> or <strong>+ Australia Domestic (38)</strong> below to inspect Australian domestic issues on the exact same scale.</div>
+              <div class="calc-glossary-item"><strong>Global vs Australia Scope:</strong> The default 45-issue view tracks <strong>worldwide</strong> problems (which is why Extreme Material Poverty &lt;US$2.15/day appears at 242M QLAR/yr — virtually nobody in Australia falls under that line). Click <strong>Australia Only (20)</strong> or <strong>Global + Australia (65)</strong> below to inspect all 20 Australian domestic issues on the exact same scale.</div>
               <div class="calc-glossary-item"><strong>QLAR (Quality-Adjusted Life-Year above Replacement):</strong> Combines premature death (years lost vs a healthy ~86.5 yr OECD frontier) with life-years lost to illness, severe pain/agony, and poverty/deprivation. <strong>1 QLAR</strong> = 1 extra year of healthy, secure life.</div>
               <div class="calc-glossary-item"><strong>INT Priority Score (0–100):</strong> Weighted composite of <strong>Importance</strong> (25% — total QLARs lost/yr), <strong>Neglectedness</strong> (30% — current US$ spent per QLAR lost), and <strong>Tractability</strong> (45% — marginal QLARs gained per US$1,000 spent).</div>
               <div class="calc-glossary-item"><strong>LMICs, DALY &amp; GiveWell xCash:</strong> <strong>LMICs</strong> = Low- &amp; Middle-Income Countries (~6.8B people worldwide). <strong>DALY</strong> = WHO health-only Disability-Adjusted Life Year (excludes poverty/deprivation). <strong>xCash</strong> = how many times more effective an intervention is than direct cash transfers (GiveDirectly = 1×).</div>
@@ -8147,9 +8153,9 @@ const IMPACT_BODY = `
         <div class="ql-inline-lens" role="group" aria-label="Quick scope filter">
           <span class="ql-inline-lens-lbl">Scope:</span>
           <button type="button" class="ctl-btn" style="padding:0.2rem 0.5rem;font-size:0.74rem;" data-lens="global_human" aria-pressed="true">Global Only (45)</button>
-          <button type="button" class="ctl-btn" style="padding:0.2rem 0.5rem;font-size:0.74rem;" data-lens="global_plus_au" aria-pressed="false">Global + Australia (53)</button>
-          <button type="button" class="ctl-btn" style="padding:0.2rem 0.5rem;font-size:0.74rem;" data-lens="australia_only" aria-pressed="false">Australia Only (8)</button>
-          <button type="button" class="ctl-btn" style="padding:0.2rem 0.5rem;font-size:0.74rem;" data-lens="all" aria-pressed="false">All 58 Issues</button>
+          <button type="button" class="ctl-btn" style="padding:0.2rem 0.5rem;font-size:0.74rem;" data-lens="global_plus_au" aria-pressed="false">Global + Australia (65)</button>
+          <button type="button" class="ctl-btn" style="padding:0.2rem 0.5rem;font-size:0.74rem;" data-lens="australia_only" aria-pressed="false">Australia Only (20)</button>
+          <button type="button" class="ctl-btn" style="padding:0.2rem 0.5rem;font-size:0.74rem;" data-lens="all" aria-pressed="false">All 70 Issues</button>
         </div>
 
         <div class="controls-bar">
@@ -8862,17 +8868,17 @@ const IMPACT_BODY = `
 
       <section id="panel-bottlenecks" class="tab-panel" role="tabpanel" hidden>
         <div class="note-strip">
-          <strong>Global &amp; Australian Bottleneck &amp; Care-Cascade Registry (All 58 QLAR Causes &middot; 290 Causal Stages):</strong> Click any cause below to inspect its exact <strong>5-stage end-to-end flow (Stage 0 &rarr; Stage 4)</strong>, see which stage is actually killing people or causing suffering, spot <strong>neglected quick-win steps</strong> nobody has fixed yet, and check active startups/NGOs &amp; published baselines.
+          <strong>Global &amp; Australian Bottleneck &amp; Care-Cascade Registry (All 70 QLAR Causes &middot; 350 Causal Stages):</strong> Click any cause below to inspect its exact <strong>5-stage end-to-end flow (Stage 0 &rarr; Stage 4)</strong>, see which stage is actually killing people or causing suffering, spot <strong>neglected quick-win steps</strong> nobody has fixed yet, and check active startups/NGOs &amp; published baselines.
         </div>
         <section class="stat-ledger" style="margin:0.85rem 0 1rem;" aria-label="Bottleneck Registry summary KPIs">
           <div class="stat-cell">
             <div class="stat-k">QLAR Causes Mapped</div>
-            <div class="stat-v" id="bn-kpi-causes">58</div>
-            <div class="stat-sub" id="bn-kpi-causes-sub">45 Global &middot; 8 Australia &middot; 5 Frontier</div>
+            <div class="stat-v" id="bn-kpi-causes">70</div>
+            <div class="stat-sub" id="bn-kpi-causes-sub">45 Global &middot; 20 Australia &middot; 5 Frontier</div>
           </div>
           <div class="stat-cell">
             <div class="stat-k">Causal Stages Audited</div>
-            <div class="stat-v" id="bn-kpi-stages">290</div>
+            <div class="stat-v" id="bn-kpi-stages">350</div>
             <div class="stat-sub">5-stage flow per cause (Exposure &rarr; Outcome)</div>
           </div>
           <div class="stat-cell">
@@ -8889,25 +8895,25 @@ const IMPACT_BODY = `
         <div class="figure-block" style="padding:0.9rem 1.1rem;margin-bottom:0.95rem;">
           <div style="display:flex;flex-wrap:wrap;gap:0.6rem;align-items:center;justify-content:space-between;margin-bottom:0.65rem;">
             <div class="view-toggle-bar" style="margin:0;flex-wrap:wrap;" role="group" aria-label="Filter bottlenecks by scope">
-              <button type="button" class="ctl-btn" data-bn-lens="ALL" aria-pressed="true">All 58 Causes</button>
+              <button type="button" class="ctl-btn" data-bn-lens="ALL" aria-pressed="true">All 70 Causes</button>
               <button type="button" class="ctl-btn" data-bn-lens="global_human" aria-pressed="false">Global Human (45)</button>
-              <button type="button" class="ctl-btn" data-bn-lens="australia" aria-pressed="false">Australia Domestic (8)</button>
+              <button type="button" class="ctl-btn" data-bn-lens="australia" aria-pressed="false">Australia Domestic (20)</button>
               <button type="button" class="ctl-btn" data-bn-lens="frontier_ea" aria-pressed="false">Frontier &amp; Animals (5)</button>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;">
               <select id="bn-sat-filter" class="ctl-input" style="min-width:190px;" aria-label="Filter by field saturation">
                 <option value="ALL">All Saturation Tiers</option>
-                <option value="Completely Neglected">Completely Neglected (17)</option>
-                <option value="Under-Served Niche">Under-Served Niche (17)</option>
-                <option value="Active (Gap Remains)">Active — Gap Remains (22)</option>
-                <option value="Crowded (Target Niche)">Crowded — Target Niche (2)</option>
+                <option value="Completely Neglected">Completely Neglected (19)</option>
+                <option value="Under-Served Niche">Under-Served Niche (19)</option>
+                <option value="Active (Gap Remains)">Active — Gap Remains (29)</option>
+                <option value="Crowded (Target Niche)">Crowded — Target Niche (3)</option>
               </select>
               <select id="bn-status-filter" class="ctl-input" style="min-width:210px;" aria-label="Filter by action status">
                 <option value="ALL">All Action Statuses</option>
-                <option value="built_live">We Built a Live Fix (26)</option>
+                <option value="built_live">We Built a Live Fix (37)</option>
                 <option value="next_ai_build">Quick Neglected Data/AI Fix Next (5)</option>
-                <option value="policy_data_lever">Policy / Public-Data Lever (24)</option>
-                <option value="capital_partner">Capital / Logistics Partner (3)</option>
+                <option value="policy_data_lever">Policy / Public-Data Lever (26)</option>
+                <option value="capital_partner">Capital / Logistics Partner (2)</option>
               </select>
               <input id="bn-search" type="search" class="ctl-input" placeholder="Search cause, org, stage, drug (e.g. pesticide, rabies, morphine)..." style="min-width:250px;">
             </div>
@@ -9050,6 +9056,67 @@ const IMPACT_BODY = `
           <table id="pg-table" class="almanac-table">
             <thead id="pg-thead"></thead>
             <tbody id="pg-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-neglected-infra" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>Three Silent Household &amp; Clinic Killers (214 Countries &middot; 100% Official WHO GHO 2023&ndash;24 &amp; UNICEF Feeds):</strong> Joining <strong>Clean Cooking Fuels &amp; Household Air Deaths</strong> (<code>AIR_11</code>), <strong>Child Diarrhoea $0.10 ORS &amp; WASH Deaths</strong> (<code>UNICEF_ORS</code> &times; <code>WSH_10</code>), and <strong>Basic Soap-and-Water Handwashing &amp; Safe Sanitation</strong> (upstream of 1.27M AMR sepsis deaths/yr). Read <a href="/dispatches/global-cookstove-smoke-wash-ors-sepsis-2026/">Dispatch 61 &rarr;</a>
+        </div>
+        <section class="stat-ledger" style="margin:0.85rem 0 1rem;" aria-label="Cookstove, ORS and WASH headline KPIs">
+          <div class="stat-cell">
+            <div class="stat-k">Polluting Cookstoves (2024)</div>
+            <div class="stat-v is-bad" id="ni-kpi-cook">1.96B</div>
+            <div class="stat-sub" id="ni-kpi-cook-sub">2.75M deaths/yr &middot; WHO Africa 25.2% clean</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Sick Kids Getting $0.10 ORS</div>
+            <div class="stat-v is-accent" id="ni-kpi-ors">44.9%</div>
+            <div class="stat-sub" id="ni-kpi-ors-sub">WHO Africa 38.1% vs Bangladesh 77.0%</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">No Basic Soap &amp; Water</div>
+            <div class="stat-v is-bad" id="ni-kpi-hyg">1.45B</div>
+            <div class="stat-sub" id="ni-kpi-hyg-sub">WHO Africa 28.2% hygiene &middot; 27.7% safe san</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">WASH Diarrhoea Deaths</div>
+            <div class="stat-v is-bad" id="ni-kpi-wsh">831,385 / yr</div>
+            <div class="stat-sub" id="ni-kpi-wsh-sub">Incl. 275,953 children under 5 (WHO 2023)</div>
+          </div>
+        </section>
+        <div class="view-toggle-bar" role="group" aria-label="Household & clinic killers view">
+          <span class="view-toggle-lbl">Focus:</span>
+          <button type="button" class="ctl-btn" data-ni-view="all" aria-pressed="true">All 3 Killers (214 Nations)</button>
+          <button type="button" class="ctl-btn" data-ni-view="cook" aria-pressed="false">1. Indoor Cookstove Smoke</button>
+          <button type="button" class="ctl-btn" data-ni-view="ors" aria-pressed="false">2. Child Diarrhoea &amp; $0.10 ORS</button>
+          <button type="button" class="ctl-btn" data-ni-view="wash" aria-pressed="false">3. Soap, Sanitation &amp; AMR Upstream</button>
+        </div>
+        <div class="controls-bar" style="flex-wrap:wrap;gap:0.5rem;">
+          <select id="ni-region-filter" class="ctl-input" style="min-width:190px;" aria-label="Filter by WHO region">
+            <option value="ALL">All WHO Regions</option>
+            <option value="AFR">Africa (WHO AFRO)</option>
+            <option value="SEAR">South-East Asia (SEARO)</option>
+            <option value="EMR">Eastern Mediterranean (EMRO)</option>
+            <option value="AMR">Americas (AMRO)</option>
+            <option value="WPR">Western Pacific (WPRO)</option>
+            <option value="EUR">Europe (EURO)</option>
+          </select>
+          <select id="ni-income-filter" class="ctl-input" style="min-width:185px;" aria-label="Filter by income group">
+            <option value="ALL">All Income Groups</option>
+            <option value="Low income">Low income</option>
+            <option value="Lower middle income">Lower middle income</option>
+            <option value="Upper middle income">Upper middle income</option>
+            <option value="High income">High income</option>
+          </select>
+          <input id="ni-search" type="search" class="ctl-input" placeholder="Search country (e.g. Uganda, Ethiopia, Nigeria, India, Bangladesh)..." style="min-width:240px;">
+          <span class="ctl-count" id="ni-count">Loading 214 countries…</span>
+        </div>
+        <div class="table-wrap">
+          <table id="ni-table" class="almanac-table">
+            <thead id="ni-thead"></thead>
+            <tbody id="ni-tbody"></tbody>
           </table>
         </div>
       </section>

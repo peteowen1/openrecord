@@ -4,11 +4,11 @@
     "metric_name": "QLAR",
     "metric_full_name": "Quality-of-Life-Years Against Replacement",
     "generated_date": "2026-12-18",
-    "n_causes": 58,
+    "n_causes": 70,
     "n_global_human": 45,
-    "n_australia": 8,
+    "n_australia": 20,
     "n_frontier_ea": 5,
-    "n_impactverse_linked": 16,
+    "n_impactverse_linked": 25,
     "lenses": {
       "global_human": {
         "label": "Global Human (45)",
@@ -3900,6 +3900,870 @@
           "qlar_total_m": 0.33,
           "marg_qlar_per_1k": 0.13,
           "int_score": 5.0
+        }
+      }
+    },
+    {
+      "id": "au-musculoskeletal-back-pain",
+      "lens": "australia",
+      "name": "Australia: Back Pain & Musculoskeletal Disorders",
+      "category": "Australia Domestic",
+      "annual_deaths_k": 1.6,
+      "avg_age_death": 80.0,
+      "yld_m": 0.72,
+      "agony_share": 0.45,
+      "dep_m": {
+        "oecd_frontier": 0.24,
+        "decent_floor": 0.14,
+        "global_median": 0.08
+      },
+      "spend_usd_m": 9800.0,
+      "best_intervention": "Direct-Access Medicare Allied Health / Physio Pathways & Rebalancing NHMRC Research",
+      "marg_per_1k": {
+        "yll": 0.004,
+        "yld": 0.07,
+        "agony": 0.05,
+        "dep": 0.04
+      },
+      "givewell_xcash_ref": "~0.2x global cash (huge NHMRC research-neglect ratio: 30x under-funded!)",
+      "evidence_tier": "High",
+      "impactverse_project": "Dispatch 57: A$6.27B NHMRC Research vs AIHW Disease Burden (30x Gap)",
+      "sources": "AIHW ABDS 2024 (744k DALYs, #1 non-fatal cause); Public Figures Dispatch 57 (NHMRC A$33/DALY).",
+      "caveat": "Massive everyday suffering and work loss in Australia; receives the lowest NHMRC research funding per DALY of any major disease group.",
+      "rle_by_baseline": {
+        "oecd_frontier": 12.1,
+        "decent_floor": 7.8,
+        "global_median": 7.3
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 12.1,
+        "yll_m": 0.02,
+        "yld_non_agony_m": 0.4,
+        "yld_agony_m": 0.32,
+        "dep_m": 0.24,
+        "qlar_mort_m": 0.02,
+        "qlar_health_m": 0.88,
+        "qlar_dep_m": 0.24,
+        "qlar_total_m": 1.14,
+        "usd_per_qlar": 8586.25,
+        "marg_qlar_per_1k": 0.19,
+        "i_score": 5.0,
+        "n_score": 5.0,
+        "t_score": 5.0,
+        "int_score": 5.0
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 1.14,
+          "marg_qlar_per_1k": 0.19,
+          "int_score": 5.0
+        },
+        "daly": {
+          "qlar_total_m": 0.74,
+          "marg_qlar_per_1k": 0.12,
+          "int_score": 5.0
+        },
+        "suffering": {
+          "qlar_total_m": 4.48,
+          "marg_qlar_per_1k": 0.72,
+          "int_score": 14.0
+        },
+        "wellby": {
+          "qlar_total_m": 1.43,
+          "marg_qlar_per_1k": 0.24,
+          "int_score": 5.2
+        }
+      }
+    },
+    {
+      "id": "au-domestic-family-violence",
+      "lens": "australia",
+      "name": "Australia: Domestic & Family Violence",
+      "category": "Australia Domestic",
+      "annual_deaths_k": 0.09,
+      "avg_age_death": 40.0,
+      "yld_m": 0.22,
+      "agony_share": 0.65,
+      "dep_m": {
+        "oecd_frontier": 0.44,
+        "decent_floor": 0.28,
+        "global_median": 0.18
+      },
+      "spend_usd_m": 1350.0,
+      "best_intervention": "Guaranteed Crisis Housing + Men's Behaviour & Alcohol/Gambling Co-Intervention",
+      "marg_per_1k": {
+        "yll": 0.008,
+        "yld": 0.12,
+        "agony": 0.14,
+        "dep": 0.24
+      },
+      "givewell_xcash_ref": "~0.4x\u20130.8x global cash (high domestic AU suffering & SEIFA equity leverage)",
+      "evidence_tier": "Medium",
+      "impactverse_project": "Dispatch 19: 141k NSW & VIC Family Violence Reports x SEIFA (rho = -0.81)",
+      "sources": "AIHW Family, Domestic & Sexual Violence 2024; NSW BOCSAR & VIC CSA (141.5k reports/yr); ANROWS.",
+      "caveat": "Strongly concentrated in disadvantaged postcodes (rho = -0.81 with SEIFA) and closely linked to housing escape barriers and alcohol.",
+      "rle_by_baseline": {
+        "oecd_frontier": 47.5,
+        "decent_floor": 37.9,
+        "global_median": 36.7
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 47.5,
+        "yll_m": 0.0,
+        "yld_non_agony_m": 0.08,
+        "yld_agony_m": 0.14,
+        "dep_m": 0.44,
+        "qlar_mort_m": 0.0,
+        "qlar_health_m": 0.29,
+        "qlar_dep_m": 0.44,
+        "qlar_total_m": 0.74,
+        "usd_per_qlar": 1834.81,
+        "marg_qlar_per_1k": 0.58,
+        "i_score": 5.0,
+        "n_score": 5.0,
+        "t_score": 8.9,
+        "int_score": 6.8
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 0.74,
+          "marg_qlar_per_1k": 0.58,
+          "int_score": 6.8
+        },
+        "daly": {
+          "qlar_total_m": 0.22,
+          "marg_qlar_per_1k": 0.27,
+          "int_score": 5.0
+        },
+        "suffering": {
+          "qlar_total_m": 2.06,
+          "marg_qlar_per_1k": 1.94,
+          "int_score": 21.7
+        },
+        "wellby": {
+          "qlar_total_m": 1.01,
+          "marg_qlar_per_1k": 0.76,
+          "int_score": 9.8
+        }
+      }
+    },
+    {
+      "id": "au-tobacco-vaping-illicit",
+      "lens": "australia",
+      "name": "Australia: Tobacco, Vaping & Nicotine Harm",
+      "category": "Australia Domestic",
+      "annual_deaths_k": 20.5,
+      "avg_age_death": 73.0,
+      "yld_m": 0.18,
+      "agony_share": 0.3,
+      "dep_m": {
+        "oecd_frontier": 0.18,
+        "decent_floor": 0.1,
+        "global_median": 0.06
+      },
+      "spend_usd_m": 260.0,
+      "best_intervention": "Illicit-Tobacco Retail Enforcement + Subsidised Varenicline/Cytisine & Youth Prevention",
+      "marg_per_1k": {
+        "yll": 0.35,
+        "yld": 0.08,
+        "agony": 0.05,
+        "dep": 0.09
+      },
+      "givewell_xcash_ref": "~0.6x\u20131.2x global cash (highest domestic mortality ROI in Australia!)",
+      "evidence_tier": "High",
+      "impactverse_project": null,
+      "sources": "AIHW ABDS 2024 Tobacco Risk Factor (~460k DALYs, ~20.5k deaths/yr); Cancer Council Australia.",
+      "caveat": "Partially overlaps downstream with cancer/CVD/COPD; listed to show Australia's #1 preventable behavioral killer and rising illicit market.",
+      "rle_by_baseline": {
+        "oecd_frontier": 17.3,
+        "decent_floor": 11.4,
+        "global_median": 10.9
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 17.3,
+        "yll_m": 0.35,
+        "yld_non_agony_m": 0.13,
+        "yld_agony_m": 0.05,
+        "dep_m": 0.18,
+        "qlar_mort_m": 0.35,
+        "qlar_health_m": 0.21,
+        "qlar_dep_m": 0.18,
+        "qlar_total_m": 0.74,
+        "usd_per_qlar": 350.76,
+        "marg_qlar_per_1k": 0.59,
+        "i_score": 5.0,
+        "n_score": 7.6,
+        "t_score": 9.6,
+        "int_score": 7.8
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 0.74,
+          "marg_qlar_per_1k": 0.59,
+          "int_score": 7.8
+        },
+        "daly": {
+          "qlar_total_m": 0.53,
+          "marg_qlar_per_1k": 0.48,
+          "int_score": 5.0
+        },
+        "suffering": {
+          "qlar_total_m": 1.21,
+          "marg_qlar_per_1k": 0.96,
+          "int_score": 15.2
+        },
+        "wellby": {
+          "qlar_total_m": 0.8,
+          "marg_qlar_per_1k": 0.6,
+          "int_score": 8.3
+        }
+      }
+    },
+    {
+      "id": "au-cardiovascular-stroke",
+      "lens": "australia",
+      "name": "Australia: Preventable Heart Disease & Stroke",
+      "category": "Australia Domestic",
+      "annual_deaths_k": 43.0,
+      "avg_age_death": 80.5,
+      "yld_m": 0.21,
+      "agony_share": 0.25,
+      "dep_m": {
+        "oecd_frontier": 0.1,
+        "decent_floor": 0.06,
+        "global_median": 0.04
+      },
+      "spend_usd_m": 9600.0,
+      "best_intervention": "Regional Bulk-Billed Hypertension/Lipid Screening & Mandatory Food Sodium Targets",
+      "marg_per_1k": {
+        "yll": 0.06,
+        "yld": 0.03,
+        "agony": 0.01,
+        "dep": 0.01
+      },
+      "givewell_xcash_ref": "~0.15x\u20130.3x global cash (mandatory sodium limits much higher leverage)",
+      "evidence_tier": "High",
+      "impactverse_project": "GP Bulk Billing (506 LGAs) & A$14.17B PBS Drug Spending Explorers",
+      "sources": "AIHW ABDS 2024 (684k CVD DALYs); Heart Foundation Australia; AIHW Health Expenditure.",
+      "caveat": "High average age at death (~80.5) trims YLL per death on OECD frontier, yet hypertension control in regional Australia remains a big cheap win.",
+      "rle_by_baseline": {
+        "oecd_frontier": 11.8,
+        "decent_floor": 7.5,
+        "global_median": 7.1
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 11.8,
+        "yll_m": 0.51,
+        "yld_non_agony_m": 0.16,
+        "yld_agony_m": 0.05,
+        "dep_m": 0.1,
+        "qlar_mort_m": 0.51,
+        "qlar_health_m": 0.24,
+        "qlar_dep_m": 0.1,
+        "qlar_total_m": 0.84,
+        "usd_per_qlar": 11408.2,
+        "marg_qlar_per_1k": 0.11,
+        "i_score": 5.0,
+        "n_score": 5.0,
+        "t_score": 5.0,
+        "int_score": 5.0
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 0.84,
+          "marg_qlar_per_1k": 0.11,
+          "int_score": 5.0
+        },
+        "daly": {
+          "qlar_total_m": 0.72,
+          "marg_qlar_per_1k": 0.1,
+          "int_score": 5.0
+        },
+        "suffering": {
+          "qlar_total_m": 1.27,
+          "marg_qlar_per_1k": 0.22,
+          "int_score": 5.0
+        },
+        "wellby": {
+          "qlar_total_m": 0.84,
+          "marg_qlar_per_1k": 0.12,
+          "int_score": 5.0
+        }
+      }
+    },
+    {
+      "id": "au-preventable-cancer-screening",
+      "lens": "australia",
+      "name": "Australia: Preventable Cancer & Screening Gaps",
+      "category": "Australia Domestic",
+      "annual_deaths_k": 51.0,
+      "avg_age_death": 74.0,
+      "yld_m": 0.16,
+      "agony_share": 0.45,
+      "dep_m": {
+        "oecd_frontier": 0.14,
+        "decent_floor": 0.08,
+        "global_median": 0.05
+      },
+      "spend_usd_m": 12200.0,
+      "best_intervention": "Lifting Bowel Screening (40% -> 65%) + National Lung Screening & Melanoma Prevention",
+      "marg_per_1k": {
+        "yll": 0.08,
+        "yld": 0.02,
+        "agony": 0.02,
+        "dep": 0.01
+      },
+      "givewell_xcash_ref": "~0.2x global cash (cheap bowel-kit opt-out nudges beat late-stage PBS drugs)",
+      "evidence_tier": "High",
+      "impactverse_project": "Dispatch 57 (NHMRC Cancer Grants) & PBS Oncology Spending Explorer",
+      "sources": "AIHW Cancer in Australia 2024 (951k DALYs); National Bowel Cancer Screening Program (~40% uptake).",
+      "caveat": "Australia leads the world on cervical elimination (79% screened), yet 60% of eligible Australians still ignore free mailed bowel-cancer kits.",
+      "rle_by_baseline": {
+        "oecd_frontier": 16.4,
+        "decent_floor": 10.8,
+        "global_median": 10.2
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 16.4,
+        "yll_m": 0.84,
+        "yld_non_agony_m": 0.09,
+        "yld_agony_m": 0.07,
+        "dep_m": 0.14,
+        "qlar_mort_m": 0.84,
+        "qlar_health_m": 0.2,
+        "qlar_dep_m": 0.14,
+        "qlar_total_m": 1.17,
+        "usd_per_qlar": 10387.93,
+        "marg_qlar_per_1k": 0.14,
+        "i_score": 5.0,
+        "n_score": 5.0,
+        "t_score": 5.0,
+        "int_score": 5.0
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 1.17,
+          "marg_qlar_per_1k": 0.14,
+          "int_score": 5.0
+        },
+        "daly": {
+          "qlar_total_m": 1.0,
+          "marg_qlar_per_1k": 0.12,
+          "int_score": 5.0
+        },
+        "suffering": {
+          "qlar_total_m": 1.5,
+          "marg_qlar_per_1k": 0.3,
+          "int_score": 5.4
+        },
+        "wellby": {
+          "qlar_total_m": 1.12,
+          "marg_qlar_per_1k": 0.14,
+          "int_score": 5.0
+        }
+      }
+    },
+    {
+      "id": "au-obesity-diabetes-metabolic",
+      "lens": "australia",
+      "name": "Australia: Obesity, Poor Diet & Type 2 Diabetes",
+      "category": "Australia Domestic",
+      "annual_deaths_k": 14.5,
+      "avg_age_death": 74.5,
+      "yld_m": 0.34,
+      "agony_share": 0.25,
+      "dep_m": {
+        "oecd_frontier": 0.18,
+        "decent_floor": 0.1,
+        "global_median": 0.06
+      },
+      "spend_usd_m": 5400.0,
+      "best_intervention": "20% Sugary-Drink Health Levy + Junk-Food Ad Restrictions & Targeted PBS GLP-1 Access",
+      "marg_per_1k": {
+        "yll": 0.08,
+        "yld": 0.08,
+        "agony": 0.03,
+        "dep": 0.04
+      },
+      "givewell_xcash_ref": "~0.3x\u20130.6x global cash (sugary-drink levy raises A$700M+/yr while saving QLARs!)",
+      "evidence_tier": "High",
+      "impactverse_project": "PBS Drug Spending Explorer (GLP-1 & Diabetes Scripts FY26)",
+      "sources": "AIHW ABDS 2024 Overweight & Obesity Risk (~8.3% of total AU burden); Grattan Institute Sugary Drinks Tax.",
+      "caveat": "Shares causal pathways with CVD and back pain; fiscal prevention (sugary-drink levy) has far higher ROI than clinical treatment alone.",
+      "rle_by_baseline": {
+        "oecd_frontier": 16.0,
+        "decent_floor": 10.4,
+        "global_median": 9.9
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 16.0,
+        "yll_m": 0.23,
+        "yld_non_agony_m": 0.26,
+        "yld_agony_m": 0.09,
+        "dep_m": 0.18,
+        "qlar_mort_m": 0.23,
+        "qlar_health_m": 0.38,
+        "qlar_dep_m": 0.18,
+        "qlar_total_m": 0.79,
+        "usd_per_qlar": 6794.25,
+        "marg_qlar_per_1k": 0.25,
+        "i_score": 5.0,
+        "n_score": 5.0,
+        "t_score": 5.0,
+        "int_score": 5.0
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 0.79,
+          "marg_qlar_per_1k": 0.25,
+          "int_score": 5.0
+        },
+        "daly": {
+          "qlar_total_m": 0.57,
+          "marg_qlar_per_1k": 0.19,
+          "int_score": 5.0
+        },
+        "suffering": {
+          "qlar_total_m": 1.78,
+          "marg_qlar_per_1k": 0.58,
+          "int_score": 7.9
+        },
+        "wellby": {
+          "qlar_total_m": 0.91,
+          "marg_qlar_per_1k": 0.27,
+          "int_score": 5.0
+        }
+      }
+    },
+    {
+      "id": "au-dental-oral-medicare-gap",
+      "lens": "australia",
+      "name": "Australia: Uninsured Dental & Oral Disease (Outside Medicare)",
+      "category": "Australia Domestic",
+      "annual_deaths_k": 0.1,
+      "avg_age_death": 75.0,
+      "yld_m": 0.26,
+      "agony_share": 0.55,
+      "dep_m": {
+        "oecd_frontier": 0.26,
+        "decent_floor": 0.16,
+        "global_median": 0.09
+      },
+      "spend_usd_m": 2100.0,
+      "best_intervention": "Universal Water Fluoridation Completion + Seniors/Low-Income Medicare Dental Scheme",
+      "marg_per_1k": {
+        "yll": 0.001,
+        "yld": 0.11,
+        "agony": 0.1,
+        "dep": 0.12
+      },
+      "givewell_xcash_ref": "~0.3x\u20130.5x global cash (sharpest Medicare coverage exclusion in Australia!)",
+      "evidence_tier": "High",
+      "impactverse_project": null,
+      "sources": "AIHW Oral Health & Dental Care 2024 (87k preventable hospitalisations); Grattan 'Filling the Gap'; Senate Dental Inquiry.",
+      "caveat": "Nearly 1 in 3 low-income Australians delay dental care due to cost \u2014 the single largest structural hole inside Medicare.",
+      "rle_by_baseline": {
+        "oecd_frontier": 15.6,
+        "decent_floor": 10.1,
+        "global_median": 9.6
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 15.6,
+        "yll_m": 0.0,
+        "yld_non_agony_m": 0.12,
+        "yld_agony_m": 0.14,
+        "dep_m": 0.26,
+        "qlar_mort_m": 0.0,
+        "qlar_health_m": 0.33,
+        "qlar_dep_m": 0.26,
+        "qlar_total_m": 0.59,
+        "usd_per_qlar": 3540.96,
+        "marg_qlar_per_1k": 0.38,
+        "i_score": 5.0,
+        "n_score": 5.0,
+        "t_score": 5.0,
+        "int_score": 5.0
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 0.59,
+          "marg_qlar_per_1k": 0.38,
+          "int_score": 5.0
+        },
+        "daly": {
+          "qlar_total_m": 0.26,
+          "marg_qlar_per_1k": 0.21,
+          "int_score": 5.0
+        },
+        "suffering": {
+          "qlar_total_m": 1.98,
+          "marg_qlar_per_1k": 1.4,
+          "int_score": 17.9
+        },
+        "wellby": {
+          "qlar_total_m": 0.79,
+          "marg_qlar_per_1k": 0.49,
+          "int_score": 5.0
+        }
+      }
+    },
+    {
+      "id": "au-dementia-alzheimers",
+      "lens": "australia",
+      "name": "Australia: Dementia & Alzheimer's Disease",
+      "category": "Australia Domestic",
+      "annual_deaths_k": 17.4,
+      "avg_age_death": 86.0,
+      "yld_m": 0.24,
+      "agony_share": 0.4,
+      "dep_m": {
+        "oecd_frontier": 0.28,
+        "decent_floor": 0.18,
+        "global_median": 0.12
+      },
+      "spend_usd_m": 6500.0,
+      "best_intervention": "Midlife Vascular/Hearing Risk Reduction (Lancet 45% Preventable) & Dementia-Safe Aged Care",
+      "marg_per_1k": {
+        "yll": 0.01,
+        "yld": 0.05,
+        "agony": 0.04,
+        "dep": 0.06
+      },
+      "givewell_xcash_ref": "~0.15x\u20130.25x global cash (midlife BP/hearing prevention best domestic ROI)",
+      "evidence_tier": "High",
+      "impactverse_project": "Dispatch 41: 2,596 Australian Nursing Homes, Pollution & 664 Worker Bans",
+      "sources": "AIHW Dementia in Australia 2024 (421k people, 266k DALYs); Lancet Commission on Dementia Prevention 2024.",
+      "caveat": "Average death age ~86 means low mortality YLL on OECD frontier, so nearly all QLAR burden comes from severe morbidity and carer strain.",
+      "rle_by_baseline": {
+        "oecd_frontier": 8.6,
+        "decent_floor": 5.4,
+        "global_median": 5.0
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 8.6,
+        "yll_m": 0.15,
+        "yld_non_agony_m": 0.14,
+        "yld_agony_m": 0.1,
+        "dep_m": 0.28,
+        "qlar_mort_m": 0.15,
+        "qlar_health_m": 0.29,
+        "qlar_dep_m": 0.28,
+        "qlar_total_m": 0.72,
+        "usd_per_qlar": 9057.47,
+        "marg_qlar_per_1k": 0.18,
+        "i_score": 5.0,
+        "n_score": 5.0,
+        "t_score": 5.0,
+        "int_score": 5.0
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 0.72,
+          "marg_qlar_per_1k": 0.18,
+          "int_score": 5.0
+        },
+        "daly": {
+          "qlar_total_m": 0.39,
+          "marg_qlar_per_1k": 0.1,
+          "int_score": 5.0
+        },
+        "suffering": {
+          "qlar_total_m": 1.67,
+          "marg_qlar_per_1k": 0.59,
+          "int_score": 7.8
+        },
+        "wellby": {
+          "qlar_total_m": 0.89,
+          "marg_qlar_per_1k": 0.23,
+          "int_score": 5.0
+        }
+      }
+    },
+    {
+      "id": "au-asthma-copd-respiratory",
+      "lens": "australia",
+      "name": "Australia: Asthma, COPD & Childhood Respiratory Illness",
+      "category": "Australia Domestic",
+      "annual_deaths_k": 8.4,
+      "avg_age_death": 78.5,
+      "yld_m": 0.3,
+      "agony_share": 0.3,
+      "dep_m": {
+        "oecd_frontier": 0.14,
+        "decent_floor": 0.08,
+        "global_median": 0.05
+      },
+      "spend_usd_m": 3200.0,
+      "best_intervention": "School/Rental Air Filtration, Gas-Stove Electrification & Preventative Inhaler Adherence",
+      "marg_per_1k": {
+        "yll": 0.03,
+        "yld": 0.07,
+        "agony": 0.04,
+        "dep": 0.03
+      },
+      "givewell_xcash_ref": "~0.2x global cash (school HEPA + gas-stove transition protects 245k kids!)",
+      "evidence_tier": "High",
+      "impactverse_project": "Dispatch 15: 245,612 Australian Schoolchildren Inside Industrial Pollution Corridors",
+      "sources": "AIHW ABDS 2024 Respiratory Diseases (432k DALYs); Public Figures Dispatch 15 (9,784 schools x NPI).",
+      "caveat": "Australia has one of the highest childhood asthma rates in the developed world; ~12% of childhood asthma is linked to indoor gas cooking.",
+      "rle_by_baseline": {
+        "oecd_frontier": 13.2,
+        "decent_floor": 8.5,
+        "global_median": 8.0
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 13.2,
+        "yll_m": 0.11,
+        "yld_non_agony_m": 0.21,
+        "yld_agony_m": 0.09,
+        "dep_m": 0.14,
+        "qlar_mort_m": 0.11,
+        "qlar_health_m": 0.34,
+        "qlar_dep_m": 0.14,
+        "qlar_total_m": 0.6,
+        "usd_per_qlar": 5374.0,
+        "marg_qlar_per_1k": 0.19,
+        "i_score": 5.0,
+        "n_score": 5.0,
+        "t_score": 5.0,
+        "int_score": 5.0
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 0.6,
+          "marg_qlar_per_1k": 0.19,
+          "int_score": 5.0
+        },
+        "daly": {
+          "qlar_total_m": 0.41,
+          "marg_qlar_per_1k": 0.14,
+          "int_score": 5.0
+        },
+        "suffering": {
+          "qlar_total_m": 1.62,
+          "marg_qlar_per_1k": 0.62,
+          "int_score": 8.2
+        },
+        "wellby": {
+          "qlar_total_m": 0.71,
+          "marg_qlar_per_1k": 0.22,
+          "int_score": 5.0
+        }
+      }
+    },
+    {
+      "id": "au-child-poverty-early-years",
+      "lens": "australia",
+      "name": "Australia: Child Poverty, Childcare Deserts & Early-Years Gap",
+      "category": "Australia Domestic",
+      "annual_deaths_k": 0.25,
+      "avg_age_death": 4.0,
+      "yld_m": 0.09,
+      "agony_share": 0.2,
+      "dep_m": {
+        "oecd_frontier": 0.58,
+        "decent_floor": 0.26,
+        "global_median": 0.12
+      },
+      "spend_usd_m": 14800.0,
+      "best_intervention": "Raising JobSeeker/Single-Parent Base Rates + Direct Supply-Funded Regional Childcare",
+      "marg_per_1k": {
+        "yll": 0.008,
+        "yld": 0.03,
+        "agony": 0.02,
+        "dep": 0.18
+      },
+      "givewell_xcash_ref": "~0.2x\u20130.35x global cash (high long-term AU developmental equity payoff)",
+      "evidence_tier": "High",
+      "impactverse_project": "Dispatch 43: A$15.54B Childcare Cap Trap (318 SA3s) & DSS Welfare Explorer",
+      "sources": "ACOSS/UNSW Poverty in Australia (~760k children); Victoria University Childcare Deserts; Public Figures Dispatch 43.",
+      "caveat": "Relative poverty in Australia is far above global extreme poverty (<$2.15/day), yet early-years developmental gaps compound over 75 years.",
+      "rle_by_baseline": {
+        "oecd_frontier": 82.8,
+        "decent_floor": 71.9,
+        "global_median": 70.2
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 82.8,
+        "yll_m": 0.02,
+        "yld_non_agony_m": 0.07,
+        "yld_agony_m": 0.02,
+        "dep_m": 0.58,
+        "qlar_mort_m": 0.02,
+        "qlar_health_m": 0.1,
+        "qlar_dep_m": 0.58,
+        "qlar_total_m": 0.7,
+        "usd_per_qlar": 21152.11,
+        "marg_qlar_per_1k": 0.25,
+        "i_score": 5.0,
+        "n_score": 5.0,
+        "t_score": 5.0,
+        "int_score": 5.0
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 0.7,
+          "marg_qlar_per_1k": 0.25,
+          "int_score": 5.0
+        },
+        "daly": {
+          "qlar_total_m": 0.11,
+          "marg_qlar_per_1k": 0.06,
+          "int_score": 5.0
+        },
+        "suffering": {
+          "qlar_total_m": 0.95,
+          "marg_qlar_per_1k": 0.46,
+          "int_score": 5.0
+        },
+        "wellby": {
+          "qlar_total_m": 1.01,
+          "marg_qlar_per_1k": 0.35,
+          "int_score": 5.0
+        }
+      }
+    },
+    {
+      "id": "au-ndis-disability-thin-markets",
+      "lens": "australia",
+      "name": "Australia: Disability Support & Regional NDIS Thin Markets",
+      "category": "Australia Domestic",
+      "annual_deaths_k": 0.4,
+      "avg_age_death": 54.0,
+      "yld_m": 0.34,
+      "agony_share": 0.25,
+      "dep_m": {
+        "oecd_frontier": 0.3,
+        "decent_floor": 0.18,
+        "global_median": 0.11
+      },
+      "spend_usd_m": 45500.0,
+      "best_intervention": "Direct Commissioning for Remote Allied-Health Thin Markets & Fraud/Pricing Controls",
+      "marg_per_1k": {
+        "yll": 0.005,
+        "yld": 0.03,
+        "agony": 0.01,
+        "dep": 0.04
+      },
+      "givewell_xcash_ref": "~0.1x global cash (A$68.9B budget \u2014 bottleneck is market design, not funding)",
+      "evidence_tier": "High",
+      "impactverse_project": "Dispatch 11: A$68.9B NDIS Ledger & 29pp Remote Thin-Market Gap (80 Districts)",
+      "sources": "NDIA Quarterly Report Sep 2026 (792,304 participants, A$68.9B); Public Figures Dispatch 11 (/health/#ndis).",
+      "caveat": "Already one of the highest-funded programs in Australian history; the real QLAR win is fixing thin markets & pricing integrity.",
+      "rle_by_baseline": {
+        "oecd_frontier": 34.1,
+        "decent_floor": 25.5,
+        "global_median": 24.5
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 34.1,
+        "yll_m": 0.01,
+        "yld_non_agony_m": 0.26,
+        "yld_agony_m": 0.09,
+        "dep_m": 0.3,
+        "qlar_mort_m": 0.01,
+        "qlar_health_m": 0.38,
+        "qlar_dep_m": 0.3,
+        "qlar_total_m": 0.7,
+        "usd_per_qlar": 65362.29,
+        "marg_qlar_per_1k": 0.09,
+        "i_score": 5.0,
+        "n_score": 5.0,
+        "t_score": 5.0,
+        "int_score": 5.0
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 0.7,
+          "marg_qlar_per_1k": 0.09,
+          "int_score": 5.0
+        },
+        "daly": {
+          "qlar_total_m": 0.35,
+          "marg_qlar_per_1k": 0.04,
+          "int_score": 5.0
+        },
+        "suffering": {
+          "qlar_total_m": 1.79,
+          "marg_qlar_per_1k": 0.22,
+          "int_score": 6.1
+        },
+        "wellby": {
+          "qlar_total_m": 0.92,
+          "marg_qlar_per_1k": 0.12,
+          "int_score": 5.0
+        }
+      }
+    },
+    {
+      "id": "au-loneliness-social-isolation",
+      "lens": "australia",
+      "name": "Australia: Chronic Loneliness & Social Isolation",
+      "category": "Australia Domestic",
+      "annual_deaths_k": 2.2,
+      "avg_age_death": 74.0,
+      "yld_m": 0.16,
+      "agony_share": 0.35,
+      "dep_m": {
+        "oecd_frontier": 0.52,
+        "decent_floor": 0.34,
+        "global_median": 0.22
+      },
+      "spend_usd_m": 120.0,
+      "best_intervention": "Social Prescribing via Bulk-Billed GPs, Men's Sheds & Walkable Mixed-Use Suburbs",
+      "marg_per_1k": {
+        "yll": 0.03,
+        "yld": 0.08,
+        "agony": 0.06,
+        "dep": 0.32
+      },
+      "givewell_xcash_ref": "~0.4x\u20130.9x global cash (most neglected non-medical WELLBY cause in Australia!)",
+      "evidence_tier": "Medium",
+      "impactverse_project": null,
+      "sources": "Ending Loneliness Together State of the Nation 2024; HILDA Survey; Holt-Lunstad mortality meta-analysis.",
+      "caveat": "Largely invisible in pure medical DALYs, yet ranks near the top of Australian WELLBY suffering on virtually zero dedicated policy spend.",
+      "rle_by_baseline": {
+        "oecd_frontier": 16.4,
+        "decent_floor": 10.8,
+        "global_median": 10.2
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 16.4,
+        "yll_m": 0.04,
+        "yld_non_agony_m": 0.1,
+        "yld_agony_m": 0.06,
+        "dep_m": 0.52,
+        "qlar_mort_m": 0.04,
+        "qlar_health_m": 0.19,
+        "qlar_dep_m": 0.52,
+        "qlar_total_m": 0.74,
+        "usd_per_qlar": 161.25,
+        "marg_qlar_per_1k": 0.52,
+        "i_score": 5.0,
+        "n_score": 18.5,
+        "t_score": 6.3,
+        "int_score": 9.7
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 0.74,
+          "marg_qlar_per_1k": 0.52,
+          "int_score": 9.7
+        },
+        "daly": {
+          "qlar_total_m": 0.2,
+          "marg_qlar_per_1k": 0.17,
+          "int_score": 5.0
+        },
+        "suffering": {
+          "qlar_total_m": 1.36,
+          "marg_qlar_per_1k": 1.14,
+          "int_score": 20.7
+        },
+        "wellby": {
+          "qlar_total_m": 1.03,
+          "marg_qlar_per_1k": 0.71,
+          "int_score": 14.4
         }
       }
     },
