@@ -21,6 +21,7 @@ const R2_MAL_BASE = `${R2_BASE}/malaria-web`;
 const R2_TB_BASE = `${R2_BASE}/tb-web`;
 const R2_EGG_BASE = `${R2_BASE}/helminth-web`;
 const R2_SC_BASE = `${R2_BASE}/sickle-web`;
+const R2_VLG_BASE = `${R2_BASE}/village-phone`;
 
 const MODEL_URLS = {
   malaria: `${R2_MAL_BASE}/malaria_v5_web_multitask_fp32.onnx`,
@@ -29,6 +30,8 @@ const MODEL_URLS = {
   tb: `${R2_TB_BASE}/tb_v2_universal_afb_fp32.onnx`,
   helminth: `${R2_EGG_BASE}/helminth_v1_web_11cls_fp32.onnx`,
   sickle: `${R2_SC_BASE}/sickle_v1_web_fp32.onnx`,
+  anemia: `${R2_VLG_BASE}/anemia_v1_conjunctiva_fp32.onnx`,
+  jaundice: `${R2_VLG_BASE}/jaundice_v1_neonatal_fp32.onnx`,
 };
 
 const SPECIES_NAMES = ['P. falciparum', 'P. vivax', 'P. ovale', 'P. malariae'];
@@ -142,6 +145,30 @@ const DEMOS = {
     label: 'Normal RBC Control (Non-Sickle Blood Smear)',
     url: `${R2_SC_BASE}/demo_sickle_normal.jpg`,
     note: 'Real peripheral Giemsa blood smear showing normal biconcave red blood cells.',
+  },
+  an_pos: {
+    mode: 'anemia',
+    label: 'Ghana Child Lower Eyelid — Anaemic (No Microscope!)',
+    url: `${R2_VLG_BASE}/demo_anemia_positive.jpg`,
+    note: 'Real pediatric lower-eyelid conjunctiva photo (CP-AnemiC Ghana / Dawa Health · zero microscope, normal phone camera!).',
+  },
+  an_norm: {
+    mode: 'anemia',
+    label: 'Ghana Child Lower Eyelid — Non-Anaemic Control',
+    url: `${R2_VLG_BASE}/demo_anemia_normal.jpg`,
+    note: 'Real pediatric healthy conjunctiva photo (CP-AnemiC Ghana · zero microscope!).',
+  },
+  jn_pos: {
+    mode: 'jaundice',
+    label: 'Newborn Skin — Neonatal Jaundice Positive (Card-Free!)',
+    url: `${R2_VLG_BASE}/demo_jaundice_positive.jpg`,
+    note: 'Real newborn jaundice phone photo (NJN clinical cohort · zero microscope, zero printed calibration card!).',
+  },
+  jn_norm: {
+    mode: 'jaundice',
+    label: 'Newborn Skin — Healthy Control (No Jaundice)',
+    url: `${R2_VLG_BASE}/demo_jaundice_normal.jpg`,
+    note: 'Real healthy newborn control photo (NJN clinical cohort · zero microscope, zero cloud upload!).',
   },
 };
 
@@ -872,6 +899,60 @@ async function analyzeSickle(imgEl, ctx, dw, dh, qual, opts) {
   setStatus(`Sickle Cell blood smear scan done in ${inferMs} ms locally in your browser (0 bytes uploaded). ${opts.note || ''}`);
 }
 
+async function analyzeZeroHwBinary(mode, imgEl, ctx, dw, dh, qual, opts) {
+  const isAnemia = mode === 'anemia';
+  const sess = await ensureSession(
+    isAnemia ? 'anemia' : 'jaundice',
+    isAnemia ? '6.09 MB Zero-Hardware Anaemia Eyelid ONNX' : '6.09 MB Card-Free Neonatal Jaundice ONNX'
+  );
+  setStatus(`Running 100% offline zero-hardware ${isAnemia ? 'Lower-Eyelid Anaemia' : 'Card-Free Neonatal Jaundice'} scan (no microscope!)...`);
+
+  const tInfer0 = performance.now();
+  const iw = imgEl.naturalWidth || imgEl.width;
+  const ih = imgEl.naturalHeight || imgEl.height;
+  const sz = 224;
+  const x = canvasToNCHW(imgEl, 0, 0, iw, ih, sz);
+  const outMap = await sess.run({ image: new window.ort.Tensor('float32', x, [1, 3, sz, sz]) });
+  const probs = softmaxN(outMap.logits.data, 0, 2);
+  const pPos = probs[1];
+  const inferMs = Math.round(performance.now() - tInfer0);
+
+  const tau = isAnemia ? 0.65 : 0.74;
+  let verdict = isAnemia ? 'AUTO-CLEAR NON-ANAEMIC' : 'AUTO-CLEAR NO JAUNDICE';
+  let vCol = 'var(--good)';
+  if (pPos >= tau) {
+    verdict = isAnemia ? 'FLAG ANAEMIA — CHECK Hb' : 'FLAG JAUNDICE — CHECK BILIRUBIN';
+    vCol = 'var(--bad)';
+  } else if (pPos > 1 - tau) {
+    verdict = 'UNCERTAIN — RETAKE IN DAYLIGHT';
+    vCol = '#B45309';
+  }
+
+  // Draw clean status border around frame (no fake boxes — full-ROI clinical photo!)
+  ctx.setLineDash([]);
+  ctx.lineWidth = 6;
+  ctx.strokeStyle = pPos >= tau ? '#B42318' : (pPos <= 1 - tau ? '#1A5C44' : '#D97706');
+  ctx.strokeRect(3, 3, dw - 6, dh - 6);
+  ctx.font = 'bold 13px ui-monospace, SFMono-Regular, Menlo, monospace';
+  const tag = `${isAnemia ? 'ANAEMIA' : 'JAUNDICE'} ${(pPos * 100).toFixed(1)}%`;
+  const tw = ctx.measureText(tag).width + 14;
+  ctx.fillStyle = ctx.strokeStyle;
+  ctx.fillRect(6, 6, tw, 22);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillText(tag, 13, 21);
+
+  setT('ml-res-verdict', verdict, vCol);
+  setT('ml-res-verdict-sub', `Model risk: ${(pPos * 100).toFixed(1)}% (Conformal cutoff ${(tau * 100).toFixed(0)}%) · ${opts.label || 'Custom photo'}`);
+  setT('ml-res-boxes', isAnemia ? 'Lower-Eyelid Conjunctiva' : 'Card-Free Newborn Skin', pPos >= tau ? 'var(--bad)' : 'var(--good)');
+  setT('ml-res-boxes-sub', 'ZERO microscope needed — normal $40 phone camera · 0B uploaded');
+  setT('ml-res-who', isAnemia ? (pPos >= tau ? 'Anaemic Pallor Detected' : 'Healthy Pink Conjunctiva') : (pPos >= tau ? 'Elevated Bilirubin Risk' : 'Normal Newborn Tone'), pPos >= tau ? 'var(--bad)' : 'var(--good)');
+  setT('ml-res-who-sub', isAnemia ? '+24.5 pp cheap-phone AUROC (0.615 → 0.860)' : '+27.0 pp harsh-light AUROC (0.665 → 0.935)');
+  setT('ml-res-gate', qual.gate, qual.gate === 'PASS' ? 'var(--good)' : '#B45309');
+  setT('ml-res-gate-sub', `Sharp ${qual.lapVar.toFixed(1)} · Bright ${Math.round(qual.meanBright)} · ${inferMs} ms local`);
+
+  setStatus(`Zero-hardware ${isAnemia ? 'Anaemia' : 'Neonatal Jaundice'} scan done in ${inferMs} ms locally in your browser (no microscope, 0 bytes uploaded). ${opts.note || ''}`);
+}
+
 async function analyzeImage(imgEl, opts = {}) {
   const canvas = document.getElementById('ml-web-canvas');
   if (!canvas) return;
@@ -895,6 +976,8 @@ async function analyzeImage(imgEl, opts = {}) {
       await analyzeHelminth(imgEl, ctx, dw, dh, qual, opts);
     } else if (mode === 'sickle') {
       await analyzeSickle(imgEl, ctx, dw, dh, qual, opts);
+    } else if (mode === 'anemia' || mode === 'jaundice') {
+      await analyzeZeroHwBinary(mode, imgEl, ctx, dw, dh, qual, opts);
     } else if (malariaEngine === 'yolo') {
       await analyzeMalariaYolo(imgEl, ctx, dw, dh, qual, opts);
     } else {
@@ -916,11 +999,11 @@ function setMalariaEngine(eng, rerun = false) {
 }
 
 function setMode(mode) {
-  activeMode = ['malaria', 'tb', 'helminth', 'sickle'].includes(mode) ? mode : 'malaria';
+  activeMode = ['malaria', 'tb', 'helminth', 'sickle', 'anemia', 'jaundice'].includes(mode) ? mode : 'malaria';
   document.querySelectorAll('[data-ml-mode]').forEach((b) => {
     b.setAttribute('aria-pressed', String(b.dataset.mlMode === activeMode));
   });
-  for (const m of ['malaria', 'tb', 'helminth', 'sickle']) {
+  for (const m of ['malaria', 'tb', 'helminth', 'sickle', 'anemia', 'jaundice']) {
     const el = document.getElementById(`ml-demos-${m}`);
     if (el) el.hidden = activeMode !== m;
   }
@@ -932,6 +1015,8 @@ function setMode(mode) {
     tb: 'Tuberculosis (TB v2, 2-Continent) mode ready — click a real Uganda ZN or USA ARUP Kinyoun sputum smear above (or drop your own AFB slide).',
     helminth: 'Intestinal Worms (11-Species) mode ready — click a real clinical Roundworm (Ascaris), Hookworm, or Whipworm (Trichuris) egg slide above.',
     sickle: 'Sickle Cell Disease mode ready — screens the exact same Giemsa blood smear as Malaria! Click a real Sickle Positive or Normal RBC slide above.',
+    anemia: 'Zero-Hardware Village Phone Anaemia ready (NO MICROSCOPE!) — click a real Ghanaian child lower-eyelid conjunctiva photo above (CP-AnemiC).',
+    jaundice: 'Zero-Hardware Card-Free Neonatal Jaundice ready (NO MICROSCOPE, NO COLOR CARD!) — click a real newborn screening photo above.',
   };
   setStatus(msgs[activeMode]);
 }
