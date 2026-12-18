@@ -2219,6 +2219,7 @@ function renderThickValidation(tk, th, v3, v4, v5, v6, v7, v8) {
   const an8 = v8?.anemia_conjunctiva_v1 || null;
   const jn8 = v8?.neonatal_jaundice_v1 || null;
   const pn8 = v8?.pneumonia_lightbox_v1 || null;
+  const sn8 = v8?.snakebite_field_v1 || null;
   const bd = v3?.bangladesh_5fold_290patients || null;
   const nc = bd?.nested_conformal || tk.conformal_k5;
   const v3cpu = v3?.cpu_benchmark || null;
@@ -2439,6 +2440,26 @@ function renderThickValidation(tk, th, v3, v4, v5, v6, v7, v8) {
           <td class="num cell-mono" style="color:var(--good);font-weight:700">+${d.auroc_gain_pp.toFixed(2)} pp</td>
           <td class="num cell-mono" style="color:var(--good);font-weight:700">${d.conformal_auto_acc_pct.toFixed(1)}%</td>
           <td class="num cell-mono">${d.auto_read_pct}% auto / ${d.human_defer_pct}% retake</td>
+        </tr>`).join('')}</tbody>
+      </table>
+    </div>` : ''}
+    ${sn8 ? `<div class="table-wrap" style="margin-bottom:0.9rem;">
+      <table class="almanac-table">
+        <thead><tr>
+          <th>Mode 8 · Zero-Hardware Venomous Snakebite Field-Photo Triage (22 SE Asian Species · n=${sn8.n_test_eval} Held-Out · ${sn8.onnx_fp32_mb} MB ONNX)</th>
+          <th class="num">Clean-Trained Baseline</th>
+          <th class="num">Field-Invariant v8</th>
+          <th class="num">AUROC Gain</th>
+          <th class="num">Conformal Auto-Acc</th>
+          <th class="num">E2E Venomous Safety</th>
+        </tr></thead>
+        <tbody>${sn8.domains.map((d) => `<tr>
+          <td><strong>${esc(d.domain)}</strong></td>
+          <td class="num cell-mono">${d.baseline_acc_pct.toFixed(1)}% (${d.baseline_auroc.toFixed(3)})</td>
+          <td class="num cell-mono" style="color:var(--good);font-weight:700">${d.adapted_acc_pct.toFixed(1)}% (${d.adapted_auroc.toFixed(4)})</td>
+          <td class="num cell-mono" style="color:var(--good);font-weight:700">+${d.auroc_gain_pp.toFixed(2)} pp</td>
+          <td class="num cell-mono" style="color:var(--good);font-weight:700">${d.conformal_auto_acc_pct.toFixed(1)}% (${d.auto_read_pct}% auto)</td>
+          <td class="num cell-mono" style="color:var(--good);font-weight:700">${d.e2e_venomous_safety_pct.toFixed(1)}% (${d.human_defer_pct}% defer)</td>
         </tr>`).join('')}</tbody>
       </table>
     </div>` : ''}
@@ -3375,3 +3396,230 @@ async function bootNeglectedInfra() {
 }
 
 bootNeglectedInfra();
+
+/* ── Tab 17: Lead Paint Laws, Tobacco Tax Floor & Hypertension 4-Stage Cascade (197 Nations) ── */
+let nlData = null;
+const nlState = {
+  view: 'all',
+  region: 'ALL',
+  income: 'ALL',
+  tripleOnly: false,
+  search: '',
+  sortKey: 'gap_score',
+  sortDir: 'desc',
+};
+
+const NL_DEFAULT_SORT = {
+  all: { key: 'gap_score', dir: 'desc' },
+  lead: { key: 'pop_m', dir: 'desc' },
+  tobacco: { key: 'tob_gap_75', dir: 'desc' },
+  hypertension: { key: 'hyp_ctrl_pct', dir: 'asc' },
+};
+
+const NL_COLUMNS = {
+  all: [
+    { key: 'country', label: 'Country & Region' },
+    { key: 'pop_m', label: 'Pop (M)', num: true },
+    { key: 'lead_law', label: 'Lead Paint Law (2024)' },
+    { key: 'tob_tax_pct', label: 'Cig Tax % (vs 75%)', num: true },
+    { key: 'smk_prev_pct', label: 'Smoking %', num: true },
+    { key: 'hyp_ctrl_pct', label: 'BP Controlled %', num: true },
+    { key: 'gap_score', label: 'Policy Gap Score', num: true },
+  ],
+  lead: [
+    { key: 'country', label: 'Country & Region' },
+    { key: 'pop_m', label: 'Population (M)', num: true },
+    { key: 'lead_law', label: 'Binding Lead Paint Law' },
+    { key: 'lead_year', label: 'WHO Report Yr', num: true },
+    { key: 'benchmarks_failed', label: 'Benchmarks Failed (/3)', num: true },
+  ],
+  tobacco: [
+    { key: 'country', label: 'Country & Region' },
+    { key: 'pop_m', label: 'Pop (M)', num: true },
+    { key: 'tob_tax_pct', label: 'Total Tax % of Price', num: true },
+    { key: 'tob_gap_75', label: 'Gap Below 75% Floor', num: true },
+    { key: 'tob_price_ppp', label: 'Pack Price (PPP$)', num: true },
+    { key: 'smk_prev_pct', label: 'Adult Smoking %', num: true },
+  ],
+  hypertension: [
+    { key: 'country', label: 'Country & Region' },
+    { key: 'pop_m', label: 'Pop (M)', num: true },
+    { key: 'hyp_prev_pct', label: '1. Prevalent (30–79)', num: true },
+    { key: 'hyp_diag_pct', label: '2. Diagnosed %', num: true },
+    { key: 'hyp_treat_pct', label: '3. Treated %', num: true },
+    { key: 'hyp_ctrl_pct', label: '4. Controlled %', num: true },
+    { key: 'hyp_uncontrolled_pct', label: 'Uncontrolled %', num: true },
+  ],
+};
+
+function renderNcdLeadGaps() {
+  if (!nlData) return;
+  const thead = document.getElementById('nl-thead');
+  const tbody = document.getElementById('nl-tbody');
+  if (!thead || !tbody) return;
+
+  const cols = NL_COLUMNS[nlState.view] || NL_COLUMNS.all;
+  thead.innerHTML = `<tr>${cols.map((c) => {
+    const isAct = nlState.sortKey === c.key;
+    const aria = isAct ? (nlState.sortDir === 'asc' ? 'ascending' : 'descending') : 'none';
+    return `<th scope="col" class="${c.num ? 'num ' : ''}is-sortable" aria-sort="${aria}" data-nl-sort="${esc(c.key)}"><button type="button" class="th-sort-btn" style="all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:0.25rem;font:inherit;color:inherit;">${esc(c.label)}</button></th>`;
+  }).join('')}</tr>`;
+
+  thead.querySelectorAll('th[data-nl-sort]').forEach((th) => {
+    th.addEventListener('click', () => {
+      const k = th.dataset.nlSort;
+      if (nlState.sortKey === k) {
+        nlState.sortDir = nlState.sortDir === 'desc' ? 'asc' : 'desc';
+      } else {
+        nlState.sortKey = k;
+        nlState.sortDir = (k === 'country' || k === 'hyp_ctrl_pct') ? 'asc' : 'desc';
+      }
+      renderNcdLeadGaps();
+    });
+  });
+
+  const q = nlState.search.trim().toLowerCase();
+  let rows = (nlData.countries || []).filter((r) => {
+    if (nlState.region !== 'ALL' && r.who_region !== nlState.region) return false;
+    if (nlState.income !== 'ALL' && r.income !== nlState.income) return false;
+    if (nlState.tripleOnly && !(r.benchmarks_checked === 3 && r.benchmarks_failed === 3)) return false;
+    if (nlState.view === 'lead' && r.lead_law == null) return false;
+    if (nlState.view === 'tobacco' && r.tob_tax_pct == null) return false;
+    if (nlState.view === 'hypertension' && r.hyp_ctrl_pct == null) return false;
+    if (q) {
+      const hay = `${r.country} ${r.iso3} ${r.who_region} ${r.income}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const k = nlState.sortKey;
+  const dir = nlState.sortDir === 'asc' ? 1 : -1;
+  rows.sort((a, b) => {
+    let av = a[k];
+    let bv = b[k];
+    if (k === 'lead_law') {
+      av = av === false ? 0 : (av === true ? 1 : null);
+      bv = bv === false ? 0 : (bv === true ? 1 : null);
+    }
+    if (av == null && bv == null) return a.country.localeCompare(b.country);
+    if (av == null) return 1;
+    if (bv == null) return -1;
+    if (typeof av === 'number' && typeof bv === 'number') return (av - bv) * dir;
+    return String(av).localeCompare(String(bv)) * dir;
+  });
+
+  setText('nl-count', `Showing ${rows.length} of ${(nlData.countries || []).length} countries · Click any column header to sort.`);
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="${cols.length}">No countries match that filter.</td></tr>`;
+    return;
+  }
+
+  const leadCell = (v) => {
+    if (v === true) return `<td>${ngPill('Yes (Binding Law)', 'good')}</td>`;
+    if (v === false) return `<td>${ngPill('No Binding Law', 'bad')}</td>`;
+    return '<td class="cell-mono">Not reported</td>';
+  };
+  const taxCell = (v) => {
+    if (v == null) return '<td class="num cell-mono">—</td>';
+    const tone = v >= 75 ? 'good' : (v >= 60 ? 'warn' : 'bad');
+    return `<td class="num">${ngPill(`${v.toFixed(1)}%`, tone)}</td>`;
+  };
+  const bpCell = (v) => {
+    if (v == null) return '<td class="num cell-mono">—</td>';
+    const tone = v >= 35 ? 'good' : (v >= 20 ? 'warn' : 'bad');
+    return `<td class="num">${ngPill(`${v.toFixed(1)}%`, tone)}</td>`;
+  };
+  const fmtPopM = (m) => (m == null ? '—' : (m >= 1000 ? `${(m / 1000).toFixed(2)}B` : `${m.toFixed(1)}M`));
+
+  tbody.innerHTML = rows.map((r) => {
+    const badge = (r.benchmarks_checked === 3 && r.benchmarks_failed === 3) ? ' · <span style="color:var(--bad);font-weight:700;">Triple Fail</span>' : '';
+    const nameCell = `<td><span class="cell-primary">${esc(r.country)}</span><span class="cell-sub">${esc(r.who_region)} · ${esc(r.income)}${badge}</span></td>`;
+    if (nlState.view === 'all') {
+      return `<tr>
+        ${nameCell}
+        <td class="num cell-mono">${fmtPopM(r.pop_m)}</td>
+        ${leadCell(r.lead_law)}
+        ${taxCell(r.tob_tax_pct)}
+        <td class="num cell-mono">${r.smk_prev_pct != null ? `${r.smk_prev_pct.toFixed(1)}%` : '—'}</td>
+        ${bpCell(r.hyp_ctrl_pct)}
+        <td class="num cell-mono" style="font-weight:700;${(r.gap_score || 0) >= 65 ? 'color:var(--bad);' : ''}">${r.gap_score != null ? r.gap_score.toFixed(1) : '—'}</td>
+      </tr>`;
+    }
+    if (nlState.view === 'lead') {
+      return `<tr>
+        ${nameCell}
+        <td class="num cell-mono" style="font-weight:700;">${fmtPopM(r.pop_m)}</td>
+        ${leadCell(r.lead_law)}
+        <td class="num cell-mono">${r.lead_year || '—'}</td>
+        <td class="num cell-mono">${r.benchmarks_failed} / ${r.benchmarks_checked}</td>
+      </tr>`;
+    }
+    if (nlState.view === 'tobacco') {
+      return `<tr>
+        ${nameCell}
+        <td class="num cell-mono">${fmtPopM(r.pop_m)}</td>
+        ${taxCell(r.tob_tax_pct)}
+        <td class="num cell-mono" style="${(r.tob_gap_75 || 0) >= 20 ? 'color:var(--bad);font-weight:700;' : ''}">${r.tob_gap_75 != null ? (r.tob_gap_75 === 0 ? 'Meets 75%' : `−${r.tob_gap_75.toFixed(1)} pp`) : '—'}</td>
+        <td class="num cell-mono">${r.tob_price_ppp != null ? `$${r.tob_price_ppp.toFixed(2)}` : '—'}</td>
+        <td class="num cell-mono">${r.smk_prev_pct != null ? `${r.smk_prev_pct.toFixed(1)}%` : '—'}</td>
+      </tr>`;
+    }
+    return `<tr>
+      ${nameCell}
+      <td class="num cell-mono">${fmtPopM(r.pop_m)}</td>
+      <td class="num cell-mono">${r.hyp_prev_pct != null ? `${r.hyp_prev_pct.toFixed(1)}%` : '—'}</td>
+      <td class="num cell-mono">${r.hyp_diag_pct != null ? `${r.hyp_diag_pct.toFixed(1)}%` : '—'}</td>
+      <td class="num cell-mono">${r.hyp_treat_pct != null ? `${r.hyp_treat_pct.toFixed(1)}%` : '—'}</td>
+      ${bpCell(r.hyp_ctrl_pct)}
+      <td class="num cell-mono" style="${(r.hyp_uncontrolled_pct || 0) >= 85 ? 'color:var(--bad);font-weight:700;' : ''}">${r.hyp_uncontrolled_pct != null ? `${r.hyp_uncontrolled_pct.toFixed(1)}%` : '—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+async function bootNcdLeadGaps() {
+  document.querySelectorAll('[data-nl-view]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      nlState.view = btn.dataset.nlView;
+      const def = NL_DEFAULT_SORT[nlState.view] || NL_DEFAULT_SORT.all;
+      nlState.sortKey = def.key;
+      nlState.sortDir = def.dir;
+      document.querySelectorAll('[data-nl-view]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderNcdLeadGaps();
+    });
+  });
+  document.getElementById('nl-region-filter')?.addEventListener('change', (e) => {
+    nlState.region = e.target.value;
+    renderNcdLeadGaps();
+  });
+  document.getElementById('nl-income-filter')?.addEventListener('change', (e) => {
+    nlState.income = e.target.value;
+    renderNcdLeadGaps();
+  });
+  document.getElementById('nl-triple-only')?.addEventListener('change', (e) => {
+    nlState.tripleOnly = Boolean(e.target.checked);
+    renderNcdLeadGaps();
+  });
+  document.getElementById('nl-search')?.addEventListener('input', (e) => {
+    nlState.search = e.target.value;
+    renderNcdLeadGaps();
+  });
+  try {
+    nlData = await fetchJson('impactverse/global_lead_tobacco_hypertension_2026.json');
+    const gs = nlData.global_summary || {};
+    setText('nl-kpi-lead', `${gs.lead_no_law_n} / ${gs.lead_known_n} nations`);
+    setText('nl-kpi-lead-sub', `${gs.lead_no_law_pop_b}B people · WHO Africa 32/39 (82.1%) lack laws`);
+    setText('nl-kpi-tob', `${gs.tob_below_75_n} / ${gs.tob_known_n} nations`);
+    setText('nl-kpi-tob-sub', `${gs.tob_below_75_pop_b}B (${gs.tob_below_75_pop_pct}%) · Only 1/47 Africa (Mauritius)`);
+    setText('nl-kpi-hyp', `${gs.hyp_ctrl_wavg_pct}% controlled`);
+    setText('nl-kpi-hyp-sub', `Global ${gs.hyp_prev_wavg_pct}% prev → ${gs.hyp_diag_wavg_pct}% diag → ${gs.hyp_treat_wavg_pct}% treat`);
+    setText('nl-kpi-triple', `${gs.triple_fail_n} countries`);
+    setText('nl-kpi-triple-sub', `${gs.triple_fail_pop_b}B people fail all 3 WHO benchmarks at once`);
+    renderNcdLeadGaps();
+  } catch (err) {
+    const tbody = document.getElementById('nl-tbody');
+    if (tbody) tbody.innerHTML = `<tr><td colspan="7">Failed to load Lead, Tobacco &amp; Hypertension feed: ${esc(err.message)}</td></tr>`;
+  }
+}
+
+bootNcdLeadGaps();
