@@ -32,7 +32,7 @@ Across `27,558` NIH malaria blood-smear cells (`5,512` held-out test cells), we 
 
 ## 1. Why Standard Lab AI Breaks in Rural Clinics
 
-When a health worker clips a \$60 Android phone to a solar-powered rural microscope, four things change simultaneously compared to a clean NIH research slide:
+When a health worker clips a $60 Android phone to a solar-powered rural microscope, four things change simultaneously compared to a clean NIH research slide:
 
 1. **Giemsa stain drift:** Reagent pH, water quality, and dye age shift blood cells from clean pink/violet into washed-out green, blue, or amber tints.
 2. **Dim lighting & CMOS sensor noise:** Battery-powered LEDs create grainy low-light noise that mimics tiny ring-stage *Plasmodium* parasites.
@@ -111,7 +111,7 @@ To push cross-continent versatility even further — and make the prototype imme
    - Evaluated strictly 5-fold out-of-fold across **512 real Southwestern Uganda Ziehl-Neelsen (ZN) sputum smears** (`AI-TB-ZN`, Zenodo `10.5281/zenodo.21273571`: `256` AFB-Positive + `256` AFB-Negative).
    - Distilling `DINOv2-Small` (`0.9863` 5-fold OOF AUROC) into a `6.09 MB` Stain+Phone-Invariant `MobileNetV3-Small` student lifted **Harsh Field Blur accuracy `+11.92 pp` (`72.85% → 84.77%`, AUROC `0.8277 → 0.9447`)** and **Cheap Rural Android `+6.25 pp` (`81.84% → 88.09%`, AUROC `0.9032 → 0.9625`)**, with Split Conformal holding **`90.7%–94.9%`** safe auto-read accuracy across all four domains. Both real Ugandan TB demo slides are live right now in the **2-Disease Offline Browser Tester**!
 
-*(Published baselines for context: Official NIH Malaria Screener — Yang et al. 2020, IEEE JBHI, same Bangladesh cohort, *P. falciparum* only — reported **98.39% AUC**, 92.6% sensitivity, 94.3% specificity; Motic/FIND **EasyScan GO** \$15k+ hardware across 11-country field trials of 2,250 patients achieved **91.1% sensitivity** — 57% on `<200/µL` — and **75.6% specificity** / 85.1% on good slides.)*
+*(Published baselines for context: Official NIH Malaria Screener — Yang et al. 2020, IEEE JBHI, same Bangladesh cohort, *P. falciparum* only — reported **98.39% AUC**, 92.6% sensitivity, 94.3% specificity; Motic/FIND **EasyScan GO** $15k+ hardware across 11-country field trials of 2,250 patients achieved **91.1% sensitivity** — 57% on `<200/µL` — and **75.6% specificity** / 85.1% on good slides.)*
 
 ### Four Additional Field-Engineering Lessons We Uncovered
 1. **Patient-leakage check on thin smears (~3 pp illusion):** Re-running our 200-patient NIH thin-smear benchmark strictly by patient lowered clean accuracy from `97.04%` to **`94.08%`** while confirming **+14.02 pp** cheap-phone and **+22.59 pp** harsh-field gains.

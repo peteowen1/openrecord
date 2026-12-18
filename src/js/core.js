@@ -128,6 +128,152 @@ export function initChrome() {
   }
 
   initTooltips();
+  initAutoSortTables();
+}
+
+function parseSortableValue(raw) {
+  const s = String(raw ?? '').replace(/\u00a0/g, ' ').trim();
+  if (!s || s === '—' || s === '–' || s === '-' || /^n\/?a$/i.test(s)) return null;
+  // Pull leading/primary numeric value (handles A$1,071.2M, $6.27B, 7.73×, 20.2%, +34.54 pp, −10.1, ~1,450M, 151,550)
+  const norm = s.replace(/[−–]/g, '-');
+  const m = norm.match(/(?:^|[\s(~≈<>≥≤])(?:[A-Z]{0,3}\$)?([+-]?\d[\d,]*(?:\.\d+)?)\s*([kmbtKMBT])?(?=[\s%×x/+)\-]|$|pp\b)/);
+  if (!m) return null;
+  // Don't treat a year/date string like "2020-26" or "18 Dec 2026" as plain number unless the cell is mostly numeric
+  const numPart = m[1].replace(/,/g, '');
+  let val = Number(numPart);
+  if (!Number.isFinite(val)) return null;
+  const suffix = (m[2] || '').toLowerCase();
+  if (suffix === 'k') val *= 1e3;
+  else if (suffix === 'm') val *= 1e6;
+  else if (suffix === 'b') val *= 1e9;
+  else if (suffix === 't') val *= 1e12;
+  return val;
+}
+
+function isPinnedTotalRow(tr) {
+  const firstText = (tr.cells[0]?.textContent || '').trim();
+  return /^(total|grand total|all\b|overall\b|national total)/i.test(firstText);
+}
+
+export function enhanceSortableTable(tableEl) {
+  if (!tableEl || tableEl.dataset.autoSortBound || tableEl.dataset.noSort !== undefined) return;
+  const thead = tableEl.tHead;
+  const tbody = tableEl.tBodies?.[0];
+  if (!thead || !tbody) return;
+  const headerRow = thead.rows?.[thead.rows.length - 1];
+  if (!headerRow) return;
+  const ths = Array.from(headerRow.cells);
+  if (!ths.length) return;
+  // Skip tables that already have custom data-sort handlers or custom sortable headers
+  if (ths.some((th) => th.hasAttribute('data-sort') || th.classList.contains('is-sortable'))) {
+    tableEl.dataset.autoSortBound = 'custom';
+    return;
+  }
+  // Skip single-row or empty layout tables
+  const dataRows = Array.from(tbody.rows).filter((r) => !r.classList.contains('drawer-row'));
+  if (dataRows.length < 2) return;
+
+  tableEl.dataset.autoSortBound = 'auto';
+  const state = { col: -1, dir: 'desc' };
+
+  const paint = () => {
+    ths.forEach((th, idx) => {
+      let glyph = th.querySelector('.pf-sort-glyph');
+      if (!glyph) {
+        glyph = document.createElement('span');
+        glyph.className = 'pf-sort-glyph';
+        glyph.setAttribute('aria-hidden', 'true');
+        th.appendChild(glyph);
+      }
+      if (idx === state.col) {
+        glyph.textContent = state.dir === 'asc' ? ' ▲' : ' ▼';
+        th.setAttribute('aria-sort', state.dir === 'asc' ? 'ascending' : 'descending');
+        th.classList.add('is-sorted');
+      } else {
+        glyph.textContent = ' ⇅';
+        th.removeAttribute('aria-sort');
+        th.classList.remove('is-sorted');
+      }
+    });
+  };
+
+  const sortCol = (colIdx) => {
+    const rows = Array.from(tbody.rows);
+    if (rows.length < 2) return;
+    // Detect numeric column (>= 60% of non-empty rows parse cleanly as numbers)
+    let numCount = 0;
+    let nonEmpty = 0;
+    const keyed = rows.map((tr, origIdx) => {
+      const txt = (tr.cells[colIdx]?.textContent || '').trim();
+      const num = parseSortableValue(txt);
+      if (txt && txt !== '—' && txt !== '-') {
+        nonEmpty++;
+        if (num !== null) numCount++;
+      }
+      return { tr, origIdx, txt, num, pinned: isPinnedTotalRow(tr) };
+    });
+    const isNumeric = nonEmpty > 0 && numCount / nonEmpty >= 0.6;
+    if (state.col === colIdx) {
+      state.dir = state.dir === 'asc' ? 'desc' : 'asc';
+    } else {
+      state.col = colIdx;
+      state.dir = isNumeric ? 'desc' : 'asc';
+    }
+    const mult = state.dir === 'asc' ? 1 : -1;
+    const sortable = keyed.filter((x) => !x.pinned);
+    const pinned = keyed.filter((x) => x.pinned);
+    sortable.sort((a, b) => {
+      if (isNumeric) {
+        if (a.num === null && b.num === null) return a.origIdx - b.origIdx;
+        if (a.num === null) return 1;
+        if (b.num === null) return -1;
+        if (a.num !== b.num) return (a.num - b.num) * mult;
+      } else {
+        const cmp = a.txt.localeCompare(b.txt, 'en-AU', { numeric: true, sensitivity: 'base' });
+        if (cmp !== 0) return cmp * mult;
+      }
+      return a.origIdx - b.origIdx;
+    });
+    const frag = document.createDocumentFragment();
+    for (const item of sortable) frag.appendChild(item.tr);
+    for (const item of pinned) frag.appendChild(item.tr);
+    tbody.appendChild(frag);
+    paint();
+  };
+
+  ths.forEach((th, idx) => {
+    th.classList.add('is-sortable');
+    if (!th.hasAttribute('tabindex')) th.setAttribute('tabindex', '0');
+    if (!th.hasAttribute('title') && !th.hasAttribute('data-tip')) {
+      th.setAttribute('title', 'Click to sort column');
+    }
+    th.addEventListener('click', () => sortCol(idx));
+    th.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        sortCol(idx);
+      }
+    });
+  });
+  paint();
+}
+
+export function initAutoSortTables() {
+  const scan = () => {
+    document.querySelectorAll('table.almanac-table, .dispatch-body table, main table').forEach(enhanceSortableTable);
+  };
+  scan();
+  if (typeof MutationObserver !== 'undefined') {
+    let timer = null;
+    const obs = new MutationObserver(() => {
+      if (timer) return;
+      timer = setTimeout(() => {
+        timer = null;
+        scan();
+      }, 120);
+    });
+    obs.observe(document.body, { childList: true, subtree: true });
+  }
 }
 
 export function initTooltips() {
