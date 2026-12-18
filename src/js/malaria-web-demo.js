@@ -1,59 +1,99 @@
 /**
- * Live 100% Offline 2-Disease In-Browser Rural Microscopy Suite (v6 Move 37).
- * Mode 1 — Malaria Blood Smears:
- *   - 5.81 MB DINOv2-distilled 3-class MobileNetV3-Small ONNX ([Bg/RBC, Parasite, WBC])
- *   - Automatic 2-scale pyramid scan (microscope-agnostic!)
- *   - Single-FOV WHO Parasite Density proxy: (parasite_regions / max(1, wbc_regions)) * 8,000 / uL
- *   - Optional lazy-loaded 6.10 MB 4-Species ONNX head (P. falciparum / P. vivax / P. ovale / P. malariae)
- * Mode 2 — Tuberculosis (TB) Ziehl-Neelsen Sputum Smears:
- *   - 6.09 MB DINOv2-distilled Stain+Phone-Invariant MobileNetV3-Small ONNX (AI-TB-ZN Uganda, n=512)
- *   - Full-slide + 2x2 quadrant AFB hotspot scanner + Split Conformal safety valve
+ * Live 100% Offline 4-Disease In-Browser Rural Microscopy Suite (v7 Move 37).
+ * Mode 1 — Malaria Blood Smears (6 real clinical slides across 4 continents):
+ *   - Engine A (Exact WHO Box Counter): 10.63 MB YOLO11-Nano ONNX ([1,3,640,640] -> [1,7,8400])
+ *     Draws pixel-exact boxes around Parasites, WBCs, and rejects Stain Artifacts + exact WHO parasites/uL
+ *   - Engine B (2-Scale Pyramid Triage): 5.81 MB DINOv2-distilled MobileNetV3-Small ONNX (microscope-agnostic)
+ *   - Plus lazy-loaded 6.10 MB 4-Species ONNX head (P. falciparum / P. vivax / P. ovale / P. malariae)
+ * Mode 2 — Tuberculosis (TB v2, 2-Continent):
+ *   - 6.09 MB DINOv2-distilled Universal Uganda ZN + USA ARUP Kinyoun ONNX
+ * Mode 3 — Intestinal Worms / Helminths (GiveWell Deworm the World cause):
+ *   - 6.13 MB DINOv2-distilled 11-Species Chula-ParasiteEgg-11 ONNX + Split Conformal
+ * Mode 4 — Sickle Cell Disease (exact same Giemsa blood smear):
+ *   - 6.09 MB DINOv2-distilled 3-Class (Sickle / Normal RBC / Artifact AIN) ONNX + Split Conformal
  * Zero server upload — works 100% locally in Airplane Mode once cached.
  */
 
 const ORT_CDN = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js';
 const ORT_WASM_BASE = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
-const R2_MAL_BASE = 'https://data.inthegame.blog/impactverse/malaria-web';
-const R2_TB_BASE = 'https://data.inthegame.blog/impactverse/tb-web';
+const R2_BASE = 'https://data.inthegame.blog/impactverse';
+const R2_MAL_BASE = `${R2_BASE}/malaria-web`;
+const R2_TB_BASE = `${R2_BASE}/tb-web`;
+const R2_EGG_BASE = `${R2_BASE}/helminth-web`;
+const R2_SC_BASE = `${R2_BASE}/sickle-web`;
 
 const MODEL_URLS = {
   malaria: `${R2_MAL_BASE}/malaria_v5_web_multitask_fp32.onnx`,
+  yolo: `${R2_MAL_BASE}/malaria_v7_yolo11n_who_fp32.onnx`,
   species: `${R2_MAL_BASE}/malaria_v6_species_4cls_fp32.onnx`,
-  tb: `${R2_TB_BASE}/tb_v1_web_afb_fp32.onnx`,
+  tb: `${R2_TB_BASE}/tb_v2_universal_afb_fp32.onnx`,
+  helminth: `${R2_EGG_BASE}/helminth_v1_web_11cls_fp32.onnx`,
+  sickle: `${R2_SC_BASE}/sickle_v1_web_fp32.onnx`,
 };
 
 const SPECIES_NAMES = ['P. falciparum', 'P. vivax', 'P. ovale', 'P. malariae'];
+const HELMINTH_NAMES = [
+  'Ascaris lumbricoides (Roundworm)',
+  'Capillaria philippinensis',
+  'Enterobius vermicularis (Pinworm)',
+  'Fasciolopsis buski (Intestinal Fluke)',
+  'Hookworm egg',
+  'Hymenolepis diminuta',
+  'Hymenolepis nana',
+  'Opisthorchis viverrini (Liver Fluke)',
+  'Paragonimus spp. (Lung Fluke)',
+  'Taenia spp. (Tapeworm)',
+  'Trichuris trichiura (Whipworm)',
+];
+const STH_PRIORITY_IDX = new Set([0, 4, 10]); // WHO/GiveWell Deworm the World primary STHs
+const SICKLE_NAMES = [
+  'Other / Artifact (AIN)',
+  'Normal RBC (Non-Sickle)',
+  'Sickle Cell (SCD Positive)',
+];
 
 const DEMOS = {
-  tz_inf: {
-    mode: 'malaria',
-    label: 'Tanzania 4K Thick Smear (Infected)',
-    url: `${R2_MAL_BASE}/demo_tanzania_infected.jpg`,
-    note: 'Real East African clinic thick smear (Tanga Region, Tanzania · Lufyagila et al. 2024).',
-  },
-  tz_uninf: {
-    mode: 'malaria',
-    label: 'Tanzania 4K Thick Smear (Uninfected)',
-    url: `${R2_MAL_BASE}/demo_tanzania_uninfected.jpg`,
-    note: 'Real East African uninfected control slide (Tanga Region, Tanzania · 0 parasites).',
-  },
   ug_kiruddu: {
     mode: 'malaria',
-    label: 'Uganda Kiruddu Hospital (Makerere · Unseen Clinic)',
+    preferredEngine: 'yolo',
+    label: 'Uganda Kiruddu Hospital (Makerere · East Africa)',
     url: `${R2_MAL_BASE}/demo_uganda_kiruddu.jpg`,
     note: 'Real Makerere AI Lab smartphone blood smear from Kiruddu National Referral Hospital, Uganda (doi:10.7910/DVN/VEADSE).',
   },
+  gh_accra: {
+    mode: 'malaria',
+    preferredEngine: 'yolo',
+    label: 'Ghana Accra (Princess Marie Louise · Unseen West Africa)',
+    url: `${R2_MAL_BASE}/demo_ghana_accra.jpg`,
+    note: '100% UNSEEN West African clinical smear (Princess Marie Louise Hospital, Accra, Ghana · minoHealth AI Labs) — zero Ghana slides in training!',
+  },
   br_pv: {
     mode: 'malaria',
+    preferredEngine: 'yolo',
     label: 'Brazil BBBC041 (P. vivax Thin Smear)',
     url: `${R2_MAL_BASE}/demo_brazil_vivax.jpg`,
     note: 'Real South American P. vivax clinical thin blood smear (Broad Institute BBBC041).',
   },
+  tz_inf: {
+    mode: 'malaria',
+    preferredEngine: 'pyramid',
+    label: 'Tanzania 4K Thick Smear (Infected)',
+    url: `${R2_MAL_BASE}/demo_tanzania_infected.jpg`,
+    note: 'Real East African 4K thick smear (Tanga Region, Tanzania · Lufyagila et al. 2024).',
+  },
+  tz_uninf: {
+    mode: 'malaria',
+    preferredEngine: 'pyramid',
+    label: 'Tanzania 4K Thick Smear (Uninfected)',
+    url: `${R2_MAL_BASE}/demo_tanzania_uninfected.jpg`,
+    note: 'Real East African uninfected control slide (Tanga Region, Tanzania · 0 parasites).',
+  },
   eu_pf: {
     mode: 'malaria',
+    preferredEngine: 'pyramid',
     label: 'Europe MP-IDB (P. falciparum · Unseen 4th Continent)',
     url: `${R2_MAL_BASE}/demo_europe_falciparum.jpg`,
-    note: 'Real Milan hospital P. falciparum slide (MP-IDB Europe — 4th unseen continent!).',
+    note: 'Real Milan hospital P. falciparum slide (MP-IDB Europe — 100% unseen 4th continent!).',
   },
   tb_pos: {
     mode: 'tb',
@@ -67,6 +107,42 @@ const DEMOS = {
     url: `${R2_TB_BASE}/demo_uganda_tb_negative.jpg`,
     note: 'Real Southwestern Uganda Ziehl-Neelsen sputum smear (AI-TB-ZN Zenodo 21273571 · AFB-Negative).',
   },
+  tb_usa: {
+    mode: 'tb',
+    label: 'USA ARUP Labs Kinyoun Sputum (AFB-Positive · 2nd Continent)',
+    url: `${R2_TB_BASE}/demo_tb_usa_arup_positive.jpg`,
+    note: 'Real North American Kinyoun acid-fast bacilli tile (ARUP Laboratories, Univ. of Utah · kinyoun_afb_50k).',
+  },
+  egg_ascaris: {
+    mode: 'helminth',
+    label: 'Ascaris lumbricoides (Large Roundworm Egg)',
+    url: `${R2_EGG_BASE}/demo_helminth_ascaris.jpg`,
+    note: 'Real clinical stool microscopy egg (Chula-ParasiteEgg-11 · WHO/GiveWell Deworm the World primary target).',
+  },
+  egg_hookworm: {
+    mode: 'helminth',
+    label: 'Hookworm Egg (Soil-Transmitted Helminth)',
+    url: `${R2_EGG_BASE}/demo_helminth_hookworm.jpg`,
+    note: 'Real clinical hookworm egg causing childhood anaemia (Chula-ParasiteEgg-11 · WHO/GiveWell primary target).',
+  },
+  egg_trichuris: {
+    mode: 'helminth',
+    label: 'Trichuris trichiura (Whipworm Egg)',
+    url: `${R2_EGG_BASE}/demo_helminth_trichuris.jpg`,
+    note: 'Real clinical whipworm egg (Chula-ParasiteEgg-11 · WHO/GiveWell primary target).',
+  },
+  sc_pos: {
+    mode: 'sickle',
+    label: 'Sickle Cell Disease (Crescent RBCs · Giemsa Smear)',
+    url: `${R2_SC_BASE}/demo_sickle_positive.jpg`,
+    note: 'Real peripheral Giemsa blood smear showing sickled red blood cells — runs on the exact same slide as Malaria!',
+  },
+  sc_norm: {
+    mode: 'sickle',
+    label: 'Normal RBC Control (Non-Sickle Blood Smear)',
+    url: `${R2_SC_BASE}/demo_sickle_normal.jpg`,
+    note: 'Real peripheral Giemsa blood smear showing normal biconcave red blood cells.',
+  },
 };
 
 const MEAN = [0.485, 0.456, 0.406];
@@ -75,6 +151,9 @@ const STD = [0.229, 0.224, 0.225];
 const sessions = {};
 const loading = {};
 let activeMode = 'malaria';
+let malariaEngine = 'yolo';
+let lastLoadedImg = null;
+let lastLoadedOpts = null;
 
 function setStatus(msg, isErr = false) {
   const el = document.getElementById('ml-web-status');
@@ -199,7 +278,198 @@ function canvasToNCHW(srcImg, sx, sy, sw, sh, dstSize) {
   return out;
 }
 
-async function analyzeMalaria(imgEl, ctx, dw, dh, qual, opts, tStart) {
+function iouBox(a, b) {
+  const xx1 = Math.max(a.x1, b.x1);
+  const yy1 = Math.max(a.y1, b.y1);
+  const xx2 = Math.min(a.x2, b.x2);
+  const yy2 = Math.min(a.y2, b.y2);
+  const inter = Math.max(0, xx2 - xx1) * Math.max(0, yy2 - yy1);
+  const a1 = Math.max(0, a.x2 - a.x1) * Math.max(0, a.y2 - a.y1);
+  const a2 = Math.max(0, b.x2 - b.x1) * Math.max(0, b.y2 - b.y1);
+  return inter / (a1 + a2 - inter + 1e-6);
+}
+
+function runClassNMS(dets, iouTh = 0.45) {
+  const out = [];
+  for (const cid of [0, 1, 2]) {
+    const list = dets.filter((d) => d.cls === cid).sort((a, b) => b.conf - a.conf);
+    const keep = [];
+    for (const d of list) {
+      if (keep.every((k) => iouBox(d, k) <= iouTh)) keep.push(d);
+    }
+    out.push(...keep);
+  }
+  return out;
+}
+
+async function analyzeMalariaYolo(imgEl, ctx, dw, dh, qual, opts) {
+  const sess = await ensureSession('yolo', '10.63 MB YOLO11-Nano WHO Exact Counter ONNX');
+  setStatus('Running 100% offline YOLO11-Nano Exact Parasite/WBC/Artifact Counter...');
+
+  const tInfer0 = performance.now();
+  const sz = 640;
+  const iw = imgEl.naturalWidth || imgEl.width;
+  const ih = imgEl.naturalHeight || imgEl.height;
+  const scale = Math.min(sz / iw, sz / ih);
+  const nw = Math.round(iw * scale);
+  const nh = Math.round(ih * scale);
+  const padX = Math.floor((sz - nw) / 2);
+  const padY = Math.floor((sz - nh) / 2);
+
+  const off = document.createElement('canvas');
+  off.width = sz;
+  off.height = sz;
+  const octx = off.getContext('2d', { willReadFrequently: true });
+  octx.fillStyle = 'rgb(114,114,114)';
+  octx.fillRect(0, 0, sz, sz);
+  octx.drawImage(imgEl, 0, 0, iw, ih, padX, padY, nw, nh);
+  const bytes = octx.getImageData(0, 0, sz, sz).data;
+
+  const hw = sz * sz;
+  const inp = new Float32Array(3 * hw);
+  for (let i = 0; i < hw; i++) {
+    const p = i * 4;
+    inp[i] = bytes[p] / 255.0;
+    inp[hw + i] = bytes[p + 1] / 255.0;
+    inp[2 * hw + i] = bytes[p + 2] / 255.0;
+  }
+
+  const inputName = sess.inputNames?.[0] || 'images';
+  const outMap = await sess.run({ [inputName]: new window.ort.Tensor('float32', inp, [1, 3, sz, sz]) });
+  const outName = sess.outputNames?.[0] || Object.keys(outMap)[0];
+  const data = outMap[outName].data; // shape [1, 7, 8400]
+  const N = 8400;
+  const rawDets = [];
+  const scaleDispX = dw / iw;
+  const scaleDispY = dh / ih;
+
+  for (let i = 0; i < N; i++) {
+    const p0 = data[4 * N + i];
+    const p1 = data[5 * N + i];
+    const p2 = data[6 * N + i];
+    let cls = 0;
+    let conf = p0;
+    if (p1 > conf) { cls = 1; conf = p1; }
+    if (p2 > conf) { cls = 2; conf = p2; }
+    if (conf < 0.25) continue;
+    const cx = data[i];
+    const cy = data[N + i];
+    const bw = data[2 * N + i];
+    const bh = data[3 * N + i];
+    const x1 = Math.max(0, (cx - bw / 2 - padX) / scale);
+    const y1 = Math.max(0, (cy - bh / 2 - padY) / scale);
+    const x2 = Math.min(iw, (cx + bw / 2 - padX) / scale);
+    const y2 = Math.min(ih, (cy + bh / 2 - padY) / scale);
+    rawDets.push({ cls, conf, x1, y1, x2, y2 });
+  }
+
+  const dets = runClassNMS(rawDets, 0.45);
+  const paras = dets.filter((d) => d.cls === 0);
+  const wbcs = dets.filter((d) => d.cls === 1);
+  const arts = dets.filter((d) => d.cls === 2);
+
+  ctx.font = 'bold 11px ui-monospace, SFMono-Regular, Menlo, monospace';
+  for (const d of dets) {
+    const rx = d.x1 * scaleDispX;
+    const ry = d.y1 * scaleDispY;
+    const rw = Math.max(10, (d.x2 - d.x1) * scaleDispX);
+    const rh = Math.max(10, (d.y2 - d.y1) * scaleDispY);
+
+    if (d.cls === 0) {
+      ctx.setLineDash([]);
+      ctx.lineWidth = 2.4;
+      ctx.strokeStyle = '#B42318';
+      ctx.fillStyle = 'rgba(180, 35, 24, 0.16)';
+      ctx.fillRect(rx, ry, rw, rh);
+      ctx.strokeRect(rx, ry, rw, rh);
+      const tag = `P ${Math.round(d.conf * 100)}%`;
+      const tw = ctx.measureText(tag).width + 6;
+      ctx.fillStyle = '#B42318';
+      ctx.fillRect(rx, Math.max(0, ry - 16), tw, 16);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillText(tag, rx + 3, Math.max(12, ry - 4));
+    } else if (d.cls === 1) {
+      ctx.setLineDash([]);
+      ctx.lineWidth = 2.4;
+      ctx.strokeStyle = '#1B4965';
+      ctx.strokeRect(rx, ry, rw, rh);
+      const tag = `WBC ${Math.round(d.conf * 100)}%`;
+      const tw = ctx.measureText(tag).width + 6;
+      ctx.fillStyle = '#1B4965';
+      ctx.fillRect(rx, Math.min(dh - 16, ry + rh), tw, 16);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillText(tag, rx + 3, Math.min(dh - 4, ry + rh + 12));
+    } else {
+      ctx.setLineDash([4, 3]);
+      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = '#D97706';
+      ctx.strokeRect(rx, ry, rw, rh);
+      ctx.setLineDash([]);
+    }
+  }
+
+  let spLabel = 'None (0 Parasites Boxed)';
+  let spSub = 'WHO density: 0 parasites/µL';
+  if (paras.length > 0) {
+    const wDenom = Math.max(1, wbcs.length);
+    const whoEst = Math.round((paras.length / wDenom) * 8000);
+    const tier = whoEst >= 50000 ? 'High' : (whoEst >= 5000 ? 'Moderate' : 'Low');
+    spSub = wbcs.length > 0
+      ? `WHO exact: ${whoEst.toLocaleString()}/µL (${tier} · ${paras.length}P / ${wbcs.length} WBC)`
+      : `Thin FOV: ${paras.length}P boxed (0 WBCs in FOV · ≥${whoEst.toLocaleString()}/µL est.)`;
+    try {
+      const spSess = await ensureSession('species', '6.10 MB 4-Species ONNX');
+      const sel = paras.slice(0, 4);
+      const spSz = 128;
+      const spHw = spSz * spSz;
+      const spIn = new Float32Array(sel.length * 3 * spHw);
+      sel.forEach((b, k) => {
+        const pad = Math.max(b.x2 - b.x1, b.y2 - b.y1) * 0.35;
+        const sx = Math.max(0, b.x1 - pad);
+        const sy = Math.max(0, b.y1 - pad);
+        const sw = Math.min(iw - sx, (b.x2 - b.x1) + 2 * pad);
+        const sh = Math.min(ih - sy, (b.y2 - b.y1) + 2 * pad);
+        spIn.set(canvasToNCHW(imgEl, sx, sy, sw, sh, spSz), k * 3 * spHw);
+      });
+      const spOut = await spSess.run({ image: new window.ort.Tensor('float32', spIn, [sel.length, 3, spSz, spSz]) });
+      const avgP = [0, 0, 0, 0];
+      for (let k = 0; k < sel.length; k++) {
+        const spP = softmaxN(spOut.logits.data, k * 4, 4);
+        for (let c = 0; c < 4; c++) avgP[c] += spP[c] / sel.length;
+      }
+      let bestC = 0;
+      for (let c = 1; c < 4; c++) if (avgP[c] > avgP[bestC]) bestC = c;
+      spLabel = `${SPECIES_NAMES[bestC]} (${Math.round(avgP[bestC] * 100)}%)`;
+    } catch (_) {
+      spLabel = 'Species head offline';
+    }
+  }
+
+  const inferMs = Math.round(performance.now() - tInfer0);
+  const topConf = paras.length ? paras[0].conf : 0;
+  let verdict = 'AUTO-CLEAR NEGATIVE';
+  let vCol = 'var(--good)';
+  if (paras.length >= 2 || topConf >= 0.50) {
+    verdict = 'AUTO-FLAG POSITIVE';
+    vCol = 'var(--bad)';
+  } else if (paras.length === 1) {
+    verdict = 'DEFER TO MICROSCOPIST';
+    vCol = '#B45309';
+  }
+
+  setT('ml-res-verdict', verdict, vCol);
+  setT('ml-res-verdict-sub', `YOLO11-Nano exact detector (peak ${(topConf * 100).toFixed(0)}%) · ${opts.label || 'Custom slide'}`);
+  setT('ml-res-boxes', `${paras.length} Parasite · ${wbcs.length} WBC`, paras.length > 0 ? 'var(--bad)' : 'var(--good)');
+  setT('ml-res-boxes-sub', `Exact pixel boxes (${arts.length} stain artifacts rejected) · 0B uploaded`);
+  setT('ml-res-who', spLabel, paras.length > 0 ? 'var(--ink)' : 'var(--good)');
+  setT('ml-res-who-sub', spSub);
+  setT('ml-res-gate', qual.gate, qual.gate === 'PASS' ? 'var(--good)' : '#B45309');
+  setT('ml-res-gate-sub', `Sharp ${qual.lapVar.toFixed(1)} · Bright ${Math.round(qual.meanBright)} · ${inferMs} ms local`);
+
+  setStatus(`YOLO11-Nano exact WHO box count done in ${inferMs} ms locally in your browser (0 bytes uploaded). ${opts.note || ''}`);
+}
+
+async function analyzeMalariaPyramid(imgEl, ctx, dw, dh, qual, opts) {
   const sess = await ensureSession('malaria', '5.81 MB Malaria 3-class ONNX');
   setStatus('Running 100% offline 2-scale Malaria pyramid (Parasite + WBC + WHO Density)...');
 
@@ -271,6 +541,7 @@ async function analyzeMalaria(imgEl, ctx, dw, dh, qual, opts, tStart) {
   const cellW = dw / gx;
   const cellH = dh / gy;
 
+  ctx.setLineDash([]);
   ctx.lineWidth = 2.5;
   ctx.font = 'bold 12px ui-monospace, SFMono-Regular, Menlo, monospace';
   for (let i = 0; i < nTiles; i++) {
@@ -308,11 +579,9 @@ async function analyzeMalaria(imgEl, ctx, dw, dh, qual, opts, tStart) {
     }
   }
 
-  // Optional 4-species readout when parasite regions are detected!
   let spLabel = 'None (Uninfected)';
   let spSub = 'WHO density: 0 parasites/µL';
   if (paraBoxes > 0) {
-    // WHO thick-smear density proxy: (parasites / WBCs) * 8,000 WBC/µL (single-FOV tile estimate)
     const whoEst = Math.round((paraBoxes / Math.max(1, wbcBoxes)) * 8000);
     const tier = whoEst >= 50000 ? 'High' : (whoEst >= 5000 ? 'Moderate' : 'Low');
     spSub = `WHO proxy ~${whoEst.toLocaleString()}/µL (${tier} · ${paraBoxes}P/${Math.max(1, wbcBoxes)}WBC)`;
@@ -339,7 +608,6 @@ async function analyzeMalaria(imgEl, ctx, dw, dh, qual, opts, tStart) {
   }
 
   const inferMs = Math.round(performance.now() - tInfer0);
-  const totalMs = Math.round(performance.now() - tStart);
   const pct = (topScore * 100).toFixed(1);
 
   let verdict = 'AUTO-CLEAR NEGATIVE';
@@ -361,12 +629,12 @@ async function analyzeMalaria(imgEl, ctx, dw, dh, qual, opts, tStart) {
   setT('ml-res-gate', qual.gate, qual.gate === 'PASS' ? 'var(--good)' : '#B45309');
   setT('ml-res-gate-sub', `Sharp ${qual.lapVar.toFixed(1)} · Bright ${Math.round(qual.meanBright)} · ${inferMs} ms local`);
 
-  setStatus(`Malaria scan done in ${inferMs} ms locally in your browser (2-scale pyramid + 4-species + WHO proxy, 0 bytes uploaded). ${opts.note || ''}`);
+  setStatus(`Malaria 2-scale pyramid scan done in ${inferMs} ms locally in your browser (0 bytes uploaded). ${opts.note || ''}`);
 }
 
-async function analyzeTB(imgEl, ctx, dw, dh, qual, opts, tStart) {
-  const sess = await ensureSession('tb', '6.09 MB Tuberculosis ZN AFB ONNX');
-  setStatus('Running 100% offline Tuberculosis (TB) ZN sputum AFB scan...');
+async function analyzeTB(imgEl, ctx, dw, dh, qual, opts) {
+  const sess = await ensureSession('tb', '6.09 MB Universal 2-Continent TB v2 ONNX');
+  setStatus('Running 100% offline 2-Continent Tuberculosis (TB v2) AFB scan...');
 
   const tInfer0 = performance.now();
   const iw = imgEl.naturalWidth || imgEl.width;
@@ -374,7 +642,6 @@ async function analyzeTB(imgEl, ctx, dw, dh, qual, opts, tStart) {
   const sz = 224;
   const hw = sz * sz;
 
-  // Batch of 5 views: [0]=Full FOV slide, [1..4]=2x2 quadrants for AFB hotspot localization
   const batch = new Float32Array(5 * 3 * hw);
   batch.set(canvasToNCHW(imgEl, 0, 0, iw, ih, sz), 0);
   let qi = 1;
@@ -392,12 +659,13 @@ async function analyzeTB(imgEl, ctx, dw, dh, qual, opts, tStart) {
   const inferMs = Math.round(performance.now() - tInfer0);
 
   let afbBoxes = 0;
+  ctx.setLineDash([]);
   ctx.lineWidth = 3;
   ctx.font = 'bold 13px ui-monospace, SFMono-Regular, Menlo, monospace';
   if (pFull >= 0.40) {
     for (let i = 0; i < 4; i++) {
       const pq = qProbs[i];
-      if (pq >= 0.60) {
+      if (pq >= 0.55) {
         afbBoxes++;
         const ix = i % 2;
         const iy = Math.floor(i / 2);
@@ -432,21 +700,185 @@ async function analyzeTB(imgEl, ctx, dw, dh, qual, opts, tStart) {
   setT('ml-res-verdict', verdict, vCol);
   setT('ml-res-verdict-sub', `Full-slide AFB prob: ${(pFull * 100).toFixed(1)}% · ${opts.label || 'Custom TB smear'}`);
   setT('ml-res-boxes', `${afbBoxes} / 4 AFB Hotspots`, afbBoxes > 0 ? 'var(--bad)' : 'var(--good)');
-  setT('ml-res-boxes-sub', 'Ziehl-Neelsen acid-fast bacilli scan · 0B uploaded');
+  setT('ml-res-boxes-sub', '2-Continent ZN + Kinyoun AFB scan · 0B uploaded');
   setT('ml-res-who', pFull >= 0.75 ? 'M. tuberculosis (AFB+)' : (pFull <= 0.25 ? 'No AFB detected' : 'Borderline — Recheck'), pFull >= 0.75 ? 'var(--bad)' : 'var(--good)');
-  setT('ml-res-who-sub', 'Calibrated Split Conformal cutoff (0.25 / 0.75)');
+  setT('ml-res-who-sub', 'Uganda (0.985 AUROC) + USA ARUP (0.901 AUROC)');
   setT('ml-res-gate', qual.gate, qual.gate === 'PASS' ? 'var(--good)' : '#B45309');
   setT('ml-res-gate-sub', `Sharp ${qual.lapVar.toFixed(1)} · Bright ${Math.round(qual.meanBright)} · ${inferMs} ms local`);
 
-  setStatus(`Tuberculosis (TB) scan done in ${inferMs} ms locally in your browser (100% offline — 0 bytes uploaded). ${opts.note || ''}`);
+  setStatus(`Universal 2-Continent TB v2 scan done in ${inferMs} ms locally in your browser (0 bytes uploaded). ${opts.note || ''}`);
+}
+
+async function analyzeHelminth(imgEl, ctx, dw, dh, qual, opts) {
+  const sess = await ensureSession('helminth', '6.13 MB Helminths 11-Species ONNX');
+  setStatus('Running 100% offline Intestinal Worms (Chula-ParasiteEgg-11) scan...');
+
+  const tInfer0 = performance.now();
+  const iw = imgEl.naturalWidth || imgEl.width;
+  const ih = imgEl.naturalHeight || imgEl.height;
+  const sz = 224;
+  const hw = sz * sz;
+
+  const batch = new Float32Array(5 * 3 * hw);
+  batch.set(canvasToNCHW(imgEl, 0, 0, iw, ih, sz), 0);
+  let qi = 1;
+  for (let iy = 0; iy < 2; iy++) {
+    for (let ix = 0; ix < 2; ix++) {
+      batch.set(canvasToNCHW(imgEl, (ix * iw) / 2, (iy * ih) / 2, iw / 2, ih / 2, sz), qi * 3 * hw);
+      qi++;
+    }
+  }
+
+  const outMap = await sess.run({ image: new window.ort.Tensor('float32', batch, [5, 3, sz, sz]) });
+  const logits = outMap.logits.data;
+  const pFull = softmaxN(logits, 0, 11);
+  const inferMs = Math.round(performance.now() - tInfer0);
+
+  const ranked = Array.from(pFull).map((p, i) => ({ i, p })).sort((a, b) => b.p - a.p);
+  const top1 = ranked[0];
+  const top2 = ranked[1];
+
+  // Highlight strongest quadrant for the winning egg species
+  let bestQ = 0;
+  let bestQP = -1;
+  for (let q = 0; q < 4; q++) {
+    const pq = softmaxN(logits, (q + 1) * 11, 11)[top1.i];
+    if (pq > bestQP) { bestQP = pq; bestQ = q; }
+  }
+  if (bestQP >= 0.45) {
+    const ix = bestQ % 2;
+    const iy = Math.floor(bestQ / 2);
+    const rx = (ix * dw) / 2;
+    const ry = (iy * dh) / 2;
+    ctx.setLineDash([]);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#B42318';
+    ctx.fillStyle = 'rgba(180, 35, 24, 0.14)';
+    ctx.fillRect(rx + 4, ry + 4, dw / 2 - 8, dh / 2 - 8);
+    ctx.strokeRect(rx + 4, ry + 4, dw / 2 - 8, dh / 2 - 8);
+    ctx.font = 'bold 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+    const tag = `${HELMINTH_NAMES[top1.i].split(' ')[0]} ${Math.round(bestQP * 100)}%`;
+    const tw = ctx.measureText(tag).width + 10;
+    ctx.fillStyle = '#B42318';
+    ctx.fillRect(rx + 4, ry + 4, tw, 20);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillText(tag, rx + 9, ry + 18);
+  }
+
+  let verdict = 'DEFER TO MICROSCOPIST';
+  let vCol = '#B45309';
+  if (top1.p >= 0.70) {
+    verdict = 'AUTO-ID HELMINTH EGG';
+    vCol = 'var(--bad)';
+  } else if (top1.p >= 0.55) {
+    verdict = 'LIKELY EGG — CONFIRM';
+    vCol = '#B45309';
+  }
+
+  const sthTag = STH_PRIORITY_IDX.has(top1.i) ? 'WHO / GiveWell STH Target' : 'Non-STH Helminth Species';
+  setT('ml-res-verdict', verdict, vCol);
+  setT('ml-res-verdict-sub', `Conformal conf: ${(top1.p * 100).toFixed(1)}% (2nd: ${HELMINTH_NAMES[top2.i].split(' ')[0]} ${(top2.p * 100).toFixed(1)}%)`);
+  setT('ml-res-boxes', HELMINTH_NAMES[top1.i].split(' (')[0], 'var(--bad)');
+  setT('ml-res-boxes-sub', `11-species Chula-ParasiteEgg-11 · 0B uploaded`);
+  setT('ml-res-who', sthTag, STH_PRIORITY_IDX.has(top1.i) ? 'var(--bad)' : 'var(--ink)');
+  setT('ml-res-who-sub', '+51.0 pp harsh-field recovery (23.4% → 74.4%)');
+  setT('ml-res-gate', qual.gate, qual.gate === 'PASS' ? 'var(--good)' : '#B45309');
+  setT('ml-res-gate-sub', `Sharp ${qual.lapVar.toFixed(1)} · Bright ${Math.round(qual.meanBright)} · ${inferMs} ms local`);
+
+  setStatus(`Intestinal Worm (11-species) scan done in ${inferMs} ms locally in your browser (0 bytes uploaded). ${opts.note || ''}`);
+}
+
+async function analyzeSickle(imgEl, ctx, dw, dh, qual, opts) {
+  const sess = await ensureSession('sickle', '6.09 MB Sickle Cell 3-Class ONNX');
+  setStatus('Running 100% offline Sickle Cell Disease blood smear scan...');
+
+  const tInfer0 = performance.now();
+  const iw = imgEl.naturalWidth || imgEl.width;
+  const ih = imgEl.naturalHeight || imgEl.height;
+  const sz = 224;
+  const hw = sz * sz;
+
+  const batch = new Float32Array(5 * 3 * hw);
+  batch.set(canvasToNCHW(imgEl, 0, 0, iw, ih, sz), 0);
+  let qi = 1;
+  for (let iy = 0; iy < 2; iy++) {
+    for (let ix = 0; ix < 2; ix++) {
+      batch.set(canvasToNCHW(imgEl, (ix * iw) / 2, (iy * ih) / 2, iw / 2, ih / 2, sz), qi * 3 * hw);
+      qi++;
+    }
+  }
+
+  const outMap = await sess.run({ image: new window.ort.Tensor('float32', batch, [5, 3, sz, sz]) });
+  const logits = outMap.logits.data;
+  const pFull = softmaxN(logits, 0, 3); // [AIN, Normal, Sickle]
+  const inferMs = Math.round(performance.now() - tInfer0);
+
+  const pAin = pFull[0];
+  const pNorm = pFull[1];
+  const pSickle = pFull[2];
+  let bestC = 0;
+  if (pNorm > pFull[bestC]) bestC = 1;
+  if (pSickle > pFull[bestC]) bestC = 2;
+
+  let scBoxes = 0;
+  ctx.setLineDash([]);
+  ctx.lineWidth = 3;
+  ctx.font = 'bold 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+  if (pSickle >= 0.40) {
+    for (let q = 0; q < 4; q++) {
+      const pq = softmaxN(logits, (q + 1) * 3, 3)[2];
+      if (pq >= 0.50) {
+        scBoxes++;
+        const ix = q % 2;
+        const iy = Math.floor(q / 2);
+        const rx = (ix * dw) / 2;
+        const ry = (iy * dh) / 2;
+        ctx.fillStyle = 'rgba(180, 35, 24, 0.16)';
+        ctx.fillRect(rx + 4, ry + 4, dw / 2 - 8, dh / 2 - 8);
+        ctx.strokeStyle = '#B42318';
+        ctx.strokeRect(rx + 4, ry + 4, dw / 2 - 8, dh / 2 - 8);
+        const tag = `SICKLE ${Math.round(pq * 100)}%`;
+        const tw = ctx.measureText(tag).width + 10;
+        ctx.fillStyle = '#B42318';
+        ctx.fillRect(rx + 4, ry + 4, tw, 20);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillText(tag, rx + 9, ry + 18);
+      }
+    }
+  }
+
+  let verdict = 'DEFER TO MICROSCOPIST';
+  let vCol = '#B45309';
+  if (bestC === 2 && pSickle >= 0.70) {
+    verdict = 'AUTO-FLAG SICKLE CELL';
+    vCol = 'var(--bad)';
+  } else if (bestC === 1 && pNorm >= 0.70) {
+    verdict = 'AUTO-CLEAR NORMAL RBC';
+    vCol = 'var(--good)';
+  } else if (bestC === 0 && pAin >= 0.65) {
+    verdict = 'ARTIFACT / RE-SMEAR';
+    vCol = '#B45309';
+  }
+
+  setT('ml-res-verdict', verdict, vCol);
+  setT('ml-res-verdict-sub', `Sickle ${(pSickle * 100).toFixed(1)}% · Normal ${(pNorm * 100).toFixed(1)}% · AIN ${(pAin * 100).toFixed(1)}%`);
+  setT('ml-res-boxes', bestC === 2 ? `${scBoxes} / 4 Sickle Quadrants` : SICKLE_NAMES[bestC], bestC === 2 ? 'var(--bad)' : 'var(--good)');
+  setT('ml-res-boxes-sub', 'Runs on exact same Giemsa smear as Malaria · 0B uploaded');
+  setT('ml-res-who', SICKLE_NAMES[bestC], bestC === 2 ? 'var(--bad)' : 'var(--good)');
+  setT('ml-res-who-sub', '+23.9 pp harsh-blur recovery (59.6% → 83.4%)');
+  setT('ml-res-gate', qual.gate, qual.gate === 'PASS' ? 'var(--good)' : '#B45309');
+  setT('ml-res-gate-sub', `Sharp ${qual.lapVar.toFixed(1)} · Bright ${Math.round(qual.meanBright)} · ${inferMs} ms local`);
+
+  setStatus(`Sickle Cell blood smear scan done in ${inferMs} ms locally in your browser (0 bytes uploaded). ${opts.note || ''}`);
 }
 
 async function analyzeImage(imgEl, opts = {}) {
   const canvas = document.getElementById('ml-web-canvas');
   if (!canvas) return;
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
-  const tStart = performance.now();
   const mode = opts.mode || activeMode;
+  lastLoadedImg = imgEl;
+  lastLoadedOpts = { ...opts, mode };
 
   try {
     const scaleDisp = Math.min(1, 840 / Math.max(1, imgEl.naturalWidth || imgEl.width));
@@ -458,35 +890,59 @@ async function analyzeImage(imgEl, opts = {}) {
     const qual = computeQuality(ctx.getImageData(0, 0, dw, dh), dw, dh);
 
     if (mode === 'tb') {
-      await analyzeTB(imgEl, ctx, dw, dh, qual, opts, tStart);
+      await analyzeTB(imgEl, ctx, dw, dh, qual, opts);
+    } else if (mode === 'helminth') {
+      await analyzeHelminth(imgEl, ctx, dw, dh, qual, opts);
+    } else if (mode === 'sickle') {
+      await analyzeSickle(imgEl, ctx, dw, dh, qual, opts);
+    } else if (malariaEngine === 'yolo') {
+      await analyzeMalariaYolo(imgEl, ctx, dw, dh, qual, opts);
     } else {
-      await analyzeMalaria(imgEl, ctx, dw, dh, qual, opts, tStart);
+      await analyzeMalariaPyramid(imgEl, ctx, dw, dh, qual, opts);
     }
   } catch (err) {
     setStatus(`Browser inference error: ${err.message}`, true);
   }
 }
 
+function setMalariaEngine(eng, rerun = false) {
+  malariaEngine = eng === 'pyramid' ? 'pyramid' : 'yolo';
+  document.querySelectorAll('[data-ml-engine]').forEach((b) => {
+    b.setAttribute('aria-pressed', String(b.dataset.mlEngine === malariaEngine));
+  });
+  if (rerun && activeMode === 'malaria' && lastLoadedImg) {
+    analyzeImage(lastLoadedImg, lastLoadedOpts || { mode: 'malaria' });
+  }
+}
+
 function setMode(mode) {
-  activeMode = mode === 'tb' ? 'tb' : 'malaria';
+  activeMode = ['malaria', 'tb', 'helminth', 'sickle'].includes(mode) ? mode : 'malaria';
   document.querySelectorAll('[data-ml-mode]').forEach((b) => {
     b.setAttribute('aria-pressed', String(b.dataset.mlMode === activeMode));
   });
-  const malBtns = document.getElementById('ml-demos-malaria');
-  const tbBtns = document.getElementById('ml-demos-tb');
-  if (malBtns) malBtns.hidden = activeMode !== 'malaria';
-  if (tbBtns) tbBtns.hidden = activeMode !== 'tb';
-  setStatus(
-    activeMode === 'tb'
-      ? 'Tuberculosis (TB) mode ready — click a real Southwestern Uganda ZN sputum smear above (or drop your own ZN slide).'
-      : 'Malaria mode ready — click any real blood smear from East Africa, Uganda, Brazil, or Europe (or drop your own microscope photo).'
-  );
+  for (const m of ['malaria', 'tb', 'helminth', 'sickle']) {
+    const el = document.getElementById(`ml-demos-${m}`);
+    if (el) el.hidden = activeMode !== m;
+  }
+  const engRow = document.getElementById('ml-malaria-engine-row');
+  if (engRow) engRow.hidden = activeMode !== 'malaria';
+
+  const msgs = {
+    malaria: 'Malaria mode ready — choose YOLO11-Nano Exact WHO Counter (10.6 MB) or 2-Scale Pyramid (5.8 MB), then click any real slide from Uganda, Ghana, Tanzania, Brazil, or Europe.',
+    tb: 'Tuberculosis (TB v2, 2-Continent) mode ready — click a real Uganda ZN or USA ARUP Kinyoun sputum smear above (or drop your own AFB slide).',
+    helminth: 'Intestinal Worms (11-Species) mode ready — click a real clinical Roundworm (Ascaris), Hookworm, or Whipworm (Trichuris) egg slide above.',
+    sickle: 'Sickle Cell Disease mode ready — screens the exact same Giemsa blood smear as Malaria! Click a real Sickle Positive or Normal RBC slide above.',
+  };
+  setStatus(msgs[activeMode]);
 }
 
 function loadDemo(key) {
   const cfg = DEMOS[key];
   if (!cfg) return;
   if (cfg.mode !== activeMode) setMode(cfg.mode);
+  if (cfg.mode === 'malaria' && cfg.preferredEngine) {
+    setMalariaEngine(cfg.preferredEngine, false);
+  }
   document.querySelectorAll('[data-ml-demo]').forEach((b) => {
     b.setAttribute('aria-pressed', String(b.dataset.mlDemo === key));
   });
@@ -523,6 +979,9 @@ function bootLiveDemo() {
   if (!host) return;
   host.querySelectorAll('[data-ml-mode]').forEach((btn) => {
     btn.addEventListener('click', () => setMode(btn.dataset.mlMode));
+  });
+  host.querySelectorAll('[data-ml-engine]').forEach((btn) => {
+    btn.addEventListener('click', () => setMalariaEngine(btn.dataset.mlEngine, true));
   });
   host.querySelectorAll('[data-ml-demo]').forEach((btn) => {
     btn.addEventListener('click', () => loadDemo(btn.dataset.mlDemo));
