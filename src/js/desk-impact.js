@@ -66,7 +66,7 @@ function scopeBadge(lens) {
   if (lens === 'frontier_ea') {
     return '<span class="ql-scope-tag is-ea" tabindex="0" data-tip="Global frontier / speculative Effective Altruism issue (animal welfare or catastrophic risk).">Global · Frontier</span>';
   }
-  return '<span class="ql-scope-tag" tabindex="0" data-tip="Worldwide (global) issue — not Australia-only. Switch Scope above to Australia Only (20) or Global + Australia (65) for domestic issues.">Global</span>';
+  return '<span class="ql-scope-tag" tabindex="0" data-tip="Worldwide (global) issue — not Australia-only. Switch Scope above to Australia Only (25) or Global + Australia (70) for domestic issues.">Global</span>';
 }
 
 function formatCauseName(name) {

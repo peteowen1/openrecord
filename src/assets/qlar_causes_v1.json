@@ -4,9 +4,9 @@
     "metric_name": "QLAR",
     "metric_full_name": "Quality-of-Life-Years Against Replacement",
     "generated_date": "2026-12-18",
-    "n_causes": 70,
+    "n_causes": 75,
     "n_global_human": 45,
-    "n_australia": 20,
+    "n_australia": 25,
     "n_frontier_ea": 5,
     "n_impactverse_linked": 25,
     "lenses": {
@@ -3618,9 +3618,9 @@
     {
       "id": "au-road-deaths",
       "lens": "australia",
-      "name": "Australia: Road Trauma & Rural Crashes",
+      "name": "Australia: Vehicle Crashes & Road Trauma",
       "category": "Australia Domestic",
-      "annual_deaths_k": 1.3,
+      "annual_deaths_k": 1.31,
       "avg_age_death": 44.0,
       "yld_m": 0.09,
       "agony_share": 0.3,
@@ -3657,7 +3657,7 @@
         "qlar_health_m": 0.1,
         "qlar_dep_m": 0.06,
         "qlar_total_m": 0.22,
-        "usd_per_qlar": 15444.65,
+        "usd_per_qlar": 15414.14,
         "marg_qlar_per_1k": 0.07,
         "i_score": 5.0,
         "n_score": 5.0,
@@ -4764,6 +4764,366 @@
           "qlar_total_m": 1.03,
           "marg_qlar_per_1k": 0.71,
           "int_score": 14.4
+        }
+      }
+    },
+    {
+      "id": "au-drug-overdose-opioids",
+      "lens": "australia",
+      "name": "Australia: Accidental Drug Overdose (Opioids, Meth & Illicit)",
+      "category": "Australia Domestic",
+      "annual_deaths_k": 1.9,
+      "avg_age_death": 44.0,
+      "yld_m": 0.14,
+      "agony_share": 0.35,
+      "dep_m": {
+        "oecd_frontier": 0.18,
+        "decent_floor": 0.12,
+        "global_median": 0.08
+      },
+      "spend_usd_m": 620.0,
+      "best_intervention": "Universal Free Take-Home Naloxone, Pill Testing & Low-Barrier Opioid Agonist Therapy (OAT)",
+      "marg_per_1k": {
+        "yll": 0.24,
+        "yld": 0.07,
+        "agony": 0.04,
+        "dep": 0.08
+      },
+      "givewell_xcash_ref": "~0.4x\u20130.9x global cash (1.5x AU road toll on <1/5th the safety spend!)",
+      "evidence_tier": "High",
+      "impactverse_project": null,
+      "sources": "Penington Institute Australia's Annual Overdose Report 2024 (~1,900 unintentional deaths/yr); AIHW Alcohol & Other Drug Treatment.",
+      "caveat": "Kills ~1.5x more Australians every year than vehicle crashes (with an identical ~44 avg death age), yet harm reduction gets tiny funding.",
+      "rle_by_baseline": {
+        "oecd_frontier": 43.6,
+        "decent_floor": 34.2,
+        "global_median": 33.0
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 43.6,
+        "yll_m": 0.08,
+        "yld_non_agony_m": 0.09,
+        "yld_agony_m": 0.05,
+        "dep_m": 0.18,
+        "qlar_mort_m": 0.08,
+        "qlar_health_m": 0.16,
+        "qlar_dep_m": 0.18,
+        "qlar_total_m": 0.43,
+        "usd_per_qlar": 1451.03,
+        "marg_qlar_per_1k": 0.45,
+        "i_score": 5.0,
+        "n_score": 5.0,
+        "t_score": 5.0,
+        "int_score": 5.0
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 0.43,
+          "marg_qlar_per_1k": 0.45,
+          "int_score": 5.0
+        },
+        "daly": {
+          "qlar_total_m": 0.22,
+          "marg_qlar_per_1k": 0.35,
+          "int_score": 5.0
+        },
+        "suffering": {
+          "qlar_total_m": 0.94,
+          "marg_qlar_per_1k": 0.78,
+          "int_score": 9.9
+        },
+        "wellby": {
+          "qlar_total_m": 0.53,
+          "marg_qlar_per_1k": 0.47,
+          "int_score": 5.0
+        }
+      }
+    },
+    {
+      "id": "au-older-falls-fractures",
+      "lens": "australia",
+      "name": "Australia: Falls & Fragility Fractures (Older Australians)",
+      "category": "Australia Domestic",
+      "annual_deaths_k": 6.5,
+      "avg_age_death": 84.5,
+      "yld_m": 0.26,
+      "agony_share": 0.45,
+      "dep_m": {
+        "oecd_frontier": 0.16,
+        "decent_floor": 0.1,
+        "global_median": 0.06
+      },
+      "spend_usd_m": 3400.0,
+      "best_intervention": "Community Strength/Balance Programs (-30% Falls RCT), Home Grab-Rails & Osteoporosis Screening",
+      "marg_per_1k": {
+        "yll": 0.02,
+        "yld": 0.07,
+        "agony": 0.06,
+        "dep": 0.05
+      },
+      "givewell_xcash_ref": "~0.2x\u20130.35x global cash (cheap balance/home-rail programs save A$5B hospital costs!)",
+      "evidence_tier": "High",
+      "impactverse_project": null,
+      "sources": "AIHW Falls in Older Australians 2024 (~6,500 deaths, 240k hospitalisations \u2014 #1 injury cause); NeuRA / Sydney Falls Prevention.",
+      "caveat": "Older average death age (~84.5) keeps mortality YLL modest, but 240,000 hospitalisations/yr make falls Australia's #1 injury morbidity burden.",
+      "rle_by_baseline": {
+        "oecd_frontier": 8.9,
+        "decent_floor": 5.6,
+        "global_median": 5.2
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 8.9,
+        "yll_m": 0.06,
+        "yld_non_agony_m": 0.14,
+        "yld_agony_m": 0.12,
+        "dep_m": 0.16,
+        "qlar_mort_m": 0.06,
+        "qlar_health_m": 0.32,
+        "qlar_dep_m": 0.16,
+        "qlar_total_m": 0.54,
+        "usd_per_qlar": 6335.31,
+        "marg_qlar_per_1k": 0.23,
+        "i_score": 5.0,
+        "n_score": 5.0,
+        "t_score": 5.0,
+        "int_score": 5.0
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 0.54,
+          "marg_qlar_per_1k": 0.23,
+          "int_score": 5.0
+        },
+        "daly": {
+          "qlar_total_m": 0.32,
+          "marg_qlar_per_1k": 0.15,
+          "int_score": 5.0
+        },
+        "suffering": {
+          "qlar_total_m": 1.72,
+          "marg_qlar_per_1k": 0.84,
+          "int_score": 11.7
+        },
+        "wellby": {
+          "qlar_total_m": 0.67,
+          "marg_qlar_per_1k": 0.28,
+          "int_score": 5.0
+        }
+      }
+    },
+    {
+      "id": "au-infant-perinatal-child-drowning",
+      "lens": "australia",
+      "name": "Australia: Preterm Birth, Infant Mortality & Toddler Drowning",
+      "category": "Australia Domestic",
+      "annual_deaths_k": 1.05,
+      "avg_age_death": 0.5,
+      "yld_m": 0.12,
+      "agony_share": 0.25,
+      "dep_m": {
+        "oecd_frontier": 0.09,
+        "decent_floor": 0.06,
+        "global_median": 0.04
+      },
+      "spend_usd_m": 2600.0,
+      "best_intervention": "Midwife Continuity of Care ('Birthing on Country' -38% Preterm!) & Pool-Fence Compliance",
+      "marg_per_1k": {
+        "yll": 0.14,
+        "yld": 0.04,
+        "agony": 0.02,
+        "dep": 0.03
+      },
+      "givewell_xcash_ref": "~0.25x\u20130.5x global cash (86 YLL/baby; Birthing on Country cut Indigenous preterm 38%!)",
+      "evidence_tier": "High",
+      "impactverse_project": null,
+      "sources": "AIHW Australia's Mothers & Babies 2024 (~1,000 infant deaths); Lancet Global Health Birthing on Country (-38% preterm); RLSSA Drowning.",
+      "caveat": "Australia's infant mortality (3.2/1,000) is low globally, yet rural and Indigenous babies still face ~2x risk with 86 years at stake per life.",
+      "rle_by_baseline": {
+        "oecd_frontier": 86.1,
+        "decent_floor": 74.8,
+        "global_median": 72.9
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 86.1,
+        "yll_m": 0.09,
+        "yld_non_agony_m": 0.09,
+        "yld_agony_m": 0.03,
+        "dep_m": 0.09,
+        "qlar_mort_m": 0.09,
+        "qlar_health_m": 0.14,
+        "qlar_dep_m": 0.09,
+        "qlar_total_m": 0.32,
+        "usd_per_qlar": 8243.37,
+        "marg_qlar_per_1k": 0.24,
+        "i_score": 5.0,
+        "n_score": 5.0,
+        "t_score": 5.0,
+        "int_score": 5.0
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 0.32,
+          "marg_qlar_per_1k": 0.24,
+          "int_score": 5.0
+        },
+        "daly": {
+          "qlar_total_m": 0.21,
+          "marg_qlar_per_1k": 0.2,
+          "int_score": 5.0
+        },
+        "suffering": {
+          "qlar_total_m": 0.66,
+          "marg_qlar_per_1k": 0.4,
+          "int_score": 5.0
+        },
+        "wellby": {
+          "qlar_total_m": 0.37,
+          "marg_qlar_per_1k": 0.24,
+          "int_score": 5.0
+        }
+      }
+    },
+    {
+      "id": "au-endometriosis-womens-pain",
+      "lens": "australia",
+      "name": "Australia: Endometriosis & Chronic Women's Pelvic Pain",
+      "category": "Australia Domestic",
+      "annual_deaths_k": 0.0,
+      "avg_age_death": 35.0,
+      "yld_m": 0.28,
+      "agony_share": 0.7,
+      "dep_m": {
+        "oecd_frontier": 0.22,
+        "decent_floor": 0.14,
+        "global_median": 0.08
+      },
+      "spend_usd_m": 160.0,
+      "best_intervention": "GP Ultrasound/Non-Invasive Diagnostic Fast-Track, Bulk-Billed Pelvic Pain Clinics & NHMRC Parity",
+      "marg_per_1k": {
+        "yll": 0.0,
+        "yld": 0.16,
+        "agony": 0.24,
+        "dep": 0.12
+      },
+      "givewell_xcash_ref": "~0.4x\u20130.8x global cash (jumps sharply under Suffering-Focused agony weights!)",
+      "evidence_tier": "Medium",
+      "impactverse_project": null,
+      "sources": "AIHW Endometriosis in Australia 2023 (1 in 7 women by age 49); Ernst & Young / Endometriosis Australia (6.5-yr delay, A$9.7B/yr cost).",
+      "caveat": "Non-fatal so invisible in death-count charts, yet ranks near the top of neglected Australian chronic pain and diagnostic-delay burdens.",
+      "rle_by_baseline": {
+        "oecd_frontier": 52.3,
+        "decent_floor": 42.5,
+        "global_median": 41.2
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 52.3,
+        "yll_m": 0.0,
+        "yld_non_agony_m": 0.08,
+        "yld_agony_m": 0.2,
+        "dep_m": 0.22,
+        "qlar_mort_m": 0.0,
+        "qlar_health_m": 0.38,
+        "qlar_dep_m": 0.22,
+        "qlar_total_m": 0.6,
+        "usd_per_qlar": 267.56,
+        "marg_qlar_per_1k": 0.64,
+        "i_score": 5.0,
+        "n_score": 11.4,
+        "t_score": 11.4,
+        "int_score": 9.8
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 0.6,
+          "marg_qlar_per_1k": 0.64,
+          "int_score": 9.8
+        },
+        "daly": {
+          "qlar_total_m": 0.28,
+          "marg_qlar_per_1k": 0.4,
+          "int_score": 5.0
+        },
+        "suffering": {
+          "qlar_total_m": 2.39,
+          "marg_qlar_per_1k": 2.92,
+          "int_score": 34.5
+        },
+        "wellby": {
+          "qlar_total_m": 0.78,
+          "marg_qlar_per_1k": 0.8,
+          "int_score": 13.4
+        }
+      }
+    },
+    {
+      "id": "au-incarceration-recidivism",
+      "lens": "australia",
+      "name": "Australia: Incarceration, Youth Detention & Recidivism",
+      "category": "Australia Domestic",
+      "annual_deaths_k": 0.12,
+      "avg_age_death": 38.0,
+      "yld_m": 0.08,
+      "agony_share": 0.4,
+      "dep_m": {
+        "oecd_frontier": 0.42,
+        "decent_floor": 0.3,
+        "global_median": 0.22
+      },
+      "spend_usd_m": 4100.0,
+      "best_intervention": "Justice Reinvestment (Maranguka Bourke Model), Bail/Housing Diversion & Youth Literacy/FASD Care",
+      "marg_per_1k": {
+        "yll": 0.01,
+        "yld": 0.03,
+        "agony": 0.03,
+        "dep": 0.16
+      },
+      "givewell_xcash_ref": "~0.25x\u20130.5x global cash (saves A$145k/yr/cell while cutting reoffending!)",
+      "evidence_tier": "Medium",
+      "impactverse_project": null,
+      "sources": "ABS Corrective Services 2024 (~44k prisoners); Productivity Commission RoGS (A$6.2B/yr, 43% recidivism); KPMG Maranguka Bourke evaluation.",
+      "caveat": "Huge freedom and intergenerational family-separation WELLBY loss; justice reinvestment saves taxpayer dollars while cutting crime.",
+      "rle_by_baseline": {
+        "oecd_frontier": 49.4,
+        "decent_floor": 39.7,
+        "global_median": 38.5
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 49.4,
+        "yll_m": 0.01,
+        "yld_non_agony_m": 0.05,
+        "yld_agony_m": 0.03,
+        "dep_m": 0.42,
+        "qlar_mort_m": 0.01,
+        "qlar_health_m": 0.1,
+        "qlar_dep_m": 0.42,
+        "qlar_total_m": 0.52,
+        "usd_per_qlar": 7855.51,
+        "marg_qlar_per_1k": 0.24,
+        "i_score": 5.0,
+        "n_score": 5.0,
+        "t_score": 5.0,
+        "int_score": 5.0
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 0.52,
+          "marg_qlar_per_1k": 0.24,
+          "int_score": 5.0
+        },
+        "daly": {
+          "qlar_total_m": 0.09,
+          "marg_qlar_per_1k": 0.07,
+          "int_score": 5.0
+        },
+        "suffering": {
+          "qlar_total_m": 0.86,
+          "marg_qlar_per_1k": 0.54,
+          "int_score": 6.0
+        },
+        "wellby": {
+          "qlar_total_m": 0.75,
+          "marg_qlar_per_1k": 0.34,
+          "int_score": 5.0
         }
       }
     },
