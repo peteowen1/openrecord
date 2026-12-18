@@ -1730,3 +1730,185 @@ async function bootSenateInquiries() {
 }
 
 bootSenateInquiries();
+
+/* ── Tab 13: Australia's East Coast Pokies Poverty Tax (NSW + QLD + VIC × ABS SEIFA × AEC & Diaries · Dispatch 58) ── */
+let pokData = null;
+const pokState = { view: 'lgas', state: 'ALL', decile: 'ALL', search: '', sortKey: 'loss_per_adult', sortDir: 'desc' };
+
+const POK_VIEWS = {
+  lgas: {
+    defaultSort: 'loss_per_adult',
+    cols: [
+      { key: 'lga', label: 'Council (LGA) & State', tip: 'Official Local Government Area across NSW (FY25–26), QLD (Dec 2025–Nov 2026) and VIC (FY23–24).' },
+      { key: 'decile', label: 'SEIFA Decile', num: true, tip: 'ABS 2021 IRSD national decile: 1 = most disadvantaged, 10 = least disadvantaged.' },
+      { key: 'loss_aud', label: 'Annual Losses', num: true, tip: 'Total annual poker-machine net player losses (Clubs + Hotels in NSW; Metered Win in QLD; Net Expenditure in VIC).' },
+      { key: 'loss_per_adult', label: 'Loss / Adult', num: true, tip: 'Annual poker-machine losses divided by resident adults aged 18+.' },
+      { key: 'egms', label: 'Machines', num: true, tip: 'Active / operational electronic gaming machines (EGMs).' },
+      { key: 'egms_per_1k_adults', label: 'EGMs / 1k Adults', num: true, tip: 'Poker machine density per 1,000 adult residents.' },
+    ],
+  },
+  deciles: {
+    defaultSort: 'decile',
+    cols: [
+      { key: 'decile', label: 'ABS SEIFA IRSD Decile', tip: '1 = most disadvantaged councils nationally; 10 = wealthiest.' },
+      { key: 'lgas', label: 'Councils', num: true },
+      { key: 'loss_per_adult', label: 'All-3-States / Adult', num: true, tip: 'Population-weighted annual pokies loss per adult across NSW, QLD & VIC.' },
+      { key: 'egms_per_1k_adults', label: 'EGMs / 1k Adults', num: true },
+      { key: 'nsw_per_adult', label: 'NSW / Adult', num: true },
+      { key: 'vic_per_adult', label: 'VIC / Adult', num: true },
+      { key: 'qld_per_adult', label: 'QLD / Adult', num: true },
+    ],
+  },
+  donors: {
+    defaultSort: 'total_aud',
+    cols: [
+      { key: 'donor', label: 'Gambling / Club / Hotel Lobby Group' },
+      { key: 'total_aud', label: 'Total AEC Receipts', num: true },
+      { key: 'labor_aud', label: 'To Labor', num: true },
+      { key: 'coalition_aud', label: 'To Coalition', num: true },
+      { key: 'n_receipts', label: 'Disclosures', num: true },
+      { key: 'years', label: 'Years' },
+    ],
+  },
+  diaries: {
+    defaultSort: 'meetings',
+    cols: [
+      { key: 'org', label: 'Gambling / Club / Hotel Organisation' },
+      { key: 'state', label: 'State' },
+      { key: 'meetings', label: 'Cabinet Meetings', num: true },
+      { key: 'ministers', label: 'Unique Ministers', num: true },
+      { key: 'aec_total_aud', label: 'Linked AEC Receipts', num: true },
+    ],
+  },
+};
+
+function renderPokies() {
+  if (!pokData) return;
+  const cfg = POK_VIEWS[pokState.view];
+  const thead = document.getElementById('pok-thead');
+  const tbody = document.getElementById('pok-tbody');
+  if (!thead || !tbody) return;
+
+  thead.innerHTML = `<tr>${cfg.cols.map((c) => {
+    const ar = pokState.sortKey === c.key ? ` aria-sort="${pokState.sortDir === 'asc' ? 'ascending' : 'descending'}"` : '';
+    const tip = c.tip ? ` data-tip="${esc(c.tip)}"` : '';
+    return `<th class="${c.num ? 'num ' : ''}is-sortable" data-sort="${c.key}"${ar}${tip}>${esc(c.label)}</th>`;
+  }).join('')}</tr>`;
+  thead.querySelectorAll('th[data-sort]').forEach((th) => {
+    th.addEventListener('click', () => {
+      const k = th.dataset.sort;
+      if (pokState.sortKey === k) pokState.sortDir = pokState.sortDir === 'asc' ? 'desc' : 'asc';
+      else { pokState.sortKey = k; pokState.sortDir = k === 'decile' ? 'asc' : 'desc'; }
+      renderPokies();
+    });
+  });
+
+  const q = pokState.search.trim().toLowerCase();
+  if (pokState.view === 'deciles') {
+    let rows = [...(pokData.decile_curve || [])];
+    rows = sortBy(rows, pokState.sortKey, pokState.sortDir);
+    setText('pok-count', `SEIFA National Deciles 1 (Poorest) to 10 (Wealthiest) across ${fmtInt(pokData.summary?.total_lgas)} East Coast councils`);
+    tbody.innerHTML = rows.map((r) => `<tr>
+      <td><strong>${esc(r.label)}</strong></td>
+      <td class="num cell-mono">${fmtInt(r.lgas)}</td>
+      <td class="num cell-mono" style="${r.decile <= 2 ? 'color:var(--bad);font-weight:700' : (r.decile >= 9 ? 'color:var(--good);font-weight:700' : 'font-weight:700')}">A$${fmtInt(Math.round(r.loss_per_adult))}</td>
+      <td class="num cell-mono">${r.egms_per_1k_adults.toFixed(2)}</td>
+      <td class="num cell-mono">${r.nsw_per_adult != null ? `A$${fmtInt(Math.round(r.nsw_per_adult))}` : '—'}</td>
+      <td class="num cell-mono">${r.vic_per_adult != null ? `A$${fmtInt(Math.round(r.vic_per_adult))}` : '—'}</td>
+      <td class="num cell-mono">${r.qld_per_adult != null ? `A$${fmtInt(Math.round(r.qld_per_adult))}` : '—'}</td>
+    </tr>`).join('');
+    return;
+  }
+
+  if (pokState.view === 'donors') {
+    let rows = (pokData.aec_donors || []).filter((r) => !q || r.donor.toLowerCase().includes(q));
+    rows = sortBy(rows, pokState.sortKey, pokState.sortDir);
+    setText('pok-count', `Showing ${rows.length} consolidated gambling, club & hotel AEC political donors (Total: ${fmtAud(pokData.summary?.aec_gambling_total_aud)})`);
+    tbody.innerHTML = rows.map((r) => `<tr>
+      <td><span class="cell-primary">${esc(r.donor)}</span></td>
+      <td class="num cell-mono" style="color:var(--bad);font-weight:700">${fmtAud(r.total_aud)}</td>
+      <td class="num cell-mono">${fmtAud(r.labor_aud)}</td>
+      <td class="num cell-mono">${fmtAud(r.coalition_aud)}</td>
+      <td class="num cell-mono">${fmtInt(r.n_receipts)}</td>
+      <td class="cell-mono">${esc(r.years)}</td>
+    </tr>`).join('');
+    return;
+  }
+
+  if (pokState.view === 'diaries') {
+    let rows = (pokData.diary_meetings || []).filter((r) => {
+      if (pokState.state !== 'ALL' && r.state !== pokState.state) return false;
+      if (q && !`${r.org} ${r.state} ${r.sample_purpose}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    rows = sortBy(rows, pokState.sortKey, pokState.sortDir);
+    setText('pok-count', `Showing ${rows.length} gambling/club/hotel organisations in NSW & QLD Cabinet Ministerial Diaries (${fmtInt(pokData.summary?.cabinet_diary_meetings_n)} total meetings)`);
+    tbody.innerHTML = rows.map((r) => `<tr>
+      <td><span class="cell-primary">${esc(r.org)}</span>${r.sample_purpose ? `<span class="cell-sub">${esc(r.sample_purpose)}</span>` : ''}</td>
+      <td class="cell-mono">${esc(r.state)}</td>
+      <td class="num cell-mono" style="color:var(--bad);font-weight:700">${fmtInt(r.meetings)}</td>
+      <td class="num cell-mono">${fmtInt(r.ministers)}</td>
+      <td class="num cell-mono">${r.aec_total_aud > 0 ? fmtAud(r.aec_total_aud) : '—'}</td>
+    </tr>`).join('');
+    return;
+  }
+
+  let rows = (pokData.lgas || []).filter((r) => {
+    if (pokState.state !== 'ALL' && r.state !== pokState.state) return false;
+    if (pokState.decile === 'POOR' && r.decile > 3) return false;
+    if (pokState.decile === 'MID' && (r.decile < 4 || r.decile > 7)) return false;
+    if (pokState.decile === 'RICH' && r.decile < 8) return false;
+    if (q && !`${r.lga} ${r.state} decile ${r.decile}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  rows = sortBy(rows, pokState.sortKey, pokState.sortDir);
+  setText('pok-count', `Showing ${fmtInt(rows.length)} of ${fmtInt(pokData.summary?.total_lgas)} East Coast LGAs (${fmtAud(rows.reduce((a, b) => a + b.loss_aud, 0))} combined annual losses)`);
+  tbody.innerHTML = rows.map((r) => {
+    const decCol = r.decile <= 2 ? 'color:var(--bad);font-weight:700' : (r.decile >= 9 ? 'color:var(--good);font-weight:700' : '');
+    const subParts = [r.state, r.period, `Pop ${fmtInt(r.pop)}`];
+    if (r.tax_aud > 0) subParts.push(`State tax ${fmtAud(r.tax_aud)}`);
+    if (r.allocated_cluster) subParts.push('NSW <5-venue cluster*');
+    return `<tr>
+      <td><span class="cell-primary">${esc(r.lga)}</span><span class="cell-sub">${esc(subParts.join(' · '))}</span></td>
+      <td class="num cell-mono" style="${decCol}">D${r.decile} <span class="cell-sub">IRSD ${r.irsd}</span></td>
+      <td class="num cell-mono"><strong>${fmtAud(r.loss_aud)}</strong></td>
+      <td class="num cell-mono" style="${r.loss_per_adult >= 2000 ? 'color:var(--bad);font-weight:700' : 'font-weight:700'}">A$${fmtInt(Math.round(r.loss_per_adult))}</td>
+      <td class="num cell-mono">${fmtInt(r.egms)}</td>
+      <td class="num cell-mono">${r.egms_per_1k_adults.toFixed(1)}</td>
+    </tr>`;
+  }).join('');
+}
+
+async function bootPokies() {
+  document.querySelectorAll('[data-pok-view]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      pokState.view = btn.dataset.pokView;
+      pokState.sortKey = POK_VIEWS[pokState.view].defaultSort;
+      pokState.sortDir = pokState.view === 'deciles' ? 'asc' : 'desc';
+      document.querySelectorAll('[data-pok-view]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderPokies();
+    });
+  });
+  document.getElementById('pok-state')?.addEventListener('change', (e) => { pokState.state = e.target.value; renderPokies(); });
+  document.getElementById('pok-decile')?.addEventListener('change', (e) => { pokState.decile = e.target.value; renderPokies(); });
+  document.getElementById('pok-search')?.addEventListener('input', (e) => { pokState.search = e.target.value; renderPokies(); });
+
+  try {
+    pokData = await fetchJson('ausspend/pokies_seifa_donors_2026.json');
+    const s = pokData.summary || {};
+    setText('kpi-pok-tot', `A$${(s.total_loss_aud / 1e9).toFixed(2)}B / yr`);
+    setText('kpi-pok-tot-sub', `NSW A$${(s.nsw_loss_aud / 1e9).toFixed(2)}B · QLD A$${(s.qld_loss_aud / 1e9).toFixed(2)}B · VIC A$${(s.vic_loss_aud / 1e9).toFixed(2)}B`);
+    setText('kpi-pok-ratio', `${s.poverty_ratio_d12_vs_d10}× heavier`);
+    setText('kpi-pok-ratio-sub', `Deciles 1–2 A$${fmtInt(Math.round(s.poorest_d12_per_adult))} vs D10 A$${fmtInt(Math.round(s.wealthiest_d10_per_adult))}/adult`);
+    setText('kpi-pok-top', `A$4,589 / adult`);
+    setText('kpi-pok-top-sub', `Fairfield NSW (D1): A$751.1M lost in 1 yr`);
+    setText('kpi-pok-lobby', `${fmtAud(s.aec_gambling_total_aud)} · ${fmtInt(s.cabinet_diary_meetings_n)} mtgs`);
+    setText('kpi-pok-lobby-sub', `72% Labor / 28% Coalition · ${s.cabinet_diary_orgs_n} diary lobbies`);
+    renderPokies();
+  } catch (err) {
+    const tbody = document.getElementById('pok-tbody');
+    if (tbody) tbody.innerHTML = `<tr><td colspan="6">Failed to load Pokies Poverty Tax feed: ${esc(err.message)}</td></tr>`;
+  }
+}
+
+bootPokies();

@@ -8,7 +8,7 @@ const DIST = path.join(ROOT, 'dist');
 const DRAFTS_DIR = path.join(ROOT, 'content', 'drafts');
 const DISPATCHES_DIR = path.join(ROOT, 'content', 'dispatches');
 const SITE_URL = (process.env.PUBLICFIGURES_SITE_URL || process.env.OPENRECORD_SITE_URL || 'https://publicfigures.com.au').replace(/\/+$/, '');
-const ASSET_V = '70';
+const ASSET_V = '71';
 
 const INCLUDE_DRAFTS =
   process.argv.includes('--drafts') ||
@@ -23,6 +23,7 @@ const NAV_GROUPS = [
     activeKeys: ['dispatches'],
     items: [
       { label: 'All Dispatches & Investigations', sub: 'Original Australian data journalism & maps', href: '/dispatches/', dot: 'var(--accent)' },
+      { label: 'Australia’s A$16.68B Pokies Poverty Tax: 3.1× Heavier in Poorest Councils', sub: '241 NSW/QLD/VIC LGAs × ABS SEIFA × A$5.77M AEC gambling donors & 160 Cabinet mtgs', href: '/dispatches/australia-pokies-poverty-tax-seifa-donors-2026/', dot: 'var(--pillar-spend)' },
       { label: 'A$6.27B NHMRC Research vs Disease Burden: The 30× Gap', sub: '4,783 grants (2020–Dec 2026) × AIHW 5.8M DALYs · Back pain A$33/DALY · VIC 44.7%', href: '/dispatches/nhmrc-medical-research-vs-disease-burden-2026/', dot: 'var(--pillar-impact)' },
       { label: 'Who Shapes Parliamentary Inquiries? 191 APH Submissions Audited', sub: '10 flagship inquiries · Qwen2.5-7B GPU: 3.8× industry anti-reg & 6.9× self-interest', href: '/dispatches/australia-parliament-inquiries-submissions-gpu-audit-2026/', dot: 'var(--pillar-spend)' },
       { label: 'Follow the Dollar: 7 Official Registers Joined on 4,267 Corporations', sub: 'ATO FY25 tax × NGER carbon × GrantConnect (ABN) × AEC × Lobbyists × Diaries', href: '/dispatches/australia-follow-the-dollar-corporate-power-dossier-2026/', dot: 'var(--pillar-spend)' },
@@ -251,6 +252,7 @@ function resolveOgImage(canonicalPath, navKey) {
   if (canonicalPath === '/companies/') return '/assets/og/og-dispatch-55.jpg';
   if (canonicalPath.includes('australia-parliament-inquiries-submissions-gpu-audit-2026')) return '/assets/og/og-dispatch-56.jpg';
   if (canonicalPath.includes('nhmrc-medical-research-vs-disease-burden-2026')) return '/assets/og/og-dispatch-57.jpg';
+  if (canonicalPath.includes('australia-pokies-poverty-tax-seifa-donors-2026')) return '/assets/og/og-dispatch-58.jpg';
   const byNav = {
     impact: '/assets/og/og-impact.jpg',
     local: '/assets/og/og-local.jpg',
@@ -646,6 +648,7 @@ const HOME_BODY = `
 
       <div class="note-strip" style="margin-top:-0.4rem;margin-bottom:2.1rem;display:flex;flex-wrap:wrap;gap:0.55rem 1.4rem;align-items:center;">
         <strong>Latest Dispatches:</strong>
+        <a href="/dispatches/australia-pokies-poverty-tax-seifa-donors-2026/">58 · A$16.68B Pokies Poverty Tax (241 LGAs)</a>
         <a href="/dispatches/nhmrc-medical-research-vs-disease-burden-2026/">57 · A$6.27B NHMRC vs Disease Burden</a>
         <a href="/dispatches/australia-parliament-inquiries-submissions-gpu-audit-2026/">56 · 191 Parliamentary Submissions (GPU)</a>
         <a href="/dispatches/australia-follow-the-dollar-corporate-power-dossier-2026/">55 · Follow the Dollar (7 Registers)</a>
@@ -1477,6 +1480,7 @@ const SPEND_BODY = `
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-grants-pork" data-tab="grants-pork">10. Federal Grants × 150 Seats (A$59.3B)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-lobbyists" data-tab="lobbyists">11. Lobbyists × Donors &amp; Diaries (501 Firms)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-inquiries" data-tab="inquiries">12. Parliamentary Inquiry Submissions (10 Inquiries)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-pokies" data-tab="pokies">13. Pokies Poverty Tax × SEIFA &amp; Donors (A$16.68B)</button>
       </div>
 
       <div id="spend-status" class="desk-status"></div>
@@ -2005,6 +2009,63 @@ const SPEND_BODY = `
           <table class="almanac-table" id="inq-table">
             <thead id="inq-thead"></thead>
             <tbody id="inq-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-pokies" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>Australia&rsquo;s A$16.68B East Coast Pokies Poverty Tax (241 NSW, QLD &amp; VIC Councils &times; ABS SEIFA 2021 &times; AEC Gambling Donors &amp; Cabinet Diaries):</strong> Official Liquor &amp; Gaming NSW (FY25&ndash;26), QLD OLGR (Dec 2025&ndash;Nov 2026) &amp; VIC VGCCC (FY23&ndash;24) poker-machine losses joined directly to council disadvantage and political influence. Read <a href="/dispatches/australia-pokies-poverty-tax-seifa-donors-2026/">Dispatch 58 &rarr;</a>
+        </div>
+        <section class="stat-ledger" style="margin-top:0.85rem;margin-bottom:1.15rem;" aria-label="East Coast Pokies Poverty Tax KPIs">
+          <div class="stat-cell">
+            <div class="stat-k">Annual East Coast Losses</div>
+            <div class="stat-v is-bad" id="kpi-pok-tot">—</div>
+            <div class="stat-sub" id="kpi-pok-tot-sub">Loading 241 councils…</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Poverty Tax Ratio</div>
+            <div class="stat-v is-bad" id="kpi-pok-ratio">—</div>
+            <div class="stat-sub" id="kpi-pok-ratio-sub">Deciles 1–2 vs Decile 10 per adult</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Worst Council (Fairfield)</div>
+            <div class="stat-v is-bad" id="kpi-pok-top">—</div>
+            <div class="stat-sub" id="kpi-pok-top-sub">SEIFA Decile 1 · Western Sydney</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Gambling Lobby Access</div>
+            <div class="stat-v is-accent" id="kpi-pok-lobby">—</div>
+            <div class="stat-sub" id="kpi-pok-lobby-sub">AEC receipts &amp; Cabinet meetings</div>
+          </div>
+        </section>
+        <div class="view-toggle-bar" role="group" aria-label="Pokies explorer view">
+          <span class="view-toggle-lbl">View:</span>
+          <button type="button" class="ctl-btn" data-pok-view="lgas" aria-pressed="true">All 241 Councils (LGAs)</button>
+          <button type="button" class="ctl-btn" data-pok-view="deciles" aria-pressed="false">SEIFA Decile 1–10 Curve</button>
+          <button type="button" class="ctl-btn" data-pok-view="donors" aria-pressed="false">Gambling AEC Donors (A$5.77M)</button>
+          <button type="button" class="ctl-btn" data-pok-view="diaries" aria-pressed="false">Cabinet Diary Meetings (160)</button>
+        </div>
+        <div class="controls-bar" id="pok-controls">
+          <input class="ctl-input" id="pok-search" type="search" placeholder="Search council, state, or gambling donor (e.g. Fairfield, ClubsNSW)…">
+          <select class="ctl-select" id="pok-state" aria-label="Filter by state">
+            <option value="ALL">All 3 States (NSW, QLD, VIC)</option>
+            <option value="NSW">NSW (128 LGAs · FY25–26)</option>
+            <option value="QLD">QLD (34 LGAs · Nov 2026)</option>
+            <option value="VIC">VIC (79 LGAs · FY23–24)</option>
+          </select>
+          <select class="ctl-select" id="pok-decile" aria-label="Filter by SEIFA decile">
+            <option value="ALL">All SEIFA Deciles (1–10)</option>
+            <option value="POOR">Most Disadvantaged (Deciles 1–3)</option>
+            <option value="MID">Middle (Deciles 4–7)</option>
+            <option value="RICH">Least Disadvantaged (Deciles 8–10)</option>
+          </select>
+          <span class="ctl-count" id="pok-count">Loading…</span>
+        </div>
+        <div class="table-wrap">
+          <table class="almanac-table" id="pok-table">
+            <thead id="pok-thead"></thead>
+            <tbody id="pok-tbody"></tbody>
           </table>
         </div>
       </section>
@@ -7152,6 +7213,7 @@ function mdToHtml(md) {
 function buildDispatches() {
   if (!fs.existsSync(DISPATCHES_DIR)) return [];
   const preferredOrder = [
+    'australia-pokies-poverty-tax-seifa-donors-2026.md',
     'nhmrc-medical-research-vs-disease-burden-2026.md',
     'australia-parliament-inquiries-submissions-gpu-audit-2026.md',
     'australia-follow-the-dollar-corporate-power-dossier-2026.md',
@@ -8825,9 +8887,9 @@ const IMPACT_BODY = `
               </select>
               <select id="bn-status-filter" class="ctl-input" style="min-width:210px;" aria-label="Filter by action status">
                 <option value="ALL">All Action Statuses</option>
-                <option value="built_live">We Built a Live Fix (18)</option>
+                <option value="built_live">We Built a Live Fix (19)</option>
                 <option value="next_ai_build">Quick Neglected Data/AI Fix Next (7)</option>
-                <option value="policy_data_lever">Policy / Public-Data Lever (30)</option>
+                <option value="policy_data_lever">Policy / Public-Data Lever (29)</option>
                 <option value="capital_partner">Capital / Logistics Partner (3)</option>
               </select>
               <input id="bn-search" type="search" class="ctl-input" placeholder="Search cause, org, stage, drug (e.g. pesticide, rabies, morphine)..." style="min-width:250px;">
