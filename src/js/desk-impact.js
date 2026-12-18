@@ -2408,3 +2408,178 @@ function renderThickValidation(tk, th, v3, v4, v5, v6, v7) {
 }
 
 bootEdgeMalaria();
+
+/* ── Tab 13: Global & Australian QLAR Bottleneck & Care-Cascade Registry (All 43 Causes) ── */
+let bnData = null;
+const bnState = {
+  lens: 'ALL',
+  status: 'ALL',
+  search: '',
+  sortKey: 'neglected_score',
+  sortDir: 'desc',
+  expandedId: 'malaria',
+};
+
+const BN_STATUS_BADGE = {
+  built_live: { label: 'Built Live', bg: 'rgba(26, 92, 68, 0.14)', fg: 'var(--good)', bd: 'rgba(26, 92, 68, 0.35)' },
+  next_ai_build: { label: 'Next Data/AI Fix', bg: 'rgba(22, 48, 102, 0.14)', fg: '#163066', bd: 'rgba(22, 48, 102, 0.35)' },
+  policy_data_lever: { label: 'Policy / Data Lever', bg: 'rgba(166, 94, 20, 0.14)', fg: '#9A4E0B', bd: 'rgba(166, 94, 20, 0.35)' },
+  capital_partner: { label: 'Capital / Logistics', bg: 'rgba(88, 96, 113, 0.14)', fg: 'var(--ink-muted)', bd: 'rgba(88, 96, 113, 0.35)' },
+};
+
+function renderBottlenecks() {
+  if (!bnData) return;
+  const tbody = document.getElementById('bn-tbody');
+  if (!tbody) return;
+  const q = bnState.search.trim().toLowerCase();
+
+  let rows = (bnData.causes || []).filter((c) => {
+    if (bnState.lens !== 'ALL' && c.lens !== bnState.lens) return false;
+    if (bnState.status !== 'ALL' && c.action_status !== bnState.status) return false;
+    if (q) {
+      const hay = `${c.name} ${c.category} ${c.headline_bottleneck} ${c.neglected_quick_win} ${c.next_build_idea} ${c.stages.map((s) => `${s.title} ${s.step} ${s.why_fails} ${s.leakage}`).join(' ')}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  rows = sortBy(rows, bnState.sortKey, bnState.sortDir);
+  setText('bn-count', `Showing ${rows.length} of ${bnData.causes.length} QLAR causes (${rows.length * 5} causal stages) — click any row to open its 5-stage visual Care-Cascade Flow.`);
+
+  tbody.innerHTML = '';
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="6">No causes match that filter. Clear the search or switch scope.</td></tr>';
+    return;
+  }
+
+  for (const c of rows) {
+    const tr = document.createElement('tr');
+    tr.className = 'is-clickable';
+    const isExp = bnState.expandedId === c.id;
+    if (isExp) tr.style.background = 'rgba(245, 197, 66, 0.10)';
+    const stInfo = BN_STATUS_BADGE[c.action_status] || BN_STATUS_BADGE.policy_data_lever;
+    const ks = c.stages[c.killer_stage] || c.stages[0];
+    const deathTxt = c.annual_deaths_k > 0 ? fmtDeaths(c.annual_deaths_k).split(' (')[0] : 'Non-fatal / welfare';
+    const spendTxt = c.spend_usd_m >= 1000 ? `US$${(c.spend_usd_m / 1000).toFixed(1)}B` : `US$${Math.round(c.spend_usd_m)}M`;
+
+    tr.innerHTML = `
+      <td>
+        <span class="cell-primary">${isExp ? '▾ ' : '▸ '}${esc(c.name)}${scopeBadge(c.lens)}</span>
+        <span class="cell-sub">${esc(c.category)} · ${esc(c.headline_bottleneck.slice(0, 120))}${c.headline_bottleneck.length > 120 ? '…' : ''}</span>
+      </td>
+      <td class="num cell-mono">${esc(deathTxt)}</td>
+      <td class="num cell-mono">${esc(spendTxt)}</td>
+      <td>
+        <span class="cell-primary" style="color:var(--bad);font-size:0.86rem;">S${ks.stage}: ${esc(ks.title)}</span>
+        <span class="cell-sub">${esc(ks.leakage)}</span>
+      </td>
+      <td class="num cell-mono"><strong style="color:${c.neglected_score >= 93 ? 'var(--good)' : 'var(--accent)'};font-size:0.96rem;">${c.neglected_score}/100</strong></td>
+      <td>
+        <span style="display:inline-block;padding:0.18rem 0.48rem;border-radius:4px;font-family:var(--font-meta);font-size:0.71rem;font-weight:700;background:${stInfo.bg};color:${stInfo.fg};border:1px solid ${stInfo.bd};white-space:nowrap;">${esc(stInfo.label)}</span>
+      </td>
+    `;
+    tr.addEventListener('click', () => {
+      bnState.expandedId = bnState.expandedId === c.id ? null : c.id;
+      renderBottlenecks();
+    });
+    tbody.appendChild(tr);
+
+    if (isExp) {
+      const dtr = document.createElement('tr');
+      dtr.className = 'drawer-row';
+      const stageCards = c.stages.map((s) => {
+        const borderCol = s.tag === 'killer' ? '#B42318' : (s.tag === 'neglected_win' ? '#B45309' : (s.tag === 'built' ? '#1A5C44' : 'var(--rule)'));
+        const badgeHtml = s.tag === 'killer'
+          ? '<span style="display:inline-block;padding:0.1rem 0.35rem;border-radius:3px;background:#B42318;color:#fff;font-size:0.64rem;font-weight:700;letter-spacing:0.04em;">#1 KILLER</span>'
+          : (s.tag === 'neglected_win'
+            ? '<span style="display:inline-block;padding:0.1rem 0.35rem;border-radius:3px;background:#B45309;color:#fff;font-size:0.64rem;font-weight:700;letter-spacing:0.04em;">NEGLECTED WIN</span>'
+            : (s.tag === 'built'
+              ? '<span style="display:inline-block;padding:0.1rem 0.35rem;border-radius:3px;background:#1A5C44;color:#fff;font-size:0.64rem;font-weight:700;letter-spacing:0.04em;">WE BUILT THIS</span>'
+              : ''));
+        return `
+          <div style="border:1px solid var(--rule);border-top:3px solid ${borderCol};border-radius:6px;background:var(--bg);padding:0.65rem 0.72rem;display:flex;flex-direction:column;gap:0.32rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.35rem;flex-wrap:wrap;">
+              <span style="font-family:var(--font-meta);font-size:0.69rem;font-weight:700;text-transform:uppercase;color:var(--ink-muted);">Stage ${s.stage}</span>
+              ${badgeHtml}
+            </div>
+            <div style="font-weight:700;font-size:0.86rem;line-height:1.25;color:var(--ink);">${esc(s.title)}</div>
+            <div style="font-size:0.78rem;line-height:1.35;color:var(--ink-muted);">${esc(s.step)}</div>
+            <div style="font-family:var(--font-meta);font-size:0.75rem;font-weight:700;color:${s.tag === 'killer' ? 'var(--bad)' : (s.tag === 'built' ? 'var(--good)' : 'var(--ink)')};margin-top:0.1rem;">Leakage: ${esc(s.leakage)}</div>
+            <div style="font-size:0.76rem;line-height:1.35;color:var(--ink);border-top:1px dashed var(--rule);padding-top:0.3rem;margin-top:auto;"><strong>Why it fails:</strong> ${esc(s.why_fails)}</div>
+          </div>
+        `;
+      }).join('');
+
+      const linksHtml = (c.built_links && c.built_links.length)
+        ? `<div style="margin-top:0.45rem;display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;"><strong style="font-size:0.78rem;color:var(--good);">Live Builds:</strong>${c.built_links.map((b) => `<a href="${esc(b.url)}" style="display:inline-block;padding:0.22rem 0.55rem;border-radius:4px;background:rgba(26,92,68,0.12);border:1px solid rgba(26,92,68,0.35);color:var(--good);font-family:var(--font-meta);font-size:0.74rem;font-weight:700;text-decoration:none;">${esc(b.label)} &rarr;</a>`).join('')}</div>`
+        : '';
+
+      dtr.innerHTML = `
+        <td colspan="6" style="padding:0.95rem 1rem;background:var(--bg-elev);">
+          <div style="font-family:var(--font-meta);font-size:0.71rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--pillar-impact);font-weight:700;margin-bottom:0.45rem;">End-to-End 5-Stage Care Cascade &amp; Failure Flow &middot; ${esc(c.name)}</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:0.6rem;margin-bottom:0.75rem;">
+            ${stageCards}
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0.75rem;padding:0.7rem 0.85rem;border-radius:6px;background:var(--bg);border:1px solid var(--rule);">
+            <div>
+              <div style="font-family:var(--font-meta);font-size:0.7rem;text-transform:uppercase;color:#B45309;font-weight:700;margin-bottom:0.2rem;">Neglected Quick-Win Lever</div>
+              <div style="font-size:0.83rem;line-height:1.45;">${esc(c.neglected_quick_win)}</div>
+            </div>
+            <div>
+              <div style="font-family:var(--font-meta);font-size:0.7rem;text-transform:uppercase;color:#163066;font-weight:700;margin-bottom:0.2rem;">Concrete Next Build / Action</div>
+              <div style="font-size:0.83rem;line-height:1.45;"><strong>${esc(c.next_build_idea)}</strong></div>
+              ${linksHtml}
+            </div>
+          </div>
+        </td>
+      `;
+      tbody.appendChild(dtr);
+    }
+  }
+}
+
+async function bootBottlenecks() {
+  document.querySelectorAll('[data-bn-lens]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      bnState.lens = btn.dataset.bnLens;
+      document.querySelectorAll('[data-bn-lens]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderBottlenecks();
+    });
+  });
+  document.getElementById('bn-status-filter')?.addEventListener('change', (e) => {
+    bnState.status = e.target.value;
+    renderBottlenecks();
+  });
+  document.getElementById('bn-search')?.addEventListener('input', (e) => {
+    bnState.search = e.target.value;
+    renderBottlenecks();
+  });
+  const tbl = document.getElementById('bn-table');
+  tbl?.querySelectorAll('thead th[data-sort]').forEach((th) => {
+    th.addEventListener('click', () => {
+      const k = th.dataset.sort;
+      const next = (bnState.sortKey === k && bnState.sortDir === 'desc') ? 'asc' : 'desc';
+      tbl.querySelectorAll('thead th').forEach((h) => h.removeAttribute('aria-sort'));
+      th.setAttribute('aria-sort', next === 'asc' ? 'ascending' : 'descending');
+      bnState.sortKey = k;
+      bnState.sortDir = next;
+      renderBottlenecks();
+    });
+  });
+  try {
+    bnData = await fetchJson('impactverse/qlar_bottleneck_registry_2026.json');
+    const m = bnData.meta || {};
+    const bs = m.by_status || {};
+    setText('bn-kpi-causes', fmtInt(m.total_causes || 43));
+    setText('bn-kpi-stages', fmtInt(m.total_stages || 215));
+    setText('bn-kpi-built', `${bs.built_live || 0} causes`);
+    setText('bn-kpi-next', `${bs.next_ai_build || 0} AI + ${bs.policy_data_lever || 0} Policy`);
+    setText('bn-kpi-next-sub', `${bs.next_ai_build || 0} quick Data/AI builds · ${bs.policy_data_lever || 0} policy/data levers`);
+    renderBottlenecks();
+  } catch (err) {
+    const tbody = document.getElementById('bn-tbody');
+    if (tbody) tbody.innerHTML = `<tr><td colspan="6">Failed to load Bottleneck Registry feed: ${esc(err.message)}</td></tr>`;
+  }
+}
+
+bootBottlenecks();
