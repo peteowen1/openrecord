@@ -1,12 +1,23 @@
 ---
 title: "Three More Zero-Excuse Global Killers: Africa's 1-Dose HPV Leap vs India/China, 297k Drownings & 94%-Invisible Dog Rabies"
 subtitle: "Joining WHO/UNICEF WUENIC 2025 (IM_HPV), WHO Global Health Estimates 2021 Drowning, and WHO NTD Rabies 2024 across 200 nations reveals where proven $2–$15 interventions are winning — and where billions remain completely uncovered."
-date: "2026-12-18"
-category: "Impact & Global Welfare"
-pillar: "impact"
-tags: ["Global Health", "QLAR", "HPV", "Cervical Cancer", "Drowning", "Rabies", "WHO", "UNICEF", "Policy"]
-ogImage: "/assets/og/og-dispatch-60.jpg"
-readTime: "9 min read"
+kicker: "Dispatch 60 · Global Preventable Killers (WHO/UNICEF 2025 × WHO GHE 2021 × NTD Rabies)"
+date: "18 December 2026"
+read_time: "9 min read"
+theme: "theme-impact"
+banner: "/assets/desk-impact-banner.jpg"
+kpi1_k: "WHO Africa HPV (2025)"
+kpi1_v: "54.2%"
+kpi1_sub: "Overtakes Europe (41.0%) · 87 nations at 0%"
+kpi2_k: "LMIC Cervical Screening"
+kpi2_v: "6.1%"
+kpi2_sub: "vs High-Income 74.2% (Australia 79.0%)"
+kpi3_k: "Annual Drownings (2021)"
+kpi3_v: "297,494"
+kpi3_sub: "Bangladesh −67.7% · Nigeria +67.4%"
+kpi4_k: "Rabies Surveillance Gap"
+kpi4_v: "94.2% Hidden"
+kpi4_sub: "3,439 reported vs ~59k est. · Americas 17/yr"
 ---
 
 Following [Dispatch 59's audit of Hep-B birth doses, the global morphine desert, and unbanned lethal pesticides](/dispatches/global-three-pennies-a-life-policy-blind-spots-2026/), we pulled official 2024–2025 WHO and UNICEF country feeds for the next three highest-leverage preventable killers in our [58-Cause QLAR Bottleneck Registry](/impact/#bottlenecks):
@@ -15,9 +26,7 @@ Following [Dispatch 59's audit of Hep-B birth doses, the global morphine desert,
 2. **Childhood & Global Drowning** (**`297,494` deaths/yr** in **WHO Global Health Estimates 2021**): Drowning kills **3.2× more people per capita in low-income countries** (`5.62` vs `1.75`/100k in high-income; Australia `0.77`/100k). **Bangladesh slashed its drowning death rate by −67.7% between 2000 and 2021** using community **Anchal toddler crèches** and **$15 SwimSafe pond lessons** — while **Nigeria surged +67.4%** (`14,156` deaths/yr) and **Thailand +43.8%** (`6,435`/yr).
 3. **Dog-Mediated Human Rabies** (`~59,000` estimated deaths/yr vs **`3,439` officially reported/yr** in **WHO `NTD_RAB2` 2024**): Rabies is **100% fatal** once symptoms begin and **100% preventable** via **$2 mass dog vaccination** (`70%` canine coverage halts transmission). Yet **94.2% of human rabies deaths never appear in official WHO surveillance** — while the **Americas (`17` reported deaths/yr across the entire continent)** proved mass dog vaccination eliminates human deaths.
 
-<div class="cta-strip">
-  <strong>Explore all 200 countries interactively:</strong> Filter by WHO region, income group, or killer in the <a href="/impact/#preventable-gaps">HPV, Drowning &amp; Rabies Preventable Killers Explorer &rarr;</a> or inspect all 58 end-to-end care cascades in our <a href="/impact/#bottlenecks">Bottleneck &amp; Flow Registry &rarr;</a>
-</div>
+> **Explore all 200 countries interactively:** Filter by WHO region, income group, or killer in the [HPV, Drowning & Rabies Preventable Killers Explorer →](/impact/#preventable-gaps), or inspect all 58 end-to-end care cascades in our [Bottleneck & Flow Registry →](/impact/#bottlenecks).
 
 ---
 
