@@ -8,7 +8,7 @@ const DIST = path.join(ROOT, 'dist');
 const DRAFTS_DIR = path.join(ROOT, 'content', 'drafts');
 const DISPATCHES_DIR = path.join(ROOT, 'content', 'dispatches');
 const SITE_URL = (process.env.PUBLICFIGURES_SITE_URL || process.env.OPENRECORD_SITE_URL || 'https://publicfigures.com.au').replace(/\/+$/, '');
-const ASSET_V = '68';
+const ASSET_V = '69';
 
 const INCLUDE_DRAFTS =
   process.argv.includes('--drafts') ||
@@ -8048,7 +8048,7 @@ const IMPACT_BODY = `
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-malaria-map" data-tab="malaria-map">9. 5 km Malaria Aid Map (263 Provinces)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-vaccines-map" data-tab="vaccines-map">10. Zero-Dose Vaccine Map (301 Provinces)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-rct-audit" data-tab="rct-audit">11. Global Health RCT RoB-2 Auditor</button>
-        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-malaria-edge" data-tab="malaria-edge">12. 4-Disease Offline Microscope AI</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-malaria-edge" data-tab="malaria-edge">12. 6-Disease Offline Phone AI</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-bottlenecks" data-tab="bottlenecks">13. Bottleneck &amp; Flow Registry (43)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-method" data-tab="method">14. Methodology &amp; Caveats</button>
       </div>
@@ -8622,20 +8622,22 @@ const IMPACT_BODY = `
 
       <section id="panel-malaria-edge" class="tab-panel" role="tabpanel" hidden>
         <div class="note-strip">
-          <strong>4-Disease Offline Rural-Clinic Microscopy Suite (v7 Move 37 · Malaria YOLO11n WHO Counter + 2-Continent TB + 11-Species Intestinal Worms + Sickle Cell · <code>6–10 MB</code> ONNX · 0 Bytes Uploaded):</strong> One offline browser app covering 4 WHO-priority killers on the exact same clinic brightfield microscope — click any of the 14 real clinical slides below or drop your own photo (works in Airplane Mode once cached). Read <a href="/dispatches/rural-clinic-edge-malaria-phone-ai-conformal-2026/">Dispatch 54 &rarr;</a>
+          <strong>6-Disease Offline Rural Phone AI Suite (v8 Move 37 · 4 Microscope Diseases + 2 Zero-Hardware Village Camera Diseases — NO Microscope Needed! · <code>6–10 MB</code> ONNX · 0 Bytes Uploaded):</strong> Click any of the <strong>18 real clinical images</strong> below (Malaria, TB, Intestinal Worms, Sickle Cell on a microscope — OR <strong>Severe Anaemia Eyelid &amp; Card-Free Newborn Jaundice</strong> on a plain $40 Android camera!) to run 100% locally in Airplane Mode. Read <a href="/dispatches/rural-clinic-edge-malaria-phone-ai-conformal-2026/">Dispatch 54 &rarr;</a>
         </div>
         <div id="ml-web-demo-host" class="figure-block" style="padding:1.1rem 1.25rem;margin-top:0.85rem;margin-bottom:1.15rem;border-top:3px solid var(--pillar-impact);">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:0.75rem;margin-bottom:0.8rem;">
             <div>
-              <div style="font-family:var(--font-meta);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--pillar-impact);font-weight:700;">Live 100% Offline 4-Disease In-Browser Microscopy Suite (ONNX Runtime Web · WASM)</div>
-              <h3 style="font-family:var(--font-serif);font-size:1.25rem;margin:0.12rem 0 0;">Test Any Real Malaria, TB, Helminth, or Sickle Cell Slide Locally — Zero Upload</h3>
-              <p style="font-size:0.84rem;color:var(--ink-muted);margin:0.25rem 0 0;">Runs directly inside your browser: <strong>10.6 MB Malaria YOLO11n WHO Box Counter / 5.8 MB Pyramid + 4-Species</strong>, <strong>6.1 MB 2-Continent TB</strong>, <strong>6.1 MB 11-Species Worms</strong>, and <strong>6.1 MB Sickle Cell</strong> (same Giemsa smear as Malaria!).</p>
+              <div style="font-family:var(--font-meta);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--pillar-impact);font-weight:700;">Live 100% Offline 6-Disease In-Browser Rural Phone AI Suite (ONNX Runtime Web · WASM)</div>
+              <h3 style="font-family:var(--font-serif);font-size:1.25rem;margin:0.12rem 0 0;">4 Microscope Diseases + 2 Zero-Hardware Village Camera Diseases — Zero Upload</h3>
+              <p style="font-size:0.84rem;color:var(--ink-muted);margin:0.25rem 0 0;">Microscope modes: <strong>Malaria YOLO11n / Pyramid</strong>, <strong>2-Continent TB</strong>, <strong>11-Species Worms</strong>, <strong>Sickle Cell</strong>. <strong>Zero-Microscope Village Phone modes:</strong> <strong>Severe Anaemia (Eyelid)</strong> &amp; <strong>Card-Free Newborn Jaundice</strong>!</p>
             </div>
-            <div class="view-toggle-bar" style="margin:0;flex-wrap:wrap;" role="group" aria-label="Disease microscopy mode">
-              <button type="button" class="ctl-btn" data-ml-mode="malaria" aria-pressed="true">1. Malaria (6 Slides)</button>
-              <button type="button" class="ctl-btn" data-ml-mode="tb" aria-pressed="false">2. Tuberculosis TB (3 Slides)</button>
-              <button type="button" class="ctl-btn" data-ml-mode="helminth" aria-pressed="false">3. Intestinal Worms (3 Slides)</button>
-              <button type="button" class="ctl-btn" data-ml-mode="sickle" aria-pressed="false">4. Sickle Cell (2 Slides)</button>
+            <div class="view-toggle-bar" style="margin:0;flex-wrap:wrap;" role="group" aria-label="Disease mode">
+              <button type="button" class="ctl-btn" data-ml-mode="malaria" aria-pressed="true">1. Malaria (6)</button>
+              <button type="button" class="ctl-btn" data-ml-mode="tb" aria-pressed="false">2. TB (3)</button>
+              <button type="button" class="ctl-btn" data-ml-mode="helminth" aria-pressed="false">3. Worms (3)</button>
+              <button type="button" class="ctl-btn" data-ml-mode="sickle" aria-pressed="false">4. Sickle Cell (2)</button>
+              <button type="button" class="ctl-btn" data-ml-mode="anemia" aria-pressed="false">5. Anaemia Eyelid · No Scope (2)</button>
+              <button type="button" class="ctl-btn" data-ml-mode="jaundice" aria-pressed="false">6. Newborn Jaundice · No Scope (2)</button>
             </div>
           </div>
           <div id="ml-malaria-engine-row" style="display:flex;flex-wrap:wrap;align-items:center;gap:0.45rem;margin-bottom:0.65rem;padding:0.45rem 0.65rem;border-radius:5px;background:var(--bg-elev);border:1px solid var(--rule);" role="group" aria-label="Malaria detection engine">
@@ -8664,6 +8666,14 @@ const IMPACT_BODY = `
           <div id="ml-demos-sickle" hidden style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:0.85rem;" role="group" aria-label="Real clinical sickle cell demo slides">
             <button type="button" class="ctl-btn" data-ml-demo="sc_pos" aria-pressed="false">1. Sickle Cell Disease (Crescent RBCs)</button>
             <button type="button" class="ctl-btn" data-ml-demo="sc_norm" aria-pressed="false">2. Normal RBC Control (Non-Sickle)</button>
+          </div>
+          <div id="ml-demos-anemia" hidden style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:0.85rem;" role="group" aria-label="Zero-hardware pediatric anaemia eyelid demos">
+            <button type="button" class="ctl-btn" data-ml-demo="an_pos" aria-pressed="false">1. Ghana Child Eyelid — Anaemic (No Microscope!)</button>
+            <button type="button" class="ctl-btn" data-ml-demo="an_norm" aria-pressed="false">2. Ghana Child Eyelid — Non-Anaemic Control</button>
+          </div>
+          <div id="ml-demos-jaundice" hidden style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:0.85rem;" role="group" aria-label="Zero-hardware card-free neonatal jaundice demos">
+            <button type="button" class="ctl-btn" data-ml-demo="jn_pos" aria-pressed="false">1. Newborn Skin — Neonatal Jaundice Positive (Card-Free!)</button>
+            <button type="button" class="ctl-btn" data-ml-demo="jn_norm" aria-pressed="false">2. Newborn Skin — Healthy Control</button>
           </div>
           <div id="ml-web-drop" style="border:1.5px dashed var(--rule);border-radius:6px;background:var(--bg-elev);padding:0.75rem 1rem;margin-bottom:0.85rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.65rem;cursor:pointer;transition:border-color 0.15s,background 0.15s;">
             <div style="font-size:0.84rem;color:var(--ink-muted);">
@@ -8806,10 +8816,17 @@ const IMPACT_BODY = `
               <button type="button" class="ctl-btn" data-bn-lens="frontier_ea" aria-pressed="false">Frontier &amp; Animals (5)</button>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;">
+              <select id="bn-sat-filter" class="ctl-input" style="min-width:190px;" aria-label="Filter by field saturation">
+                <option value="ALL">All Saturation Tiers</option>
+                <option value="Completely Neglected">Completely Neglected (8)</option>
+                <option value="Under-Served Niche">Under-Served Niche (12)</option>
+                <option value="Active (Gap Remains)">Active — Gap Remains (21)</option>
+                <option value="Crowded (Target Niche)">Crowded — Target Niche (2)</option>
+              </select>
               <select id="bn-status-filter" class="ctl-input" style="min-width:210px;" aria-label="Filter by action status">
                 <option value="ALL">All Action Statuses</option>
-                <option value="built_live">We Built a Live Fix (15)</option>
-                <option value="next_ai_build">Quick Neglected Data/AI Fix Next (6)</option>
+                <option value="built_live">We Built a Live Fix (17)</option>
+                <option value="next_ai_build">Quick Neglected Data/AI Fix Next (4)</option>
                 <option value="policy_data_lever">Policy / Public-Data Lever (20)</option>
                 <option value="capital_partner">Capital / Logistics Partner (2)</option>
               </select>
