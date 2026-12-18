@@ -8,7 +8,7 @@ const DIST = path.join(ROOT, 'dist');
 const DRAFTS_DIR = path.join(ROOT, 'content', 'drafts');
 const DISPATCHES_DIR = path.join(ROOT, 'content', 'dispatches');
 const SITE_URL = (process.env.PUBLICFIGURES_SITE_URL || process.env.OPENRECORD_SITE_URL || 'https://publicfigures.com.au').replace(/\/+$/, '');
-const ASSET_V = '74';
+const ASSET_V = '75';
 
 const INCLUDE_DRAFTS =
   process.argv.includes('--drafts') ||
@@ -9154,7 +9154,9 @@ for (const entry of fs.readdirSync(path.join(DIST, 'js'))) {
   if (!entry.endsWith('.js')) continue;
   const fp = path.join(DIST, 'js', entry);
   const src = fs.readFileSync(fp, 'utf8');
-  const next = src.replace(/(from\s+['"]\.\/[^'"]+\.js)(['"])/g, `$1?v=${ASSET_V}$2`);
+  const next = src
+    .replace(/(from\s+['"]\.\/[^'"]+\.js)(['"])/g, `$1?v=${ASSET_V}$2`)
+    .replace(/(['"]\/assets\/[^'"?]+\.json)(['"])/g, `$1?v=${ASSET_V}$2`);
   if (next !== src) fs.writeFileSync(fp, next, 'utf8');
 }
 copyDir(path.join(SRC, 'vendor'), path.join(DIST, 'vendor'));
