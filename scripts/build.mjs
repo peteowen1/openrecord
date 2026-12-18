@@ -8,7 +8,7 @@ const DIST = path.join(ROOT, 'dist');
 const DRAFTS_DIR = path.join(ROOT, 'content', 'drafts');
 const DISPATCHES_DIR = path.join(ROOT, 'content', 'dispatches');
 const SITE_URL = (process.env.PUBLICFIGURES_SITE_URL || process.env.OPENRECORD_SITE_URL || 'https://publicfigures.com.au').replace(/\/+$/, '');
-const ASSET_V = '67';
+const ASSET_V = '68';
 
 const INCLUDE_DRAFTS =
   process.argv.includes('--drafts') ||
@@ -8049,7 +8049,8 @@ const IMPACT_BODY = `
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-vaccines-map" data-tab="vaccines-map">10. Zero-Dose Vaccine Map (301 Provinces)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-rct-audit" data-tab="rct-audit">11. Global Health RCT RoB-2 Auditor</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-malaria-edge" data-tab="malaria-edge">12. 4-Disease Offline Microscope AI</button>
-        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-method" data-tab="method">13. Methodology &amp; Caveats</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-bottlenecks" data-tab="bottlenecks">13. Bottleneck &amp; Flow Registry (43)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-method" data-tab="method">14. Methodology &amp; Caveats</button>
       </div>
 
       <section id="panel-leaderboard" class="tab-panel" role="tabpanel">
@@ -8768,6 +8769,70 @@ const IMPACT_BODY = `
           </table>
         </div>
         <div id="em-thick-panel" class="figure-block" style="padding:1.05rem 1.2rem;margin-top:1.15rem;"></div>
+      </section>
+
+      <section id="panel-bottlenecks" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>Global &amp; Australian Bottleneck &amp; Care-Cascade Registry (All 43 QLAR Causes &middot; 215 Causal Stages):</strong> Click any cause below to inspect its exact <strong>5-stage end-to-end flow (Stage 0 &rarr; Stage 4)</strong>, see which stage is actually killing people or causing suffering, spot <strong>neglected quick-win steps</strong> nobody has fixed yet, and track what we&rsquo;ve already built vs what to build next.
+        </div>
+        <section class="stat-ledger" style="margin:0.85rem 0 1rem;" aria-label="Bottleneck Registry summary KPIs">
+          <div class="stat-cell">
+            <div class="stat-k">QLAR Causes Mapped</div>
+            <div class="stat-v" id="bn-kpi-causes">43</div>
+            <div class="stat-sub" id="bn-kpi-causes-sub">30 Global &middot; 8 Australia &middot; 5 Frontier</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Causal Stages Audited</div>
+            <div class="stat-v" id="bn-kpi-stages">215</div>
+            <div class="stat-sub">5-stage flow per cause (Exposure &rarr; Outcome)</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Fixes Already Built Live</div>
+            <div class="stat-v is-good" id="bn-kpi-built">—</div>
+            <div class="stat-sub">Live tools, maps &amp; offline AI models</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Neglected Quick-Win Queue</div>
+            <div class="stat-v is-accent" id="bn-kpi-next">—</div>
+            <div class="stat-sub" id="bn-kpi-next-sub">Next Data/AI builds + Policy/Data levers</div>
+          </div>
+        </section>
+        <div class="figure-block" style="padding:0.9rem 1.1rem;margin-bottom:0.95rem;">
+          <div style="display:flex;flex-wrap:wrap;gap:0.6rem;align-items:center;justify-content:space-between;margin-bottom:0.65rem;">
+            <div class="view-toggle-bar" style="margin:0;flex-wrap:wrap;" role="group" aria-label="Filter bottlenecks by scope">
+              <button type="button" class="ctl-btn" data-bn-lens="ALL" aria-pressed="true">All 43 Causes</button>
+              <button type="button" class="ctl-btn" data-bn-lens="global_human" aria-pressed="false">Global Human (30)</button>
+              <button type="button" class="ctl-btn" data-bn-lens="australia" aria-pressed="false">Australia Domestic (8)</button>
+              <button type="button" class="ctl-btn" data-bn-lens="frontier_ea" aria-pressed="false">Frontier &amp; Animals (5)</button>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;">
+              <select id="bn-status-filter" class="ctl-input" style="min-width:210px;" aria-label="Filter by action status">
+                <option value="ALL">All Action Statuses</option>
+                <option value="built_live">We Built a Live Fix (15)</option>
+                <option value="next_ai_build">Quick Neglected Data/AI Fix Next (6)</option>
+                <option value="policy_data_lever">Policy / Public-Data Lever (20)</option>
+                <option value="capital_partner">Capital / Logistics Partner (2)</option>
+              </select>
+              <input id="bn-search" type="search" class="ctl-input" placeholder="Search cause, stage, drug, fix (e.g. morphine, cough, pokies)..." style="min-width:250px;">
+            </div>
+          </div>
+          <div id="bn-count" style="font-family:var(--font-meta);font-size:0.78rem;color:var(--ink-muted);">Loading 43-cause Bottleneck &amp; Care-Cascade Registry...</div>
+        </div>
+        <div class="table-wrap">
+          <table id="bn-table" class="almanac-table">
+            <thead>
+              <tr>
+                <th data-sort="name" class="is-sortable" data-tip="Click any cause row to expand its full 5-stage visual flow pipeline (Stage 0 to Stage 4).">Cause &amp; Scope (Click Row to Open Flow)</th>
+                <th data-sort="annual_deaths_k" class="num is-sortable" data-tip="Estimated annual deaths (thousands/yr) or non-fatal morbidity/welfare burden.">Annual Deaths</th>
+                <th data-sort="spend_usd_m" class="num is-sortable" data-tip="Approximate annual global or domestic funding targeting this issue (US$M/yr).">Annual Spend</th>
+                <th data-sort="killer_stage" class="is-sortable" data-tip="The single stage in the 5-step pipeline causing the largest share of deaths or suffering.">Primary (#1 Killer) Stage</th>
+                <th data-sort="neglected_score" class="num is-sortable" aria-sort="descending" data-tip="Composite 0-100 score weighting how neglected AND fixable the weakest bottleneck step is.">Neglected Fix Score</th>
+                <th data-sort="action_status" class="is-sortable" data-tip="Whether we already built a live tool/model, have a fast zero-hardware Data/AI build next, or need policy/capital leverage.">Registry Status</th>
+              </tr>
+            </thead>
+            <tbody id="bn-tbody"></tbody>
+          </table>
+        </div>
       </section>
 
       <section id="panel-method" class="tab-panel" role="tabpanel" hidden>
