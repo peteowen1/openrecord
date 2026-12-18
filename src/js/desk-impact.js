@@ -66,7 +66,7 @@ function scopeBadge(lens) {
   if (lens === 'frontier_ea') {
     return '<span class="ql-scope-tag is-ea" tabindex="0" data-tip="Global frontier / speculative Effective Altruism issue (animal welfare or catastrophic risk).">Global · Frontier</span>';
   }
-  return '<span class="ql-scope-tag" tabindex="0" data-tip="Worldwide (global) issue — not Australia-only. Switch Scope above to Australia Only (8) or + Australia (38) for domestic issues.">Global</span>';
+  return '<span class="ql-scope-tag" tabindex="0" data-tip="Worldwide (global) issue — not Australia-only. Switch Scope above to Australia Only (20) or Global + Australia (65) for domestic issues.">Global</span>';
 }
 
 function formatCauseName(name) {
@@ -3171,3 +3171,207 @@ async function bootPreventableGaps() {
 }
 
 bootPreventableGaps();
+
+/* ── Tab 16: Three Silent Household & Clinic Killers — Cookstoves, $0.10 ORS & WASH Hygiene (214 Nations) ── */
+let niData = null;
+const niState = {
+  view: 'all',
+  region: 'ALL',
+  income: 'ALL',
+  search: '',
+  sortKey: 'polluting_cooking_pop_m',
+  sortDir: 'desc',
+};
+
+const NI_DEFAULT_SORT = {
+  all: { key: 'polluting_cooking_pop_m', dir: 'desc' },
+  cook: { key: 'polluting_cooking_pop_m', dir: 'desc' },
+  ors: { key: 'wash_diarrhoea_deaths_yr', dir: 'desc' },
+  wash: { key: 'no_basic_hygiene_pop_m', dir: 'desc' },
+};
+
+const NI_COLUMNS = {
+  all: [
+    { key: 'name', label: 'Country & Region' },
+    { key: 'clean_cooking_pct', label: 'Clean Cooking (2024)', num: true },
+    { key: 'hap_deaths_yr', label: 'Smoke Deaths / Yr', num: true },
+    { key: 'ors_coverage_pct', label: '$0.10 ORS % (<5)', num: true },
+    { key: 'basic_water_pct', label: 'Basic Water %', num: true },
+    { key: 'basic_hygiene_pct', label: 'Soap & Water %', num: true },
+    { key: 'safe_sanitation_pct', label: 'Safe Sanitation %', num: true },
+  ],
+  cook: [
+    { key: 'name', label: 'Country & Region' },
+    { key: 'population', label: 'Population', num: true },
+    { key: 'clean_cooking_pct', label: 'Clean Cooking (2024)', num: true },
+    { key: 'polluting_cooking_pop_m', label: 'Exposed Pop (M)', num: true },
+    { key: 'hap_deaths_yr', label: 'Household Air Deaths / Yr', num: true },
+  ],
+  ors: [
+    { key: 'name', label: 'Country & Region' },
+    { key: 'ors_coverage_pct', label: 'Sick Kids <5 Getting ORS', num: true },
+    { key: 'ors_year', label: 'Survey Yr', num: true },
+    { key: 'basic_water_pct', label: 'Basic Water (2024)', num: true },
+    { key: 'wash_diarrhoea_u5_deaths_yr', label: 'Under-5 WASH Deaths', num: true },
+    { key: 'wash_diarrhoea_deaths_yr', label: 'Total WASH Deaths / Yr', num: true },
+  ],
+  wash: [
+    { key: 'name', label: 'Country & Region' },
+    { key: 'population', label: 'Population', num: true },
+    { key: 'basic_hygiene_pct', label: 'Basic Soap & Water (2024)', num: true },
+    { key: 'no_basic_hygiene_pop_m', label: 'Pop Without Soap (M)', num: true },
+    { key: 'safe_sanitation_pct', label: 'Safe Sanitation (2024)', num: true },
+    { key: 'basic_water_pct', label: 'Basic Water (2024)', num: true },
+  ],
+};
+
+function renderNeglectedInfra() {
+  if (!niData) return;
+  const thead = document.getElementById('ni-thead');
+  const tbody = document.getElementById('ni-tbody');
+  if (!thead || !tbody) return;
+
+  const cols = NI_COLUMNS[niState.view] || NI_COLUMNS.all;
+  thead.innerHTML = `<tr>${cols.map((c) => {
+    const isAct = niState.sortKey === c.key;
+    const aria = isAct ? (niState.sortDir === 'asc' ? 'ascending' : 'descending') : 'none';
+    return `<th scope="col" class="${c.num ? 'num ' : ''}is-sortable" aria-sort="${aria}" data-ni-sort="${esc(c.key)}"><button type="button" class="th-sort-btn" style="all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:0.25rem;font:inherit;color:inherit;">${esc(c.label)}</button></th>`;
+  }).join('')}</tr>`;
+
+  thead.querySelectorAll('th[data-ni-sort]').forEach((th) => {
+    th.addEventListener('click', () => {
+      const k = th.dataset.niSort;
+      if (niState.sortKey === k) {
+        niState.sortDir = niState.sortDir === 'desc' ? 'asc' : 'desc';
+      } else {
+        niState.sortKey = k;
+        niState.sortDir = k === 'name' ? 'asc' : 'desc';
+      }
+      renderNeglectedInfra();
+    });
+  });
+
+  const q = niState.search.trim().toLowerCase();
+  let rows = (niData.countries || []).filter((r) => {
+    if (niState.region !== 'ALL' && r.who_region !== niState.region) return false;
+    if (niState.income !== 'ALL' && r.income_group !== niState.income) return false;
+    if (niState.view === 'cook' && r.clean_cooking_pct == null) return false;
+    if (niState.view === 'ors' && r.ors_coverage_pct == null && r.wash_diarrhoea_deaths_yr == null) return false;
+    if (niState.view === 'wash' && r.basic_hygiene_pct == null && r.safe_sanitation_pct == null) return false;
+    if (q) {
+      const hay = `${r.name} ${r.iso3} ${r.who_region} ${r.income_group}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const k = niState.sortKey;
+  const dir = niState.sortDir === 'asc' ? 1 : -1;
+  rows.sort((a, b) => {
+    const av = a[k];
+    const bv = b[k];
+    if (av == null && bv == null) return a.name.localeCompare(b.name);
+    if (av == null) return 1;
+    if (bv == null) return -1;
+    if (typeof av === 'number' && typeof bv === 'number') return (av - bv) * dir;
+    return String(av).localeCompare(String(bv)) * dir;
+  });
+
+  setText('ni-count', `Showing ${rows.length} of ${(niData.countries || []).length} countries · Click any column header to sort.`);
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="${cols.length}">No countries match that filter.</td></tr>`;
+    return;
+  }
+
+  const pctCell = (v, lowBad = 40, hiGood = 85) => {
+    if (v == null) return '<td class="num cell-mono">—</td>';
+    const tone = v < lowBad ? 'bad' : (v >= hiGood ? 'good' : 'warn');
+    return `<td class="num">${ngPill(`${v.toFixed(1)}%`, tone)}</td>`;
+  };
+
+  tbody.innerHTML = rows.map((r) => {
+    const nameCell = `<td><span class="cell-primary">${esc(r.name)}</span><span class="cell-sub">${esc(r.who_region)} · ${esc(r.income_group)}${r.population ? ` · ${ngFmtPop(r.population)}` : ''}</span></td>`;
+    if (niState.view === 'all') {
+      return `<tr>
+        ${nameCell}
+        ${pctCell(r.clean_cooking_pct, 40, 85)}
+        <td class="num cell-mono">${r.hap_deaths_yr != null ? r.hap_deaths_yr.toLocaleString('en-AU') : '—'}</td>
+        ${pctCell(r.ors_coverage_pct, 40, 65)}
+        ${pctCell(r.basic_water_pct, 75, 95)}
+        ${pctCell(r.basic_hygiene_pct, 40, 80)}
+        ${pctCell(r.safe_sanitation_pct, 40, 80)}
+      </tr>`;
+    }
+    if (niState.view === 'cook') {
+      return `<tr>
+        ${nameCell}
+        <td class="num cell-mono">${ngFmtPop(r.population)}</td>
+        ${pctCell(r.clean_cooking_pct, 40, 85)}
+        <td class="num cell-mono" style="font-weight:700;">${r.polluting_cooking_pop_m != null ? `${r.polluting_cooking_pop_m.toFixed(1)}M` : '—'}</td>
+        <td class="num cell-mono" style="${(r.hap_deaths_yr || 0) >= 50000 ? 'color:var(--bad);font-weight:700;' : ''}">${r.hap_deaths_yr != null ? r.hap_deaths_yr.toLocaleString('en-AU') : '—'}</td>
+      </tr>`;
+    }
+    if (niState.view === 'ors') {
+      return `<tr>
+        ${nameCell}
+        ${pctCell(r.ors_coverage_pct, 40, 65)}
+        <td class="num cell-mono">${r.ors_year || '—'}</td>
+        ${pctCell(r.basic_water_pct, 75, 95)}
+        <td class="num cell-mono" style="${(r.wash_diarrhoea_u5_deaths_yr || 0) >= 5000 ? 'color:var(--bad);font-weight:700;' : ''}">${r.wash_diarrhoea_u5_deaths_yr != null ? r.wash_diarrhoea_u5_deaths_yr.toLocaleString('en-AU') : '—'}</td>
+        <td class="num cell-mono">${r.wash_diarrhoea_deaths_yr != null ? r.wash_diarrhoea_deaths_yr.toLocaleString('en-AU') : '—'}</td>
+      </tr>`;
+    }
+    return `<tr>
+      ${nameCell}
+      <td class="num cell-mono">${ngFmtPop(r.population)}</td>
+      ${pctCell(r.basic_hygiene_pct, 40, 80)}
+      <td class="num cell-mono" style="font-weight:700;">${r.no_basic_hygiene_pop_m != null ? `${r.no_basic_hygiene_pop_m.toFixed(1)}M` : '—'}</td>
+      ${pctCell(r.safe_sanitation_pct, 40, 80)}
+      ${pctCell(r.basic_water_pct, 75, 95)}
+    </tr>`;
+  }).join('');
+}
+
+async function bootNeglectedInfra() {
+  document.querySelectorAll('[data-ni-view]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      niState.view = btn.dataset.niView;
+      const def = NI_DEFAULT_SORT[niState.view] || NI_DEFAULT_SORT.all;
+      niState.sortKey = def.key;
+      niState.sortDir = def.dir;
+      document.querySelectorAll('[data-ni-view]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderNeglectedInfra();
+    });
+  });
+  document.getElementById('ni-region-filter')?.addEventListener('change', (e) => {
+    niState.region = e.target.value;
+    renderNeglectedInfra();
+  });
+  document.getElementById('ni-income-filter')?.addEventListener('change', (e) => {
+    niState.income = e.target.value;
+    renderNeglectedInfra();
+  });
+  document.getElementById('ni-search')?.addEventListener('input', (e) => {
+    niState.search = e.target.value;
+    renderNeglectedInfra();
+  });
+  try {
+    niData = await fetchJson('impactverse/global_cookstove_wash_ors_2026.json');
+    const gs = niData.global_summary || {};
+    const afr = (niData.by_who_region || []).find((x) => x.who_region === 'AFR');
+    setText('ni-kpi-cook', `${(gs.polluting_cooking_pop_m / 1000).toFixed(2)}B`);
+    setText('ni-kpi-cook-sub', afr ? `${(gs.hap_deaths_yr / 1e6).toFixed(2)}M deaths/yr · WHO Africa ${afr.clean_cooking_pw_pct}% clean` : 'WHO GHO 2024');
+    setText('ni-kpi-ors', `${gs.ors_pw_pct}%`);
+    setText('ni-kpi-ors-sub', afr ? `WHO Africa ${afr.ors_pw_pct}% vs Bangladesh 77.0%` : 'UNICEF ORS');
+    setText('ni-kpi-hyg', `${(gs.no_basic_hygiene_pop_m / 1000).toFixed(2)}B`);
+    setText('ni-kpi-hyg-sub', afr ? `WHO Africa ${afr.basic_hygiene_pw_pct}% soap & water · ${afr.safe_sanitation_pw_pct}% safe san` : 'WHO JMP 2024');
+    setText('ni-kpi-wsh', `${(gs.wash_diarrhoea_deaths_yr || 831385).toLocaleString('en-AU')} / yr`);
+    setText('ni-kpi-wsh-sub', `Incl. ${(gs.wash_diarrhoea_u5_deaths_yr || 275953).toLocaleString('en-AU')} children under 5 (WHO 2023)`);
+    renderNeglectedInfra();
+  } catch (err) {
+    const tbody = document.getElementById('ni-tbody');
+    if (tbody) tbody.innerHTML = `<tr><td colspan="7">Failed to load Cookstove, ORS & WASH feed: ${esc(err.message)}</td></tr>`;
+  }
+}
+
+bootNeglectedInfra();
