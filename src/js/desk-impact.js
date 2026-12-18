@@ -2681,7 +2681,7 @@ async function bootBottlenecks() {
     });
   });
   try {
-    bnData = await fetchJson('impactverse/qlar_bottleneck_registry_2026_v41.json');
+    bnData = await fetchJson('impactverse/qlar_bottleneck_registry_2026_v44.json');
     const m = bnData.meta || {};
     const bs = m.by_status || {};
     setText('bn-kpi-causes', fmtInt(m.total_causes || 43));
@@ -3623,3 +3623,231 @@ async function bootNcdLeadGaps() {
 }
 
 bootNcdLeadGaps();
+
+/* ── Tab 18: Childhood Anaemia, Road Traffic Deaths & Mental Health Workforce Desert (196 Nations) ── */
+let frmData = null;
+const frmState = {
+  view: 'all',
+  region: 'ALL',
+  income: 'ALL',
+  tripleOnly: false,
+  search: '',
+  sortKey: 'desert_score',
+  sortDir: 'desc',
+};
+
+const FRM_DEFAULT_SORT = {
+  all: { key: 'desert_score', dir: 'desc' },
+  anaemia: { key: 'child_anaemia_k', dir: 'desc' },
+  roads: { key: 'road_deaths_yr', dir: 'desc' },
+  mental: { key: 'psychiatrists_100k', dir: 'asc' },
+};
+
+const FRM_COLUMNS = {
+  all: [
+    { key: 'country', label: 'Country & Region' },
+    { key: 'pop_m', label: 'Pop (M)', num: true },
+    { key: 'child_anaemia_pct', label: 'Child Anaemia %', num: true },
+    { key: 'road_rate_100k', label: 'Road Rate /100k', num: true },
+    { key: 'child_restraint_law', label: 'Child Car-Seat Law' },
+    { key: 'psychiatrists_100k', label: 'Psychiatrists /100k', num: true },
+    { key: 'desert_score', label: 'Desert Score', num: true },
+  ],
+  anaemia: [
+    { key: 'country', label: 'Country & Region' },
+    { key: 'child_anaemia_pct', label: 'Child Anaemia (6–59m)', num: true },
+    { key: 'child_anaemia_k', label: 'Anaemic Kids (k)', num: true },
+    { key: 'wra_anaemia_pct', label: 'Women 15–49 %', num: true },
+    { key: 'preg_anaemia_pct', label: 'Pregnant %', num: true },
+  ],
+  roads: [
+    { key: 'country', label: 'Country & Region' },
+    { key: 'road_deaths_yr', label: 'Est. Road Deaths / Yr', num: true },
+    { key: 'road_rate_100k', label: 'Rate (/100k)', num: true },
+    { key: 'child_restraint_law', label: 'Child Car-Seat Law' },
+    { key: 'bac_law', label: 'BAC Drink-Drive Law' },
+  ],
+  mental: [
+    { key: 'country', label: 'Country & Region' },
+    { key: 'pop_m', label: 'Pop (M)', num: true },
+    { key: 'psychiatrists_100k', label: 'Psychiatrists /100k', num: true },
+    { key: 'mh_nurses_100k', label: 'MH Nurses /100k', num: true },
+    { key: 'psychologists_100k', label: 'Psychologists /100k', num: true },
+    { key: 'suicide_rate_100k', label: 'Suicide /100k', num: true },
+  ],
+};
+
+function renderFortRoadMental() {
+  if (!frmData) return;
+  const thead = document.getElementById('frm-thead');
+  const tbody = document.getElementById('frm-tbody');
+  if (!thead || !tbody) return;
+
+  const cols = FRM_COLUMNS[frmState.view] || FRM_COLUMNS.all;
+  thead.innerHTML = `<tr>${cols.map((c) => {
+    const isAct = frmState.sortKey === c.key;
+    const aria = isAct ? (frmState.sortDir === 'asc' ? 'ascending' : 'descending') : 'none';
+    return `<th scope="col" class="${c.num ? 'num ' : ''}is-sortable" aria-sort="${aria}" data-frm-sort="${esc(c.key)}"><button type="button" class="th-sort-btn" style="all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:0.25rem;font:inherit;color:inherit;">${esc(c.label)}</button></th>`;
+  }).join('')}</tr>`;
+
+  thead.querySelectorAll('th[data-frm-sort]').forEach((th) => {
+    th.addEventListener('click', () => {
+      const k = th.dataset.frmSort;
+      if (frmState.sortKey === k) {
+        frmState.sortDir = frmState.sortDir === 'desc' ? 'asc' : 'desc';
+      } else {
+        frmState.sortKey = k;
+        frmState.sortDir = (k === 'country' || k === 'psychiatrists_100k') ? 'asc' : 'desc';
+      }
+      renderFortRoadMental();
+    });
+  });
+
+  const q = frmState.search.trim().toLowerCase();
+  let rows = (frmData.countries || []).filter((r) => {
+    if (frmState.region !== 'ALL' && r.who_region !== frmState.region) return false;
+    if (frmState.income !== 'ALL' && r.income !== frmState.income) return false;
+    if (frmState.tripleOnly && !(r.crises_checked === 3 && r.crises_flagged === 3)) return false;
+    if (frmState.view === 'anaemia' && r.child_anaemia_pct == null) return false;
+    if (frmState.view === 'roads' && r.road_deaths_yr == null && r.road_rate_100k == null) return false;
+    if (frmState.view === 'mental' && r.psychiatrists_100k == null) return false;
+    if (q) {
+      const hay = `${r.country} ${r.iso3} ${r.who_region} ${r.income}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const k = frmState.sortKey;
+  const dir = frmState.sortDir === 'asc' ? 1 : -1;
+  rows.sort((a, b) => {
+    let av = a[k];
+    let bv = b[k];
+    if (k === 'child_restraint_law' || k === 'bac_law') {
+      av = av === false ? 0 : (av === true ? 1 : null);
+      bv = bv === false ? 0 : (bv === true ? 1 : null);
+    }
+    if (av == null && bv == null) return a.country.localeCompare(b.country);
+    if (av == null) return 1;
+    if (bv == null) return -1;
+    if (typeof av === 'number' && typeof bv === 'number') return (av - bv) * dir;
+    return String(av).localeCompare(String(bv)) * dir;
+  });
+
+  setText('frm-count', `Showing ${rows.length} of ${(frmData.countries || []).length} countries · Click any column header to sort.`);
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="${cols.length}">No countries match that filter.</td></tr>`;
+    return;
+  }
+
+  const fmtPopM = (m) => (m == null ? '—' : (m >= 1000 ? `${(m / 1000).toFixed(2)}B` : `${m.toFixed(1)}M`));
+  const anCell = (v) => {
+    if (v == null) return '<td class="num cell-mono">—</td>';
+    const tone = v >= 40 ? 'bad' : (v >= 20 ? 'warn' : 'good');
+    return `<td class="num">${ngPill(`${v.toFixed(1)}%`, tone)}</td>`;
+  };
+  const rdCell = (v) => {
+    if (v == null) return '<td class="num cell-mono">—</td>';
+    const tone = v >= 15 ? 'bad' : (v >= 8 ? 'warn' : 'good');
+    return `<td class="num">${ngPill(v.toFixed(1), tone)}</td>`;
+  };
+  const mhCell = (v) => {
+    if (v == null) return '<td class="num cell-mono">—</td>';
+    const tone = v < 1 ? 'bad' : (v < 5 ? 'warn' : 'good');
+    return `<td class="num">${ngPill(v < 1 ? v.toFixed(3) : v.toFixed(2), tone)}</td>`;
+  };
+  const ynCell = (v) => {
+    if (v === true) return `<td>${ngPill('Yes', 'good')}</td>`;
+    if (v === false) return `<td>${ngPill('No Law', 'bad')}</td>`;
+    return '<td class="cell-mono">—</td>';
+  };
+
+  tbody.innerHTML = rows.map((r) => {
+    const badge = (r.crises_checked === 3 && r.crises_flagged === 3) ? ' · <span style="color:var(--bad);font-weight:700;">Triple Crisis</span>' : '';
+    const nameCell = `<td><span class="cell-primary">${esc(r.country)}</span><span class="cell-sub">${esc(r.who_region)} · ${esc(r.income)}${badge}</span></td>`;
+    if (frmState.view === 'all') {
+      return `<tr>
+        ${nameCell}
+        <td class="num cell-mono">${fmtPopM(r.pop_m)}</td>
+        ${anCell(r.child_anaemia_pct)}
+        ${rdCell(r.road_rate_100k)}
+        ${ynCell(r.child_restraint_law)}
+        ${mhCell(r.psychiatrists_100k)}
+        <td class="num cell-mono" style="font-weight:700;${(r.desert_score || 0) >= 65 ? 'color:var(--bad);' : ''}">${r.desert_score != null ? r.desert_score.toFixed(1) : '—'}</td>
+      </tr>`;
+    }
+    if (frmState.view === 'anaemia') {
+      return `<tr>
+        ${nameCell}
+        ${anCell(r.child_anaemia_pct)}
+        <td class="num cell-mono" style="font-weight:700;">${r.child_anaemia_k != null ? (r.child_anaemia_k >= 1000 ? `${(r.child_anaemia_k / 1000).toFixed(2)}M` : `${Math.round(r.child_anaemia_k).toLocaleString('en-AU')}k`) : '—'}</td>
+        ${anCell(r.wra_anaemia_pct)}
+        ${anCell(r.preg_anaemia_pct)}
+      </tr>`;
+    }
+    if (frmState.view === 'roads') {
+      return `<tr>
+        ${nameCell}
+        <td class="num cell-mono" style="font-weight:700;${(r.road_deaths_yr || 0) >= 20000 ? 'color:var(--bad);' : ''}">${r.road_deaths_yr != null ? r.road_deaths_yr.toLocaleString('en-AU') : '—'}</td>
+        ${rdCell(r.road_rate_100k)}
+        ${ynCell(r.child_restraint_law)}
+        ${ynCell(r.bac_law)}
+      </tr>`;
+    }
+    return `<tr>
+      ${nameCell}
+      <td class="num cell-mono">${fmtPopM(r.pop_m)}</td>
+      ${mhCell(r.psychiatrists_100k)}
+      <td class="num cell-mono">${r.mh_nurses_100k != null ? r.mh_nurses_100k.toFixed(2) : '—'}</td>
+      <td class="num cell-mono">${r.psychologists_100k != null ? r.psychologists_100k.toFixed(2) : '—'}</td>
+      <td class="num cell-mono">${r.suicide_rate_100k != null ? r.suicide_rate_100k.toFixed(1) : '—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+async function bootFortRoadMental() {
+  document.querySelectorAll('[data-frm-view]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      frmState.view = btn.dataset.frmView;
+      const def = FRM_DEFAULT_SORT[frmState.view] || FRM_DEFAULT_SORT.all;
+      frmState.sortKey = def.key;
+      frmState.sortDir = def.dir;
+      document.querySelectorAll('[data-frm-view]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderFortRoadMental();
+    });
+  });
+  document.getElementById('frm-region-filter')?.addEventListener('change', (e) => {
+    frmState.region = e.target.value;
+    renderFortRoadMental();
+  });
+  document.getElementById('frm-income-filter')?.addEventListener('change', (e) => {
+    frmState.income = e.target.value;
+    renderFortRoadMental();
+  });
+  document.getElementById('frm-triple-only')?.addEventListener('change', (e) => {
+    frmState.tripleOnly = Boolean(e.target.checked);
+    renderFortRoadMental();
+  });
+  document.getElementById('frm-search')?.addEventListener('input', (e) => {
+    frmState.search = e.target.value;
+    renderFortRoadMental();
+  });
+  try {
+    frmData = await fetchJson('impactverse/global_anaemia_roads_mental_2026.json');
+    const gs = frmData.global_summary || {};
+    setText('frm-kpi-an', `${gs.total_anaemic_children_m}M kids`);
+    setText('frm-kpi-an-sub', `${gs.child_anaemia_severe_40_n} nations >=40% severe · WHO Africa 59.3%`);
+    setText('frm-kpi-rd', `${(gs.total_road_deaths_yr / 1e6).toFixed(2)}M / yr`);
+    setText('frm-kpi-rd-sub', `${gs.no_child_restraint_n}/${gs.child_restraint_known_n} nations lack child car-seat laws`);
+    setText('frm-kpi-mh', `${gs.psychiatrist_rich_poor_ratio}× gap`);
+    setText('frm-kpi-mh-sub', `High-income ${gs.psychiatrists_high_income_100k} vs low-income ${gs.psychiatrists_low_income_100k}/100k (${gs.mh_under1_pop_b}B <1)`);
+    setText('frm-kpi-tri', `${gs.triple_crisis_n} countries`);
+    setText('frm-kpi-tri-sub', `${gs.triple_crisis_pop_b}B people in all 3 crises simultaneously`);
+    renderFortRoadMental();
+  } catch (err) {
+    const tbody = document.getElementById('frm-tbody');
+    if (tbody) tbody.innerHTML = `<tr><td colspan="7">Failed to load Anaemia, Road Safety &amp; Mental Health feed: ${esc(err.message)}</td></tr>`;
+  }
+}
+
+bootFortRoadMental();
