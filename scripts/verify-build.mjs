@@ -87,7 +87,7 @@ for (const rel of expectedPages.filter((x) => x.endsWith('.html'))) {
   }
 }
 
-/* 3b. Scan EVERY built dispatch page for stray escaped dollar signs (\$) */
+/* 3b. Scan EVERY built dispatch page for stray escaped dollar signs (\$) or escaped raw HTML tags */
 const dispRoot = path.join(DIST, 'dispatches');
 for (const entry of fs.readdirSync(dispRoot, { withFileTypes: true })) {
   if (!entry.isDirectory()) continue;
@@ -95,6 +95,7 @@ for (const entry of fs.readdirSync(dispRoot, { withFileTypes: true })) {
   if (!fs.existsSync(fp)) continue;
   const dHtml = fs.readFileSync(fp, 'utf8');
   assert.ok(!dHtml.includes('\\$'), `Dispatch ${entry.name} contains a stray escaped dollar sign (\\$)`);
+  assert.ok(!/&lt;(?:div|a\s+href|strong|span)\b/i.test(dHtml), `Dispatch ${entry.name} contains escaped raw HTML tag in rendered body`);
 }
 
 /* 4. Build with drafts (INCLUDE_DRAFTS=1) and verify noindex + drafts hub */

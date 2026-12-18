@@ -1,12 +1,23 @@
 ---
 title: "Three Pennies-a-Life Policy Blind Spots: 11% African Hep-B Birth Dose, the 1,045× Morphine Desert & Unbanned Lethal Pesticides"
 subtitle: "Joining WHO/UNICEF WUENIC 2025, UN INCB Narcotic Drugs 2025, PAN 7th Edition and WHO GHO across 208 countries reveals three massive human-welfare bottlenecks where no scientific breakthrough is required — only a policy signature."
-date: "2026-12-18"
-category: "Impact & Global Welfare"
-pillar: "impact"
-tags: ["Global Health", "QLAR", "Hepatitis B", "Palliative Care", "Morphine", "Pesticide Bans", "WHO", "INCB", "Policy"]
-ogImage: "/assets/og/og-dispatch-59.jpg"
-readTime: "9 min read"
+kicker: "Dispatch 59 · Global Welfare & Policy Blind Spots (WHO × UNICEF × UN INCB × PAN)"
+date: "18 December 2026"
+read_time: "9 min read"
+theme: "theme-impact"
+banner: "/assets/desk-impact-banner.jpg"
+kpi1_k: "Missed $0.25 Hep-B Birth Doses"
+kpi1_v: "74.0M / yr"
+kpi1_sub: "WHO Africa: 10.8% BD vs 75.6% HepB3 (35.8M/yr)"
+kpi2_k: "Below INCB Morphine Floor"
+kpi2_v: "6.02B (74.7%)"
+kpi2_sub: "1,045× high-vs-low income opioid S-DDD gap"
+kpi3_k: "No Public Oral Morphine"
+kpi3_v: "84 / 183"
+kpi3_sub: "WHO survey (31/44 African nations absent)"
+kpi4_k: "Paraquat Still Unbanned"
+kpi4_v: "95 / 166"
+kpi4_sub: "Legal in India, USA & AU · Sri Lanka −65.6% suicide"
 ---
 
 When we mapped [all 58 major global and Australian causes of premature death and suffering](/impact/#bottlenecks) step-by-step across 290 care-cascade stages, a striking pattern emerged. Some of the largest remaining QLAR (Quality-Adjusted Life-Year) losses on earth are **not** waiting on a new vaccine, an AI microscope, or a breakthrough drug.
@@ -17,9 +28,7 @@ Three of the most severe bottlenecks in the entire 58-cause ledger are pure **pe
 2. **The $0.01 Global Morphine & Pain-Relief Desert** (`UN INCB Narcotic Drugs 2025`, `2022–2024` 3-year average): **6.02 billion people (74.7% of humanity)** live in countries below INCB's basic pain-relief adequacy floor (`200 S-DDD` per million inhabitants per day). High-income nations consume **1,045×** more opioid pain relief per capita than low-income countries (`9,820` vs `9.4 S-DDD`).
 3. **Unbanned Acutely Lethal Suicide Pesticides** (`PAN International 7th Ed., Dec 2024` × `WHO GHO MH_12 2000–2023`): National bans on highly hazardous pesticides like Paraquat and Class I organophosphates immediately cut total national suicide mortality by **37–66%** in Sri Lanka, China, South Korea, and Bangladesh with no equivalent substitution — yet **Paraquat remains legal in India, the United States, and Australia**, and **Aluminium phosphide** is banned in just **3 countries worldwide**.
 
-<div class="cta-strip">
-  <strong>Explore all 208 countries interactively:</strong> Filter by WHO region, World Bank income group, or blind spot in the <a href="/impact/#neglected-gaps">Three Pennies-a-Life Policy Blind Spots Explorer &rarr;</a> or see how these three causes sit inside our <a href="/impact/#bottlenecks">58-Cause Global QLAR Bottleneck Registry &rarr;</a>
-</div>
+> **Explore all 208 countries interactively:** Filter by WHO region, World Bank income group, or blind spot in the [Three Pennies-a-Life Policy Blind Spots Explorer →](/impact/#neglected-gaps), or see how these three causes sit inside our [58-Cause Global QLAR Bottleneck Registry →](/impact/#bottlenecks).
 
 ---
 
