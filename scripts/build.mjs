@@ -8,7 +8,7 @@ const DIST = path.join(ROOT, 'dist');
 const DRAFTS_DIR = path.join(ROOT, 'content', 'drafts');
 const DISPATCHES_DIR = path.join(ROOT, 'content', 'dispatches');
 const SITE_URL = (process.env.PUBLICFIGURES_SITE_URL || process.env.OPENRECORD_SITE_URL || 'https://publicfigures.com.au').replace(/\/+$/, '');
-const ASSET_V = '69';
+const ASSET_V = '70';
 
 const INCLUDE_DRAFTS =
   process.argv.includes('--drafts') ||
@@ -7981,13 +7981,13 @@ const IMPACT_BODY = `
         <div>
           <div class="ql-ctl-lbl">0. Cause Universe / Lens</div>
           <div class="ql-btn-row" id="lens-group" role="group" aria-label="Cause Universe">
-            <button type="button" class="ctl-btn" data-lens="global_human" aria-pressed="true">Global Human (30)</button>
-            <button type="button" class="ctl-btn" data-lens="global_plus_au" aria-pressed="false">+ Australia Domestic (38)</button>
-            <button type="button" class="ctl-btn" data-lens="global_plus_ea" aria-pressed="false">+ Animal &amp; X-Risk (35)</button>
-            <button type="button" class="ctl-btn" data-lens="all" aria-pressed="false">All 43 Issues</button>
+            <button type="button" class="ctl-btn" data-lens="global_human" aria-pressed="true">Global Human (45)</button>
+            <button type="button" class="ctl-btn" data-lens="global_plus_au" aria-pressed="false">+ Australia Domestic (53)</button>
+            <button type="button" class="ctl-btn" data-lens="global_plus_ea" aria-pressed="false">+ Animal &amp; X-Risk (50)</button>
+            <button type="button" class="ctl-btn" data-lens="all" aria-pressed="false">All 58 Issues</button>
             <button type="button" class="ctl-btn" data-lens="australia_only" aria-pressed="false">Australia Only (8)</button>
           </div>
-          <p class="ql-ctl-desc" id="lens-desc">Core 30 global human welfare &amp; health causes (cleanest WHO/GBD/World Bank data).</p>
+          <p class="ql-ctl-desc" id="lens-desc">Expanded 45 global human welfare &amp; health causes (WHO/GBD/Lancet NCDI Poverty, Surgery &amp; high-poverty suffering).</p>
         </div>
 
         <div class="ql-ctl-row">
@@ -8049,7 +8049,7 @@ const IMPACT_BODY = `
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-vaccines-map" data-tab="vaccines-map">10. Zero-Dose Vaccine Map (301 Provinces)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-rct-audit" data-tab="rct-audit">11. Global Health RCT RoB-2 Auditor</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-malaria-edge" data-tab="malaria-edge">12. 6-Disease Offline Phone AI</button>
-        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-bottlenecks" data-tab="bottlenecks">13. Bottleneck &amp; Flow Registry (43)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-bottlenecks" data-tab="bottlenecks">13. Bottleneck &amp; Flow Registry (58)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-method" data-tab="method">14. Methodology &amp; Caveats</button>
       </div>
 
@@ -8072,10 +8072,10 @@ const IMPACT_BODY = `
 
         <div class="ql-inline-lens" role="group" aria-label="Quick scope filter">
           <span class="ql-inline-lens-lbl">Scope:</span>
-          <button type="button" class="ctl-btn" style="padding:0.2rem 0.5rem;font-size:0.74rem;" data-lens="global_human" aria-pressed="true">Global Only (30)</button>
-          <button type="button" class="ctl-btn" style="padding:0.2rem 0.5rem;font-size:0.74rem;" data-lens="global_plus_au" aria-pressed="false">Global + Australia (38)</button>
+          <button type="button" class="ctl-btn" style="padding:0.2rem 0.5rem;font-size:0.74rem;" data-lens="global_human" aria-pressed="true">Global Only (45)</button>
+          <button type="button" class="ctl-btn" style="padding:0.2rem 0.5rem;font-size:0.74rem;" data-lens="global_plus_au" aria-pressed="false">Global + Australia (53)</button>
           <button type="button" class="ctl-btn" style="padding:0.2rem 0.5rem;font-size:0.74rem;" data-lens="australia_only" aria-pressed="false">Australia Only (8)</button>
-          <button type="button" class="ctl-btn" style="padding:0.2rem 0.5rem;font-size:0.74rem;" data-lens="all" aria-pressed="false">All 43 Issues</button>
+          <button type="button" class="ctl-btn" style="padding:0.2rem 0.5rem;font-size:0.74rem;" data-lens="all" aria-pressed="false">All 58 Issues</button>
         </div>
 
         <div class="controls-bar">
@@ -8783,17 +8783,17 @@ const IMPACT_BODY = `
 
       <section id="panel-bottlenecks" class="tab-panel" role="tabpanel" hidden>
         <div class="note-strip">
-          <strong>Global &amp; Australian Bottleneck &amp; Care-Cascade Registry (All 43 QLAR Causes &middot; 215 Causal Stages):</strong> Click any cause below to inspect its exact <strong>5-stage end-to-end flow (Stage 0 &rarr; Stage 4)</strong>, see which stage is actually killing people or causing suffering, spot <strong>neglected quick-win steps</strong> nobody has fixed yet, and track what we&rsquo;ve already built vs what to build next.
+          <strong>Global &amp; Australian Bottleneck &amp; Care-Cascade Registry (All 58 QLAR Causes &middot; 290 Causal Stages):</strong> Click any cause below to inspect its exact <strong>5-stage end-to-end flow (Stage 0 &rarr; Stage 4)</strong>, see which stage is actually killing people or causing suffering, spot <strong>neglected quick-win steps</strong> nobody has fixed yet, and check active startups/NGOs &amp; published baselines.
         </div>
         <section class="stat-ledger" style="margin:0.85rem 0 1rem;" aria-label="Bottleneck Registry summary KPIs">
           <div class="stat-cell">
             <div class="stat-k">QLAR Causes Mapped</div>
-            <div class="stat-v" id="bn-kpi-causes">43</div>
-            <div class="stat-sub" id="bn-kpi-causes-sub">30 Global &middot; 8 Australia &middot; 5 Frontier</div>
+            <div class="stat-v" id="bn-kpi-causes">58</div>
+            <div class="stat-sub" id="bn-kpi-causes-sub">45 Global &middot; 8 Australia &middot; 5 Frontier</div>
           </div>
           <div class="stat-cell">
             <div class="stat-k">Causal Stages Audited</div>
-            <div class="stat-v" id="bn-kpi-stages">215</div>
+            <div class="stat-v" id="bn-kpi-stages">290</div>
             <div class="stat-sub">5-stage flow per cause (Exposure &rarr; Outcome)</div>
           </div>
           <div class="stat-cell">
@@ -8810,30 +8810,30 @@ const IMPACT_BODY = `
         <div class="figure-block" style="padding:0.9rem 1.1rem;margin-bottom:0.95rem;">
           <div style="display:flex;flex-wrap:wrap;gap:0.6rem;align-items:center;justify-content:space-between;margin-bottom:0.65rem;">
             <div class="view-toggle-bar" style="margin:0;flex-wrap:wrap;" role="group" aria-label="Filter bottlenecks by scope">
-              <button type="button" class="ctl-btn" data-bn-lens="ALL" aria-pressed="true">All 43 Causes</button>
-              <button type="button" class="ctl-btn" data-bn-lens="global_human" aria-pressed="false">Global Human (30)</button>
+              <button type="button" class="ctl-btn" data-bn-lens="ALL" aria-pressed="true">All 58 Causes</button>
+              <button type="button" class="ctl-btn" data-bn-lens="global_human" aria-pressed="false">Global Human (45)</button>
               <button type="button" class="ctl-btn" data-bn-lens="australia" aria-pressed="false">Australia Domestic (8)</button>
               <button type="button" class="ctl-btn" data-bn-lens="frontier_ea" aria-pressed="false">Frontier &amp; Animals (5)</button>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;">
               <select id="bn-sat-filter" class="ctl-input" style="min-width:190px;" aria-label="Filter by field saturation">
                 <option value="ALL">All Saturation Tiers</option>
-                <option value="Completely Neglected">Completely Neglected (8)</option>
-                <option value="Under-Served Niche">Under-Served Niche (12)</option>
-                <option value="Active (Gap Remains)">Active — Gap Remains (21)</option>
+                <option value="Completely Neglected">Completely Neglected (17)</option>
+                <option value="Under-Served Niche">Under-Served Niche (17)</option>
+                <option value="Active (Gap Remains)">Active — Gap Remains (22)</option>
                 <option value="Crowded (Target Niche)">Crowded — Target Niche (2)</option>
               </select>
               <select id="bn-status-filter" class="ctl-input" style="min-width:210px;" aria-label="Filter by action status">
                 <option value="ALL">All Action Statuses</option>
-                <option value="built_live">We Built a Live Fix (17)</option>
-                <option value="next_ai_build">Quick Neglected Data/AI Fix Next (4)</option>
-                <option value="policy_data_lever">Policy / Public-Data Lever (20)</option>
-                <option value="capital_partner">Capital / Logistics Partner (2)</option>
+                <option value="built_live">We Built a Live Fix (18)</option>
+                <option value="next_ai_build">Quick Neglected Data/AI Fix Next (7)</option>
+                <option value="policy_data_lever">Policy / Public-Data Lever (30)</option>
+                <option value="capital_partner">Capital / Logistics Partner (3)</option>
               </select>
-              <input id="bn-search" type="search" class="ctl-input" placeholder="Search cause, stage, drug, fix (e.g. morphine, cough, pokies)..." style="min-width:250px;">
+              <input id="bn-search" type="search" class="ctl-input" placeholder="Search cause, org, stage, drug (e.g. pesticide, rabies, morphine)..." style="min-width:250px;">
             </div>
           </div>
-          <div id="bn-count" style="font-family:var(--font-meta);font-size:0.78rem;color:var(--ink-muted);">Loading 43-cause Bottleneck &amp; Care-Cascade Registry...</div>
+          <div id="bn-count" style="font-family:var(--font-meta);font-size:0.78rem;color:var(--ink-muted);">Loading 58-cause Bottleneck &amp; Care-Cascade Registry...</div>
         </div>
         <div class="table-wrap">
           <table id="bn-table" class="almanac-table">

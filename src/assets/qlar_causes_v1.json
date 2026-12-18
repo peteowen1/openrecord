@@ -1,30 +1,30 @@
 {
   "meta": {
-    "version": "1.1",
+    "version": "1.2",
     "metric_name": "QLAR",
     "metric_full_name": "Quality-of-Life-Years Against Replacement",
-    "generated_date": "2026-12-11",
-    "n_causes": 43,
-    "n_global_human": 30,
+    "generated_date": "2026-12-18",
+    "n_causes": 58,
+    "n_global_human": 45,
     "n_australia": 8,
     "n_frontier_ea": 5,
-    "n_impactverse_linked": 15,
+    "n_impactverse_linked": 16,
     "lenses": {
       "global_human": {
-        "label": "Global Human (30)",
-        "desc": "Core 30 global human welfare & health causes (cleanest WHO/GBD/World Bank data)."
+        "label": "Global Human (45)",
+        "desc": "Expanded 45 global human welfare & health causes (WHO/GBD/Lancet NCDI Poverty, Surgery & high-poverty suffering)."
       },
       "global_plus_au": {
-        "label": "+ Australia Domestic (38)",
+        "label": "+ Australia Domestic (53)",
         "desc": "Adds 8 Australian domestic issues (AIHW/ABS) on the exact same QLAR scale to compare domestic vs global scale & funding."
       },
       "global_plus_ea": {
-        "label": "+ Animal & X-Risk (35)",
+        "label": "+ Animal & X-Risk (50)",
         "desc": "Adds 5 speculative frontier EA causes (factory farming, pandemics, AI, nuclear) with explicit ethical caveats."
       },
       "all": {
-        "label": "All 43 Issues",
-        "desc": "Full combined universe: 30 Global Human + 8 Australia Domestic + 5 Frontier EA."
+        "label": "All 58 Issues",
+        "desc": "Full combined universe: 45 Global Human + 8 Australia Domestic + 5 Frontier EA."
       },
       "australia_only": {
         "label": "Australia Only (8)",
@@ -2244,6 +2244,1086 @@
           "qlar_total_m": 28.82,
           "marg_qlar_per_1k": 9.77,
           "int_score": 55.7
+        }
+      }
+    },
+    {
+      "id": "child-pneumonia-oxygen",
+      "name": "Childhood Pneumonia & Medical Oxygen Deserts",
+      "category": "Child & Maternal Health",
+      "annual_deaths_k": 740.0,
+      "avg_age_death": 1.5,
+      "yld_m": 2.4,
+      "agony_share": 0.45,
+      "dep_m": {
+        "oecd_frontier": 4.2,
+        "decent_floor": 3.2,
+        "global_median": 2.8
+      },
+      "spend_usd_m": 1150.0,
+      "best_intervention": "District Solar Medical Oxygen + $20 Pulse Oximeters & CHW Amoxicillin",
+      "marg_per_1k": {
+        "yll": 9.8,
+        "yld": 0.4,
+        "agony": 0.3,
+        "dep": 0.6
+      },
+      "givewell_xcash_ref": "9x\u201314x (CHAI/Every Breath Counts oxygen + oximetry)",
+      "evidence_tier": "High",
+      "impactverse_project": null,
+      "sources": "WHO/UNICEF Every Breath Counts 2024 (~740k under-5 deaths); Lancet Global Health Medical Oxygen Commission 2025.",
+      "caveat": "Partially overlaps with zero-dose PCV/Hib vaccines and indoor cookstove smoke; captures acute hypoxia & treatment access gap.",
+      "lens": "global_human",
+      "rle_by_baseline": {
+        "oecd_frontier": 85.2,
+        "decent_floor": 74.1,
+        "global_median": 72.4
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 85.2,
+        "yll_m": 63.06,
+        "yld_non_agony_m": 1.32,
+        "yld_agony_m": 1.08,
+        "dep_m": 4.2,
+        "qlar_mort_m": 63.06,
+        "qlar_health_m": 2.94,
+        "qlar_dep_m": 4.2,
+        "qlar_total_m": 70.2,
+        "usd_per_qlar": 16.38,
+        "marg_qlar_per_1k": 11.25,
+        "i_score": 69.6,
+        "n_score": 50.8,
+        "t_score": 80.7,
+        "int_score": 68.9
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 70.2,
+          "marg_qlar_per_1k": 11.25,
+          "int_score": 68.9
+        },
+        "daly": {
+          "qlar_total_m": 65.46,
+          "marg_qlar_per_1k": 10.5,
+          "int_score": 67.6
+        },
+        "suffering": {
+          "qlar_total_m": 49.83,
+          "marg_qlar_per_1k": 9.5,
+          "int_score": 64.3
+        },
+        "wellby": {
+          "qlar_total_m": 60.27,
+          "marg_qlar_per_1k": 9.76,
+          "int_score": 66.1
+        }
+      }
+    },
+    {
+      "id": "amr-sepsis",
+      "name": "Antimicrobial Resistance (AMR) & Hospital Sepsis",
+      "category": "Infectious Disease",
+      "annual_deaths_k": 1270.0,
+      "avg_age_death": 36.0,
+      "yld_m": 5.5,
+      "agony_share": 0.4,
+      "dep_m": {
+        "oecd_frontier": 8.0,
+        "decent_floor": 6.0,
+        "global_median": 5.0
+      },
+      "spend_usd_m": 950.0,
+      "best_intervention": "Hospital IPC Hand-Hygiene/Water + WHO AWaRe Stewardship & Basic Culture Labs",
+      "marg_per_1k": {
+        "yll": 5.6,
+        "yld": 0.5,
+        "agony": 0.3,
+        "dep": 0.7
+      },
+      "givewell_xcash_ref": "6x\u201312x (stewardship & IPC; high future option value)",
+      "evidence_tier": "Medium",
+      "impactverse_project": null,
+      "sources": "GRAM Study (Lancet 2022/2024: 1.27M direct AMR deaths, Sub-Saharan Africa highest per-capita); WHO AWaRe.",
+      "caveat": "Direct attributable AMR deaths only (excludes 3.7M wider sepsis overlap); rising exponentially if unaddressed.",
+      "lens": "global_human",
+      "rle_by_baseline": {
+        "oecd_frontier": 51.3,
+        "decent_floor": 41.6,
+        "global_median": 40.3
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 51.3,
+        "yll_m": 65.19,
+        "yld_non_agony_m": 3.3,
+        "yld_agony_m": 2.2,
+        "dep_m": 8.0,
+        "qlar_mort_m": 65.19,
+        "qlar_health_m": 6.6,
+        "qlar_dep_m": 8.0,
+        "qlar_total_m": 79.79,
+        "usd_per_qlar": 11.91,
+        "marg_qlar_per_1k": 7.25,
+        "i_score": 71.7,
+        "n_score": 55.3,
+        "t_score": 70.1,
+        "int_score": 66.0
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 79.79,
+          "marg_qlar_per_1k": 7.25,
+          "int_score": 66.0
+        },
+        "daly": {
+          "qlar_total_m": 70.69,
+          "marg_qlar_per_1k": 6.4,
+          "int_score": 63.7
+        },
+        "suffering": {
+          "qlar_total_m": 70.84,
+          "marg_qlar_per_1k": 7.75,
+          "int_score": 65.8
+        },
+        "wellby": {
+          "qlar_total_m": 72.07,
+          "marg_qlar_per_1k": 6.67,
+          "int_score": 64.3
+        }
+      }
+    },
+    {
+      "id": "hepatitis-b-c",
+      "name": "Hepatitis B & C (Missing Birth-Dose & $40 Cure)",
+      "category": "Infectious Disease",
+      "annual_deaths_k": 1300.0,
+      "avg_age_death": 54.0,
+      "yld_m": 4.2,
+      "agony_share": 0.3,
+      "dep_m": {
+        "oecd_frontier": 7.5,
+        "decent_floor": 5.5,
+        "global_median": 4.5
+      },
+      "spend_usd_m": 520.0,
+      "best_intervention": "24-Hour Hep-B Birth-Dose Vaccine ($0.25) + Generic $40 Hep-C Cure (DAAs)",
+      "marg_per_1k": {
+        "yll": 8.2,
+        "yld": 0.6,
+        "agony": 0.25,
+        "dep": 1.1
+      },
+      "givewell_xcash_ref": "10x\u201318x (Hep-B birth dose <20% coverage in SSA!)",
+      "evidence_tier": "High",
+      "impactverse_project": null,
+      "sources": "WHO 2024 Global Hepatitis Report (1.3M deaths/yr, <20% SSA birth-dose coverage); Burnet Institute / CGHE.",
+      "caveat": "Hep-B birth-dose payoff occurs 30\u201350 years later (cirrhosis/liver cancer), so discount rates affect ranking sharply.",
+      "lens": "global_human",
+      "rle_by_baseline": {
+        "oecd_frontier": 34.1,
+        "decent_floor": 25.5,
+        "global_median": 24.5
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 34.1,
+        "yll_m": 44.27,
+        "yld_non_agony_m": 2.94,
+        "yld_agony_m": 1.26,
+        "dep_m": 7.5,
+        "qlar_mort_m": 44.27,
+        "qlar_health_m": 4.83,
+        "qlar_dep_m": 7.5,
+        "qlar_total_m": 56.6,
+        "usd_per_qlar": 9.19,
+        "marg_qlar_per_1k": 10.27,
+        "i_score": 66.1,
+        "n_score": 58.9,
+        "t_score": 78.5,
+        "int_score": 69.5
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 56.6,
+          "marg_qlar_per_1k": 10.27,
+          "int_score": 69.5
+        },
+        "daly": {
+          "qlar_total_m": 48.47,
+          "marg_qlar_per_1k": 9.05,
+          "int_score": 66.8
+        },
+        "suffering": {
+          "qlar_total_m": 49.58,
+          "marg_qlar_per_1k": 9.2,
+          "int_score": 67.2
+        },
+        "wellby": {
+          "qlar_total_m": 52.46,
+          "marg_qlar_per_1k": 9.38,
+          "int_score": 67.9
+        }
+      }
+    },
+    {
+      "id": "cervical-cancer-hpv",
+      "name": "Cervical Cancer (Single-Dose HPV & Screen-Treat)",
+      "category": "Child & Maternal Health",
+      "annual_deaths_k": 350.0,
+      "avg_age_death": 48.0,
+      "yld_m": 2.2,
+      "agony_share": 0.6,
+      "dep_m": {
+        "oecd_frontier": 4.8,
+        "decent_floor": 3.6,
+        "global_median": 3.0
+      },
+      "spend_usd_m": 380.0,
+      "best_intervention": "1-Dose HPV Vaccine (Girls 9\u201314) + Self-Swab HPV & Same-Day Thermal Ablation",
+      "marg_per_1k": {
+        "yll": 7.4,
+        "yld": 0.7,
+        "agony": 0.65,
+        "dep": 0.9
+      },
+      "givewell_xcash_ref": "8x\u201314x (1-dose HPV cuts delivery cost in half!)",
+      "evidence_tier": "High",
+      "impactverse_project": null,
+      "sources": "WHO Cervical Cancer Elimination Strategy (2022 1-dose HPV approval); GLOBOCAN 2022; NCI AVE AI screening.",
+      "caveat": "1-dose HPV vaccine saves lives 20\u201330 years later; self-swab screen-and-treat saves mothers alive today.",
+      "lens": "global_human",
+      "rle_by_baseline": {
+        "oecd_frontier": 39.8,
+        "decent_floor": 30.7,
+        "global_median": 29.6
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 39.8,
+        "yll_m": 13.91,
+        "yld_non_agony_m": 0.88,
+        "yld_agony_m": 1.32,
+        "dep_m": 4.8,
+        "qlar_mort_m": 13.91,
+        "qlar_health_m": 2.86,
+        "qlar_dep_m": 4.8,
+        "qlar_total_m": 21.57,
+        "usd_per_qlar": 17.62,
+        "marg_qlar_per_1k": 9.98,
+        "i_score": 50.3,
+        "n_score": 49.8,
+        "t_score": 77.8,
+        "int_score": 62.5
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 21.57,
+          "marg_qlar_per_1k": 9.98,
+          "int_score": 62.5
+        },
+        "daly": {
+          "qlar_total_m": 16.11,
+          "marg_qlar_per_1k": 8.75,
+          "int_score": 58.6
+        },
+        "suffering": {
+          "qlar_total_m": 27.16,
+          "marg_qlar_per_1k": 12.85,
+          "int_score": 67.2
+        },
+        "wellby": {
+          "qlar_total_m": 21.76,
+          "marg_qlar_per_1k": 9.28,
+          "int_score": 61.8
+        }
+      }
+    },
+    {
+      "id": "sickle-cell-disease",
+      "name": "Sickle Cell Disease (Undiagnosed African Children)",
+      "category": "Child & Maternal Health",
+      "annual_deaths_k": 150.0,
+      "avg_age_death": 8.0,
+      "yld_m": 4.8,
+      "agony_share": 0.75,
+      "dep_m": {
+        "oecd_frontier": 5.5,
+        "decent_floor": 4.2,
+        "global_median": 3.5
+      },
+      "spend_usd_m": 45.0,
+      "best_intervention": "Newborn Heel-Prick / Offline Smear Screening + $0.05/day Hydroxyurea & Penicillin",
+      "marg_per_1k": {
+        "yll": 8.6,
+        "yld": 1.6,
+        "agony": 1.4,
+        "dep": 1.0
+      },
+      "givewell_xcash_ref": "9x\u201315x (newborn screening + hydroxyurea cuts u5 death ~70%)",
+      "evidence_tier": "High",
+      "impactverse_project": "v7 Offline 6.09 MB Sickle Cell Blood Smear AI (Exact Same Smear as Malaria!)",
+      "sources": "Lancet Haematology GBD 2021 Sickle Cell Commission (515k births/yr, 376k total mortality burden); REACH hydroxyurea trial.",
+      "caveat": "Most African SCD deaths are miscoded as malaria/pneumonia/anaemia because >90% of infants are never screened.",
+      "lens": "global_human",
+      "rle_by_baseline": {
+        "oecd_frontier": 78.8,
+        "decent_floor": 68.1,
+        "global_median": 66.5
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 78.8,
+        "yll_m": 11.82,
+        "yld_non_agony_m": 1.2,
+        "yld_agony_m": 3.6,
+        "dep_m": 5.5,
+        "qlar_mort_m": 11.82,
+        "qlar_health_m": 6.6,
+        "qlar_dep_m": 5.5,
+        "qlar_total_m": 23.92,
+        "usd_per_qlar": 1.88,
+        "marg_qlar_per_1k": 13.3,
+        "i_score": 52.0,
+        "n_score": 81.3,
+        "t_score": 84.7,
+        "int_score": 75.5
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 23.92,
+          "marg_qlar_per_1k": 13.3,
+          "int_score": 75.5
+        },
+        "daly": {
+          "qlar_total_m": 16.62,
+          "marg_qlar_per_1k": 11.6,
+          "int_score": 71.0
+        },
+        "suffering": {
+          "qlar_total_m": 50.41,
+          "marg_qlar_per_1k": 23.3,
+          "int_score": 87.8
+        },
+        "wellby": {
+          "qlar_total_m": 25.63,
+          "marg_qlar_per_1k": 12.82,
+          "int_score": 75.7
+        }
+      }
+    },
+    {
+      "id": "rheumatic-heart-disease",
+      "name": "Rheumatic Heart Disease (Strep-Driven Valve Failure)",
+      "category": "NCDs & Behavioral Risk",
+      "annual_deaths_k": 373.0,
+      "avg_age_death": 34.0,
+      "yld_m": 3.1,
+      "agony_share": 0.35,
+      "dep_m": {
+        "oecd_frontier": 5.2,
+        "decent_floor": 4.0,
+        "global_median": 3.4
+      },
+      "spend_usd_m": 25.0,
+      "best_intervention": "Handheld AI Echo School Screening + $0.50/mo Benzathine Penicillin Prophylaxis",
+      "marg_per_1k": {
+        "yll": 7.9,
+        "yld": 1.1,
+        "agony": 0.45,
+        "dep": 0.95
+      },
+      "givewell_xcash_ref": "9x\u201315x (GOAL Uganda RCT proved penicillin halts progression!)",
+      "evidence_tier": "High",
+      "impactverse_project": null,
+      "sources": "GBD 2021 RHD (~40M prevalent, 373k deaths); NEJM GOAL Trial (Uganda); Telethon Kids Perth END RHD.",
+      "caveat": "Requires sustained 28-day injection adherence over years; once valves fail, LMICs lack cardiac surgery.",
+      "lens": "global_human",
+      "rle_by_baseline": {
+        "oecd_frontier": 53.3,
+        "decent_floor": 43.4,
+        "global_median": 42.1
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 53.3,
+        "yll_m": 19.87,
+        "yld_non_agony_m": 2.02,
+        "yld_agony_m": 1.08,
+        "dep_m": 5.2,
+        "qlar_mort_m": 19.87,
+        "qlar_health_m": 3.64,
+        "qlar_dep_m": 5.2,
+        "qlar_total_m": 28.72,
+        "usd_per_qlar": 0.87,
+        "marg_qlar_per_1k": 10.62,
+        "i_score": 55.0,
+        "n_score": 92.2,
+        "t_score": 79.3,
+        "int_score": 77.1
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 28.72,
+          "marg_qlar_per_1k": 10.62,
+          "int_score": 77.1
+        },
+        "daly": {
+          "qlar_total_m": 22.97,
+          "marg_qlar_per_1k": 9.45,
+          "int_score": 73.9
+        },
+        "suffering": {
+          "qlar_total_m": 31.02,
+          "marg_qlar_per_1k": 12.15,
+          "int_score": 79.2
+        },
+        "wellby": {
+          "qlar_total_m": 28.07,
+          "marg_qlar_per_1k": 9.88,
+          "int_score": 76.1
+        }
+      }
+    },
+    {
+      "id": "global-surgical-desert",
+      "name": "Essential Surgical & Trauma Desert (5B Uncovered)",
+      "category": "Injuries & Safety",
+      "annual_deaths_k": 1500.0,
+      "avg_age_death": 34.0,
+      "yld_m": 18.0,
+      "agony_share": 0.5,
+      "dep_m": {
+        "oecd_frontier": 22.0,
+        "decent_floor": 16.0,
+        "global_median": 13.0
+      },
+      "spend_usd_m": 620.0,
+      "best_intervention": "District Bellwether Surgery Task-Shifting + $250 Lifebox Pulse Oximeters",
+      "marg_per_1k": {
+        "yll": 6.8,
+        "yld": 2.2,
+        "agony": 1.2,
+        "dep": 1.5
+      },
+      "givewell_xcash_ref": "7x\u201312x (district surgery & pulse oximetry very cost-effective)",
+      "evidence_tier": "Medium",
+      "impactverse_project": null,
+      "sources": "Lancet Commission on Global Surgery (5B lack safe surgery); Lifebox; DCP3 Essential Surgery (~$30\u2013$100/DALY).",
+      "caveat": "Excludes obstetric C-sections (counted under Maternal Mortality) to avoid double-counting; requires district health systems.",
+      "lens": "global_human",
+      "rle_by_baseline": {
+        "oecd_frontier": 53.3,
+        "decent_floor": 43.4,
+        "global_median": 42.1
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 53.3,
+        "yll_m": 79.92,
+        "yld_non_agony_m": 9.0,
+        "yld_agony_m": 9.0,
+        "dep_m": 22.0,
+        "qlar_mort_m": 79.92,
+        "qlar_health_m": 22.5,
+        "qlar_dep_m": 22.0,
+        "qlar_total_m": 124.42,
+        "usd_per_qlar": 4.98,
+        "marg_qlar_per_1k": 12.3,
+        "i_score": 79.0,
+        "n_score": 67.6,
+        "t_score": 82.8,
+        "int_score": 77.3
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 124.42,
+          "marg_qlar_per_1k": 12.3,
+          "int_score": 77.3
+        },
+        "daly": {
+          "qlar_total_m": 97.92,
+          "marg_qlar_per_1k": 10.2,
+          "int_score": 73.3
+        },
+        "suffering": {
+          "qlar_total_m": 174.46,
+          "marg_qlar_per_1k": 22.4,
+          "int_score": 86.6
+        },
+        "wellby": {
+          "qlar_total_m": 123.94,
+          "marg_qlar_per_1k": 12.49,
+          "int_score": 77.4
+        }
+      }
+    },
+    {
+      "id": "pesticide-suicide-lmic",
+      "name": "Rural Pesticide Self-Poisoning Suicide (HHPs)",
+      "category": "Mental Health",
+      "annual_deaths_k": 150.0,
+      "avg_age_death": 31.0,
+      "yld_m": 0.6,
+      "agony_share": 0.7,
+      "dep_m": {
+        "oecd_frontier": 1.8,
+        "decent_floor": 1.4,
+        "global_median": 1.2
+      },
+      "spend_usd_m": 8.0,
+      "best_intervention": "National Bans on Top 4\u20136 Highly Hazardous Pesticides (Paraquat/Fenthion)",
+      "marg_per_1k": {
+        "yll": 14.5,
+        "yld": 0.2,
+        "agony": 0.5,
+        "dep": 0.6
+      },
+      "givewell_xcash_ref": "20x\u201340x+ (Sri Lanka & S. Korea bans cut suicides 50\u201370% w/ 0 yield loss!)",
+      "evidence_tier": "High",
+      "impactverse_project": null,
+      "sources": "Centre for Pesticide Suicide Prevention (Univ. of Edinburgh); Gunnell et al. (Lancet Global Health); GiveWell CPSP grants.",
+      "caveat": "Distinct from clinical depression treatment \u2014 targets acute impulsive lethality via means restriction with zero crop-yield penalty.",
+      "lens": "global_human",
+      "rle_by_baseline": {
+        "oecd_frontier": 56.2,
+        "decent_floor": 46.3,
+        "global_median": 44.9
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 56.2,
+        "yll_m": 8.43,
+        "yld_non_agony_m": 0.18,
+        "yld_agony_m": 0.42,
+        "dep_m": 1.8,
+        "qlar_mort_m": 8.43,
+        "qlar_health_m": 0.81,
+        "qlar_dep_m": 1.8,
+        "qlar_total_m": 11.04,
+        "usd_per_qlar": 0.72,
+        "marg_qlar_per_1k": 16.05,
+        "i_score": 39.3,
+        "n_score": 94.8,
+        "t_score": 89.3,
+        "int_score": 78.4
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 11.04,
+          "marg_qlar_per_1k": 16.05,
+          "int_score": 78.4
+        },
+        "daly": {
+          "qlar_total_m": 9.03,
+          "marg_qlar_per_1k": 15.2,
+          "int_score": 76.2
+        },
+        "suffering": {
+          "qlar_total_m": 10.67,
+          "marg_qlar_per_1k": 13.35,
+          "int_score": 76.1
+        },
+        "wellby": {
+          "qlar_total_m": 10.42,
+          "marg_qlar_per_1k": 13.64,
+          "int_score": 76.2
+        }
+      }
+    },
+    {
+      "id": "childhood-drowning",
+      "name": "Childhood Drowning (Rural Ponds & Floodplains)",
+      "category": "Injuries & Safety",
+      "annual_deaths_k": 300.0,
+      "avg_age_death": 9.0,
+      "yld_m": 0.4,
+      "agony_share": 0.3,
+      "dep_m": {
+        "oecd_frontier": 1.2,
+        "decent_floor": 0.9,
+        "global_median": 0.8
+      },
+      "spend_usd_m": 20.0,
+      "best_intervention": "Village Cr\u00e8ches (Anchal Daycare) + $15 SwimSafe Survival Swimming",
+      "marg_per_1k": {
+        "yll": 10.2,
+        "yld": 0.15,
+        "agony": 0.1,
+        "dep": 0.8
+      },
+      "givewell_xcash_ref": "10x\u201315x (Johns Hopkins/CIPRB Bangladesh trial: -82% u5 drowning!)",
+      "evidence_tier": "High",
+      "impactverse_project": null,
+      "sources": "WHO 2024 Global Drowning Report (~300k/yr); Johns Hopkins / CIPRB Bangladesh Anchal & SwimSafe; George Institute Sydney.",
+      "caveat": "Highly concentrated in riverine South/SE Asia & sub-Saharan lakes; cr\u00e8ches also double as preschool + maternal income boost.",
+      "lens": "global_human",
+      "rle_by_baseline": {
+        "oecd_frontier": 77.8,
+        "decent_floor": 67.2,
+        "global_median": 65.5
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 77.8,
+        "yll_m": 23.35,
+        "yld_non_agony_m": 0.28,
+        "yld_agony_m": 0.12,
+        "dep_m": 1.2,
+        "qlar_mort_m": 23.35,
+        "qlar_health_m": 0.46,
+        "qlar_dep_m": 1.2,
+        "qlar_total_m": 25.01,
+        "usd_per_qlar": 0.8,
+        "marg_qlar_per_1k": 11.3,
+        "i_score": 52.7,
+        "n_score": 93.4,
+        "t_score": 80.8,
+        "int_score": 77.5
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 25.01,
+          "marg_qlar_per_1k": 11.3,
+          "int_score": 77.5
+        },
+        "daly": {
+          "qlar_total_m": 23.75,
+          "marg_qlar_per_1k": 10.45,
+          "int_score": 76.3
+        },
+        "suffering": {
+          "qlar_total_m": 14.78,
+          "marg_qlar_per_1k": 7.27,
+          "int_score": 68.4
+        },
+        "wellby": {
+          "qlar_total_m": 21.03,
+          "marg_qlar_per_1k": 9.72,
+          "int_score": 74.5
+        }
+      }
+    },
+    {
+      "id": "pediatric-burns",
+      "name": "Pediatric Open-Fire & Kerosene Burns",
+      "category": "Injuries & Safety",
+      "annual_deaths_k": 180.0,
+      "avg_age_death": 14.0,
+      "yld_m": 5.6,
+      "agony_share": 0.85,
+      "dep_m": {
+        "oecd_frontier": 5.0,
+        "decent_floor": 3.8,
+        "global_median": 3.2
+      },
+      "spend_usd_m": 18.0,
+      "best_intervention": "$5 Solar LED Lanterns (Replacing Kerosene) + Raised Stove Guards & Basic Burn Care",
+      "marg_per_1k": {
+        "yll": 5.4,
+        "yld": 2.4,
+        "agony": 2.3,
+        "dep": 1.1
+      },
+      "givewell_xcash_ref": "8x\u201313x (especially high under Suffering-Focused agony weights)",
+      "evidence_tier": "Medium",
+      "impactverse_project": null,
+      "sources": "WHO Burns Fact Sheet (~180k deaths/yr, 95% LMICs); Interburns; Global Burn Registry.",
+      "caveat": "Severe suffering multiplier: burn debridement without morphine in rural clinics creates extreme uncounted agony.",
+      "lens": "global_human",
+      "rle_by_baseline": {
+        "oecd_frontier": 72.9,
+        "decent_floor": 62.4,
+        "global_median": 60.8
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 72.9,
+        "yll_m": 13.12,
+        "yld_non_agony_m": 0.84,
+        "yld_agony_m": 4.76,
+        "dep_m": 5.0,
+        "qlar_mort_m": 13.12,
+        "qlar_health_m": 7.98,
+        "qlar_dep_m": 5.0,
+        "qlar_total_m": 26.1,
+        "usd_per_qlar": 0.69,
+        "marg_qlar_per_1k": 12.35,
+        "i_score": 53.4,
+        "n_score": 95.5,
+        "t_score": 82.9,
+        "int_score": 79.3
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 26.1,
+          "marg_qlar_per_1k": 12.35,
+          "int_score": 79.3
+        },
+        "daly": {
+          "qlar_total_m": 18.72,
+          "marg_qlar_per_1k": 10.1,
+          "int_score": 74.4
+        },
+        "suffering": {
+          "qlar_total_m": 61.26,
+          "marg_qlar_per_1k": 32.8,
+          "int_score": 91.8
+        },
+        "wellby": {
+          "qlar_total_m": 27.57,
+          "marg_qlar_per_1k": 12.99,
+          "int_score": 80.3
+        }
+      }
+    },
+    {
+      "id": "dog-rabies",
+      "name": "Dog-Mediated Rabies (100% Fatal Rural Bites)",
+      "category": "Neglected Suffering",
+      "annual_deaths_k": 59.0,
+      "avg_age_death": 18.0,
+      "yld_m": 0.2,
+      "agony_share": 0.95,
+      "dep_m": {
+        "oecd_frontier": 1.0,
+        "decent_floor": 0.8,
+        "global_median": 0.7
+      },
+      "spend_usd_m": 30.0,
+      "best_intervention": "70% Mass Dog Vaccination ($1.50/dog \u2014 Eliminates Source!) + Rural PEP Access",
+      "marg_per_1k": {
+        "yll": 7.6,
+        "yld": 0.15,
+        "agony": 0.55,
+        "dep": 0.5
+      },
+      "givewell_xcash_ref": "8x\u201312x (Goa India eliminated human rabies via Mission Rabies!)",
+      "evidence_tier": "High",
+      "impactverse_project": null,
+      "sources": "WHO Zero by 30 Rabies Strategy (~59k deaths/yr); Mission Rabies Goa elimination proof; GARC.",
+      "caveat": "Requires sustaining >=70% dog herd immunity for 3\u20135 years across contiguous districts to prevent reinvasion.",
+      "lens": "global_human",
+      "rle_by_baseline": {
+        "oecd_frontier": 69.0,
+        "decent_floor": 58.5,
+        "global_median": 57.0
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 69.0,
+        "yll_m": 4.07,
+        "yld_non_agony_m": 0.01,
+        "yld_agony_m": 0.19,
+        "dep_m": 1.0,
+        "qlar_mort_m": 4.07,
+        "qlar_health_m": 0.3,
+        "qlar_dep_m": 1.0,
+        "qlar_total_m": 5.36,
+        "usd_per_qlar": 5.59,
+        "marg_qlar_per_1k": 9.07,
+        "i_score": 27.5,
+        "n_score": 65.9,
+        "t_score": 75.5,
+        "int_score": 60.6
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 5.36,
+          "marg_qlar_per_1k": 9.07,
+          "int_score": 60.6
+        },
+        "daly": {
+          "qlar_total_m": 4.27,
+          "marg_qlar_per_1k": 8.3,
+          "int_score": 57.8
+        },
+        "suffering": {
+          "qlar_total_m": 4.96,
+          "marg_qlar_per_1k": 10.18,
+          "int_score": 61.2
+        },
+        "wellby": {
+          "qlar_total_m": 5.11,
+          "marg_qlar_per_1k": 8.0,
+          "int_score": 58.9
+        }
+      }
+    },
+    {
+      "id": "chronic-kidney-ckdu",
+      "name": "Chronic Kidney Disease & Farmworker Heat CKDu",
+      "category": "NCDs & Behavioral Risk",
+      "annual_deaths_k": 1500.0,
+      "avg_age_death": 58.0,
+      "yld_m": 9.8,
+      "agony_share": 0.35,
+      "dep_m": {
+        "oecd_frontier": 12.0,
+        "decent_floor": 8.5,
+        "global_median": 7.0
+      },
+      "spend_usd_m": 180.0,
+      "best_intervention": "$0.10 Urine-Protein Screening + Generic ACEi/SGLT2 + Farmworker Shade/Rest/Water",
+      "marg_per_1k": {
+        "yll": 5.2,
+        "yld": 1.1,
+        "agony": 0.35,
+        "dep": 0.85
+      },
+      "givewell_xcash_ref": "6x\u201310x (upstream prevention beats impossible $20k/yr LMIC dialysis)",
+      "evidence_tier": "Medium",
+      "impactverse_project": null,
+      "sources": "GBD 2021 CKD (~850M affected, 1.5M deaths); ISN Global Kidney Health Atlas; La Isla Network CKDu trials.",
+      "caveat": "Dialysis is unaffordable in LICs; early BP/SGLT2 protection and heat-hydration rules for sugarcane/rice workers are the viable levers.",
+      "lens": "global_human",
+      "rle_by_baseline": {
+        "oecd_frontier": 30.4,
+        "decent_floor": 22.2,
+        "global_median": 21.3
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 30.4,
+        "yll_m": 45.55,
+        "yld_non_agony_m": 6.37,
+        "yld_agony_m": 3.43,
+        "dep_m": 12.0,
+        "qlar_mort_m": 45.55,
+        "qlar_health_m": 11.52,
+        "qlar_dep_m": 12.0,
+        "qlar_total_m": 69.07,
+        "usd_per_qlar": 2.61,
+        "marg_qlar_per_1k": 7.67,
+        "i_score": 69.3,
+        "n_score": 76.7,
+        "t_score": 71.4,
+        "int_score": 72.5
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 69.07,
+          "marg_qlar_per_1k": 7.67,
+          "int_score": 72.5
+        },
+        "daly": {
+          "qlar_total_m": 55.36,
+          "marg_qlar_per_1k": 6.65,
+          "int_score": 69.1
+        },
+        "suffering": {
+          "qlar_total_m": 85.0,
+          "marg_qlar_per_1k": 9.7,
+          "int_score": 76.8
+        },
+        "wellby": {
+          "qlar_total_m": 68.26,
+          "marg_qlar_per_1k": 7.38,
+          "int_score": 72.0
+        }
+      }
+    },
+    {
+      "id": "modern-slavery-bondage",
+      "name": "Modern Slavery, Debt Bondage & Hazardous Child Labour",
+      "category": "Poverty & Livelihoods",
+      "annual_deaths_k": 45.0,
+      "avg_age_death": 28.0,
+      "yld_m": 14.0,
+      "agony_share": 0.65,
+      "dep_m": {
+        "oecd_frontier": 38.0,
+        "decent_floor": 32.0,
+        "global_median": 28.0
+      },
+      "spend_usd_m": 320.0,
+      "best_intervention": "Emergency Zero-Interest Health/Shock Cash + Satellite Forced-Labour Enforcement",
+      "marg_per_1k": {
+        "yll": 0.9,
+        "yld": 2.4,
+        "agony": 1.8,
+        "dep": 4.2
+      },
+      "givewell_xcash_ref": "6x\u201312x (emergency shock-cash prevents 200% APR debt-bondage entry)",
+      "evidence_tier": "Speculative",
+      "impactverse_project": null,
+      "sources": "ILO / Walk Free Global Slavery Index (Perth, AU: ~50M modern slavery, 160M child labour); IJM; Global Fishing Watch.",
+      "caveat": "Massive freedom & suffering loss invisible in pure medical DALYs; hard to run clean RCTs on enforcement interventions.",
+      "lens": "global_human",
+      "rle_by_baseline": {
+        "oecd_frontier": 59.2,
+        "decent_floor": 49.1,
+        "global_median": 47.6
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 59.2,
+        "yll_m": 2.66,
+        "yld_non_agony_m": 4.9,
+        "yld_agony_m": 9.1,
+        "dep_m": 38.0,
+        "qlar_mort_m": 2.66,
+        "qlar_health_m": 18.55,
+        "qlar_dep_m": 38.0,
+        "qlar_total_m": 59.21,
+        "usd_per_qlar": 5.4,
+        "marg_qlar_per_1k": 10.2,
+        "i_score": 66.8,
+        "n_score": 66.4,
+        "t_score": 78.3,
+        "int_score": 71.9
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 59.21,
+          "marg_qlar_per_1k": 10.2,
+          "int_score": 71.9
+        },
+        "daly": {
+          "qlar_total_m": 16.66,
+          "marg_qlar_per_1k": 5.1,
+          "int_score": 53.8
+        },
+        "suffering": {
+          "qlar_total_m": 142.58,
+          "marg_qlar_per_1k": 28.65,
+          "int_score": 88.9
+        },
+        "wellby": {
+          "qlar_total_m": 81.39,
+          "marg_qlar_per_1k": 13.14,
+          "int_score": 77.3
+        }
+      }
+    },
+    {
+      "id": "clubfoot-hearing-disability",
+      "name": "Untreated Hearing Loss & Clubfoot Disability (LMICs)",
+      "category": "Vision & Disability",
+      "annual_deaths_k": 0.0,
+      "avg_age_death": 40.0,
+      "yld_m": 32.0,
+      "agony_share": 0.15,
+      "dep_m": {
+        "oecd_frontier": 34.0,
+        "decent_floor": 24.0,
+        "global_median": 19.0
+      },
+      "spend_usd_m": 95.0,
+      "best_intervention": "$500 Ponseti Clubfoot Casting (MiracleFeet) + $30 Solar Hearing Aids & Phone Audiometry",
+      "marg_per_1k": {
+        "yll": 0.0,
+        "yld": 4.6,
+        "agony": 0.35,
+        "dep": 4.4
+      },
+      "givewell_xcash_ref": "9x\u201315x (MiracleFeet Ponseti casting: ~$15\u2013$30/DALY!)",
+      "evidence_tier": "High",
+      "impactverse_project": null,
+      "sources": "WHO World Report on Hearing (430M disabling loss); MiracleFeet Ponseti outcomes ($500 lifetime cure); hearX smartphone audiometry.",
+      "caveat": "Non-fatal so invisible in death-count charts, yet $500 Ponseti casting restores 60+ years of mobility and schooling!",
+      "lens": "global_human",
+      "rle_by_baseline": {
+        "oecd_frontier": 47.5,
+        "decent_floor": 37.9,
+        "global_median": 36.7
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 47.5,
+        "yll_m": 0.0,
+        "yld_non_agony_m": 27.2,
+        "yld_agony_m": 4.8,
+        "dep_m": 34.0,
+        "qlar_mort_m": 0.0,
+        "qlar_health_m": 34.4,
+        "qlar_dep_m": 34.0,
+        "qlar_total_m": 68.4,
+        "usd_per_qlar": 1.39,
+        "marg_qlar_per_1k": 9.53,
+        "i_score": 69.2,
+        "n_score": 85.6,
+        "t_score": 76.7,
+        "int_score": 77.5
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 68.4,
+          "marg_qlar_per_1k": 9.53,
+          "int_score": 77.5
+        },
+        "daly": {
+          "qlar_total_m": 32.0,
+          "marg_qlar_per_1k": 4.95,
+          "int_score": 64.0
+        },
+        "suffering": {
+          "qlar_total_m": 150.0,
+          "marg_qlar_per_1k": 19.4,
+          "int_score": 91.7
+        },
+        "wellby": {
+          "qlar_total_m": 92.28,
+          "marg_qlar_per_1k": 12.75,
+          "int_score": 83.1
+        }
+      }
+    },
+    {
+      "id": "ipv-child-violence",
+      "name": "Intimate Partner Violence & Severe Child Maltreatment",
+      "category": "Neglected Suffering",
+      "annual_deaths_k": 85.0,
+      "avg_age_death": 29.0,
+      "yld_m": 22.0,
+      "agony_share": 0.7,
+      "dep_m": {
+        "oecd_frontier": 48.0,
+        "decent_floor": 36.0,
+        "global_median": 30.0
+      },
+      "spend_usd_m": 210.0,
+      "best_intervention": "SASA! Community Norm Change (-52% IPV RCT) + Open-Source Parenting (PLH) & Cash-Plus",
+      "marg_per_1k": {
+        "yll": 0.8,
+        "yld": 3.4,
+        "agony": 2.6,
+        "dep": 3.8
+      },
+      "givewell_xcash_ref": "7x\u201314x (SASA! Uganda & Oxford PLH Parenting RCTs cut violence 40\u201352%)",
+      "evidence_tier": "Medium",
+      "impactverse_project": null,
+      "sources": "WHO Violence Against Women (1 in 3); SASA! Uganda RCT (BMC Medicine -52% IPV); Oxford/WHO Parenting for Lifelong Health (PLH).",
+      "caveat": "Enormous multiplier on mental health & intergenerational poverty; self-reported violence outcomes carry measurement noise.",
+      "lens": "global_human",
+      "rle_by_baseline": {
+        "oecd_frontier": 58.2,
+        "decent_floor": 48.1,
+        "global_median": 46.7
+      },
+      "default_oecd_balanced": {
+        "rle_at_death": 58.2,
+        "yll_m": 4.95,
+        "yld_non_agony_m": 6.6,
+        "yld_agony_m": 15.4,
+        "dep_m": 48.0,
+        "qlar_mort_m": 4.95,
+        "qlar_health_m": 29.7,
+        "qlar_dep_m": 48.0,
+        "qlar_total_m": 82.65,
+        "usd_per_qlar": 2.54,
+        "marg_qlar_per_1k": 11.9,
+        "i_score": 72.3,
+        "n_score": 77.1,
+        "t_score": 82.0,
+        "int_score": 78.1
+      },
+      "preset_snapshots": {
+        "balanced": {
+          "qlar_total_m": 82.65,
+          "marg_qlar_per_1k": 11.9,
+          "int_score": 78.1
+        },
+        "daly": {
+          "qlar_total_m": 26.95,
+          "marg_qlar_per_1k": 6.8,
+          "int_score": 62.7
+        },
+        "suffering": {
+          "qlar_total_m": 220.97,
+          "marg_qlar_per_1k": 38.7,
+          "int_score": 94.4
+        },
+        "wellby": {
+          "qlar_total_m": 111.6,
+          "marg_qlar_per_1k": 15.1,
+          "int_score": 83.2
         }
       }
     },
