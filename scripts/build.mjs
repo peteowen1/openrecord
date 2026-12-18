@@ -8,7 +8,7 @@ const DIST = path.join(ROOT, 'dist');
 const DRAFTS_DIR = path.join(ROOT, 'content', 'drafts');
 const DISPATCHES_DIR = path.join(ROOT, 'content', 'dispatches');
 const SITE_URL = (process.env.PUBLICFIGURES_SITE_URL || process.env.OPENRECORD_SITE_URL || 'https://publicfigures.com.au').replace(/\/+$/, '');
-const ASSET_V = '78';
+const ASSET_V = '79';
 
 const INCLUDE_DRAFTS =
   process.argv.includes('--drafts') ||
@@ -23,6 +23,7 @@ const NAV_GROUPS = [
     activeKeys: ['dispatches'],
     items: [
       { label: 'All Dispatches & Investigations', sub: 'Original Australian data journalism & maps', href: '/dispatches/', dot: 'var(--accent)' },
+      { label: '269M Anaemic Kids, 1.16M Road Deaths & a 129× Psychiatrist Desert', sub: '196 nations: 59% Africa child anaemia · 91 lack car-seat laws · 3.36B <1 psych/100k', href: '/dispatches/global-anaemia-road-safety-mental-health-desert-2026/', dot: 'var(--pillar-impact)' },
       { label: 'Three Silent Policy Blind Spots: Lead Paint, Tobacco Tax & BP', sub: '197 nations: 1.30B no lead law · 6.81B under 75% tax floor · 18.8% BP controlled', href: '/dispatches/global-lead-paint-tobacco-tax-hypertension-2026/', dot: 'var(--pillar-impact)' },
       { label: 'Three Silent Killers: 2.75M Cookstove Deaths, $0.10 ORS & Handwashing', sub: '214 countries: 1.96B polluting stoves · Africa 38% ORS · 1.45B without soap (AMR)', href: '/dispatches/global-cookstove-smoke-wash-ors-sepsis-2026/', dot: 'var(--pillar-impact)' },
       { label: 'Three More Zero-Excuse Killers: 1-Dose HPV, Drowning & Rabies', sub: '200 countries: Africa 54% HPV > Europe 41% · 297k drownings · 94%-invisible rabies', href: '/dispatches/global-hpv-drowning-rabies-preventable-killers-2026/', dot: 'var(--pillar-impact)' },
@@ -158,6 +159,7 @@ const NAV_GROUPS = [
       { label: 'Victoria Pokies Register (483 Venues)', sub: 'A$3.15B annual losses across 483 pubs/clubs & 70 LGAs', href: '/cost/#pokies', dot: 'var(--pillar-cost)' },
       { label: 'DSS Welfare & Rent Assistance (Sep 2026)', sub: '1.44M CRA & 926k JobSeeker across 547 LGAs & 150 seats', href: '/cost/#welfare', dot: 'var(--pillar-cost)' },
       { label: 'QLAR Global & Australian Impact Ledger (75 Causes · 25 AU)', sub: '45 global + 25 Australian domestic + 5 frontier issues + 375-stage Bottleneck Registry', href: '/impact/', dot: 'var(--pillar-impact)' },
+      { label: 'Anaemia, Road Deaths & Psychiatrist Desert Explorer (196 Nations)', sub: '269M anaemic kids · 91 nations lack car-seat laws · 129× psychiatrist gap', href: '/impact/#fortification-road-mental', dot: 'var(--pillar-impact)' },
       { label: 'Lead Paint Laws, Tobacco Tax Floor & Hypertension Cascade (197 Nations)', sub: '70/164 no lead law (1.30B) · 154/194 fail 75% cig tax · 18.8% global BP controlled', href: '/impact/#ncd-lead-gaps', dot: 'var(--pillar-impact)' },
       { label: 'Cookstove Smoke, $0.10 ORS & WASH Hygiene Explorer (214 Nations)', sub: '1.96B polluting cookstoves · 831k WASH diarrhoea deaths · 1.45B lack soap & water', href: '/impact/#neglected-infra', dot: 'var(--pillar-impact)' },
       { label: 'Three Pennies-a-Life Global Policy Blind Spots (208 Countries)', sub: '$0.25 Hep-B birth dose (11% Africa) · $0.01 Morphine desert (INCB) · Lethal pesticide bans', href: '/impact/#neglected-gaps', dot: 'var(--pillar-impact)' },
@@ -265,6 +267,7 @@ function resolveOgImage(canonicalPath, navKey) {
   if (canonicalPath.includes('global-hpv-drowning-rabies-preventable-killers-2026')) return '/assets/og/og-dispatch-60.jpg';
   if (canonicalPath.includes('global-cookstove-smoke-wash-ors-sepsis-2026')) return '/assets/og/og-dispatch-61.jpg';
   if (canonicalPath.includes('global-lead-paint-tobacco-tax-hypertension-2026')) return '/assets/og/og-dispatch-62.jpg';
+  if (canonicalPath.includes('global-anaemia-road-safety-mental-health-desert-2026')) return '/assets/og/og-dispatch-63.jpg';
   const byNav = {
     impact: '/assets/og/og-impact.jpg',
     local: '/assets/og/og-local.jpg',
@@ -660,6 +663,7 @@ const HOME_BODY = `
 
       <div class="note-strip" style="margin-top:-0.4rem;margin-bottom:2.1rem;display:flex;flex-wrap:wrap;gap:0.55rem 1.4rem;align-items:center;">
         <strong>Latest Dispatches:</strong>
+        <a href="/dispatches/global-anaemia-road-safety-mental-health-desert-2026/">63 · 269M Anaemic Kids, 1.16M Road Deaths &amp; 129× Psychiatrist Desert</a>
         <a href="/dispatches/global-lead-paint-tobacco-tax-hypertension-2026/">62 · Lead Paint, Tobacco Tax Floor &amp; Hypertension (197 Nations)</a>
         <a href="/dispatches/global-cookstove-smoke-wash-ors-sepsis-2026/">61 · 2.75M Cookstove Deaths, $0.10 ORS &amp; WASH (214 Nations)</a>
         <a href="/dispatches/global-hpv-drowning-rabies-preventable-killers-2026/">60 · 1-Dose HPV, Drowning &amp; Rabies (200 Nations)</a>
@@ -7229,6 +7233,7 @@ function mdToHtml(md) {
 function buildDispatches() {
   if (!fs.existsSync(DISPATCHES_DIR)) return [];
   const preferredOrder = [
+    'global-anaemia-road-safety-mental-health-desert-2026.md',
     'global-lead-paint-tobacco-tax-hypertension-2026.md',
     'global-cookstove-smoke-wash-ors-sepsis-2026.md',
     'global-hpv-drowning-rabies-preventable-killers-2026.md',
@@ -8136,7 +8141,8 @@ const IMPACT_BODY = `
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-preventable-gaps" data-tab="preventable-gaps">15. HPV, Drowning &amp; Rabies (200 Nations)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-neglected-infra" data-tab="neglected-infra">16. Cookstoves, ORS &amp; WASH (214 Nations)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-ncd-lead-gaps" data-tab="ncd-lead-gaps">17. Lead Paint, Tobacco &amp; BP (197 Nations)</button>
-        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-method" data-tab="method">18. Methodology &amp; Caveats</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-fortification-road-mental" data-tab="fortification-road-mental">18. Anaemia, Roads &amp; Psychiatrists (196 Nations)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-method" data-tab="method">19. Methodology &amp; Caveats</button>
       </div>
 
       <section id="panel-leaderboard" class="tab-panel" role="tabpanel">
@@ -8921,9 +8927,9 @@ const IMPACT_BODY = `
               </select>
               <select id="bn-status-filter" class="ctl-input" style="min-width:210px;" aria-label="Filter by action status">
                 <option value="ALL">All Action Statuses</option>
-                <option value="built_live">We Built a Live Fix (41)</option>
-                <option value="next_ai_build">Quick Neglected Data/AI Fix Next (4)</option>
-                <option value="policy_data_lever">Policy / Public-Data Lever (28)</option>
+                <option value="built_live">We Built a Live Fix (44)</option>
+                <option value="next_ai_build">Quick Neglected Data/AI Fix Next (2)</option>
+                <option value="policy_data_lever">Policy / Public-Data Lever (27)</option>
                 <option value="capital_partner">Capital / Logistics Partner (2)</option>
               </select>
               <input id="bn-search" type="search" class="ctl-input" placeholder="Search cause, org, stage, drug (e.g. pesticide, rabies, morphine)..." style="min-width:250px;">
@@ -9193,6 +9199,71 @@ const IMPACT_BODY = `
           <table id="nl-table" class="almanac-table">
             <thead id="nl-thead"></thead>
             <tbody id="nl-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-fortification-road-mental" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>Three Hidden Global Burden &amp; Workforce Deserts (196 Countries &middot; 100% Official WHO GHO Feeds):</strong> Joining <strong>Child &amp; Maternal Anaemia</strong> (<code>NUTRITION_ANAEMIA_*</code>), <strong>Road Traffic Deaths &amp; Child Car-Seat Laws</strong> (<code>RS_196 / RS_198 / RS_213</code>), and the <strong>129&times; Global Psychiatrist Workforce Desert</strong> (<code>WHO Mental Health Atlas MH_6 / MH_7 / MH_9</code>). Read <a href="/dispatches/global-anaemia-road-safety-mental-health-desert-2026/">Dispatch 63 &rarr;</a>
+        </div>
+        <section class="stat-ledger" style="margin:0.85rem 0 1rem;" aria-label="Anaemia, road safety and mental health headline KPIs">
+          <div class="stat-cell">
+            <div class="stat-k">Anaemic Children (6&ndash;59 mo)</div>
+            <div class="stat-v is-bad" id="frm-kpi-an">269.2M kids</div>
+            <div class="stat-sub" id="frm-kpi-an-sub">61 nations &ge;40% severe &middot; WHO Africa 59.3%</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Road Traffic Deaths</div>
+            <div class="stat-v is-bad" id="frm-kpi-rd">1.16M / yr</div>
+            <div class="stat-sub" id="frm-kpi-rd-sub">91/175 nations lack child car-seat laws</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Psychiatrist Rich/Poor Gap</div>
+            <div class="stat-v is-accent" id="frm-kpi-mh">128.7&times; gap</div>
+            <div class="stat-sub" id="frm-kpi-mh-sub">High-income 11.58 vs low-income 0.09/100k (3.36B &lt;1)</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Triple-Crisis Countries</div>
+            <div class="stat-v is-bad" id="frm-kpi-tri">32 countries</div>
+            <div class="stat-sub" id="frm-kpi-tri-sub">2.35B people in all 3 crises simultaneously</div>
+          </div>
+        </section>
+        <div class="view-toggle-bar" role="group" aria-label="Anaemia, road safety and mental health view">
+          <span class="view-toggle-lbl">Focus:</span>
+          <button type="button" class="ctl-btn" data-frm-view="all" aria-pressed="true">All 3 Deserts (196 Nations)</button>
+          <button type="button" class="ctl-btn" data-frm-view="anaemia" aria-pressed="false">1. Child &amp; Maternal Anaemia (195)</button>
+          <button type="button" class="ctl-btn" data-frm-view="roads" aria-pressed="false">2. Road Deaths &amp; Car-Seat Laws (195)</button>
+          <button type="button" class="ctl-btn" data-frm-view="mental" aria-pressed="false">3. Psychiatrist Workforce Desert (146)</button>
+        </div>
+        <div class="controls-bar" style="flex-wrap:wrap;gap:0.5rem;">
+          <select id="frm-region-filter" class="ctl-input" style="min-width:190px;" aria-label="Filter by WHO region">
+            <option value="ALL">All WHO Regions</option>
+            <option value="Africa">Africa (WHO AFRO)</option>
+            <option value="South-East Asia">South-East Asia (SEARO)</option>
+            <option value="Eastern Mediterranean">Eastern Mediterranean (EMRO)</option>
+            <option value="Americas">Americas (AMRO)</option>
+            <option value="Western Pacific">Western Pacific (WPRO)</option>
+            <option value="Europe">Europe (EURO)</option>
+          </select>
+          <select id="frm-income-filter" class="ctl-input" style="min-width:185px;" aria-label="Filter by income group">
+            <option value="ALL">All Income Groups</option>
+            <option value="Low income">Low income</option>
+            <option value="Lower middle income">Lower middle income</option>
+            <option value="Upper middle income">Upper middle income</option>
+            <option value="High income">High income</option>
+          </select>
+          <label style="display:inline-flex;align-items:center;gap:0.35rem;font-family:var(--font-meta);font-size:0.78rem;color:var(--ink);cursor:pointer;padding:0.25rem 0.55rem;border:1px solid var(--rule);border-radius:4px;background:var(--bg-elev);">
+            <input id="frm-triple-only" type="checkbox">
+            <span>Triple-Crisis Only (32)</span>
+          </label>
+          <input id="frm-search" type="search" class="ctl-input" placeholder="Search country (e.g. India, Nigeria, Kenya, Tanzania, Australia, USA)..." style="min-width:240px;">
+          <span class="ctl-count" id="frm-count">Loading 196 countries…</span>
+        </div>
+        <div class="table-wrap">
+          <table id="frm-table" class="almanac-table">
+            <thead id="frm-thead"></thead>
+            <tbody id="frm-tbody"></tbody>
           </table>
         </div>
       </section>
