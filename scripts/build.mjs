@@ -8,7 +8,7 @@ const DIST = path.join(ROOT, 'dist');
 const DRAFTS_DIR = path.join(ROOT, 'content', 'drafts');
 const DISPATCHES_DIR = path.join(ROOT, 'content', 'dispatches');
 const SITE_URL = (process.env.PUBLICFIGURES_SITE_URL || process.env.OPENRECORD_SITE_URL || 'https://publicfigures.com.au').replace(/\/+$/, '');
-const ASSET_V = '76';
+const ASSET_V = '77';
 
 const INCLUDE_DRAFTS =
   process.argv.includes('--drafts') ||
@@ -23,6 +23,7 @@ const NAV_GROUPS = [
     activeKeys: ['dispatches'],
     items: [
       { label: 'All Dispatches & Investigations', sub: 'Original Australian data journalism & maps', href: '/dispatches/', dot: 'var(--accent)' },
+      { label: 'Three Silent Policy Blind Spots: Lead Paint, Tobacco Tax & BP', sub: '197 nations: 1.30B no lead law · 6.81B under 75% tax floor · 18.8% BP controlled', href: '/dispatches/global-lead-paint-tobacco-tax-hypertension-2026/', dot: 'var(--pillar-impact)' },
       { label: 'Three Silent Killers: 2.75M Cookstove Deaths, $0.10 ORS & Handwashing', sub: '214 countries: 1.96B polluting stoves · Africa 38% ORS · 1.45B without soap (AMR)', href: '/dispatches/global-cookstove-smoke-wash-ors-sepsis-2026/', dot: 'var(--pillar-impact)' },
       { label: 'Three More Zero-Excuse Killers: 1-Dose HPV, Drowning & Rabies', sub: '200 countries: Africa 54% HPV > Europe 41% · 297k drownings · 94%-invisible rabies', href: '/dispatches/global-hpv-drowning-rabies-preventable-killers-2026/', dot: 'var(--pillar-impact)' },
       { label: 'Three Pennies-a-Life Policy Blind Spots: Hep-B, Morphine & Pesticides', sub: '208 countries: 11% Africa Hep-B birth dose · 1,045× morphine desert · Paraquat bans', href: '/dispatches/global-three-pennies-a-life-policy-blind-spots-2026/', dot: 'var(--pillar-impact)' },
@@ -157,6 +158,7 @@ const NAV_GROUPS = [
       { label: 'Victoria Pokies Register (483 Venues)', sub: 'A$3.15B annual losses across 483 pubs/clubs & 70 LGAs', href: '/cost/#pokies', dot: 'var(--pillar-cost)' },
       { label: 'DSS Welfare & Rent Assistance (Sep 2026)', sub: '1.44M CRA & 926k JobSeeker across 547 LGAs & 150 seats', href: '/cost/#welfare', dot: 'var(--pillar-cost)' },
       { label: 'QLAR Global & Australian Impact Ledger (75 Causes · 25 AU)', sub: '45 global + 25 Australian domestic + 5 frontier issues + 375-stage Bottleneck Registry', href: '/impact/', dot: 'var(--pillar-impact)' },
+      { label: 'Lead Paint Laws, Tobacco Tax Floor & Hypertension Cascade (197 Nations)', sub: '70/164 no lead law (1.30B) · 154/194 fail 75% cig tax · 18.8% global BP controlled', href: '/impact/#ncd-lead-gaps', dot: 'var(--pillar-impact)' },
       { label: 'Cookstove Smoke, $0.10 ORS & WASH Hygiene Explorer (214 Nations)', sub: '1.96B polluting cookstoves · 831k WASH diarrhoea deaths · 1.45B lack soap & water', href: '/impact/#neglected-infra', dot: 'var(--pillar-impact)' },
       { label: 'Three Pennies-a-Life Global Policy Blind Spots (208 Countries)', sub: '$0.25 Hep-B birth dose (11% Africa) · $0.01 Morphine desert (INCB) · Lethal pesticide bans', href: '/impact/#neglected-gaps', dot: 'var(--pillar-impact)' },
       { label: '1-Dose HPV, Childhood Drowning & Rabies Explorer (200 Nations)', sub: 'WHO/UNICEF 2025 HPV surge vs India/China · WHO GHE 2021 drowning · 94% rabies void', href: '/impact/#preventable-gaps', dot: 'var(--pillar-impact)' },
@@ -262,6 +264,7 @@ function resolveOgImage(canonicalPath, navKey) {
   if (canonicalPath.includes('global-three-pennies-a-life-policy-blind-spots-2026')) return '/assets/og/og-dispatch-59.jpg';
   if (canonicalPath.includes('global-hpv-drowning-rabies-preventable-killers-2026')) return '/assets/og/og-dispatch-60.jpg';
   if (canonicalPath.includes('global-cookstove-smoke-wash-ors-sepsis-2026')) return '/assets/og/og-dispatch-61.jpg';
+  if (canonicalPath.includes('global-lead-paint-tobacco-tax-hypertension-2026')) return '/assets/og/og-dispatch-62.jpg';
   const byNav = {
     impact: '/assets/og/og-impact.jpg',
     local: '/assets/og/og-local.jpg',
@@ -657,6 +660,7 @@ const HOME_BODY = `
 
       <div class="note-strip" style="margin-top:-0.4rem;margin-bottom:2.1rem;display:flex;flex-wrap:wrap;gap:0.55rem 1.4rem;align-items:center;">
         <strong>Latest Dispatches:</strong>
+        <a href="/dispatches/global-lead-paint-tobacco-tax-hypertension-2026/">62 · Lead Paint, Tobacco Tax Floor &amp; Hypertension (197 Nations)</a>
         <a href="/dispatches/global-cookstove-smoke-wash-ors-sepsis-2026/">61 · 2.75M Cookstove Deaths, $0.10 ORS &amp; WASH (214 Nations)</a>
         <a href="/dispatches/global-hpv-drowning-rabies-preventable-killers-2026/">60 · 1-Dose HPV, Drowning &amp; Rabies (200 Nations)</a>
         <a href="/dispatches/global-three-pennies-a-life-policy-blind-spots-2026/">59 · Three Pennies-a-Life Policy Blind Spots (208 Nations)</a>
@@ -7225,6 +7229,7 @@ function mdToHtml(md) {
 function buildDispatches() {
   if (!fs.existsSync(DISPATCHES_DIR)) return [];
   const preferredOrder = [
+    'global-lead-paint-tobacco-tax-hypertension-2026.md',
     'global-cookstove-smoke-wash-ors-sepsis-2026.md',
     'global-hpv-drowning-rabies-preventable-killers-2026.md',
     'global-three-pennies-a-life-policy-blind-spots-2026.md',
@@ -8125,12 +8130,13 @@ const IMPACT_BODY = `
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-malaria-map" data-tab="malaria-map">9. 5 km Malaria Aid Map (263 Provinces)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-vaccines-map" data-tab="vaccines-map">10. Zero-Dose Vaccine Map (301 Provinces)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-rct-audit" data-tab="rct-audit">11. Global Health RCT RoB-2 Auditor</button>
-        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-malaria-edge" data-tab="malaria-edge">12. 7-Disease Offline Phone AI</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-malaria-edge" data-tab="malaria-edge">12. 8-Disease Offline Phone AI</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-bottlenecks" data-tab="bottlenecks">13. Bottleneck &amp; Flow Registry (75)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-neglected-gaps" data-tab="neglected-gaps">14. Three Policy Blind Spots (208 Nations)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-preventable-gaps" data-tab="preventable-gaps">15. HPV, Drowning &amp; Rabies (200 Nations)</button>
         <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-neglected-infra" data-tab="neglected-infra">16. Cookstoves, ORS &amp; WASH (214 Nations)</button>
-        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-method" data-tab="method">17. Methodology &amp; Caveats</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-ncd-lead-gaps" data-tab="ncd-lead-gaps">17. Lead Paint, Tobacco &amp; BP (197 Nations)</button>
+        <button class="desk-tab" role="tab" aria-selected="false" aria-controls="panel-method" data-tab="method">18. Methodology &amp; Caveats</button>
       </div>
 
       <section id="panel-leaderboard" class="tab-panel" role="tabpanel">
@@ -8702,14 +8708,14 @@ const IMPACT_BODY = `
 
       <section id="panel-malaria-edge" class="tab-panel" role="tabpanel" hidden>
         <div class="note-strip">
-          <strong>7-Disease Offline Rural Phone AI Suite (v8 Move 37 · 4 Microscope Diseases + 2 Zero-Hardware Village Camera Diseases + Pediatric Pneumonia X-Ray Lightbox Phone AI · <code>5.8–10.6 MB</code> ONNX · 0 Bytes Uploaded):</strong> Click any of the <strong>20 real clinical images</strong> below (Malaria, TB, Intestinal Worms, Sickle Cell, Severe Anaemia Eyelid, Card-Free Newborn Jaundice, or <strong>Pediatric Pneumonia Lightbox X-Ray</strong>!) to run 100% locally in Airplane Mode. Read <a href="/dispatches/rural-clinic-edge-malaria-phone-ai-conformal-2026/">Dispatch 54 &rarr;</a>
+          <strong>8-Disease Offline Rural Phone AI Suite (v8 Move 37 · 4 Microscope Diseases + 3 Zero-Hardware Village Camera Diseases + Pediatric Pneumonia X-Ray Lightbox Phone AI · <code>5.8–10.6 MB</code> ONNX · 0 Bytes Uploaded):</strong> Click any of the <strong>22 real clinical images</strong> below (Malaria, TB, Intestinal Worms, Sickle Cell, Severe Anaemia Eyelid, Card-Free Newborn Jaundice, Pediatric Pneumonia Lightbox X-Ray, or <strong>Venomous Snakebite Field-Photo Triage</strong>!) to run 100% locally in Airplane Mode. Read <a href="/dispatches/rural-clinic-edge-malaria-phone-ai-conformal-2026/">Dispatch 54 &rarr;</a>
         </div>
         <div id="ml-web-demo-host" class="figure-block" style="padding:1.1rem 1.25rem;margin-top:0.85rem;margin-bottom:1.15rem;border-top:3px solid var(--pillar-impact);">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:0.75rem;margin-bottom:0.8rem;">
             <div>
-              <div style="font-family:var(--font-meta);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--pillar-impact);font-weight:700;">Live 100% Offline 7-Disease In-Browser Rural Phone AI Suite (ONNX Runtime Web · WASM)</div>
-              <h3 style="font-family:var(--font-serif);font-size:1.25rem;margin:0.12rem 0 0;">4 Microscope + 2 Zero-Hardware Camera + Pediatric Pneumonia Lightbox AI — Zero Upload</h3>
-              <p style="font-size:0.84rem;color:var(--ink-muted);margin:0.25rem 0 0;">Microscope: <strong>Malaria YOLO11n/Pyramid</strong>, <strong>2-Continent TB</strong>, <strong>11-Species Worms</strong>, <strong>Sickle Cell</strong>. Zero-Scope Camera: <strong>Severe Anaemia</strong> &amp; <strong>Card-Free Newborn Jaundice</strong>. Lightbox Phone: <strong>Pediatric Pneumonia X-Ray (+40 pp glare AUROC)</strong>!</p>
+              <div style="font-family:var(--font-meta);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--pillar-impact);font-weight:700;">Live 100% Offline 8-Disease In-Browser Rural Phone AI Suite (ONNX Runtime Web · WASM)</div>
+              <h3 style="font-family:var(--font-serif);font-size:1.25rem;margin:0.12rem 0 0;">4 Microscope + 3 Zero-Hardware Camera + Pediatric Pneumonia Lightbox AI — Zero Upload</h3>
+              <p style="font-size:0.84rem;color:var(--ink-muted);margin:0.25rem 0 0;">Microscope: <strong>Malaria YOLO11n/Pyramid</strong>, <strong>2-Continent TB</strong>, <strong>11-Species Worms</strong>, <strong>Sickle Cell</strong>. Zero-Scope Camera: <strong>Severe Anaemia</strong>, <strong>Card-Free Newborn Jaundice</strong> &amp; <strong>Venomous Snakebite Triage (22 Species, +13.1 pp night-panic AUROC)</strong>. Lightbox Phone: <strong>Pediatric Pneumonia X-Ray (+40 pp glare AUROC)</strong>!</p>
             </div>
             <div class="view-toggle-bar" style="margin:0;flex-wrap:wrap;" role="group" aria-label="Disease mode">
               <button type="button" class="ctl-btn" data-ml-mode="malaria" aria-pressed="true">1. Malaria (6)</button>
@@ -8719,6 +8725,7 @@ const IMPACT_BODY = `
               <button type="button" class="ctl-btn" data-ml-mode="anemia" aria-pressed="false">5. Anaemia · No Scope (2)</button>
               <button type="button" class="ctl-btn" data-ml-mode="jaundice" aria-pressed="false">6. Jaundice · No Scope (2)</button>
               <button type="button" class="ctl-btn" data-ml-mode="pneumonia" aria-pressed="false">7. Child Pneumonia X-Ray (2)</button>
+              <button type="button" class="ctl-btn" data-ml-mode="snakebite" aria-pressed="false">8. Snakebite · No Scope (2)</button>
             </div>
           </div>
           <div id="ml-malaria-engine-row" style="display:flex;flex-wrap:wrap;align-items:center;gap:0.45rem;margin-bottom:0.65rem;padding:0.45rem 0.65rem;border-radius:5px;background:var(--bg-elev);border:1px solid var(--rule);" role="group" aria-label="Malaria detection engine">
@@ -8760,6 +8767,10 @@ const IMPACT_BODY = `
             <button type="button" class="ctl-btn" data-ml-demo="pn_pos" aria-pressed="false">1. Child Chest X-Ray — Pediatric Pneumonia Positive (Lightbox Phone AI)</button>
             <button type="button" class="ctl-btn" data-ml-demo="pn_norm" aria-pressed="false">2. Child Chest X-Ray — Normal Clear Lungs Control</button>
           </div>
+          <div id="ml-demos-snakebite" hidden style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:0.85rem;" role="group" aria-label="Zero-hardware venomous snakebite field-photo demos">
+            <button type="button" class="ctl-btn" data-ml-demo="sn_ven" aria-pressed="false">1. Many-banded Krait (B. multicinctus) — WHO Cat 1 Venomous (Night Flash!)</button>
+            <button type="button" class="ctl-btn" data-ml-demo="sn_non" aria-pressed="false">2. Radiated Rat Snake (C. radiatus) — Non-Venomous Field Lookalike</button>
+          </div>
           <div id="ml-web-drop" style="border:1.5px dashed var(--rule);border-radius:6px;background:var(--bg-elev);padding:0.75rem 1rem;margin-bottom:0.85rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.65rem;cursor:pointer;transition:border-color 0.15s,background 0.15s;">
             <div style="font-size:0.84rem;color:var(--ink-muted);">
               <strong style="color:var(--ink);">Or drop your own Malaria, TB, Stool Egg, or Sickle Cell JPG / PNG here</strong> (processed 100% locally — 0 bytes leave your device).
@@ -8769,7 +8780,7 @@ const IMPACT_BODY = `
               <input id="ml-web-file" type="file" accept="image/*" style="display:none;">
             </label>
           </div>
-          <div id="ml-web-status" style="font-family:var(--font-meta);font-size:0.8rem;color:var(--ink-muted);margin-bottom:0.75rem;">Ready — pick a disease mode and click any of the 14 real clinical slides above (or drop your own microscope photo) to run 100% offline WASM detection.</div>
+          <div id="ml-web-status" style="font-family:var(--font-meta);font-size:0.8rem;color:var(--ink-muted);margin-bottom:0.75rem;">Ready — pick a disease mode and click any of the 22 real clinical images above (or drop your own microscope / camera photo) to run 100% offline WASM detection.</div>
           <section class="stat-ledger" style="margin:0 0 0.9rem;" aria-label="Live offline microscopy inference readouts">
             <div class="stat-cell">
               <div class="stat-k">Conformal Triage Verdict</div>
@@ -8910,9 +8921,9 @@ const IMPACT_BODY = `
               </select>
               <select id="bn-status-filter" class="ctl-input" style="min-width:210px;" aria-label="Filter by action status">
                 <option value="ALL">All Action Statuses</option>
-                <option value="built_live">We Built a Live Fix (37)</option>
-                <option value="next_ai_build">Quick Neglected Data/AI Fix Next (5)</option>
-                <option value="policy_data_lever">Policy / Public-Data Lever (31)</option>
+                <option value="built_live">We Built a Live Fix (41)</option>
+                <option value="next_ai_build">Quick Neglected Data/AI Fix Next (4)</option>
+                <option value="policy_data_lever">Policy / Public-Data Lever (28)</option>
                 <option value="capital_partner">Capital / Logistics Partner (2)</option>
               </select>
               <input id="bn-search" type="search" class="ctl-input" placeholder="Search cause, org, stage, drug (e.g. pesticide, rabies, morphine)..." style="min-width:250px;">
@@ -9117,6 +9128,71 @@ const IMPACT_BODY = `
           <table id="ni-table" class="almanac-table">
             <thead id="ni-thead"></thead>
             <tbody id="ni-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-ncd-lead-gaps" class="tab-panel" role="tabpanel" hidden>
+        <div class="note-strip">
+          <strong>Three Silent Policy &amp; NCD Blind Spots (197 Countries &middot; 100% Official WHO GHO 2024 &amp; MPOWER Feeds):</strong> Joining <strong>Legally-Binding Lead Paint Controls</strong> (<code>LEADCONTROL 2024</code>), <strong>Cigarette Total Tax Share vs WHO&rsquo;s 75% Floor</strong> (<code>TOBACCO_MPOWER_R_TAX 2024</code>), and the <strong>4-Stage Hypertension Care Cascade</strong> (<code>Prevalent &rarr; Diagnosed &rarr; Treated &rarr; Controlled</code>, adults 30&ndash;79). Read <a href="/dispatches/global-lead-paint-tobacco-tax-hypertension-2026/">Dispatch 62 &rarr;</a>
+        </div>
+        <section class="stat-ledger" style="margin:0.85rem 0 1rem;" aria-label="Lead paint, tobacco tax and hypertension headline KPIs">
+          <div class="stat-cell">
+            <div class="stat-k">No Binding Lead Paint Law</div>
+            <div class="stat-v is-bad" id="nl-kpi-lead">70 / 164 nations</div>
+            <div class="stat-sub" id="nl-kpi-lead-sub">1.30B people &middot; WHO Africa 32/39 (82.1%) lack laws</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Below 75% Tobacco Tax Floor</div>
+            <div class="stat-v is-bad" id="nl-kpi-tob">154 / 194 nations</div>
+            <div class="stat-sub" id="nl-kpi-tob-sub">6.81B (84.7%) &middot; Only 1/47 Africa (Mauritius)</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Global BP Controlled (30&ndash;79)</div>
+            <div class="stat-v is-accent" id="nl-kpi-hyp">18.8% controlled</div>
+            <div class="stat-sub" id="nl-kpi-hyp-sub">Global 33.3% prev &rarr; 50.6% diag &rarr; 38.9% treat</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Triple-Failure Countries</div>
+            <div class="stat-v is-bad" id="nl-kpi-triple">58 countries</div>
+            <div class="stat-sub" id="nl-kpi-triple-sub">1.10B people fail all 3 WHO benchmarks at once</div>
+          </div>
+        </section>
+        <div class="view-toggle-bar" role="group" aria-label="Lead, tobacco and hypertension view">
+          <span class="view-toggle-lbl">Focus:</span>
+          <button type="button" class="ctl-btn" data-nl-view="all" aria-pressed="true">All 3 Policy Gaps (197 Nations)</button>
+          <button type="button" class="ctl-btn" data-nl-view="lead" aria-pressed="false">1. Lead Paint Laws (164)</button>
+          <button type="button" class="ctl-btn" data-nl-view="tobacco" aria-pressed="false">2. Tobacco Tax Floor (194)</button>
+          <button type="button" class="ctl-btn" data-nl-view="hypertension" aria-pressed="false">3. Hypertension 4-Stage Cascade (194)</button>
+        </div>
+        <div class="controls-bar" style="flex-wrap:wrap;gap:0.5rem;">
+          <select id="nl-region-filter" class="ctl-input" style="min-width:190px;" aria-label="Filter by WHO region">
+            <option value="ALL">All WHO Regions</option>
+            <option value="Africa">Africa (WHO AFRO)</option>
+            <option value="South-East Asia">South-East Asia (SEARO)</option>
+            <option value="Eastern Mediterranean">Eastern Mediterranean (EMRO)</option>
+            <option value="Americas">Americas (AMRO)</option>
+            <option value="Western Pacific">Western Pacific (WPRO)</option>
+            <option value="Europe">Europe (EURO)</option>
+          </select>
+          <select id="nl-income-filter" class="ctl-input" style="min-width:185px;" aria-label="Filter by income group">
+            <option value="ALL">All Income Groups</option>
+            <option value="Low income">Low income</option>
+            <option value="Lower middle income">Lower middle income</option>
+            <option value="Upper middle income">Upper middle income</option>
+            <option value="High income">High income</option>
+          </select>
+          <label style="display:inline-flex;align-items:center;gap:0.35rem;font-family:var(--font-meta);font-size:0.78rem;color:var(--ink);cursor:pointer;padding:0.25rem 0.55rem;border:1px solid var(--rule);border-radius:4px;background:var(--bg-elev);">
+            <input id="nl-triple-only" type="checkbox">
+            <span>Triple-Fail Only (58)</span>
+          </label>
+          <input id="nl-search" type="search" class="ctl-input" placeholder="Search country (e.g. Nigeria, Indonesia, Australia, Canada, India, USA)..." style="min-width:240px;">
+          <span class="ctl-count" id="nl-count">Loading 197 countries…</span>
+        </div>
+        <div class="table-wrap">
+          <table id="nl-table" class="almanac-table">
+            <thead id="nl-thead"></thead>
+            <tbody id="nl-tbody"></tbody>
           </table>
         </div>
       </section>
