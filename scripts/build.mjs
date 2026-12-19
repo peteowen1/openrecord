@@ -9692,13 +9692,19 @@ for (const page of PAGES) {
 const dispatches = buildDispatches();
 const draftCount = buildDrafts();
 
-/* Cloudflare Pages headers, robots.txt, sitemap.xml, minimal RSS */
+/* Cloudflare Pages headers, robots.txt, sitemap.xml, minimal RSS, llms.txt & feeds.json */
 writeOut(
   '_headers',
   `/fonts/*
   Cache-Control: public, max-age=31536000, immutable
 /assets/*
   Cache-Control: public, max-age=604800
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+  Access-Control-Allow-Origin: *
+/feeds.json
+  Content-Type: application/json; charset=utf-8
+  Access-Control-Allow-Origin: *
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
@@ -9709,7 +9715,7 @@ writeOut(
   'robots.txt',
   INCLUDE_DRAFTS
     ? `User-agent: *\nDisallow: /\n`
-    : `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}/sitemap.xml\n`
+    : `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}/sitemap.xml\n# Machine-readable index for AI agents: ${SITE_URL}/llms.txt\n`
 );
 
 const today = new Date().toISOString().slice(0, 10);
@@ -9723,6 +9729,96 @@ writeOut(
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${allSitemapPaths
     .map((cp) => `  <url><loc>${SITE_URL}${cp}</loc><lastmod>${today}</lastmod></url>`)
     .join('\n')}\n</urlset>\n`
+);
+
+// Auto-discover all live public R2 JSON feeds referenced by src/js/*.js
+const jsDir = path.join(SRC, 'js');
+const discoveredFeeds = new Map();
+for (const fname of fs.readdirSync(jsDir).filter((f) => f.endsWith('.js')).sort()) {
+  const code = fs.readFileSync(path.join(jsDir, fname), 'utf8');
+  for (const m of code.matchAll(/fetchJson\(\s*['"]([^'"$]+)['"]/g)) {
+    const rawPath = m[1].split('?')[0].replace(/^\//, '');
+    const url = rawPath.startsWith('http') ? rawPath : `https://data.inthegame.blog/${rawPath}`;
+    const desk = fname.replace(/^desk-/, '').replace(/\.js$/, '');
+    if (!discoveredFeeds.has(url)) {
+      discoveredFeeds.set(url, { url, path: rawPath, desk, domain: rawPath.split('/')[0] || 'other' });
+    }
+  }
+}
+const feedList = [...discoveredFeeds.values()].sort((a, b) => a.url.localeCompare(b.url));
+
+writeOut(
+  'feeds.json',
+  JSON.stringify(
+    {
+      site: 'Public Figures',
+      url: SITE_URL,
+      description: 'Open Australian public-record datasets, reproducible civic investigations, and global cost-effectiveness registers.',
+      generated_at: new Date().toISOString(),
+      llms_txt: `${SITE_URL}/llms.txt`,
+      sitemap: `${SITE_URL}/sitemap.xml`,
+      rss: `${SITE_URL}/feed.xml`,
+      desks: PAGES.filter((p) => p.canonicalPath !== '/').map((p) => ({
+        title: p.title,
+        url: `${SITE_URL}${p.canonicalPath}`,
+        description: p.description,
+      })),
+      dispatches: dispatches.map((d) => ({
+        slug: d.slug,
+        title: d.meta.title,
+        subtitle: d.meta.subtitle || '',
+        date: d.meta.date || '',
+        kicker: d.meta.kicker || '',
+        url: `${SITE_URL}/dispatches/${d.slug}/`,
+      })),
+      data_feeds: feedList,
+    },
+    null,
+    2
+  ) + '\n'
+);
+
+const deskLines = PAGES.filter((p) => p.canonicalPath !== '/')
+  .map((p) => `- [${p.title}](${SITE_URL}${p.canonicalPath}): ${p.description}`)
+  .join('\n');
+const dispatchLines = dispatches
+  .map((d) => `- [${d.meta.title}](${SITE_URL}/dispatches/${d.slug}/)${d.meta.subtitle ? `: ${d.meta.subtitle}` : ''}`)
+  .join('\n');
+const feedsByDomain = new Map();
+for (const f of feedList) {
+  if (!feedsByDomain.has(f.domain)) feedsByDomain.set(f.domain, []);
+  feedsByDomain.get(f.domain).push(f.url);
+}
+const feedDomainLines = [...feedsByDomain.entries()]
+  .map(([dom, urls]) => `- **${dom}** (${urls.length} JSON feeds): ${urls.slice(0, 5).join(', ')}${urls.length > 5 ? ` (+${urls.length - 5} more in ${SITE_URL}/feeds.json)` : ''}`)
+  .join('\n');
+
+writeOut(
+  'llms.txt',
+  `# Public Figures
+
+> The numbers behind Australian public life. Independent, reproducible Australian civic data journalism and open public-record registers covering FOI, corporate tax & lobbyists, federal grants, hospitals, housing, environment, cost of living, and global cost-effectiveness (QLAR).
+
+- Site: ${SITE_URL}/
+- Machine-readable feed & dispatch catalog (JSON): ${SITE_URL}/feeds.json
+- RSS feed: ${SITE_URL}/feed.xml
+- XML sitemap: ${SITE_URL}/sitemap.xml
+- Updated: ${today}
+
+## Interactive Desks & Registers
+
+${deskLines}
+
+## Live Public Data Feeds (${feedList.length} JSON endpoints on R2)
+
+Every interactive table and chart reads public, open-access JSON feeds hosted on \`https://data.inthegame.blog/\`. Full machine-readable index: ${SITE_URL}/feeds.json
+
+${feedDomainLines}
+
+## Published Dispatches (${dispatches.length} Investigations)
+
+${dispatchLines}
+`
 );
 
 const rssItems = dispatches
