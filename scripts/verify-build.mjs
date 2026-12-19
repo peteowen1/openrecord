@@ -65,6 +65,8 @@ const expectedPages = [
   'sitemap.xml',
   'robots.txt',
   'feed.xml',
+  'llms.txt',
+  'feeds.json',
   '_headers',
 ];
 
@@ -105,5 +107,10 @@ execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'build.mjs'), '--draf
 assert.ok(fs.existsSync(path.join(DIST, 'drafts/index.html')), 'Draft build missing drafts/index.html');
 const draftsHtml = fs.readFileSync(path.join(DIST, 'drafts/index.html'), 'utf8');
 assert.ok(draftsHtml.includes('noindex, nofollow'), 'Drafts hub must carry noindex, nofollow');
+
+const feedsJson = JSON.parse(fs.readFileSync(path.join(DIST, 'feeds.json'), 'utf8'));
+assert.ok(Array.isArray(feedsJson.data_feeds) && feedsJson.data_feeds.length >= 40, 'feeds.json should list >= 40 public feeds');
+const llmsTxt = fs.readFileSync(path.join(DIST, 'llms.txt'), 'utf8');
+assert.ok(llmsTxt.includes('# Public Figures') && llmsTxt.includes('/feeds.json'), 'llms.txt missing expected header or feeds.json link');
 
 console.log('OK: JS syntax, production build (0 drafts), all internal asset/page links, and dev drafts build verified.');
